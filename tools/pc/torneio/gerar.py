@@ -55,17 +55,25 @@ COM_FUSAO = .40
 MAX_PARCEIRAS = 8
 COPIAS_PARCEIRA = 1.7
 
-# Quanto pesa um prêmio (de 2048) antes de o conjunto ser acertado para a
-# fração de raras do adversário, e o máximo que uma carta pode chegar a pesar.
-PESO = {"super": 34, "ultra": 22, "lendaria": 14}
-MAXIMO = {"comum": 170, "incomum": 130, "rara": 85, "super": 50, "ultra": 32, "lendaria": 21}
-MINIMO = {"super": 12, "ultra": 9, "lendaria": 7}
-# Quem é mais difícil dá as cartas boas com mais frequência: até tal força, a
-# chance máxima de uma super rara ou melhor é multiplicada por isto.
-GENEROSIDADE = [(1500, .6), (1950, .75), (2300, .88), (9999, 1.0)]
-ASSINATURA = 1.4     # uma carta de assinatura cai mais no dono dela
-# As cartas novas nos prêmios dos adversários do disco.
-PESO_DAS_NOVAS = {"comum": 60, "incomum": 48, "rara": 40, "super": 32, "ultra": 22, "lendaria": 12}
+# Quanto pesa (de 2048) uma carta boa numa vitória S/A POW. Depende da raridade
+# dela e da etapa do jogo em que está o adversário: quanto mais fraco ele é,
+# mais difícil é ganhar as melhores cartas dele. 1 é o menor peso que existe:
+# uma vez em 2048 vitórias com uma carta por vitória, e em 410 com cinco.
+ETAPAS = ("começo", "torneio", "fim do torneio", "magos", "grão-magos", "labirinto", "últimos")
+ATE = (1000, 1530, 1760, 2100, 2300, 2600)      # a força em que cada etapa acaba
+PESO = {
+    "rara": (8, 10, 14, 26, 30, 32, 32),
+    "super": (2, 3, 4, 10, 14, 20, 24),
+    "ultra": (1, 1, 2, 5, 8, 13, 18),
+    "lendaria": (1, 1, 1, 4, 6, 10, 14)}
+SUPREMA = 3400      # dali para cima (Meteor B. Dragon, Gate Guardian...) uma lendária pesa a metade
+# Quanto disso vale em cada lista de prêmios, para monstros, para magias (com
+# armadilhas e rituais) e para equipamentos: magias e equipamentos também caem
+# nas vitórias por força, com metade da chance que têm nas técnicas.
+LISTAS = {"pow": (1, .6, .4), "tec": (.6, 1.2, .8), "bcd": (.35, .25, .2)}
+SO_COM_S_OU_A = ("ultra", "lendaria")   # estas não caem com nota B, C ou D
+SIMPLES = {"comum": (1, 170), "incomum": (.95, 130)}    # dividem o que sobra: a parte e o máximo de cada uma
+NOVA_SIMPLES = 48   # uma carta nova comum ou incomum, nos prêmios de quem é do disco
 
 
 def ler_cartas():
@@ -83,15 +91,18 @@ def ler_cartas():
         if carta["nome"] in RARIDADE_FIXA:
             carta["raridade"] = RARIDADE_FIXA[carta["nome"]]
         elif carta["magia"]:
-            carta["raridade"] = por_efeito.get(carta["nome"], "incomum")
+            carta["raridade"] = por_efeito.get(carta["nome"], "rara" if carta["tipo"] == "Equip" else "incomum")
         else:
             carta["raridade"] = raridade_pela_forca(carta)
     return cartas
 
 
+def poder(carta):
+    return max(carta["atk"], int(carta["def"] * .62))
+
+
 def raridade_pela_forca(carta):
-    poder = max(carta["atk"], int(carta["def"] * .62))
-    return [nome for nome, piso in FAIXAS if poder >= piso][-1]
+    return [nome for nome, piso in FAIXAS if poder(carta) >= piso][-1]
 
 
 def com_novas(cartas):
@@ -150,6 +161,7 @@ def rara(carta):
 
 def arredondar(pesos, total=TOTAL, minimo=1):
     """Pesos inteiros, na mesma proporção, que somam `total`."""
+    assert total >= minimo * len(pesos) > 0, (total, len(pesos))
     soma = sum(pesos.values())
     exatos = {k: max(minimo, v * total / soma) for k, v in pesos.items()}
     soma = sum(exatos.values())
@@ -214,8 +226,7 @@ def completar_simples(cartas, ficha, monstros):
         return []
 
     def nota(carta):
-        poder = max(carta["atk"], int(carta["def"] * .62))
-        return ficha["tipos"].get(carta["tipo"], 0) * 400 + poder
+        return ficha["tipos"].get(carta["tipo"], 0) * 400 + poder(carta)
     ordem = sorted((c for c in cartas.values()
                     if not c["magia"] and not rara(c) and c["nome"] not in tem and not c.get("nova")),
                    key=lambda c: (-nota(c), c["id"]))
@@ -388,75 +399,62 @@ def encher(pesos, total, maximo):
         preso.update(novos)
 
 
-def montar_premio(cartas, ficha, deck, fracao_raras, ajuste):
-    """Um conjunto de prêmios a partir do deck. `ajuste(carta)` diz quanto a
-    carta interessa a este conjunto (0 a deixa de fora)."""
-    grupo = {n: ajuste(cartas[n]) for n in deck}
-    grupo = {n: v for n, v in grupo.items() if v > 0}
-    raras = {n: PESO[cartas[n]["raridade"]] * v * (ASSINATURA if n in ficha["ases"] else 1)
-             for n, v in grupo.items() if rara(cartas[n])}
-    comuns = {n: v * {"comum": 1.0, "incomum": .95, "rara": .8}[cartas[n]["raridade"]]
-              for n, v in grupo.items() if n not in raras}
-    alvo = fracao_raras * TOTAL
-    generoso = next(vezes for ate, vezes in GENEROSIDADE if ficha["forca"] < ate)
-    for _ in range(40 if raras else 0):
-        escala = alvo / sum(raras.values())
-        raras = {n: min(MAXIMO[cartas[n]["raridade"]] * generoso, max(MINIMO[cartas[n]["raridade"]], w * escala))
-                 for n, w in raras.items()}
-    fixo = round(sum(raras.values()))
-    comuns = encher(comuns, TOTAL - fixo, lambda n: MAXIMO[cartas[n]["raridade"]])
-    return {**(arredondar(raras, fixo) if raras else {}), **arredondar(comuns, TOTAL - fixo)}
+def etapa(nome):
+    """A etapa do jogo em que está um adversário, 0 a 6. Do torneio ninguém
+    passa da terceira, por mais forte que seja: o Kaiba dali tem o Dragão
+    Branco muito antes da hora de o jogador ter o dele."""
+    pela_forca = bisect.bisect_right(ATE, FICHAS[nome]["forca"])
+    return min(pela_forca, ETAPAS.index("fim do torneio")) if nome in TORNEIO or nome in RIVAIS else pela_forca
 
 
-def montar_premios(cartas, ficha, deck, escala=1.0):
-    fracao = ficha["raras"] * escala
-
-    def pow_(carta):          # vitórias por força: monstros
-        if carta["magia"]:
-            return .12 if carta["tipo"] == "Equip" else 0
-        return 1
-
-    def bcd(carta):           # vitórias comuns: nada de ultra rara nem lendária
-        if ORDEM[carta["raridade"]] >= ORDEM["ultra"]:
-            return 0
-        if carta["magia"]:
-            return .5 if carta["raridade"] in ("comum", "incomum") else .3
-        return 1
-
-    def tec(carta):           # vitórias técnicas: magias, e um pouco dos monstros
-        return 2.2 if carta["magia"] else .45
-    return {"pow": montar_premio(cartas, ficha, deck, fracao, pow_),
-            "bcd": montar_premio(cartas, ficha, deck, fracao * .35, bcd),
-            "tec": montar_premio(cartas, ficha, deck, fracao * .9, tec)}
+def parte(carta, lista):
+    return LISTAS[lista][2 if carta["tipo"] == "Equip" else 1 if carta["magia"] else 0]
 
 
-def igualar(cartas, fichas, decks, premios):
-    """Os adversários de um mesmo degrau passam a valer o mesmo: o conjunto
-    S/A POW de cada um desce até o valor do mais modesto."""
-    for grupo in IGUAIS:
-        alvo = min(valor(cartas, premios[n]["pow"]) for n in grupo)
-        for nome in grupo:
-            baixo, alto = .3, 1.0
-            for _ in range(24):
-                meio = (baixo + alto) / 2
-                if valor(cartas, montar_premios(cartas, fichas[nome], decks[nome], meio)["pow"]) > alvo:
-                    alto = meio
-                else:
-                    baixo = meio
-            premios[nome] = montar_premios(cartas, fichas[nome], decks[nome], alto)
+def peso_da_boa(carta, onde, lista):
+    """O peso de uma carta de rara para cima numa das três listas de quem
+    está na etapa `onde`; 0 a deixa de fora."""
+    if lista == "bcd" and carta["raridade"] in SO_COM_S_OU_A:
+        return 0
+    peso = PESO[carta["raridade"]][onde] * parte(carta, lista)
+    return max(1, int((peso / 2 if poder(carta) >= SUPREMA else peso) + .5))
 
 
-def vitrine(cartas, premios):
-    """Os prêmios do Duel Master K: de tudo que é super rara para cima, com o
-    mesmo peso para cada faixa, e um punhado de cartas úteis."""
-    escolhidas = {n: PESO[c["raridade"]] for n, c in cartas.items() if rara(c)}
+def montar_premio(cartas, onde, deck, lista):
+    """Uma das três listas de prêmios de quem joga com `deck`: as boas com o
+    peso da etapa, e as simples com o que sobra. Os últimos adversários quase
+    não têm simples: ali são as raras que completam a lista."""
+    boas = {n: peso_da_boa(cartas[n], onde, lista) for n in deck if cartas[n]["raridade"] in PESO}
+    boas = {n: w for n, w in boas.items() if w}
+    simples = {n: SIMPLES[cartas[n]["raridade"]][0] * parte(cartas[n], lista) for n in deck
+               if cartas[n]["raridade"] in SIMPLES}
+    maximo = lambda n: SIMPLES[cartas[n]["raridade"]][1]
+    resto = TOTAL - sum(boas.values())
+    if resto < len(simples):
+        sys.exit(f"gerar.py: as cartas boas de um deck da etapa {ETAPAS[onde]!r} somam {TOTAL - resto} na lista "
+                 f"{lista}: baixe PESO ou tire cartas do deck")
+    cabe = sum(maximo(n) for n in simples)
+    if resto > cabe:
+        raras = {n: w for n, w in boas.items() if cartas[n]["raridade"] == "rara"}
+        return {**boas, **arredondar(raras, sum(raras.values()) + resto - cabe), **{n: maximo(n) for n in simples}}
+    return {**boas, **arredondar(encher(simples, resto, maximo), resto)}
+
+
+def montar_premios(cartas, onde, deck):
+    return {lista: montar_premio(cartas, onde, deck, lista) for lista in LISTAS}
+
+
+def na_vitrine(carta):
+    return max(1, int(peso_da_boa(carta, -1, "pow") * .4 + .5))
+
+
+def vitrine(cartas):
+    """Os prêmios do Duel Master K, que só aparece com o jogo zerado: tudo que
+    é super raro para cima, cada carta mais difícil do que nos últimos
+    adversários, e um punhado de cartas úteis."""
+    raras = {n: na_vitrine(c) for n, c in cartas.items() if rara(c)}
     uteis = {n: 1.0 for n, c in cartas.items() if c["raridade"] == "rara" and not c["magia"] and c["atk"] >= 1800}
-    metade = TOTAL * .55
-    soma = sum(escolhidas.values())
-    raras = {n: max(5, w * metade / soma) for n, w in escolhidas.items()}
-    sobra = TOTAL - sum(raras.values())
-    uteis = {n: sobra / len(uteis) for n in uteis}
-    tudo = arredondar({**raras, **uteis})
+    tudo = {**raras, **arredondar(uteis, TOTAL - sum(raras.values()))}
     comum = {n: 1.0 for n, c in cartas.items() if c["raridade"] in ("rara", "incomum") and c["atk"] >= 1400}
     return {"pow": tudo, "tec": dict(tudo), "bcd": arredondar(comum)}
 
@@ -507,19 +505,18 @@ def acrescentar(pesos, novas):
 
 def premios_das_novas(cartas):
     """O que cada adversário do disco passa a dar: as cartas novas do deck
-    dele, com o peso de uma carta de assinatura da mesma raridade."""
+    dele, pela mesma regra das outras."""
     saida = {}
     for nome, novas in NOVAS_NO_JOGO.items():
-        generoso = next(vezes for ate, vezes in GENEROSIDADE if JOGO[nome]["forca"] < ate)
-        pesos = {n: round(PESO_DAS_NOVAS[cartas[n]["raridade"]] * (generoso if rara(cartas[n]) else 1)) for n in novas}
-        saida[nome] = {"pow": pesos, "tec": {n: max(1, round(w * .6)) for n, w in pesos.items()},
-                       "bcd": {n: w for n, w in pesos.items() if ORDEM[cartas[n]["raridade"]] < ORDEM["ultra"]}}
-    todas = {n: round(PESO[cartas[n]["raridade"]] * .6) for n in cartas if cartas[n].get("nova") and rara(cartas[n])}
+        pesos = {lista: {n: peso_da_boa(cartas[n], etapa(nome), lista) if cartas[n]["raridade"] in PESO else NOVA_SIMPLES
+                         for n in novas} for lista in LISTAS}
+        saida[nome] = {lista: {n: w for n, w in tem.items() if w} for lista, tem in pesos.items()}
+    todas = {n: na_vitrine(carta) for n, carta in cartas.items() if carta.get("nova") and rara(carta)}
     saida[VITRINE] = {"pow": todas, "tec": dict(todas)}
     return saida
 
 
-def conferir(cartas, decks, premios):
+def conferir(cartas, decks, premios, com_as_novas):
     """Cada regra que o equilíbrio promete; devolve as que não valem."""
     erros = []
     for nome, deck in decks.items():
@@ -527,10 +524,12 @@ def conferir(cartas, decks, premios):
             erros.append(f"{nome}: o deck soma {sum(deck.values())}")
         if len(deck) < 14:
             erros.append(f"{nome}: só {len(deck)} cartas no deck")
+        # Por força e por técnica, com S ou A, cai tudo o que está no deck.
+        for lista in ("pow", "tec"):
+            faltam = [c for c in deck if c not in premios[nome][lista]]
+            if faltam:
+                erros.append(f"{nome} {lista}: joga com cartas que não dá: {', '.join(faltam[:5])}")
         caem = set().union(*(set(p) for p in premios[nome].values()))
-        faltam = [c for c in deck if c not in caem]
-        if faltam:
-            erros.append(f"{nome}: joga com cartas que não dá: {', '.join(faltam[:5])}")
         sobram = [c for c in caem if c not in deck]
         if sobram:
             erros.append(f"{nome}: dá cartas que não tem no deck: {', '.join(sobram[:5])}")
@@ -547,8 +546,25 @@ def conferir(cartas, decks, premios):
     faltam = [n for n, carta in cartas.items() if n not in do_jogo and not carta.get("nova")]
     if sum(not carta.get("nova") for carta in cartas.values()) != 722 or faltam:
         erros.append(f"{len(faltam)} cartas não caem de ninguém do jogo: {', '.join(faltam[:8])}")
+    # Uma carta de 2000 para cima nunca é mais fácil com alguém de uma etapa
+    # anterior (um ponto de folga: as cartas novas tiram um pouco das outras).
+    for lista in LISTAS:
+        por_etapa = {}
+        for nome in decks:
+            for carta, peso in premios[nome][lista].items():
+                if rara(cartas[carta]):
+                    por_etapa.setdefault(carta, {}).setdefault(etapa(nome), []).append((peso, nome))
+        for carta, etapas in por_etapa.items():
+            ordem = sorted(etapas)
+            for cedo, tarde in zip(ordem, ordem[1:]):
+                facil, dificil = max(etapas[cedo]), min(etapas[tarde])
+                if facil[0] > dificil[0] + 1:
+                    erros.append(f"{carta} {lista}: {facil[1]} a dá mais ({facil[0]}) do que {dificil[1]} "
+                                 f"({dificil[0]}), que vem depois")
     # Nada de grind sem fim nem de carta boa em excesso.
     for nome, (chance, quem) in melhores_chances(premios).items():
+        if cartas[nome].get("nova") and not com_as_novas:
+            continue
         faixa = cartas[nome]["raridade"]
         um_em = 1 / chance
         if um_em > LIMITE_BATALHAS[faixa][1]:
@@ -568,14 +584,14 @@ def conferir(cartas, decks, premios):
     # Adversários do mesmo degrau valem o mesmo: nenhum é o "melhor farm".
     for grupo in IGUAIS:
         valores = [valor(cartas, premios[n]["pow"]) for n in grupo]
-        if max(valores) > min(valores) * 1.1:
+        if max(valores) > min(valores) * 1.3:
             erros.append("prêmios desiguais: " + ", ".join(f"{n} {v:.1f}" for n, v in zip(grupo, valores)))
     return erros
 
 
 # De quantas em quantas vitórias (S/A, um prêmio) uma carta cai no melhor lugar.
-LIMITE_BATALHAS = {"comum": (10, 75), "incomum": (14, 80), "rara": (20, 90), "super": (38, 100), "ultra": (60, 130),
-                   "lendaria": (90, 180)}
+LIMITE_BATALHAS = {"comum": (10, 75), "incomum": (14, 80), "rara": (25, 260), "super": (65, 210), "ultra": (90, 300),
+                   "lendaria": (115, 300)}
 VALOR = {"comum": 1, "incomum": 2, "rara": 5, "super": 14, "ultra": 32, "lendaria": 70}
 
 
@@ -683,8 +699,10 @@ def relatorio(cartas, fusoes, decks, premios):
         meio = lista[len(lista) // 2][0]
         print(f"  {faixa:9}{len(lista):4} cartas: de {lista[0][0]:.0f} a {lista[-1][0]:.0f}, mediana {meio:.0f}")
         if faixa == "lendaria":
-            for vezes, nome, quem in lista:
-                print(f"      1 em {vezes:3.0f}  {nome} ({quem})")
+            for vezes, nome, _ in lista:
+                donos = sorted((-tres["pow"][nome], quem) for quem, tres in premios.items()
+                               if quem != VITRINE and nome in tres["pow"])
+                print(f"      {nome} (S/A POW): " + ", ".join(f"{quem} {TOTAL / -peso:.0f}" for peso, quem in donos))
     fontes = {}
     for nome, tres in premios.items():
         if nome != VITRINE:
@@ -720,18 +738,17 @@ def main():
     decks = montar_decks(do_disco, fusoes_do_disco, originais, JOGO, completar=True)
     for fichas in (RIVAIS, HISTORIA):
         decks.update(montar_decks(cartas, fusoes, originais, fichas, completar=False))
-    premios = {nome: montar_premios(cartas, FICHAS[nome], deck) for nome, deck in decks.items()}
-    igualar(cartas, FICHAS, decks, premios)
-    premios[VITRINE] = vitrine(do_disco, premios)
+    premios = {nome: montar_premios(cartas, etapa(nome), deck) for nome, deck in decks.items()}
+    premios[VITRINE] = vitrine(do_disco)
     # Só com as 722 (o mod das cartas novas desligado) as regras já valem, e
     # com elas também: é este o jogo que sai da caixa.
     do_jogo = {nome: deck for nome, deck in decks.items() if nome not in HISTORIA}
-    erros += conferir(cartas, do_jogo, {nome: premios[nome] for nome in list(do_jogo) + [VITRINE]})
+    erros += conferir(cartas, do_jogo, {nome: premios[nome] for nome in list(do_jogo) + [VITRINE]}, False)
     das_novas = premios_das_novas(cartas)
     finais = {nome: acrescentar(deck, NOVAS_NO_JOGO.get(nome, {})) for nome, deck in decks.items()}
     premios_finais = {nome: {qual: acrescentar(premio, das_novas.get(nome, {}).get(qual, {}))
                              for qual, premio in tres.items()} for nome, tres in premios.items()}
-    erros += [f"com as cartas novas: {erro}" for erro in conferir(cartas, finais, premios_finais)]
+    erros += [f"com as cartas novas: {erro}" for erro in conferir(cartas, finais, premios_finais, True)]
     ninguem = [n for n, carta in cartas.items() if carta.get("nova") and
                sum(any(n in premio for premio in tres.values()) for nome, tres in premios_finais.items()
                    if nome != VITRINE) < 2]

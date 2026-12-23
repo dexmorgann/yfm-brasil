@@ -57,7 +57,8 @@ async function testes() {
   /* As mesmas contas do gerador do torneio. */
   for (const c of __casos.casos) {
     confere(Math.abs(maoForte(copias(c.deck)) - c.forca) < .01, `força de ${c.nome}`, [maoForte(copias(c.deck)), c.forca]);
-    const meus = montarPremios(c.ficha, c.deck);
+    confere(etapaPela(c.forca, c.noTorneio) === c.etapa, `etapa de ${c.nome}`, [etapaPela(c.forca, c.noTorneio), c.etapa]);
+    const meus = montarPremios(c.etapa, c.deck);
     for (const qual of CONJUNTOS) {
       const a = meus[qual], b = c.premios[qual], chaves = new Set([...Object.keys(a), ...Object.keys(b)]);
       const longe = [...chaves].filter(k => Math.abs((a[k] || 0) - (b[k] || 0)) > 1);

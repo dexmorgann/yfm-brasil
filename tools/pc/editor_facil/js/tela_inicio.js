@@ -132,7 +132,7 @@ const IDEIAS = [
         const forca = Math.round(forcaDe(a.chave)), tipos = estilo === 'manter' ? tiposDoDeck(a.chave, 2) : sortear([...TIPOS.keys()].slice(0, MAGIA), 2);
         const perto = IDS.filter(id => !CARTAS[id].magia && CARTAS[id].atk > forca * 1.03 && CARTAS[id].atk < forca * 1.4), ases = sortear(perto, 3);
         const deck = montarDeck({forca, tipos, ases});
-        feitos[a.chave] = {deck: {p: deck, f: []}, premios: montarPremios({forca, raras: rarasPara(forca), ases}, deck)};
+        feitos[a.chave] = {deck: {p: deck, f: []}, premios: montarPremios(etapaPela(forca, a.fase === 'torneio'), deck)};
       }
       return p => {
         for (const [chave, {deck, premios}] of Object.entries(feitos)) {

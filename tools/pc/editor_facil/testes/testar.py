@@ -52,10 +52,9 @@ def casos():
     com_numeros = lambda pesos: {cartas[nome]["id"]: peso for nome, peso in pesos.items()}
     lista = []
     for nome, deck in decks.items():
-        ficha = fichas[nome]
-        premios = gerar.montar_premios(cartas, ficha, deck)
+        premios = gerar.montar_premios(cartas, gerar.etapa(nome), deck)
         lista.append({"nome": nome, "deck": com_numeros(deck), "forca": gerar.melhor_da_mao(cartas, deck),
-                      "ficha": {"forca": ficha["forca"], "raras": ficha["raras"], "ases": [cartas[a]["id"] for a in ficha["ases"]]},
+                      "etapa": gerar.etapa(nome), "noTorneio": nome in gerar.TORNEIO or nome in gerar.RIVAIS,
                       "premios": {qual: com_numeros(p) for qual, p in premios.items()}})
     return lista
 

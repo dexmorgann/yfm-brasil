@@ -112,6 +112,12 @@ class Partida(yfm_control.Game):
     def menu(self):
         self.wait_until(lambda g: g.resident("main_menu"), 4000, every=10, what="o menu")
 
+    def marcar(self, n, sim=True):
+        """Põe ou tira uma marca da história."""
+        byte, bit = historia.SELOS + (n >> 3), 0x80 >> (n & 7)
+        antes = self.u8("gDuel_awPlayerDeck", byte)
+        self.poke("gDuel_awPlayerDeck", bytes([antes | bit if sim else antes & ~bit]), byte)
+
     def comecar(self, codigo=0x1234567, cena=cenas.PRIMEIRA_LOJA, marcas=()):
         """O torneio, desde a primeira cena (ou desde outra), com um deck e um nome quaisquer e este código de duelista."""
         self.menu()
@@ -121,8 +127,7 @@ class Partida(yfm_control.Game):
         self.poke("gDuel_awPlayerDeck", struct.pack("<I", codigo), 0x334)
         self.poke(NOME_DO_JOGADOR, bytes([20, 21, 22, 0xFF]))
         for n in marcas:
-            byte = historia.SELOS + (n >> 3)
-            self.poke("gDuel_awPlayerDeck", bytes([self.u8("gDuel_awPlayerDeck", byte) | 0x80 >> (n & 7)]), byte)
+            self.marcar(n)
         self.poke("gCampaignSceneIndex", bytes([cena]))
         self.poke("gMain_bActiveModeState", bytes([CAMPANHA]))
         self.wait_until(lambda g: g.mode() == CAMPANHA, 600, what="a campanha")
@@ -300,13 +305,16 @@ def livre(abrir, pasta):
 
 
 def versoes(abrir, pasta):
-    """Cada um que o Duelo Livre abre por vitórias sobre outro (os da Batalha da Cidade) entra com as que pede, e nem uma antes."""
+    """Cada um que o Duelo Livre abre por vitórias sobre outro (os da Batalha da Cidade) entra com as que pede, e nem uma antes,
+    e só depois da volta ao Egito."""
     erros, todos = [], fichas()
     pedem = {f["slot"]: (f["unlock"]["beat"], f["unlock"]["wins"]) for f in todos.values() if "unlock" in f}
+    voltou, = {f["unlock"]["story"] for f in todos.values() if "unlock" in f}
     with abrir(pasta) as g:
         g.comecar()
         g.step(60)
-        for falta, esperados in ((1, []), (0, sorted(pedem))):
+        for falta, no_egito, esperados in ((0, False, []), (1, True, []), (0, True, sorted(pedem))):
+            g.marcar(voltou, no_egito)
             for quem, vitorias in pedem.values():
                 if (nosso := quem.split(":")[-1]) in todos:
                     onde = "gFreeDuel_aExtraRecords", 4 * todos[nosso]["slot"]
@@ -317,7 +325,7 @@ def versoes(abrir, pasta):
             g.step(30)
             g.goto("free_duel")
             g.step(120)
-            confere(erros, f"abertos com {'uma vitória a menos' if falta else 'as vitórias pedidas'}",
+            confere(erros, f"abertos com {'uma vitória a menos' if falta else 'as vitórias pedidas'}, {'depois' if no_egito else 'antes'} da volta",
                     [quem for quem in sorted(pedem) if g.u8("gFreeDuel_abExtraAvailable", quem)], esperados)
     return erros, " e ".join(f"{historia.quem_e(quem)} com {n} sobre {sobre}" for quem, (sobre, n) in sorted(pedem.items()))
 

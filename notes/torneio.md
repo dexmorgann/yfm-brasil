@@ -93,8 +93,9 @@ Onde e quando cada um aparece está em [A história](historia.md#os-encontros).
 
 ### Só no Duelo Livre
 
-Os três da Batalha da Cidade aparecem quando o seu placar no Duelo Livre chega a estas
-vitórias (a de Joey no torneio também conta):
+Os três da Batalha da Cidade são fortes demais para o torneio: aparecem depois da volta ao
+Egito (vencido o Mage Soldier), quando o seu placar no Duelo Livre chega a estas vitórias
+(a de Joey no torneio também conta):
 
 | Quem | Abre com | Força | Cartas de assinatura |
 | --- | --- | --: | --- |
@@ -118,72 +119,97 @@ A foto trocada vale no Duelo Livre, no torneio e nas cenas novas.
 
 ## Os prêmios
 
-Ao vencer, o jogo sorteia as cartas numa de três listas, conforme a nota:
-
-| Nota | Lista | Raras |
-| --- | --- | --- |
-| **S/A POW** | a melhor | a fração inteira do adversário |
-| **S/A TEC** | quase igual | 90% dela |
-| **B, C e D** | a de consolo | 35% dela |
+Ao vencer, o jogo sorteia as cartas numa de três listas, conforme a nota: **S/A POW**
+(vencer pela força), **S/A TEC** (vencer com magias, armadilhas e poucos ataques) e
+**B, C e D**, a de consolo.
 
 As regras, que `gerar.py --conferir` verifica (o ctest também a roda):
 
-1. **Está no deck, cai.** Toda carta do deck de um adversário está nos prêmios
-   dele, e ele não dá nenhuma que não tenha no deck.
-2. **As 722 caem de alguém do disco**, mesmo com os outros mods desligados e sem
-   precisar do Duel Master K. No disco, 82 cartas não caem de ninguém. As 28 novas
-   também caem todas.
-3. **A chance segue a raridade**, dentro dos limites da tabela abaixo.
-4. **Adversários do mesmo degrau valem o mesmo.** Entre os cinco magos, e entre os
-   cinco grão-magos, a diferença de valor dos prêmios é de no máximo 10%.
+1. **Está no deck, cai.** Toda carta do deck de um adversário cai com S ou A, por força
+   ou por técnica: monstros, magias, equipamentos, armadilhas e rituais. E ele não dá
+   nenhuma que não tenha no deck.
+2. **Quanto mais fraco o adversário, mais difícil é ganhar as melhores cartas dele.** A
+   chance de uma carta boa depende só da raridade dela e da etapa do jogo em que ele
+   está, na tabela abaixo. O Kaiba do torneio tem o Dragão Branco, mas quem quer o
+   Dragão Branco vai buscá-lo mais adiante.
+3. **As 722 caem de alguém do disco**, mesmo com os outros mods desligados e sem
+   precisar do Duel Master K. No disco, 82 cartas não caem de ninguém. As novas também
+   caem todas.
+4. **Nenhum é o "melhor farm" da sua etapa.** Entre os cinco magos, e entre os cinco
+   grão-magos, a diferença de valor dos prêmios é de no máximo 30%.
 5. **A dificuldade só sobe**, em degraus de 35 a 110 pontos de força.
 
 ### Raridade
 
-| Raridade | Monstros | Magias (exemplos) | Cartas | Vitórias para sair uma vez* |
-| --- | --- | --- | --: | --- |
-| comum | até 999 | terrenos, Sparks, Hinotama | 224 | 12 a 49 |
-| incomum | 1000 a 1599 | equipamentos comuns, Stop Defense | 277 | 16 a 51 |
-| rara | 1600 a 1999 | Spellbinding Circle, Elegant Egotist | 133 | 24 a 54 |
-| super | 2000 a 2399 | Dark Hole, Metalmorph, rituais comuns | 68 | 41 a 93 |
-| ultra | 2400 a 2899 | Raigeki, Megamorph, Widespread Ruin | 37 | 64 a 93 |
-| lendária | 2900 ou mais | Ultimate Dragon, Gate Guardian Ritual | 11 | 98 a 120 |
+| Raridade | Monstros | Magias (exemplos) |
+| --- | --- | --- |
+| comum | até 999 | terrenos, Sparks, Hinotama |
+| incomum | 1000 a 1599 | Stop Defense, Goblin's Secret Remedy |
+| rara | 1600 a 1999 | os equipamentos, Spellbinding Circle, Reverse Trap |
+| super | 2000 a 2399 | Bright Castle, Dark Hole, Metalmorph, rituais comuns |
+| ultra | 2400 a 2899 | Raigeki, Megamorph, Widespread Ruin |
+| lendária | 2900 ou mais | Ultimate Dragon, Gate Guardian Ritual |
 
 A faixa de um monstro vem do maior entre o ATK e 62% da DEF.
 
-\* Em média, com nota S/A, **uma carta por vitória** e no melhor adversário para
-aquela carta. **Cartas por vitória** (o launcher ou Jogo > Cartas por vitória)
-divide a conta: com 3, uma lendária de 108 vitórias sai em 36; com 5, em 22. Os
-níveis de dificuldade mais altos também ajudam: ver [Sorte](dificuldade.md#sorte).
+### De quantas em quantas vitórias
 
-É média, não garantia: metade das vezes a carta chega antes de 70% desse número, e
-uma vez em cada vinte demora mais que o triplo.
+Uma carta **certa** de cada raridade sai, em média, uma vez a cada tantas vitórias S/A
+POW, com **uma carta por vitória** (entre parênteses, com cinco):
+
+| Etapa | Quem | rara | super | ultra | lendária |
+| --- | --- | --: | --: | --: | --: |
+| começo | até Rex Raptor | 256 (52) | 1024 (205) | 2048 (410) | 2048 (410) |
+| torneio | de Téa a Espa Roba | 205 (41) | 683 (137) | 2048 (410) | 2048 (410) |
+| fim do torneio | de Shadi a Kaiba | 146 (30) | 512 (103) | 1024 (205) | 2048 (410) |
+| magos | da volta ao Egito aos cinco magos | 79 (16) | 205 (41) | 410 (82) | 512 (103) |
+| grão-magos | os cinco, Kisara, Mahad | 68 (14) | 146 (30) | 256 (52) | 341 (69) |
+| labirinto | do Labyrinth Mage aos Guardiões | 64 (13) | 102 (21) | 158 (32) | 205 (41) |
+| últimos | de Heishin 2nd a Nitemare, e o primeiro Heishin | 64 (13) | 85 (17) | 114 (23) | 146 (30) |
+
+- As mais fortes de todas, de 3400 para cima (Meteor B. Dragon, Perfectly Ultimate Great
+  Moth, Gate Guardian e o Blue-eyes Ultimate Dragon), têm **metade** dessas chances.
+- **Magias, armadilhas e rituais** caem também por força: com 60% da chance de um monstro
+  da mesma raridade, e 120% por técnica. **Equipamentos**, com 40% e 80%.
+- Por técnica, os monstros têm 60% dessas chances. Com nota B, C ou D, um terço, e
+  nenhuma ultra ou lendária.
+- As comuns e incomuns dividem o que sobra.
+
+É média, não garantia: metade das vezes a carta chega antes de 70% desse número, e uma vez
+em cada vinte demora mais que o triplo. **Cartas por vitória** se escolhe no launcher ou em
+Jogo > Cartas por vitória, e os níveis de dificuldade mais altos também ajudam: ver
+[Sorte](dificuldade.md#sorte).
 
 ### Onde estão as lendárias
 
-| Carta | O melhor lugar | 1 em | E também |
-| --- | --- | --: | --- |
-| Cosmo Queen | Guardian Neku | 98 | Mahad, Mago Negro · Aknadin |
-| Gate Guardian (e o ritual) | Labyrinth Mage | 98 | Para & Dox |
-| Metalzoa | Guardian Sebek | 98 | Nitemare · Bandit Keith |
-| Ultimate Dragon (ritual) | Seto 2nd, Seto 3rd ou Kaiba (Batalha) | 98 | Kaiba · Kisara |
-| Blue-eyes Ultimate Dragon | Kaiba ou Kisara | 108 | Kaiba (Batalha) |
-| Meteor B. Dragon | Joey Wheeler | 108 | Jono 2nd |
-| Black Luster Soldier | Yami Yugi | 114 | Karim |
-| Blue-eyes White Dragon | Kaiba ou Kisara | 114 | Kaiba (Batalha) |
-| Perfectly Ultimate Great Moth | High Mage Anubisius | 114 | Nitemare · Weevil Underwood |
-| B. Skull Dragon | Aknadin | 120 | DarkNite · Nitemare |
+Uma vez a cada tantas vitórias S/A POW, com uma carta por vitória:
+
+| Carta | Nos últimos | Antes deles | No torneio |
+| --- | --- | --- | --- |
+| Blue-eyes White Dragon | 146: Seto 3rd, Nitemare | 205: Seto 2nd, Kaiba (Batalha) · 341: Kisara | 2048: Kaiba |
+| Black Luster Soldier | 146: Seto 3rd, DarkNite, Nitemare | 205: Yami Yugi · 341: High Mage Kepura · 512: Karim | |
+| Cosmo Queen | 146: Heishin, Heishin 2nd, DarkNite, Nitemare | 205: Guardian Neku, Aknadin · 341: Mahad, Mago Negro | |
+| B. Skull Dragon | 146: todos | 205: Aknadin · 341: High Mage Atenza | |
+| Metalzoa | 146: Heishin 2nd, Nitemare | 205: Guardian Sebek | 2048: Bandit Keith |
+| Meteor B. Dragon | 293: todos | 1024: Meadow Mage, Jono 2nd | 2048: Joey Wheeler |
+| Perfectly Ultimate Great Moth | 293: Heishin, Nitemare | 683: High Mage Anubisius | 2048: Weevil Underwood |
+| Gate Guardian | 293: todos menos o primeiro Heishin | 410: Labyrinth Mage, Seto 2nd · 683: High Mage Kepura | 2048: Para & Dox |
+| Blue-eyes Ultimate Dragon | 293: Seto 3rd, Nitemare | 410: Kaiba (Batalha) · 683: Kisara | 2048: Kaiba |
+| Ultimate Dragon (ritual) | 256: Seto 3rd | 341: Seto 2nd, Kaiba (Batalha) · 512: Kisara | 2048: Kaiba |
+| Gate Guardian Ritual | 256: Seto 3rd | 341: Labyrinth Mage | 2048: Para & Dox |
+
+`gerar.py --relatorio` mostra esta lista, com as chances de agora.
 
 ### O Meadow Mage
 
-No disco, uma vitória S/A POW contra o Meadow Mage dá uma super rara ou melhor em
-**11,1%** das vezes; os outros quatro magos do mesmo degrau dão de 0,3% a 2,7%.
-Era sempre melhor repetir o Meadow Mage do que seguir em frente.
+No disco, uma vitória S/A POW contra o Meadow Mage dá uma carta de 2000 para cima em
+**10,6%** das vezes, e o Meteor B. Dragon uma vez em 102; os outros quatro magos do mesmo
+degrau dão de 0% a 2,4%. Era sempre melhor repetir o Meadow Mage até ter três Meteor B.
+Dragon do que seguir em frente.
 
-Agora os cinco dão de 9% a 12%, cada um com as cartas do seu tema, e os prêmios
-melhoram conforme o adversário fica mais difícil: 1% nos aldeões, 14% no Joey, 21%
-no Kaiba, 45% no Nitemare. Desde o Rex Raptor já aparece alguma coisa boa (3% de
-super raras; no disco, 0,3%).
+Agora os cinco dão de 3% a 4%, cada um com as cartas do seu tema. O Meadow Mage continua
+tendo o Dark Magician (1 em 410) e o Meteor B. Dragon (1 em 1024), só que quem quer três
+deles gasta menos vitórias com os últimos adversários.
 
 ## Mudar um adversário
 
@@ -191,9 +217,8 @@ Em `tools/pc/torneio/adversarios.py`, cada um é uma ficha:
 
 ```python
 "Rex Raptor": dict(
-    forca=965,        # o ATK do mais forte da mão: a dificuldade
+    forca=965,        # o ATK do mais forte da mão: a dificuldade, e a etapa dos prêmios
     teto=1250,        # maior ATK fora das cartas de assinatura
-    raras=0.06,       # fração dos prêmios S/A que são super raras ou melhores
     fracao=0.10,      # fração do deck que são magias e armadilhas
     tipos={"Dinosaur": 2.2, "Dragon": 1, "Reptile": 1, "Beast": .5},
     ases={"Two-headed King Rex": 26, "Uraby": 30},      # cartas de assinatura
@@ -212,7 +237,7 @@ python3 tools/pc/torneio/gerar.py --conferir   # só confere
 ```
 
 Se uma regra deixar de valer, `gerar.py` diz qual, e com que números. Os limites
-estão no próprio arquivo (`PESO`, `MAXIMO`, `LIMITE_BATALHAS`).
+estão no próprio arquivo (`ETAPAS`, `PESO`, `LISTAS`, `LIMITE_BATALHAS`).
 
 ## Pôr outro rival no torneio
 

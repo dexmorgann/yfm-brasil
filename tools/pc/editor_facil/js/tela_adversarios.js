@@ -91,7 +91,8 @@ async function porPremios(a, qual) {
   const ids = await escolherCartas(`Novos prêmios de ${a.nome}`, {ids: IDS.filter(id => !(id in tem)), nota: id => id in deck ? 'está no deck dele' : '',
     dica: `Entram em ${NOME_DO_CONJUNTO[qual]} com a chance de costume da raridade. Depois você acerta cada uma.`});
   if (!ids?.length) return;
-  aplicar(`${a.nome} agora dá ${alguns(ids)}.`, p => ids.forEach(id => porPeso(p, a.chave, qual, id, PESO_DE_COSTUME[CARTAS[id].raridade])));
+  const etapa = etapaDe(a.chave);
+  aplicar(`${a.nome} agora dá ${alguns(ids)}.`, p => ids.forEach(id => porPeso(p, a.chave, qual, id, pesoDeCostume(id, etapa, qual) || 1)));
 }
 function acoesDePremios(a, qual) {
   const chave = a.chave, original = a.original || POR_CHAVE.get(a.copia)?.original;
@@ -120,7 +121,9 @@ const DA_BARRA = 1000, pesoDaBarra = v => Math.round(Math.exp(v / DA_BARRA * Mat
 
 /* A chance de uma carta nos prêmios, ou quantas cópias no deck. */
 function janelaDaChance(a, qual, id) {
-  const chave = a.chave, noDeck = qual === 'deck', faixa = CARTAS[id].raridade, [menor, maior] = LIMITE_DE_VITORIAS[faixa];
+  const chave = a.chave, noDeck = qual === 'deck', faixa = CARTAS[id].raridade, etapa = etapaDe(chave);
+  const costume = noDeck ? 1 : pesoDeCostume(id, etapa, qual) || 1;
+  const daFaixa = i => REGRA.boas[i] ? Math.max(1, Math.round(REGRA.boas[i][etapa] * parteDe(CARTAS[id], qual))) : PESO_DAS_SIMPLES[i];
   let todas = false;
   const corpo = h('div'), por = peso => mudar(`Chance de ${nomeDaCarta(id)} com ${a.nome}`, p => (todas ? CONJUNTOS : [qual]).forEach(q => porPeso(p, chave, q, id, peso)));
   const frase = h('p.grande'), conselho = h('p.dica');
@@ -133,8 +136,9 @@ function janelaDaChance(a, qual, id) {
     }
     const n = vitoriasPara(peso);
     frase.replaceChildren(h('b', emPalavras(peso)), ` ${n < 1.5 ? 'nesta vitória' : 'vitórias'}`);
-    conselho.className = `dica ${n < menor * .8 || n > maior * 1.3 ? 'atencao' : ''}`;
-    conselho.textContent = `${n < menor * .8 ? 'Fácil demais' : n > maior * 1.3 ? 'Difícil demais' : 'Boa medida'} para uma carta ${RARIDADES[faixa].toLowerCase()}: o equilíbrio é 1 em ${menor} a ${maior}.`;
+    const facil = peso > costume * FOLGA_DE_COSTUME, dificil = peso * FOLGA_DE_COSTUME < costume;
+    conselho.className = `dica ${facil || dificil ? 'atencao' : ''}`;
+    conselho.textContent = `${facil ? 'Fácil demais' : dificil ? 'Difícil demais' : 'Boa medida'}: uma carta ${RARIDADES[faixa].toLowerCase()} cai de ${a.nome} em ${emPalavras(costume)} vitórias.`;
   };
   const mostrar = () => {
     const peso = pesoEm(chave, qual, id);
@@ -144,7 +148,7 @@ function janelaDaChance(a, qual, id) {
     dizer(peso);
     corpo.replaceChildren(...[frase, barra, h('div.pontas', h('span', noDeck ? 'quase nunca' : 'quase nunca cai'), h('span', noDeck ? '3 cópias' : 'cai sempre')), conselho,
       !noDeck && h('fieldset.escolhas', h('legend', 'Chance de costume de cada raridade'), RARIDADES.map((nome, i) => h('button.escolha', {type: 'button',
-        classe: i === faixa ? 'dela' : '', onclick: () => { por(PESO_DE_COSTUME[i]); mostrar(); }}, h('i', {classe: `r${i}`}), nome, h('small', emPalavras(PESO_DE_COSTUME[i]))))),
+        classe: i === faixa ? 'dela' : '', onclick: () => { por(daFaixa(i)); mostrar(); }}, h('i', {classe: `r${i}`}), nome, h('small', emPalavras(daFaixa(i)))))),
       !noDeck && interruptor('Usar nas três vitórias', todas, sim => { todas = sim; if (sim) por(pesoEm(chave, qual, id)); mostrar(); }),
       fixada(chave, qual, id) && h('p.dica', 'Esta chance é sua; as outras cartas dividem o que sobra. ', h('button.solto', {type: 'button', onclick: () => {
         mudar(`Chance de ${nomeDaCarta(id)} com ${a.nome}`, p => { const c = p.pools[chave][qual]; c.f = c.f.filter(f => f !== id); });
@@ -309,7 +313,7 @@ function criarAdversario(f, deck) {
   }
   let id = apelido(f.nome, 'rival');
   while (P.novos.some(n => n.id === id) || POR_LETRAS_DE_ADVERSARIO.has(letras(id))) id = `${id.slice(0, 34)}-x`;
-  const forca = f.forca, ases = f.ases.filter(c => !CARTAS[c].magia), premios = montarPremios({forca, raras: rarasPara(forca), ases}, deck);
+  const premios = montarPremios(etapaPela(f.forca, !!f.torneio), deck);
   const {nome, copia, retrato: foto, depois, torneio} = f;
   memorias.delete('#criar');
   aplicar(`${nome} entrou no jogo.`, p => {

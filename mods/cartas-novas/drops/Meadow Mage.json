@@ -1,17 +1,17 @@
 {
  "pow": {
   "cartas-novas:queens-knight:1": 48,
-  "cartas-novas:kings-knight:1": 40,
-  "cartas-novas:jacks-knight:1": 40
+  "cartas-novas:kings-knight:1": 26,
+  "cartas-novas:jacks-knight:1": 26
  },
  "tec": {
-  "cartas-novas:queens-knight:1": 29,
-  "cartas-novas:kings-knight:1": 24,
-  "cartas-novas:jacks-knight:1": 24
+  "cartas-novas:queens-knight:1": 48,
+  "cartas-novas:kings-knight:1": 16,
+  "cartas-novas:jacks-knight:1": 16
  },
  "bcd": {
   "cartas-novas:queens-knight:1": 48,
-  "cartas-novas:kings-knight:1": 40,
-  "cartas-novas:jacks-knight:1": 40
+  "cartas-novas:kings-knight:1": 9,
+  "cartas-novas:jacks-knight:1": 9
  }
 }

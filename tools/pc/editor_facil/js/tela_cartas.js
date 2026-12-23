@@ -74,7 +74,7 @@ function secaoDeQuemDa(id, c, mem) {
       const chave = await escolherAdversario(`Quem vai dar ${c.nome}?`, {nota: a => caiDe(a.chave, id) ? 'já dá' : temDeck(a.chave) ? `força ${num(Math.round(forcaDe(a.chave)))}` : ''});
       if (!chave) return;
       if (caiDe(chave, id)) return avisar(`${nomeDe(chave)} já dá ${c.nome}.`);
-      aplicar(`${nomeDe(chave)} agora dá ${c.nome}, ${emPalavras(PESO_DE_COSTUME[CARTAS[id].raridade])}.`, p => porNosPremios(p, chave, [id]));
+      aplicar(`${nomeDe(chave)} agora dá ${c.nome}, ${emPalavras(pesoDeCostume(id, etapaDe(chave), 'pow'))}.`, p => porNosPremios(p, chave, [id]));
     }, {icone: 'somar'}), botao('Pôr no deck de alguém', async () => {
       const chave = await escolherAdversario(`Quem vai jogar com ${c.nome}?`, {lista: adversarios().filter(a => temDeck(a.chave)), nota: a => tem.includes(a.chave) ? 'já joga' : `força ${num(Math.round(forcaDe(a.chave)))}`});
       if (!chave) return;

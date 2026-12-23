@@ -92,6 +92,12 @@ function pesosDe(chave, qual) {
 /* {carta: quantas cópias, em média} do deck. */
 const copiasDe = chave => deckFixo(chave) || copias(pesosDe(chave, 'deck'));
 const forcaDe = chave => Object.keys(pesosDe(chave, 'deck')).length ? maoForte(copiasDe(chave)) : 0;
+/* Em que etapa do jogo ele está, para os prêmios. O Duel Master K não tem deck
+ * e só aparece com o jogo zerado. */
+function etapaDe(chave) {
+  const a = adversario(chave);
+  return temDeck(chave) ? etapaPela(forcaDe(chave), a.fase === 'torneio' || !!a.torneio) : REGRA.ate.length;
+}
 
 /* Quem a pessoa fixou fica com o peso que pediu; os outros dividem o que
  * sobra na proporção em que estavam (é assim que o jogo faz também). */
@@ -121,17 +127,13 @@ function tirarCarta(p, chave, qual, id) {
   if (qual === 'deck' && p.pools[chave]?.deck?.fixo) return void delete p.pools[chave].deck.fixo[id];
   editarPesos(p, chave, qual, c => delete c.p[id]);
 }
-/* Em que conjuntos uma carta entra quando entra nos prêmios: as magias nas
- * vitórias técnicas, os monstros em todas, as mais raras só com S ou A. */
-function conjuntosPara(id) {
-  const c = CARTAS[id];
-  if (c.magia) return c.raridade >= FAIXA.ultra ? ['tec'] : ['tec', 'bcd'];
-  return c.raridade >= FAIXA.ultra ? ['pow', 'tec'] : [...CONJUNTOS];
-}
+/* Em que conjuntos uma carta entra quando entra nos prêmios: em todos, menos
+ * as mais raras, que só caem com S ou A. */
+const conjuntosPara = id => CONJUNTOS.filter(qual => qual !== 'bcd' || !REGRA.soComSouA[CARTAS[id].raridade]);
 const caiDe = (chave, id) => CONJUNTOS.some(qual => id in pesosDe(chave, qual));
 function porNosPremios(p, chave, ids) {
   for (const id of ids) {
-    for (const qual of conjuntosPara(id)) if (!(id in pesosDe(chave, qual))) porPeso(p, chave, qual, id, PESO_DE_COSTUME[CARTAS[id].raridade]);
+    for (const qual of conjuntosPara(id)) if (!(id in pesosDe(chave, qual))) porPeso(p, chave, qual, id, pesoDeCostume(id, etapaDe(chave), qual));
   }
 }
 function porNoDeck(p, chave, ids) {
@@ -144,10 +146,7 @@ function porNoDeck(p, chave, ids) {
 }
 /* Os prêmios refeitos a partir do deck, pela raridade de cada carta. */
 function refazerPremios(p, chave) {
-  const deck = pesosDe(chave, 'deck'), forca = forcaDe(chave), raras = [];
-  for (const id of Object.keys(deck).map(Number)) if (ehRara(id) && !CARTAS[id].magia) raras.push(id);
-  const ases = raras.sort((a, b) => atkDe(b) - atkDe(a)).slice(0, 3);
-  const premios = montarPremios({forca, raras: rarasPara(forca), ases}, deck);
+  const premios = montarPremios(etapaDe(chave), pesosDe(chave, 'deck'));
   p.pools[chave] ||= {};
   for (const qual of CONJUNTOS) p.pools[chave][qual] = {p: premios[qual], f: []};
 }

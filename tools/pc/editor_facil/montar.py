@@ -248,7 +248,12 @@ def dados():
                          for tipo, _ in TIPOS[:20]],
         "fases": [[chave, titulo] for chave, titulo, _ in FASES], "torneio": TORNEIO,
         "cartas": cartas, "textos": ler_textos(), "fusoes": ler_fusoes(cartas),
-        "equipamentos": ler_equipamentos(cartas), "adversarios": ler_adversarios(cartas)}
+        "equipamentos": ler_equipamentos(cartas), "adversarios": ler_adversarios(cartas),
+        # A regra dos prêmios, que a página segue ao refazê-los (js/contas.js).
+        "premios": {"ate": gerar.ATE, "fimDoTorneio": gerar.ETAPAS.index("fim do torneio"),
+                    "boas": [gerar.PESO.get(nome) for nome, _ in RARIDADES], "suprema": gerar.SUPREMA,
+                    "simples": [gerar.SIMPLES.get(nome) for nome, _ in RARIDADES], "listas": gerar.LISTAS,
+                    "soComSouA": [nome in gerar.SO_COM_S_OU_A for nome, _ in RARIDADES]}}
 
 
 def montar():

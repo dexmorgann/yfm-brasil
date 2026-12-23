@@ -1,14 +1,14 @@
 {
  "pow": {
-  "cartas-novas:luster-dragon:1": 40,
-  "cartas-novas:vorse-raider:1": 40
+  "cartas-novas:luster-dragon:1": 14,
+  "cartas-novas:vorse-raider:1": 14
  },
  "tec": {
-  "cartas-novas:luster-dragon:1": 24,
-  "cartas-novas:vorse-raider:1": 24
+  "cartas-novas:luster-dragon:1": 8,
+  "cartas-novas:vorse-raider:1": 8
  },
  "bcd": {
-  "cartas-novas:luster-dragon:1": 40,
-  "cartas-novas:vorse-raider:1": 40
+  "cartas-novas:luster-dragon:1": 5,
+  "cartas-novas:vorse-raider:1": 5
  }
 }

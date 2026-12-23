@@ -76,14 +76,6 @@ function maoForte(numeros, quantas = 5) {
 
 /* --- quanto cai --------------------------------------------------------- */
 
-/* Peso de costume de uma carta nos prêmios, pela raridade. */
-const PESO_DE_COSTUME = [128, 85, 58, 38, 26, 17];
-const PESO_BASE = [0, 0, 0, 34, 22, 14], PESO_MAXIMO = [170, 130, 85, 50, 32, 21], PESO_MINIMO = [0, 0, 0, 12, 9, 7];
-const GENEROSIDADE = [[1500, .6], [1950, .75], [2300, .88], [1e9, 1]];
-const ASSINATURA = 1.4;
-/* Fora disto, em vitórias, a carta cai fácil demais ou quase nunca. */
-const LIMITE_DE_VITORIAS = [[10, 75], [14, 80], [20, 90], [38, 100], [60, 130], [90, 180]];
-
 const vitoriasPara = peso => TOTAL / peso;
 function emPalavras(peso) {
   if (peso >= TOTAL) return 'sempre';
@@ -100,42 +92,50 @@ function curva(pontos, x) {
   }
   return pontos[pontos.length - 1][1];
 }
-/* A fração de super raras ou melhores nos prêmios, pela força: a mesma escada
- * dos adversários desta edição. */
-const rarasPara = forca => curva([[440, .03], [880, .05], [1130, .08], [1430, .12], [1685, .15], [1900, .185], [2010, .22],
-  [2200, .27], [2520, .32], [2700, .37], [2900, .42], [3020, .45]], forca);
+/* A etapa do jogo em que está um adversário, pela força: do torneio ninguém
+ * passa da terceira. Quanto mais cedo, mais difícil é ganhar as cartas boas. */
+const REGRA = JOGO.premios;
+function etapaPela(forca, noTorneio) {
+  const etapa = REGRA.ate.filter(ate => forca >= ate).length;
+  return noTorneio ? Math.min(etapa, REGRA.fimDoTorneio) : etapa;
+}
+/* A parte de monstros, de magias ou de equipamentos em cada lista. */
+const parteDe = (c, lista) => REGRA.listas[lista][!c.magia ? 0 : c.tipo === EQUIPAMENTO ? 2 : 1];
+/* O peso de uma carta de rara para cima numa das três listas; 0 a deixa fora. */
+function pesoDaBoa(id, etapa, lista) {
+  const c = CARTAS[id], poder = c.magia ? 0 : Math.max(c.atk, Math.floor(c.def * .62));
+  if (lista === 'bcd' && REGRA.soComSouA[c.raridade]) return 0;
+  const peso = REGRA.boas[c.raridade][etapa] * parteDe(c, lista);
+  return Math.max(1, Math.floor((poder >= REGRA.suprema ? peso / 2 : peso) + .5));
+}
+const PESO_DAS_SIMPLES = [110, 75];
+/* Dali para mais (ou para menos), a chance já foge da edição. */
+const FOLGA_DE_COSTUME = 1.8;
+/* O peso de costume de qualquer carta numa lista de quem está nessa etapa. */
+const pesoDeCostume = (id, etapa, lista) => REGRA.boas[CARTAS[id].raridade] ? pesoDaBoa(id, etapa, lista) : PESO_DAS_SIMPLES[CARTAS[id].raridade];
 
-function montarPremio(ficha, deck, fracao, ajuste) {
-  const raras = {}, comuns = {};
+/* Uma das três listas: as boas com o peso da etapa, e as simples com o que
+ * sobra; se elas não chegam lá, as raras completam. */
+function montarPremio(etapa, deck, lista) {
+  const boas = {}, simples = {}, maximo = k => REGRA.simples[CARTAS[k].raridade][1];
   for (const k of Object.keys(deck)) {
-    const quanto = ajuste(CARTAS[k]), faixa = CARTAS[k].raridade;
-    if (quanto <= 0) continue;
-    if (faixa >= FAIXA.super) raras[k] = PESO_BASE[faixa] * quanto * (ficha.ases.includes(Number(k)) ? ASSINATURA : 1);
-    else comuns[k] = quanto * [1, .95, .8][faixa];
+    const c = CARTAS[k];
+    if (!REGRA.boas[c.raridade]) simples[k] = REGRA.simples[c.raridade][0] * parteDe(c, lista);
+    else if (pesoDaBoa(k, etapa, lista)) boas[k] = pesoDaBoa(k, etapa, lista);
   }
-  const alvo = fracao * TOTAL, generoso = GENEROSIDADE.find(([ate]) => ficha.forca < ate)[1];
-  const nomes = Object.keys(raras);
-  for (let volta = 0; nomes.length && volta < 40; volta++) {
-    const escala = alvo / soma(raras);
-    for (const k of nomes) {
-      const faixa = CARTAS[k].raridade;
-      raras[k] = Math.min(PESO_MAXIMO[faixa] * generoso, Math.max(PESO_MINIMO[faixa], raras[k] * escala));
-    }
-  }
-  if (!Object.keys(comuns).length) return arredondar(raras);
-  const fixo = Math.min(TOTAL - Object.keys(comuns).length, Math.round(soma(raras)));
-  const cheio = encher(comuns, TOTAL - fixo, k => PESO_MAXIMO[CARTAS[k].raridade]);
-  return {...(nomes.length ? arredondar(raras, fixo) : {}), ...arredondar(cheio, TOTAL - fixo)};
+  const quantas = Object.keys(simples).length, resto = TOTAL - soma(boas), cabe = Object.keys(simples).reduce((s, k) => s + maximo(k), 0);
+  if (!quantas || resto < quantas) return arredondar({...boas, ...Object.fromEntries(Object.keys(simples).map(k => [k, 1]))});
+  if (resto <= cabe) return {...boas, ...arredondar(encher(simples, resto, maximo), resto)};
+  const raras = Object.fromEntries(Object.entries(boas).filter(([k]) => CARTAS[k].raridade === FAIXA.rara));
+  const cheias = Object.fromEntries(Object.keys(simples).map(k => [k, maximo(k)]));
+  if (!Object.keys(raras).length) return arredondar({...boas, ...cheias});
+  return {...boas, ...arredondar(raras, soma(raras) + resto - cabe), ...cheias};
 }
 
 /* Os três conjuntos de prêmios de quem joga com esse deck: tudo o que está no
- * deck cai, e a raridade diz quanto. ficha: {forca, raras, ases: [cartas]} */
-function montarPremios(ficha, deck) {
-  const premios = {
-    pow: montarPremio(ficha, deck, ficha.raras, c => c.magia ? (c.tipo === EQUIPAMENTO ? .12 : 0) : 1),
-    bcd: montarPremio(ficha, deck, ficha.raras * .35, c => c.raridade >= FAIXA.ultra ? 0
-      : c.magia ? (c.raridade <= FAIXA.incomum ? .5 : .3) : 1),
-    tec: montarPremio(ficha, deck, ficha.raras * .9, c => c.magia ? 2.2 : .45)};
+ * deck cai, e a raridade e a etapa dizem quanto. */
+function montarPremios(etapa, deck) {
+  const premios = Object.fromEntries(CONJUNTOS.map(lista => [lista, montarPremio(etapa, deck, lista)]));
   for (const qual of CONJUNTOS) if (!Object.keys(premios[qual]).length) premios[qual] = {...premios.tec};
   return premios;
 }

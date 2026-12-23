@@ -1,17 +1,17 @@
 {
  "pow": {
-  "cartas-novas:panther-warrior:1": 24,
-  "cartas-novas:gearfried:1": 40,
+  "cartas-novas:panther-warrior:1": 10,
+  "cartas-novas:gearfried:1": 26,
   "cartas-novas:rocket-warrior:1": 48
  },
  "tec": {
-  "cartas-novas:panther-warrior:1": 14,
-  "cartas-novas:gearfried:1": 24,
-  "cartas-novas:rocket-warrior:1": 29
+  "cartas-novas:panther-warrior:1": 6,
+  "cartas-novas:gearfried:1": 16,
+  "cartas-novas:rocket-warrior:1": 48
  },
  "bcd": {
-  "cartas-novas:panther-warrior:1": 24,
-  "cartas-novas:gearfried:1": 40,
+  "cartas-novas:panther-warrior:1": 4,
+  "cartas-novas:gearfried:1": 9,
   "cartas-novas:rocket-warrior:1": 48
  }
 }

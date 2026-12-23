@@ -1,14 +1,14 @@
 {
  "pow": {
   "cartas-novas:mystic-tomato:1": 48,
-  "cartas-novas:insect-queen:1": 28
+  "cartas-novas:insect-queen:1": 10
  },
  "tec": {
-  "cartas-novas:mystic-tomato:1": 29,
-  "cartas-novas:insect-queen:1": 17
+  "cartas-novas:mystic-tomato:1": 48,
+  "cartas-novas:insect-queen:1": 6
  },
  "bcd": {
   "cartas-novas:mystic-tomato:1": 48,
-  "cartas-novas:insect-queen:1": 28
+  "cartas-novas:insect-queen:1": 4
  }
 }

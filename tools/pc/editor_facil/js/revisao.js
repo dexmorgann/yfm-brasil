@@ -117,9 +117,9 @@ function problemas() {
     if (faltam.length) um(false, `${a.nome} joga com ${alguns(faltam, 2)}, mas não dá ${faltam.length === 1 ? 'essa carta' : 'essas cartas'} de prêmio.`, rota, 'Pôr nos prêmios', p => porNosPremios(p, a.chave, faltam));
     const faceis = facilDemais(a.chave);
     if (faceis.length) {
-      const {id, qual, peso} = faceis[0], [menor, maior] = LIMITE_DE_VITORIAS[CARTAS[id].raridade];
-      um(false, `${nomeDaCarta(id)} (${RARIDADES[CARTAS[id].raridade].toLowerCase()}) cai de ${a.nome} ${peso >= TOTAL * .67 ? 'quase sempre' : `em ${emPalavras(peso)} vitórias`}${faceis.length > 1 ? `, e mais ${plural(faceis.length - 1, 'carta cai', 'cartas caem')} fácil assim` : ''}. O equilíbrio desta edição é 1 em ${menor} a ${maior}.`,
-        `${rota}/${qual}`, 'Equilibrar', p => faceis.forEach(f => porPeso(p, a.chave, f.qual, f.id, PESO_DE_COSTUME[CARTAS[f.id].raridade])));
+      const {id, qual, peso, costume} = faceis[0];
+      um(false, `${nomeDaCarta(id)} (${RARIDADES[CARTAS[id].raridade].toLowerCase()}) cai de ${a.nome} ${peso >= TOTAL * .67 ? 'quase sempre' : `em ${emPalavras(peso)} vitórias`}${faceis.length > 1 ? `, e mais ${plural(faceis.length - 1, 'carta cai', 'cartas caem')} fácil assim` : ''}. O equilíbrio desta edição, com esse adversário, é ${emPalavras(costume)}.`,
+        `${rota}/${qual}`, 'Equilibrar', p => faceis.forEach(f => porPeso(p, a.chave, f.qual, f.id, f.costume)));
     }
   }
   const orfas = semDono();
@@ -145,12 +145,12 @@ function problemas() {
 
 /* As cartas que a pessoa deixou caindo mais do que a raridade pede. */
 function facilDemais(chave) {
-  const lista = [];
+  const lista = [], etapa = etapaDe(chave);
   for (const qual of CONJUNTOS) {
     const c = P.pools[chave]?.[qual];
     for (const [k, peso] of Object.entries(c?.p || {})) {
-      const id = Number(k), faixa = CARTAS[id].raridade;
-      if (faixa >= FAIXA.rara && vitoriasPara(peso) < LIMITE_DE_VITORIAS[faixa][0] * .8) lista.push({id, qual, peso});
+      const id = Number(k), costume = pesoDeCostume(id, etapa, qual) || 1;
+      if (ehRara(id) && peso > costume * FOLGA_DE_COSTUME + 1) lista.push({id, qual, peso, costume});
     }
   }
   return lista.sort((a, b) => CARTAS[b.id].raridade - CARTAS[a.id].raridade || b.peso - a.peso);
