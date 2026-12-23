@@ -10,6 +10,7 @@
 - decks: jogos novos começam com decks iniciais de temas diferentes, cada um com uma carta nova;
 - desfecho: perder um duelo obrigatório dos novos na história acaba o jogo, como os do disco;
 - retratos: cada um fala com o próprio rosto, também o guarda do palácio, cujo lugar as cenas novas usam antes dele;
+- outro_mod: as cenas de um mod de fora, que ninguém desta edição escreveu, são contadas como o guia diz;
 - estado: um estado salvo no meio de um convite, ou no duelo dele, continua em outra execução do programa;
 - idiomas: nos idiomas sem tradução das cenas novas, elas vêm em inglês e o texto do disco segue delas;
 - tudo: do primeiro ao último duelo do torneio, cada adversário na sua vez (a ordem de mods/grande-torneio), com 8000 de
@@ -340,11 +341,13 @@ def desligar(abrir, pasta, mod):
 PROVAS = {
     "historia": [(historia.historia, rota) for rota in historia.ESPERADO], "do_disco": [(historia.do_disco,)],
     "tudo": [(tudo,)], "desfecho": [(historia.desfecho, quem) for quem in ("aknadin", "ladrao")],
-    "retratos": [(historia.retratos,)], "estado": [(historia.estado,)], "idiomas": [(historia.idiomas, idioma) for idioma in (2, 3, 4, 5)],
+    "retratos": [(historia.retratos,)], "outro_mod": [(historia.outro_mod,)], "estado": [(historia.estado,)],
+    "idiomas": [(historia.idiomas, idioma) for idioma in (2, 3, 4, 5)],
     "salvar": [(salvar, v) for v in (12, 5, 2, 1)], "abertura": [(historia.abertura, qual) for qual in historia.ABERTURAS],
     "decks": [(historia.decks, 9)], "livre": [(livre,)], "zerada": [(historia.zerada,)],
     "versoes": [(versoes,)], "perder": [(perder, 3), (perder, 1)], "desligar": [(desligar, mod) for mod in DA_EDICAO]}
-NO_PC = ("historia", "do_disco", "desfecho", "retratos", "estado", "idiomas", "abertura", "decks", "livre", "zerada", "versoes", "desligar")
+NO_PC = ("historia", "do_disco", "desfecho", "retratos", "outro_mod", "estado", "idiomas", "abertura", "decks", "livre", "zerada",
+         "versoes", "desligar")
 
 
 def queixas(pasta):
@@ -385,7 +388,7 @@ def main():
             onde = pasta / "-".join([prova.__name__, *map(str, valores)])
             try:
                 os_erros, resumo = prova(abrir, onde, *valores)
-                if prova is not desligar:                    # ela mesma olha as queixas que espera
+                if prova not in (desligar, historia.outro_mod):   # estas olham elas mesmas as queixas que esperam
                     os_erros = os_erros + queixas(onde)
                 return onde.name, os_erros, resumo, time.monotonic() - comeco
             except Exception as erro:                        # o que houver, com o nome da prova; as outras seguem

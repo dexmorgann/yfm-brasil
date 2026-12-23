@@ -210,7 +210,8 @@ Como o jogo as conta:
 - **Os saltos ficam na própria cena.** Um lugar do texto do disco tem outro número em
   cada idioma. A exceção é `{call L125A}`, o nome do jogador.
 - **Dentro de um código, um adversário é uma palavra só:** a chave dele, um nome sem
-  espaço ou o número.
+  espaço ou o número. O de outro mod leva o nome do mod na frente:
+  `{face grande-torneio:solomon}`.
 
 Uma cena com qualquer erro fica de fora inteira, e **Mods** diz qual foi o primeiro e em
 que linha dela.
@@ -233,8 +234,9 @@ personagens estão no Duelo Livre.
 
 Também foram vistos um estado salvo no meio de um convite, e no duelo dele, aberto
 depois de fechar o programa; em francês, alemão, italiano e espanhol, uma cena nova em
-inglês seguida pelo texto do disco no idioma escolhido; e, na tela, na noite do golpe,
-cada um com o próprio retrato: o ladrão, o Simon e o guarda do palácio.
+inglês seguida pelo texto do disco no idioma escolhido; na tela, na noite do golpe,
+cada um com o próprio retrato: o ladrão, o Simon e o guarda do palácio; e as cenas de um
+mod de fora, com vários retratos, uma pergunta, um duelo e o mapa.
 
 **Falta ver com o disco**: as cenas novas entre as do disco, com os cenários, a música
 e os retratos de verdade.

@@ -46,6 +46,23 @@ def na_tela(g):
     return tuple(saida)
 
 
+def quem_fala():
+    """Uma lista de quem foi visto falando, pelo retrato, e a função que olha a tela e a completa. Um do disco vem pelo código do
+    retrato ("41" a "59"); um novo, pelo nome da ficha dele, se usa o retrato de alguém do disco em outras cores."""
+    conhecidos, vistos = {}, []
+    for quem, figura in mentira.jogo_falso.rostos(mentira.montar().arquivos[mentira.WA]).items():
+        conhecidos.setdefault(figura, quem)
+
+    def olhar(g):
+        if g.espera() in (g.RESPOSTA, g.PAGINA):
+            figura = na_tela(g)
+            quem = conhecidos.get(figura, "alguém que não se conhece") if len(set(figura)) > 1 else None
+            if quem and vistos[-1:] != [quem]:
+                vistos.append(quem)
+
+    return vistos, olhar
+
+
 def novo_jogo(g, demora=0):
     """Do título ao começo da história, como quem joga: Novo Jogo, algumas letras e FIM. `demora` são os quadros a mais que se
     fica na tela do nome: o jogo sorteia um número a cada um, e o deck inicial sai do que estiver na vez."""
@@ -325,7 +342,7 @@ def comparar(veio, esperado):
     """Onde os dois diários se separam, ou nada."""
     for i, (um, outro) in enumerate(zip(veio + ["(acabou)"], esperado + ["(acabou)"])):
         if um != outro:
-            return [f"depois de {' '.join(esperado[max(0, i - 4):i]) or 'nada'}, veio {um}, e não {outro}"]
+            return [f"depois de {' '.join(map(str, esperado[max(0, i - 4):i])) or 'nada'}, veio {um}, e não {outro}"]
     return []
 
 
@@ -350,21 +367,75 @@ def historia(abrir, pasta, rota):
 def retratos(abrir, pasta):
     """Na noite do golpe, o ladrão fala com o rosto dele, e quem chega depois para avisar o Simon é o guarda do palácio, com o dele:
     as cenas novas mostram os retratos delas no lugar de dois do disco, e o texto original tem de achar os seus."""
-    wa, vistos, esperados = mentira.montar().arquivos[mentira.WA], [], "bakura-ladrao 41 53 41 53 41 53 41".split()
-    conhecidos = {figura: quem for quem, figura in mentira.jogo_falso.rostos(wa).items()}
-
-    def olhar(g):
-        if g.espera() in (g.RESPOSTA, g.PAGINA):
-            figura = na_tela(g)
-            quem = conhecidos.get(figura, "alguém que não se conhece") if len(set(figura)) > 1 else None
-            if quem and vistos[-1:] != [quem]:
-                vistos.append(quem)
-        return len(vistos) == len(esperados)
-
+    esperados = "bakura-ladrao 41 53 41 53 41 53 41".split()
+    vistos, olhar = quem_fala()
     with abrir(pasta) as g:
         g.comecar(cena=CENA_DO_PALACIO, marcas=[0x20, 0x26, 0x6F])
-        seguir(g, [], ate=olhar)
-    return ([] if vistos == esperados else [f"veio {' '.join(vistos)}, e não {' '.join(esperados)}"]), " ".join(vistos)
+        seguir(g, [], ate=lambda g: olhar(g) or len(vistos) == len(esperados))
+    return comparar(vistos, esperados), " ".join(vistos)
+
+
+# Um mod como o de qualquer pessoa (notes/historia.md, "Cenas em outro mod"), que só existe nesta prova.
+OUTRO_MOD = {
+    "mod.json": {"id": "prova", "name": "Prova", "version": "1", "enabled": True, "after": ["grande-torneio"]},
+    "story/scenes.json": {"scenes": [
+        {"id": "roda", "before": "0x051F", "once": "0xB0"}, {"id": "pergunta", "follows": "0x051F"},
+        {"id": "duelo", "before": "0x0507", "once": "0xB1", "won": "0xB2", "after": "shop"},
+        {"id": "mapa", "before": "0x053E", "once": "0xB3"}, {"id": "errada", "before": "0x051F"}]},
+    "story/text-pt.txt": """[roda]
+{face grande-torneio:shada}Um.{page}{face grande-torneio:shada off}{face grande-torneio:solomon}Dois.{page}\
+{face grande-torneio:solomon off}{fx 53 00}O guarda.{page}{fx 53 80}{face grande-torneio:yugi}Três.{page}\
+{face grande-torneio:yugi off}{f8 16}{end}
+
+[pergunta]
+E então?{page}{choice 02}Sim
+Não
+{choose 80 @sim 0}
+
+{:@sim}
+Então sim.{page}{f8 16}{end}
+
+[duelo]
+Um duelo?{page}{duel grande-torneio:mana}
+
+[mapa]
+Abre o mapa.{page}{f8 11 00}{f8 14 0C}{end}
+
+[errada]
+Isto não aparece.{page}{jump sim}
+"""}
+TEXTO_DE_CENA = 0xFE82                       # o número da fala que segue um texto (TEXT_OWN_STORY, src/pc/text/text.h)
+
+
+def outro_mod(abrir, pasta):
+    """As cenas de um mod qualquer: retratos de vários numa só, uma pergunta depois do texto do disco, uma vez a cada visita e também
+    de um estado salvo, um duelo antes de qualquer loja e uma cena que abre o mapa. A que tem um erro fica de fora, e Mods diz."""
+    def com_ele(onde):
+        for nome, conteudo in OUTRO_MOD.items():
+            arquivo = onde / "user/mods/prova" / nome
+            arquivo.parent.mkdir(parents=True, exist_ok=True)
+            arquivo.write_text(conteudo if isinstance(conteudo, str) else json.dumps(conteudo), encoding="utf-8")
+        return abrir(onde, opcoes={"grande-torneio": {"cenas": 0}})
+
+    vistos, olhar = quem_fala()
+    with com_ele(pasta / "visitas") as g:
+        g.comecar(cena=CENA_DA_PRACA, marcas=[0x20])
+        veio = sem_respostas(seguir(g, [PRACA, ARENA, LOJA, PRACA], {TEXTO_DE_CENA: [0, 1, 0]}, ate=olhar))
+        ditas = re.findall(r"^memories-pc: mod .*", Path(g.log_path).read_text(encoding="utf-8", errors="replace"), re.M)
+    erros = comparar(veio, "roda pergunta @10 pergunta @12 duelo duelo:mana duelo:2 duelo:4 duelo:5 duelo:6 @13 mapa @10 pergunta".split())
+    erros += comparar(vistos[:4], ["shada", "solomon", "53", "49"])          # o do Yugi é o dele nas falas do disco
+    if len(ditas) != 1 or "scene errada: " not in ditas[0]:
+        erros.append(f"o programa disse {ditas}, e não só o erro da cena errada")
+    with com_ele(pasta / "pergunta") as g:
+        g.comecar(cena=CENA_DA_PRACA, marcas=[0x20])
+        seguir(g, [], ate=lambda g: g.espera() == g.RESPOSTA and g.u16("gText_aChannels", 0x36) == TEXTO_DE_CENA)
+        g.save(pasta / "pergunta.sav")
+    for resposta in (0, 1):
+        with com_ele(pasta / f"resposta-{resposta}") as g:
+            g.menu()
+            g.load(pasta / "pergunta.sav")
+            erros += comparar(seguir(g, [], {TEXTO_DE_CENA: [resposta]}), [(f"{TEXTO_DE_CENA:04X}", 0, resposta)])
+    return erros, " ".join(veio)
 
 
 def do_disco(abrir, pasta):

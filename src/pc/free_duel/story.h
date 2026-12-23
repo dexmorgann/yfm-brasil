@@ -61,7 +61,8 @@
  *   {duel mana 00 7200}   the duel against it: the field and the song, both
  *                    optional; it ends the scene, and the text under it
  *
- * A duelist in a code is one word: its id, a name of one word, or its number.
+ * A duelist in a code is one word: its id, a name of one word, or its number;
+ * another mod's is its identity, "grande-torneio:solomon".
  * A label stands at the start of its line. A scene with a mistake is not told,
  * and Mods says what it is. */
 
