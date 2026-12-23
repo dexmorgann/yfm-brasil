@@ -21,10 +21,11 @@ const char *const MonsterEffect_WhenNames[MONSTER_WHEN_COUNT] = {"summon", "flip
 const char *const MonsterEffect_DoNames[MONSTER_DO_COUNT] = {"magic", "boost", "heal", "damage", "destroy",
                                                              "change_field", "battle_immunity", "piercing",
                                                              "destroy_both", "destroy_both_non_battle_immune",
-                                                             "multiple_attacks"};
+                                                             "multiple_attacks", "defense"};
 const char *const MonsterEffect_TargetNames[MONSTER_TARGET_COUNT] = {"self", "own", "others", "opponent", "all",
                                                                      "battle"};
 const char *const MonsterEffect_EachNames[MONSTER_EACH_COUNT] = {"", "own", "opponent", "all"};
+const char *const MonsterEffect_WhichNames[MONSTER_WHICH_COUNT] = {"all", "strongest", "weakest"};
 const char *const MonsterEffect_CondNames[MONSTER_COND_COUNT] = {
     "none", "named_card", "stat_threshold", "lowest_atk", "highest_atk",
     "fewer_monsters", "more_monsters", "control_stat", "control_level",
@@ -76,6 +77,9 @@ int MonsterEffect_MagicUsable(int card)
     return group != GROUP_NONE && group != GROUP_RITUAL;
 }
 
+/* What takes monsters of the other side's, or the one it battles. */
+static int takes_monsters(int action) { return action == MONSTER_DO_DESTROY || action == MONSTER_DO_DEFENSE; }
+
 int MonsterEffect_Allowed(int when, int action, int target)
 {
     if (action == MONSTER_DO_CHANGE_FIELD)
@@ -90,7 +94,7 @@ int MonsterEffect_Allowed(int when, int action, int target)
                (action == MONSTER_DO_BOOST && (target == MONSTER_TARGET_SELF || target == MONSTER_TARGET_BATTLE));
     /* Only an attacked monster's flip has a monster it battles outside one. */
     if (target == MONSTER_TARGET_BATTLE && when != MONSTER_WHEN_FLIP) return 0;
-    if (action == MONSTER_DO_DESTROY) return target == MONSTER_TARGET_OPPONENT || target == MONSTER_TARGET_BATTLE;
+    if (takes_monsters(action)) return target == MONSTER_TARGET_OPPONENT || target == MONSTER_TARGET_BATTLE;
     if (action != MONSTER_DO_BOOST) return 1;
     /* A destroyed card has no self to boost. */
     return !(when == MONSTER_WHEN_DESTROYED && target == MONSTER_TARGET_SELF);
@@ -104,7 +108,7 @@ int MonsterEffect_EachAllowed(int action)
 int MonsterEffect_DefaultTarget(int when, int action)
 {
     if (MONSTER_DO_IS_FIGHTING(action)) return MONSTER_TARGET_SELF;
-    if (action == MONSTER_DO_DESTROY) return when == MONSTER_WHEN_FLIP ? MONSTER_TARGET_BATTLE : MONSTER_TARGET_OPPONENT;
+    if (takes_monsters(action)) return when == MONSTER_WHEN_FLIP ? MONSTER_TARGET_BATTLE : MONSTER_TARGET_OPPONENT;
     return when == MONSTER_WHEN_DESTROYED ? MONSTER_TARGET_OWN : MONSTER_TARGET_SELF;
 }
 
@@ -610,14 +614,14 @@ static int read_one(const char *mod, int index, int n, const JsonValue *entry, M
         return 0;
     }
     if (action < 0) {
-        Mods_Note(mod, "cards[%d]: monster_effects[%d]: \"do\" must be magic, boost, heal, damage, destroy, "
+        Mods_Note(mod, "cards[%d]: monster_effects[%d]: \"do\" must be magic, boost, heal, damage, destroy, defense, "
                   "change_field, battle_immunity or piercing", index, n);
         return 0;
     }
     value = Json_Member(entry, "target");
     target = action == MONSTER_DO_CHANGE_FIELD ? MONSTER_TARGET_SELF
              : value ? named(Json_String(value, NULL), MonsterEffect_TargetNames, MONSTER_TARGET_COUNT)
-                   : card_effect ? ((action == MONSTER_DO_DAMAGE || action == MONSTER_DO_DESTROY)
+                   : card_effect ? ((action == MONSTER_DO_DAMAGE || takes_monsters(action))
                                         ? MONSTER_TARGET_OPPONENT : MONSTER_TARGET_OWN)
                                  : MonsterEffect_DefaultTarget(when, action);
     if (target < 0) {
@@ -627,12 +631,12 @@ static int read_one(const char *mod, int index, int n, const JsonValue *entry, M
     }
     if (!card_effect && !MonsterEffect_Allowed(when, action, target)) {
         Mods_Note(mod, "cards[%d]: monster_effects[%d]: \"%s\" cannot be done on \"%s\"%s", index, n,
-                  action == MONSTER_DO_BOOST || action == MONSTER_DO_DESTROY ? MonsterEffect_TargetNames[target]
+                  action == MONSTER_DO_BOOST || takes_monsters(action) ? MonsterEffect_TargetNames[target]
                                                                              : MonsterEffect_DoNames[action],
                   MonsterEffect_WhenNames[when],
                   when == MONSTER_WHEN_COMBAT ? " (a boost of self or battle, heal or damage)"
                   : when == MONSTER_WHEN_FACE_UP ? " (boosts, battle immunity and piercing only)"
-                  : action == MONSTER_DO_DESTROY ? " (destroy takes opponent, or battle on flip)" : "");
+                  : takes_monsters(action) ? " (destroy and defense take opponent, or battle on flip)" : "");
         return 0;
     }
     /* A spell or trap is not a monster on the field: there is no useful
@@ -668,7 +672,8 @@ static int read_one(const char *mod, int index, int n, const JsonValue *entry, M
         out->card = (unsigned short)v;
         break;
     case MONSTER_DO_BOOST:
-    case MONSTER_DO_DESTROY: {
+    case MONSTER_DO_DESTROY:
+    case MONSTER_DO_DEFENSE: {
         int attack = 0, defense = 0, a, d;
         if (action == MONSTER_DO_BOOST) {
             a = number(mod, index, n, entry, "attack", BOOST_MAX, &attack);
@@ -682,6 +687,14 @@ static int read_one(const char *mod, int index, int n, const JsonValue *entry, M
         out->attack = (short)attack;
         out->defense = (short)defense;
         if (!filter(mod, index, n, "", entry, &out->type, &out->attribute)) return 0;
+        value = Json_Member(entry, "which");
+        v = value ? named(Json_String(value, NULL), MonsterEffect_WhichNames, MONSTER_WHICH_COUNT) : MONSTER_WHICH_ALL;
+        if (v < 0 || (value && action == MONSTER_DO_BOOST)) {
+            Mods_Note(mod, "cards[%d]: monster_effects[%d]: \"which\" must be all, strongest or weakest, and goes only "
+                      "with destroy or defense", index, n);
+            return 0;
+        }
+        out->which = (unsigned char)v;
         break;
     }
     case MONSTER_DO_DESTROY_BOTH:
@@ -839,6 +852,11 @@ static int read_one(const char *mod, int index, int n, const JsonValue *entry, M
         break;
     }
     default:
+        /* What a trap gives or takes for the attack it answers. */
+        if (card_effect && !strcmp(Json_String(Json_Member(entry, "amount"), ""), "attacker")) {
+            out->amount = MONSTER_AMOUNT_ATTACKER;
+            break;
+        }
         v = 0;
         if (number(mod, index, n, entry, "amount", AMOUNT_MAX, &v) < 0) return 0;
         if (v <= 0) {

@@ -8,7 +8,8 @@
  *         { "when": "face_up", "do": "boost", "target": "others", "type": "Dragon", "attack": 300 },
  *         { "when": "combat", "do": "boost", "target": "battle", "attack": -500, "defense": -500 },
  *         { "when": "face_up", "do": "boost", "attack": 300, "for_each": { "whose": "own", "type": "Dragon" } },
- *         { "when": "destroyed", "do": "damage", "amount": 500 }
+ *         { "when": "destroyed", "do": "damage", "amount": 500 },
+ *         { "when": "summon", "do": "destroy", "which": "strongest" }
  *     ]
  *
  * The cards' lists are read with the cards (cards.c); the duel side is
@@ -38,6 +39,7 @@ enum {
     MONSTER_DO_DESTROY_BOTH, /* a battle it fights in destroys both monsters, immune or not (API 34) */
     MONSTER_DO_DESTROY_BOTH_EXCEPT_IMMUNE, /* the same, but for one with battle immunity (API 34) */
     MONSTER_DO_MULTIPLE_ATTACKS, /* attacks `amount` times a turn (API 34) */
+    MONSTER_DO_DEFENSE,      /* the other side's monsters (or the one it battles) put in defense */
     MONSTER_DO_COUNT
 };
 #define MONSTER_ATTACKS_MAX 5    /* of MONSTER_DO_MULTIPLE_ATTACKS */
@@ -53,6 +55,16 @@ enum {
     MONSTER_TARGET_BATTLE,   /* "combat" and "flip": the monster it battles (that attacks it) */
     MONSTER_TARGET_COUNT
 };
+/* "which": how many of the monsters it reaches a destroy or a defense takes. */
+enum {
+    MONSTER_WHICH_ALL,       /* every one of them */
+    MONSTER_WHICH_STRONGEST, /* the one with the most ATK, as it stands on the field */
+    MONSTER_WHICH_WEAKEST,   /* the one with the least */
+    MONSTER_WHICH_COUNT
+};
+/* A heal or damage of a trap's card_effects ("amount": "attacker"): the ATK
+ * the attacking monster has, 0 when no attack is under way. */
+#define MONSTER_AMOUNT_ATTACKER (-1)
 /* "for_each": whose face-up monsters are counted, the amount or boost
  * made that many times. */
 enum {
@@ -183,15 +195,16 @@ typedef struct MonsterCondition {
 
 typedef struct MonsterEffect {
     unsigned char when, action, target;
-    signed char type;                /* a boost's or destroy's type filter: -1 any; read as an
+    signed char type;                /* a boost's, destroy's or defense's type filter: -1 any; read as an
                                         unsigned char, so a custom type 128-254 is stored negative */
     signed short attribute;          /* attribute-bank id, -1 any */
     unsigned short card;             /* MONSTER_DO_MAGIC: retail magic; MONSTER_DO_CHANGE_FIELD: field id */
     short attack, defense;           /* MONSTER_DO_BOOST */
-    int amount;                      /* MONSTER_DO_HEAL, MONSTER_DO_DAMAGE */
+    int amount;                      /* MONSTER_DO_HEAL, MONSTER_DO_DAMAGE: or MONSTER_AMOUNT_ATTACKER */
     unsigned char each;              /* MONSTER_EACH_*: a boost, heal or damage made once per monster counted */
     signed char each_type;
     signed short each_attribute;     /* what is counted: -1 any */
+    unsigned char which;             /* MONSTER_WHICH_*: MONSTER_DO_DESTROY, MONSTER_DO_DEFENSE */
 } MonsterEffect;
 
 /* Extended effect data (API 34): stored in a parallel table indexed the
@@ -217,6 +230,7 @@ extern const char *const MonsterEffect_WhenNames[MONSTER_WHEN_COUNT];
 extern const char *const MonsterEffect_DoNames[MONSTER_DO_COUNT];
 extern const char *const MonsterEffect_TargetNames[MONSTER_TARGET_COUNT];
 extern const char *const MonsterEffect_EachNames[MONSTER_EACH_COUNT];
+extern const char *const MonsterEffect_WhichNames[MONSTER_WHICH_COUNT];
 extern const char *const MonsterEffect_CondNames[MONSTER_COND_COUNT];
 extern const char *const MonsterEffect_BattleModNames[MONSTER_BATTLE_MOD_COUNT];
 extern const char *const MonsterEffect_OpNames[MONSTER_OP_COUNT];

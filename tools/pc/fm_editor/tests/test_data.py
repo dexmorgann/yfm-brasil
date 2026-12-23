@@ -1429,6 +1429,18 @@ class MonsterEffectsTest(unittest.TestCase):
         for amount, kept in ((2, True), (5, True), (1, False), (6, False), (True, False), (None, False)):
             made = fx.normalize({"when": "face_up", "do": "multiple_attacks", "amount": amount})
             self.assertEqual(made is not None and made["amount"] == amount, kept, amount)
+        # "which" and "defense": one monster destroyed or turned, or all of them.
+        strongest = {"when": "summon", "do": "destroy", "target": "opponent", "which": "strongest"}
+        self.assertEqual(fx.normalize({"when": "summon", "do": "destroy", "which": "Strongest"}), strongest)
+        self.assertEqual(fx.describe(strongest), "Destroy the strongest of the opponent's monsters")
+        self.assertNotIn("which", fx.normalize({"when": "summon", "do": "destroy", "which": "all"}))
+        turned = fx.normalize({"when": "flip", "do": "defense"})
+        self.assertEqual(turned, {"when": "flip", "do": "defense", "target": "battle"})
+        self.assertEqual(fx.describe(turned), "Put the monster it battles in defense")
+        self.assertIsNone(fx.normalize({"when": "summon", "do": "destroy", "which": "best"}))
+        self.assertIsNone(fx.normalize({"when": "summon", "do": "boost", "attack": 100, "which": "strongest"}))
+        self.assertIsNone(fx.normalize({"when": "face_up", "do": "defense"}))
+        self.assertIsNone(fx.normalize({"when": "summon", "do": "defense", "target": "own"}))
         self.assertEqual(fx.normalize({"when": "face_up", "do": "battle_immunity"}),
                          {"when": "face_up", "do": "battle_immunity", "target": "self"})
         self.assertEqual(fx.describe({"when": "face_up", "do": "battle_immunity"}),

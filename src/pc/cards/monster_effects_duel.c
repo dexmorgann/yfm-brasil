@@ -42,6 +42,8 @@ extern u16 gDuel_wDisplayTransitionFlags;
 #define SE_DAMAGE 0x1C          /* the direct damage cards' */
 #define SE_BOOST 0x0C           /* a card put down */
 #define SE_FLIP 0x0B            /* a card turned over */
+#define SE_DEFENSE 0x20         /* Stop Defense's, and what it shows on the card it turns */
+#define BURST_DEFENSE 0xC
 #define CRUSH_CARD 661          /* whose removal a "destroy" plays */
 #define SPLASH_HEAL 5           /* the LP recovery cards' effect request */
 #define SPLASH_DAMAGE 6         /* the direct damage cards' */
@@ -279,6 +281,48 @@ static int reaches(const MonsterEffect *effect, int source, int target, int card
     return 1;
 }
 
+/* Whether a destroy or a defense of the card at `source` may take the
+ * monster at `target`: one on the field, or, to destroy, one lifted off it
+ * into the battle a trap answers. */
+static int takes(const MonsterEffect *effect, int source, int target)
+{
+    const DuelCardRecord *card = &gDuel_aCardRecords[target];
+    const int defense = effect->action == MONSTER_DO_DEFENSE;
+    if (!monster_zone(target)) return 0;
+    if (!(card->status.f.flags & DUEL_CARD_FLAG_OCCUPIED) && (defense || !trap_participant(target))) return 0;
+    if (defense && (card->status.f.flags & DUEL_CARD_FLAG_DEFENSE_POSITION)) return 0;
+    return reaches(effect, source, target, card->card_id);
+}
+
+/* The monsters it takes, a bit for each record: every one it may, or the
+ * one with the most ATK, or the least ("which"), as they stand; the first
+ * of equals. */
+static unsigned taken(const MonsterEffect *effect, int source)
+{
+    int record, attack, best = 0;
+    unsigned mask = 0;
+    for (record = 0; record < MONSTER_RECORDS; record++) {
+        if (!takes(effect, source, record)) continue;
+        attack = Duel_CalcCardStats(&gDuel_aCardRecords[record]) & 0xFFFF;
+        if (effect->which != MONSTER_WHICH_ALL) {
+            if (mask && (effect->which == MONSTER_WHICH_STRONGEST ? attack <= best : attack >= best)) continue;
+            mask = 0;
+            best = attack;
+        }
+        mask |= 1u << record;
+    }
+    return mask;
+}
+
+/* What a heal or a damage is worth: its amount, or the ATK of the monster
+ * whose attack the trap answers. */
+static int life_amount(const MonsterEffect *effect)
+{
+    const int attacker = S.trap_battle_record[0];
+    if (effect->amount != MONSTER_AMOUNT_ATTACKER) return effect->amount;
+    return battle_participant(attacker) ? Duel_CalcCardStats(&gDuel_aCardRecords[attacker]) & 0xFFFF : 0;
+}
+
 /* How many times `effect` of the card at `source` is made: 1, or with a
  * "for_each" the face-up monsters it counts as the field was last looked
  * at (the battle's two as face up once it begins), the card too;
@@ -465,7 +509,8 @@ static int resolve(void)
     const MonsterEffect *effects, *effect;
     int card_effect = trigger.effect & MONSTER_TRIGGER_CARD_EFFECT, index = trigger.effect & ~MONSTER_TRIGGER_CARD_EFFECT;
     int n = card_effect ? Cards_CardEffects(trigger.card, &effects) : Cards_MonsterEffects(trigger.card, &effects);
-    int side = owner(trigger.record), record, hit = 0, count;
+    int side = owner(trigger.record), record, hit = 0, count, amount;
+    unsigned chosen;
     memmove(S.queue, S.queue + 1, (size_t)(--S.count) * sizeof(S.queue[0]));
     if (index >= n) return 0;
     effect = &effects[index];
@@ -501,19 +546,35 @@ static int resolve(void)
         SD_SEPlayFull(SE_BOOST);
         break;
     case MONSTER_DO_HEAL:
-        return count ? life_effect(life_side(effect, side, card_effect), effect->amount * count) : 0;
     case MONSTER_DO_DAMAGE:
-        return count ? life_effect(life_side(effect, side, card_effect), -effect->amount * count) : 0;
+        amount = life_amount(effect) * count;
+        return amount ? life_effect(life_side(effect, side, card_effect),
+                                    effect->action == MONSTER_DO_HEAL ? amount : -amount) : 0;
+    case MONSTER_DO_DEFENSE:
+        chosen = taken(effect, trigger.record);
+        if (!chosen) return 0;
+        for (record = 0; record < MONSTER_RECORDS; record++) {
+            DuelCardRecord *card = &gDuel_aCardRecords[record];
+            DuelEffectRequest *burst;
+            if (!(chosen >> record & 1)) continue;
+            card->status.f.flags |= DUEL_CARD_FLAG_DEFENSE_POSITION;
+            DisplayObject_StartAlphaTransition(card->object, 0, DUEL_CARD_DISPLAY_DEFENSE_VALUE, -8);
+            /* One burst: they would all draw from the same work buffer. */
+            if (hit++ || !(burst = DuelEffect_CreateRequest(BURST_DEFENSE))) continue;
+            burst->x = card->object->xy.s.x;
+            burst->z = card->object->field_34.h.z;
+        }
+        SD_SEPlayFull(SE_DEFENSE);
+        break;
     case MONSTER_DO_DESTROY:
         /* Crush Card's removal, on the monsters chosen here
          * (MonsterEffects_RemovalTakes): it takes the other side's, as
          * its owner plays it. */
         S.destroy_mask = 0;
+        chosen = taken(effect, trigger.record);
         for (record = 0; record < MONSTER_RECORDS; record++) {
             DuelCardRecord *card = &gDuel_aCardRecords[record];
-            if (!monster_zone(record) ||
-                (!(card->status.f.flags & DUEL_CARD_FLAG_OCCUPIED) && !trap_participant(record))) continue;
-            if (!reaches(effect, trigger.record, record, card->card_id)) continue;
+            if (!(chosen >> record & 1)) continue;
             /* Crush Card only walks the opposing physical row.  A data
              * effect which explicitly names its owner (or all monsters)
              * removes that row here. Lifted battle participants have no

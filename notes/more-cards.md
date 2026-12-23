@@ -348,9 +348,9 @@ played or springs.  Its entries use the same `do`, `card`, `attack`,
 `defense`, `amount`, `target`, `type`, `attribute` and `for_each` values as
 a [monster effect](#monster-effects), but have no `when`: the card itself is
 the occasion.  A `heal` or `damage` targets `own` or `opponent` (whose LP
-changes); a `boost` or `destroy` may also target `all`.  When `target` is
-left out, `damage` and `destroy` take the `opponent`, `heal` and `boost` its
-owner (`own`).  No spell or trap can target `self`, `others` or `battle`,
+changes); a `boost`, `destroy` or `defense` may also target `all`.  When
+`target` is left out, `damage`, `destroy` and `defense` take the `opponent`,
+`heal` and `boost` its owner (`own`).  No spell or trap can target `self`, `others` or `battle`,
 because it is not a monster on the field; an entry that does is left out
 with a note.  `"card_effects"`, `"card_effects_mode"` and `"ai_effect"`
 (below) work only on a Magic or Trap card: on any other card they are refused
@@ -367,6 +367,17 @@ effects.  `"replace"` takes the normal spell effect away and runs only the
 data-defined list.  Copies inherit both fields from their base unless they
 give their own list.  `"effect"` remains the way to copy a retail spell or
 trap behavior.
+
+A trap's `heal` or `damage` may take `"amount": "attacker"`: the ATK the
+attacking monster has, its bonuses counted, and nothing when no attack is
+under way. With `"effect": "Fake Trap"`, whose own effect stops any attack
+and harms neither monster, that is a trap which turns the attack back on
+its owner:
+
+```json
+{ "copy": "Fake Trap", "id": "magic-cylinder", "name": "Magic Cylinder",
+  "card_effects": [ { "do": "damage", "amount": "attacker" } ] }
+```
 
 The scripted CPU cannot infer a new effect's strategy from its text. A
 `"replace"` card is therefore not treated as its old retail behavior. Give
@@ -418,7 +429,14 @@ Man-eater Bug as on the cards:
 | `heal` | its owner gains LP, up to the duel's starting LP as the recovery cards do | `amount` (1 to 9999) |
 | `damage` | the other side loses LP | `amount` (1 to 9999) |
 | `destroy` | the other side's monsters are destroyed, shown as Crush Card shows it | `target`: `opponent` (the default) or, on `flip`, `battle` (the monster attacking it, the default there); `type` and `attribute` keep it to those |
+| `defense` | the other side's monsters are put in defense position; those already there stay | `target`, `type` and `attribute`, as for `destroy` |
 | `change_field` | changes the active duel field and immediately recalculates every monster's terrain bonus | `field`: a retail or declared field id or name. It cannot run every frame (`face_up`) or during combat |
+
+A `destroy` or a `defense` takes every monster it reaches, or with
+`"which": "strongest"` only the one with the most ATK among them, or
+`"weakest"` the one with the least: the ATK each has on the field, bonuses
+counted, a face-down one's too; of equals, the first from the left. A
+`defense` looks only at those in attack.
 
 `target` is `self` (the default), `own` (its side's monsters, itself too),
 `others` (its side's other monsters), `opponent`, `all`, or `battle` (the
@@ -448,8 +466,8 @@ matches), `opponent` or `all` (the default); `type` and `attribute` keep
 the count to monsters of that type or attribute (neither: every face-up
 monster). A face-down monster is not counted (its type is hidden) until it
 is turned face up; the two monsters of a battle count as face up from its
-start. With none counted the effect does nothing; `magic` and `destroy`
-take no `for_each`. The total is held within the stat cap as every boost is.
+start. With none counted the effect does nothing; `magic`, `destroy` and
+`defense` take no `for_each`. The total is held within the stat cap as every boost is.
 
 A card has up to eight effects, which resolve in the order written, after
 whatever triggered them is over (a flip's and a destroyed monster's after the battle).

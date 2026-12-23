@@ -23,19 +23,24 @@ WHEN_HINTS = (
     "All the while it is face up on the field: a boost that goes when it does.",
 )
 DO = ("magic", "boost", "heal", "damage", "destroy", "change_field", "battle_immunity", "piercing",
-      "destroy_both", "destroy_both_non_battle_immune", "multiple_attacks")
+      "destroy_both", "destroy_both_non_battle_immune", "multiple_attacks", "defense")
 # How a face-up monster fights: the card's own, played by nothing (MONSTER_DO_IS_FIGHTING).
-FIGHTING = DO[6:]
+FIGHTING = DO[6:11]
 ATTACKS_MAX = 5
 DO_LABELS = ("Magic card effect", "Boost ATK/DEF", "Heal its owner's LP", "Damage the opponent's LP",
              "Destroy monsters", "Change field", "Cannot be destroyed by battle", "Piercing damage",
              "Its battles destroy both monsters", "Its battles destroy both, unless immune",
-             "Attacks several times a turn")
+             "Attacks several times a turn", "Put monsters in defense")
 TARGET = ("self", "own", "others", "opponent", "all", "battle")
 TARGET_LABELS = ("This card", "Its owner's monsters", "Its owner's other monsters", "The opponent's monsters",
                  "Every monster", "The monster it battles")
 # Whose: the boosts' and destroys' choices for each "when" (allowed()).
-FILTERED = ("boost", "destroy")
+FILTERED = ("boost", "destroy", "defense")
+# What takes monsters of the other side's, and how many of them ("which":
+# monster_effects.c MonsterEffect_WhichNames).
+TAKES = ("destroy", "defense")
+WHICH = ("all", "strongest", "weakest")
+WHICH_LABELS = ("All of them", "The one with the most ATK", "The one with the least ATK")
 # "for_each": whose face-up monsters are counted, the number made that many
 # times (monster_effects.c MonsterEffect_EachAllowed: a boost, heal or damage).
 EACH = ("own", "opponent", "all")
@@ -199,7 +204,7 @@ def allowed(when: str, do: str, target: str | None = None) -> bool:
         return do in ("heal", "damage") or (do == "boost" and target in ("self", "battle"))
     if target == "battle" and when != "flip":
         return False
-    if do == "destroy":
+    if do in TAKES:
         return target in ("opponent", "battle")
     if do != "boost":
         return True
@@ -217,7 +222,7 @@ def targets(when: str, do: str = "boost") -> list:
 def default_target(when: str, do: str = "boost") -> str:
     if do in FIGHTING:
         return "self"
-    if do == "destroy":
+    if do in TAKES:
         return "battle" if when == "flip" else "opponent"
     return "own" if when == "destroyed" else "self"
 
@@ -560,6 +565,12 @@ def normalize(effect: dict, resolve=None, attribute_resolve=None, type_names=Non
             return None
         if not _filter(effect, out, attribute_resolve, type_names):
             return None
+        if "which" in effect:
+            which = _name(WHICH, effect["which"])
+            if which is None or do not in TAKES:
+                return None
+            if which != "all":
+                out["which"] = which
     else:
         amount = effect.get("amount")
         if not isinstance(amount, int) or isinstance(amount, bool) or not 0 < amount <= AMOUNT_MAX:
@@ -997,8 +1008,11 @@ def describe(effect: dict, card_name=lambda cid: f"#{cid}") -> str:
     which = " ".join(str(effect[k]) for k in ("attribute", "type") if k in effect)
     if which:
         who += f" ({which} only)"
-    if do == "destroy":
-        return f"Destroy {who[0].lower()}{who[1:]}{conds}"
+    if do in TAKES:
+        who = who[0].lower() + who[1:]
+        if effect.get("which") in WHICH[1:]:
+            who = f"the {effect['which']} of {who}"
+        return (f"Destroy {who}" if do == "destroy" else f"Put {who} in defense") + conds
     stats = " ".join(f"{effect[k]:+d} {label}" for k, label in (("attack", "ATK"), ("defense", "DEF"))
                      if effect.get(k))
     lasting = " for the battle" if effect.get("when") == "combat" else ""

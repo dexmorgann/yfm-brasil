@@ -61,6 +61,13 @@ int Fields_Carrier(int field) { return field; }
 void Fields_Activate(int field) { (void)field; }
 int Fields_Active(void) { return -1; }
 void Duel_ApplyCardObjectFlags(DisplayObject *object) { (void)object; }
+void DisplayObject_StartAlphaTransition(DisplayObject *object, u8 start, s16 target, s16 step)
+{
+    (void)object;
+    (void)start;
+    (void)target;
+    (void)step;
+}
 
 void SD_SEPlayFull(u32 sound) { (void)sound; }
 void DuelEffect_StartRetailCardEffect(int card, int param)

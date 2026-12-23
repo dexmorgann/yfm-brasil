@@ -522,7 +522,7 @@ class EffectDialog(FormDialog):
         body.columnconfigure(1, weight=1)
         e = self.start
         self.vars = {k: tk.StringVar(dialog) for k in ("when", "do", "card", "field", "target", "type", "attribute", "attack",
-                                                 "defense", "amount", "each", "each_type", "each_attribute",
+                                                 "defense", "which", "amount", "each", "each_type", "each_attribute",
                                                  "cond_mode", "modifier", "modifier_reset",
                                                  "attacker_type", "attacker_attribute", "attacker_stat",
                                                  "attacker_stat_op", "attacker_amount",
@@ -562,6 +562,8 @@ class EffectDialog(FormDialog):
             self.project.type_names.index(v) if self.project is not None and v in self.project.type_names and self.project.type_names.index(v) < TYPE_MAGIC else None)
         line("type", "Only type", self.choice(body, "type", [ANY] + filter_types, type_icon))
         line("attribute", "Only attribute", self.choice(body, "attribute", self.attribute_names(), self.attribute_icon))
+        line("which", "How many", ttk.Combobox(body, textvariable=self.vars["which"], values=list(fx.WHICH_LABELS),
+                                               state="readonly", width=48))
         pictures = card_icons.photos(self.app, body, 2) if self.app is not None else {}
         for key, label in (("attack", "ATK"), ("defense", "DEF")):
             line(key, label, ttk.Spinbox(body, textvariable=self.vars[key], from_=-fx.BOOST_MAX, to=fx.BOOST_MAX,
@@ -631,6 +633,7 @@ class EffectDialog(FormDialog):
         self.vars["attribute"].set(self.attribute_label(e.get("attribute", ANY)))
         self.vars["attack"].set(e.get("attack", 0))
         self.vars["defense"].set(e.get("defense", 0))
+        self.vars["which"].set(fx.WHICH_LABELS[fx.WHICH.index(e.get("which", "all"))])
         self.vars["amount"].set(e.get("amount", 500))
         each = e.get("for_each")
         self.vars["each"].set(fx.EACH_LABELS[fx.EACH.index(each["whose"])] if each else fx.NO_EACH)
@@ -750,7 +753,8 @@ class EffectDialog(FormDialog):
             self.vars["target"].set(fx.TARGET_LABELS[fx.TARGET.index(targets[0])])
         shown = {"when", "do"} | {"magic": {"card"}, "change_field": {"field"}, "boost": {"target", "type", "attribute", "attack", "defense"},
                                   "heal": {"amount"}, "damage": {"amount"},
-                                  "destroy": {"target", "type", "attribute"},
+                                  "destroy": {"target", "type", "attribute", "which"},
+                                  "defense": {"target", "type", "attribute", "which"},
                                   "battle_immunity": set(),
                                   "piercing": set(), "destroy_both": set(),
                                   "destroy_both_non_battle_immune": set(), "multiple_attacks": {"amount"}}[do]
@@ -991,6 +995,9 @@ class EffectDialog(FormDialog):
             for key in ("type", "attribute"):
                 if self.vars[key].get() not in ("", ANY):
                     effect[key] = self.attribute_value(self.vars[key].get()) if key == "attribute" else self.vars[key].get()
+            which = self.chosen("which", fx.WHICH, fx.WHICH_LABELS)
+            if do in fx.TAKES and which and which != "all":
+                effect["which"] = which
         elif do == "multiple_attacks":
             try:
                 effect["amount"] = int(self.vars["amount"].get().strip())
