@@ -83,11 +83,28 @@ static void check_special_levels(void)
     assert(kinds == 10);
 }
 
+/* The person's own: the player's odds for every opponent, from the first to
+ * the last. Only the deck, the skill and the five cards tell them apart. */
+static void check_fair(void)
+{
+    AiProfile p;
+    int duelist, level;
+    for (level = 0; level < AI_LEVEL_COUNT; level++) for (duelist = 0; duelist <= 100; duelist += 10) {
+        AiLevels_Profile(&p, level, duelist, 0, 3, 9, 77);
+        assert(level == AI_LEVEL_FAIR ? p.tricks >= 4 && p.tricks <= 30 : !p.tricks);
+    }
+    for (duelist = 1; duelist <= 39; duelist++) {
+        AiLevels_Profile(&p, AI_LEVEL_FAIR, AiLevels_Stage(duelist), AiLevels_Peeks(duelist), 3, 9, 77);
+        assert(p.level == AI_LEVEL_FAIR && p.window == 5 && !p.sees && p.fuse >= 50 && !p.cap && !p.distracted);
+        assert(p.skill >= AI_SKILL_SPELLS && !p.luck && p.life[0] == AI_LIFE_POINTS && p.life[1] == AI_LIFE_POINTS);
+    }
+}
+
 static void check_rolls(void)
 {
     int question, times, low, both;
     unsigned seed, turn;
-    for (question = AI_ROLL_FUSE; question <= AI_ROLL_STAR; question++) {
+    for (question = AI_ROLL_FUSE; question <= AI_ROLL_TRICK; question++) {
         for (times = low = both = 0, seed = 0; seed < 500; seed++) for (turn = 0; turn < 40; turn++) {
             int n = AiLevels_Roll(seed * 1103515245u, turn << 8 | turn, question);
             assert(n >= 0 && n < 100 && n == AiLevels_Roll(seed * 1103515245u, turn << 8 | turn, question));
@@ -164,7 +181,7 @@ static int played(const HmBoard *b, const HmOptions *o, const AiTurn *turn, HmDe
 
 static void check_strongest(void)
 {
-    const AiTurn plain = {0, 0, 0, 1, 1};
+    const AiTurn plain = {0, 0, 0, 1, 1, 0, 0};
     HmOptions o = options();
     HmDecision d;
     HmBoard b = HAND(WEAK, PARTNER_A, STRONG, PARTNER_B, STURDY);
@@ -198,7 +215,7 @@ static void check_strongest(void)
 
 static void check_fusions(void)
 {
-    AiTurn turn = {0, 0, 0, 1, 1};
+    AiTurn turn = {0, 0, 0, 1, 1, 0, 0};
     HmOptions o = options();
     HmDecision d;
     HmBoard b = HAND(WEAK, PARTNER_A, STRONG, WEAK, PARTNER_B);
@@ -233,7 +250,7 @@ static void check_fusions(void)
 
 static void check_full_field(void)
 {
-    AiTurn turn = {0, 0, 0, 1, 1};
+    AiTurn turn = {0, 0, 0, 1, 1, 0, 0};
     HmOptions o = options();
     HmDecision d;
     HmBoard b = HAND(WEAK, STRONG, WEAK);
@@ -261,7 +278,7 @@ static void check_full_field(void)
 
 static void check_defense(void)
 {
-    AiTurn turn = {0, 0, 0, 1, 0};
+    AiTurn turn = {0, 0, 0, 1, 0, 0, 0};
     HmOptions o = options();
     HmDecision d;
     HmBoard b = HAND(STRONG, WEAK, STURDY, WALL, WEAK);
@@ -294,7 +311,7 @@ static void check_defense(void)
 
 static void check_magic(void)
 {
-    const AiTurn turn = {0, 0, 0, 1, 1};
+    AiTurn turn = {0, 0, 0, 1, 1, 0, 0};
     HmOptions o = options();
     HmDecision d;
     HmBoard b = HAND(STRONG, RAIGEKI, WEAK);
@@ -314,6 +331,133 @@ static void check_magic(void)
     b = HAND(RAIGEKI);
     b.hand_count = 0;
     assert(!AiPlanner_Hand(&b, &o, &rules, &turn).result);
+
+    /* My Difficulty: an empty field is no reason to keep the card that
+       destroys the fusion that emptied it. It comes before the trap, the wall
+       and the damage; without `clears`, the trap was set. */
+    b = HAND(STRONG, TRAP_ANY, RAIGEKI);
+    b.enemy[2] = card(TITAN);
+    assert(played(&b, &o, &turn, &d) == TRAP_ANY);
+    turn.clears = 1;
+    assert(played(&b, &o, &turn, &d) == RAIGEKI && !d.selection[8] && d.selection[6] == 6);
+    b = HAND(STRONG, TRAP_ANY, RAIGEKI, WALL, BURN);
+    b.enemy[2] = card(TITAN);
+    assert(played(&b, &o, &turn, &d) == RAIGEKI && !d.selection[8] && d.selection[6] == 6);
+    b.back[0] = card(TRAP_1500);
+    assert(played(&b, &o, &turn, &d) == RAIGEKI && d.selection[6] == 7);
+    for (int i = 0; i < 5; i++) b.back[i] = card(TRAP_1500);
+    assert(played(&b, &o, &turn, &d) == RAIGEKI && d.selection[6] == 6);
+    b = HAND(RAIGEKI, BURN, SWORD);                     /* nor is a hand without monsters */
+    b.enemy[2] = card(TITAN);
+    assert(played(&b, &o, &turn, &d) == RAIGEKI);
+    b = HAND(STRONG, PARTNER_A, PARTNER_B, WEAK, RAIGEKI);
+    b.enemy[2] = card(TITAN);
+    turn.cards = 3;
+    assert(played(&b, &o, &turn, &d) != RAIGEKI && d.selection[2]);  /* a fusion that beats it is better */
+    turn.cards = 0;
+    b.enemy[2] = card(PARTNER_A);                       /* nothing the hand cannot beat: kept for later */
+    assert(played(&b, &o, &turn, &d) == STRONG);
+    b = HAND(PARTNER_B, RAIGEKI);                       /* nor is it spent over 100 ATK */
+    b.enemy[2] = card(PARTNER_A);
+    assert(played(&b, &o, &turn, &d) == PARTNER_B);
+    b.enemy[2].id = -1;                                 /* a face-down card is not known to be strong */
+    b.enemy[2].flags = HM_DOWN;
+    b.enemy[2].attack = b.enemy[2].defense = 0;
+    assert(played(&b, &o, &turn, &d) == PARTNER_B);
+}
+
+/* A monster of the opponent's in attack, or a hidden one of ours. */
+static void foe(HmBoard *b, int zone, int id) { b->enemy[zone] = card(id); b->enemy[zone].zone = zone + 1; }
+static void hidden(HmBoard *b, int zone, int id) { own(b, zone, id); b->own[zone].flags |= HM_DOWN; }
+
+static void check_tricks(void)
+{
+    AiTurn turn = {4, 0, 0, 1, 1, 1, 1};
+    HmOptions o = options();
+    HmDecision d;
+    HmBoard b = HAND(WEAK, PARTNER_A, PARTNER_B, STRONG, SWORD);
+
+    /* The ambush: 1800 for a 900, face down, though the hand has a fusion. */
+    foe(&b, 1, PARTNER_A);
+    assert(played(&b, &o, &turn, &d) == STRONG && !d.selection[1] && d.selection[6] == 1 && d.selection[8] == 1);
+    turn.tricks = 0;
+    assert(played(&b, &o, &turn, &d) != STRONG && d.selection[1]);
+    turn.tricks = 1;
+    b.enemy[1].flags |= HM_DEFENSE;                     /* one that is not going to attack is attacked */
+    assert(played(&b, &o, &turn, &d) != STRONG);
+    b.enemy[1].flags = 0;
+    foe(&b, 2, STRONG);                                 /* and none for what is as strong, or stronger */
+    assert(d.selection[1] && played(&b, &o, &turn, &d) != STRONG);
+    memset(&b.enemy[2], 0, sizeof b.enemy[2]);
+    own(&b, 0, STRONG);                                 /* nor when the fight is already won */
+    assert(played(&b, &o, &turn, &d) != STRONG);
+
+    /* The field's side of it: left as it is, unless it has been seen, is in
+       defense, has played, or could win the duel. */
+    b = HAND(WEAK);
+    foe(&b, 1, PARTNER_A);
+    hidden(&b, 3, STRONG);
+    assert(AiPlanner_Lure(&b) == 3);
+    b.enemy_lp = 900;
+    assert(AiPlanner_Lure(&b) == -1);
+    b.enemy_lp = 8000;
+    b.own[3].flags = 0;
+    assert(AiPlanner_Lure(&b) == -1);
+    b.own[3].flags = HM_DOWN | HM_USED;
+    assert(AiPlanner_Lure(&b) == -1);
+    b.own[3].flags = HM_DOWN | HM_DEFENSE;
+    assert(AiPlanner_Lure(&b) == -1);
+    b.own[3].flags = HM_DOWN;
+    b.pinned = 1;
+    assert(AiPlanner_Lure(&b) == -1);
+    b.pinned = 0;
+    b.enemy_pinned = 1;
+    assert(AiPlanner_Lure(&b) == -1);
+    b.enemy_pinned = 0;
+    own(&b, 0, EVEN);                                   /* two that win the fight win it now */
+    assert(AiPlanner_Lure(&b) == -1);
+    memset(&b.own[0], 0, sizeof b.own[0]);
+    b.enemy[1].attack = 700;                            /* and 1100 of damage is worth more than waiting */
+    assert(AiPlanner_Lure(&b) == -1);
+    b.enemy[1].attack = 900;
+    b.enemy[1].star = 9;                                /* a star that makes up for it */
+    b.own[3].star = 10;
+    assert(Hm_StarBonus(9, 10) || AiPlanner_Lure(&b) == 3);
+
+    /* The bait: a 500 stays in attack before the trap that stops a 2700, and
+       only while that is the one attack there can be. */
+    b = HAND(WEAK);
+    foe(&b, 1, TITAN);
+    hidden(&b, 2, WEAK);
+    hidden(&b, 4, PARTNER_A);
+    assert(AiPlanner_Lure(&b) == -1);
+    b.back[0] = card(TRAP_1500);
+    assert(AiPlanner_Lure(&b) == -1);
+    b.back[1] = card(TRAP_ANY);
+    assert(AiPlanner_Lure(&b) == 4);
+    foe(&b, 0, WEAK);
+    assert(AiPlanner_Lure(&b) == -1);
+
+    /* The false trap: what does nothing now, while this side holds the field. */
+    b = HAND(STRONG, RAIGEKI, SWORD);
+    own(&b, 0, TITAN);
+    foe(&b, 1, STRONG);
+    b.enemy[1].flags |= HM_DEFENSE;
+    turn.tricks = 2;
+    o.spells = 1;
+    assert(played(&b, &o, &turn, &d) == STRONG);        /* Raigeki does something: it is no false trap */
+    memset(&b.hand[1], 0, sizeof b.hand[1]);
+    b.hand[1] = (HmCard){RAIGEKI, 331, 20, 0, 0, 0, 0, 0, 0, 0}; /* a field card that helps nobody */
+    assert(played(&b, &o, &turn, &d) == RAIGEKI && d.selection[8] == 1 && d.selection[6] == 6);
+    turn.tricks = 1;
+    assert(played(&b, &o, &turn, &d) == STRONG);
+    turn.tricks = 2;
+    b.back[2] = card(TRAP_1500);
+    assert(played(&b, &o, &turn, &d) == STRONG);        /* there is something to fear already */
+    memset(&b.back[2], 0, sizeof b.back[2]);
+    foe(&b, 2, TITAN);
+    b.enemy[2].attack = 2800;
+    assert(played(&b, &o, &turn, &d) != RAIGEKI);       /* and this is no time for games */
 }
 
 /* --- any board at all ------------------------------------------------------ */
@@ -327,7 +471,7 @@ static void check_any_board(void)
     for (round = 0; round < 60000; round++) {
         const int window = random_below(4) ? 5 : 20;
         int hand[HM_HAND], i, j, best = -1, monsters = 0, full = 1, blocked;
-        AiTurn turn = {random_below(2) ? 0 : 2 + random_below(4), random_below(3) ? 0 : 2500, 0, random_below(2), random_below(2)};
+        AiTurn turn = {random_below(2) ? 0 : 2 + random_below(4), random_below(3) ? 0 : 2500, 0, random_below(2), random_below(2), 0, random_below(3)};
         HmOptions o = options();
         HmDecision d;
         HmBoard b;
@@ -385,12 +529,14 @@ int main(void)
     check_levels();
     check_tournament();
     check_special_levels();
+    check_fair();
     check_rolls();
     check_strongest();
     check_fusions();
     check_full_field();
     check_defense();
     check_magic();
+    check_tricks();
     check_any_board();
     puts("ai levels: ok");
     return 0;

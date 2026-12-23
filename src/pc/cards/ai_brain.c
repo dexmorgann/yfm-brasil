@@ -311,10 +311,36 @@ static HmOptions what_it_knows(const AiProfile *p)
     return o;
 }
 
-static AiTurn this_turn(const AiProfile *p, const HmOptions *o)
+/* Whether the strongest monster the player shows beats all this side has. */
+static int beaten(const HmBoard *b)
+{
+    int i, foe = 0, best = 0;
+    for (i = 0; i < 5; i++) {
+        if (b->enemy[i].id > 0 && b->enemy[i].attack > foe) foe = b->enemy[i].attack;
+        if (b->own[i].attack > best) best = b->own[i].attack;
+    }
+    for (i = 0; i < b->hand_count; i++) if (b->hand[i].type < CARD_TYPE_MAGIC && b->hand[i].attack > best) best = b->hand[i].attack;
+    return foe > best;
+}
+
+/* This turn's number, the same in its hand phase and in its field phase. */
+static unsigned turn_number(void)
+{
+    return (unsigned)gDuel_aSideStates[0].rank.turns_taken << 8 | gDuel_aSideStates[1].rank.turns_taken;
+}
+
+/* Whether the opponent tries to fool the player this turn: half the time, a
+ * magic card set as if it were a trap will do too. */
+static int tricks(const AiProfile *p)
+{
+    const int roll = AiLevels_Roll(duel.seed, turn_number(), AI_ROLL_TRICK);
+    return roll < p->tricks ? 1 + (roll < p->tricks / 2) : 0;
+}
+
+static AiTurn this_turn(const AiProfile *p, const HmOptions *o, const HmBoard *b)
 {
     const int side = gDuel_bActiveSide;
-    const unsigned turn = (unsigned)gDuel_aSideStates[0].rank.turns_taken << 8 | gDuel_aSideStates[1].rank.turns_taken;
+    const unsigned turn = turn_number();
     int left = deck_left(side);
     AiTurn t;
     memset(&t, 0, sizeof(t));
@@ -322,12 +348,17 @@ static AiTurn this_turn(const AiProfile *p, const HmOptions *o)
         /* Every card it fuses is one its deck runs out sooner by, and a
            player without cards has lost. */
         t.cards = left < 10 ? 0 : left < 20 ? 2 : o->materials;
+        /* With the player's own odds there is no turn without fusions: near
+           the end of the deck it makes the one that turns the table. */
+        if (p->level == AI_LEVEL_FAIR && left < 10 && left > 1 && beaten(b)) t.cards = 2;
         t.cap = p->cap;
     }
     if (AiLevels_Roll(duel.seed, turn, AI_ROLL_DISTRACTED) < p->distracted)
         t.slip = 1 + AiLevels_Roll(duel.seed, turn, AI_ROLL_WHICH);
     t.walls = p->skill >= AI_SKILL_FIELD;
     t.traps = p->skill >= AI_SKILL_TRAPS;
+    t.clears = p->level == AI_LEVEL_FAIR;
+    t.tricks = tricks(p);
     return t;
 }
 
@@ -343,15 +374,20 @@ int AiBrain_Run(int *result)
     if (!plays() || gAiScript_State.script_cursor != script) return 0;
     p = opponent();
     field = script == gAiScript_abFieldScript;
-    if (p->level == AI_LEVEL_ORIGINAL || (field && p->skill < AI_SKILL_FIELD) ||
-        (!field && script != gFile_StagingBuffer.bytes)) return 0;
+    if (p->level == AI_LEVEL_ORIGINAL || (!field && script != gFile_StagingBuffer.bytes)) return 0;
     AiPlanner_StarMatchup = star_matchup;
     o = what_it_knows(p);
     read_board(&board, p->sees);
-    if (field) {
+    if (field && p->skill < AI_SKILL_FIELD) {
+        /* The disc's script plays this one's field, but for one habit. */
+        play = AiPlanner_Retreat(&board);
+    } else if (field) {
+        /* One in ambush is left as it is, as if it had already played. */
+        const int lure = tricks(p) ? AiPlanner_Lure(&board) : -1;
+        if (lure >= 0) board.own[lure].flags |= HM_USED;
         play = AiPlanner_PlanField(&board, &o, &rules, 0);
     } else {
-        AiTurn turn = this_turn(p, &o);
+        AiTurn turn = this_turn(p, &o, &board);
         play = AiPlanner_Hand(&board, &o, &rules, &turn);
     }
     if (!play.result) return 0;

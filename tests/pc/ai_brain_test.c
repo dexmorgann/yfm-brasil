@@ -119,6 +119,8 @@ int main(void)
     stats(104, 4, 2700, 2500);   /* the strongest of the next ten */
     stats(110, 5, 1950, 1800);   /* 101 + 102: worth it by 150 */
     stats(999, 5, 3000, 2500);
+    stats(1, 1, 3000, 2500);     /* one of the eight the disc never turns to defense */
+    stats(105, 4, 4500, 4000);
 
     /* Rex Raptor in the tournament plays the strongest of his five. */
     duel_begins(AI_LEVEL_TOURNAMENT, 9);
@@ -141,6 +143,27 @@ int main(void)
     gAiScript_State.script_base = gFile_StagingBuffer.bytes;
     gAiScript_State.script_cursor = gAiScript_State.script_base + 1;
     assert(!AiBrain_Run(&step));
+
+    /* No level but the original leaves a 3000 in attack before a 4500 it cannot
+       beat, be it one whose field the disc's script plays or not; before
+       something it beats, it attacks. */
+    for (i = 0; i < AI_LEVEL_COUNT; i++) for (turn = 1; turn < 40; turn++) {
+        if (i == AI_LEVEL_ROULETTE || i == AI_LEVEL_ORIGINAL) continue;
+        duel_begins(i, turn);
+        place(OWN + 2, 1, 0);
+        place(FOE + 1, 105, 0);
+        assert(asked(1) == 2 && gAi_Selection.bytes[9] == 3 && !gAi_Selection.bytes[10] && gAi_Selection.bytes[11] == 1);
+        place(OWN + 2, 1, HM_USED);
+        assert(asked(1) != 2);
+        place(OWN + 2, 1, 0);
+        place(FOE + 1, 100, 0);
+        assert(opponent()->skill < AI_SKILL_FIELD ? !asked(1) :
+               asked(1) == 2 && gAi_Selection.bytes[10] == FOE + 1 && !gAi_Selection.bytes[11]);
+    }
+    duel_begins(AI_LEVEL_ORIGINAL, 17);
+    place(OWN + 2, 1, 0);
+    place(FOE + 1, 105, 0);
+    assert(!asked(1));
 
     /* His rival stands a little below him. */
     stands_for = 9;
@@ -180,6 +203,53 @@ int main(void)
     gDuel_aSideStates[1].hand[4] = -1;              /* none, and a hand that is not full */
     gDuel_aSideStates[1].deck_draw_cursor = 40;
     assert(AiBrain_Window(5) == 4);
+
+    /* My Difficulty: his five cards, never the deck's next ones nor a card
+       face down, even for Pegasus; and the fusion they make in every turn,
+       however late in the duel, when it is needed. */
+    duel_begins(AI_LEVEL_FAIR, 38);
+    assert(opponent()->skill == 95 && opponent()->fuse == 100 && opponent()->tricks == 30);
+    place(FOE + 1, 999, HM_DOWN);
+    secret_lookups = 0;
+    assert(AiBrain_Window(20) == 5);
+    for (turn = 0; turn < 40; turn++) {
+        gDuel_aSideStates[1].rank.turns_taken = gDuel_aSideStates[0].rank.turns_taken = (u8)turn;
+        gDuel_aSideStates[1].deck_draw_cursor = 5 + turn / 2;
+        assert(asked(0) == 1 && gAi_Selection.bytes[0] == 12 && gAi_Selection.bytes[1] == 14 && !gAi_Selection.bytes[2]);
+    }
+    assert(!secret_lookups);
+    gDuel_aSideStates[1].deck_draw_cursor = 33;      /* seven cards left: only for a monster nothing else beats */
+    assert(asked(0) == 1 && gAi_Selection.bytes[0] == 13 && !gAi_Selection.bytes[1]);
+    place(FOE, 104, 0);
+    assert(asked(0) == 1 && gAi_Selection.bytes[0] == 12 && gAi_Selection.bytes[1] == 14);
+    gDuel_aSideStates[1].deck_draw_cursor = 39;      /* the next draw needs two */
+    assert(asked(0) == 1 && !gAi_Selection.bytes[1]);
+    place(HAND + 3, 100, 0);                         /* a hand without the pair makes none */
+    gDuel_aSideStates[1].deck_draw_cursor = 9;
+    assert(asked(0) == 1 && !gAi_Selection.bytes[1]);
+
+    /* And his tricks: some of the turns, the 1950 that would beat a 1800 waits
+       for it, hidden, and the next turn or a later one it attacks. */
+    stats(106, 6, 1950, 1000);
+    fused = 0;
+    for (turn = 0; turn < 200; turn++) {
+        duel_begins(AI_LEVEL_FAIR, 38);
+        for (i = 0; i < 5; i++) place(HAND + i, i == 2 ? 106 : 100, 0);
+        gDuel_aSideStates[1].rank.turns_taken = (u8)turn;
+        place(FOE, 103, 0);
+        assert(asked(0) == 1 && gAi_Selection.bytes[0] == 13 && gAi_Selection.bytes[8] == 1);
+        place(OWN, 106, HM_DOWN);
+        if (asked(1) == 3) fused++;
+        else assert(gAi_Selection.bytes[9] == 1 && gAi_Selection.bytes[10] == FOE);
+    }
+    assert(fused >= 35 && fused <= 80);
+    duel_begins(AI_LEVEL_NIGHTMARE, 38);
+    for (turn = 0; turn < 200; turn++) {
+        gDuel_aSideStates[1].rank.turns_taken = (u8)turn;
+        place(FOE, 103, 0);
+        place(OWN, 106, HM_DOWN);
+        assert(asked(1) == 2 && gAi_Selection.bytes[10] == FOE);
+    }
 
     /* Original: not a byte is touched. */
     duel_begins(AI_LEVEL_ORIGINAL, 17);

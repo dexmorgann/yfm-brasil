@@ -36,9 +36,11 @@ Abre antes do jogo (desmarque "Mostrar ao abrir" se não quiser). Tudo o que
 está nele também está no menu Jogo, com F10 no computador ou o botão de menu
 no celular.
 
-  Dificuldade         13 níveis, do Passeio no Cairo ao Pesadelo de Nitemare.
+  Dificuldade         14 níveis, do Passeio no Cairo ao Pesadelo de Nitemare.
                       O padrão é o Torneio KaibaCorp, que começa leve e vai
-                      apertando. "Original (PS1)" devolve as regras do disco.
+                      apertando. Em "Minha Dificuldade" os adversários têm as
+                      mesmas chances que você e às vezes tentam enganar.
+                      "Original (PS1)" devolve as regras do disco.
                       Vale a partir do próximo duelo.
   Cartas por vitória  1, 3 ou 5. O equilíbrio foi feito para 1; com 3 ou 5 a
                       coleção cresce 3 ou 5 vezes mais depressa.

@@ -8,6 +8,12 @@
 /* How much better than the monster a magic card must be, in the planner's
  * points, to be played in its place. */
 #define MAGIC_MARGIN 300
+/* How far past everything this side has a monster must be for `clears` to
+ * spend on it a card that destroys it: 100 more, and the next draw answers. */
+#define WORTH_CLEARING 400
+/* How much more ATK than the monster it waits for one in ambush may have:
+ * past this, the attack it gives up is worth more than the trick. */
+#define AMBUSH_MARGIN 1000
 /* A monster is as strong as its ATK, and a wall as its DEF less this: 0/3000
  * comes before 1400/1200, but not before 1800/1000. */
 #define WALL_DISCOUNT 1500
@@ -187,12 +193,18 @@ static Play best_replacement(const HmBoard *b, const HmOptions *o, const HmRules
     return best;
 }
 
+/* The most ATK a trap stops, House of Adhesive Tape to Widespread Ruin, or 0. */
+static int trap_limit(HmCard c)
+{
+    static const int limits[] = {500, 1000, 1500, 2000, 3000, 9999};
+    return c.type == 21 && c.effect >= 681 && c.effect <= 686 ? limits[c.effect - 681] : 0;
+}
+
 /* The trap that would stop the opponent's strongest monster, if it is the
  * only one or another of ours still stands behind the trap: its place in the
  * hand, or -1. */
 static int stopping_trap(const HmBoard *b)
 {
-    static const int limits[] = {500, 1000, 1500, 2000, 3000, 9999}; /* House of Adhesive Tape to Widespread Ruin */
     int i, foe = 0, foes = 0, best = -1, room = 0;
     for (i = 0; i < 5; i++) {
         if (b->enemy[i].id) foes++;
@@ -202,11 +214,135 @@ static int stopping_trap(const HmBoard *b)
     }
     if (!room || !foe || (foes > 1 && !occupied(b->own))) return -1;
     for (i = 0; i < b->hand_count; i++) {
-        int limit = b->hand[i].type == 21 ? b->hand[i].effect - 681 : -1;
-        if (limit < 0 || limit > 5 || limits[limit] < foe) continue;
+        if (trap_limit(b->hand[i]) < foe) continue;
         if (best < 0 || b->hand[i].effect < b->hand[best].effect) best = i;
     }
     return best;
+}
+
+/* The strongest monster the opponent shows, or -1. */
+static int strongest_foe(const HmBoard *b)
+{
+    int i, top = -1;
+    for (i = 0; i < 5; i++) if (b->enemy[i].id > 0 && (top < 0 || b->enemy[i].attack > b->enemy[top].attack)) top = i;
+    return top;
+}
+
+/* Whether a magic card destroys that monster. */
+static int destroys(HmCard c, HmCard foe)
+{
+    if (c.type != 20) return 0;
+    return c.effect == 336 || c.effect == 337 || (c.effect == 661 && foe.attack >= 1500) || removal_type(c.effect) == foe.type;
+}
+
+/* How much stronger that monster is than `play` and all there is in play. */
+static int past_everything(const HmBoard *b, const Play *play, HmCard foe)
+{
+    int i, best = play->count ? play->card.attack : 0;
+    for (i = 0; i < 5; i++) best = max(best, b->own[i].attack);
+    return foe.attack - best;
+}
+
+/* The card that destroys the opponent's strongest, if that one is far past
+ * what this side can put against it: its place in the hand, or -1. */
+static int clearing_card(const HmBoard *b, const HmOptions *o, const HmRules *r, const Play *play)
+{
+    const int top = strongest_foe(b);
+    int i, best = -1, most = 0, score, target, first;
+    if (top < 0 || past_everything(b, play, b->enemy[top]) < WORTH_CLEARING) return -1;
+    for (i = 0; i < b->hand_count; i++) if (destroys(b->hand[i], b->enemy[top])) {
+        score = spell(b, o, r, b->hand[i], &target, &first);
+        if (score > most) { most = score; best = i; }
+    }
+    return best;
+}
+
+/* A card that is no monster, played at once or set face down, on a free place
+ * of the back row or over the first. */
+static HmDecision lay(const HmBoard *b, int from, int down)
+{
+    HmDecision d = {{0}, 1, 0, 0};
+    int i;
+    for (i = 0; i < 5 && b->back[i].id; i++) {}
+    d.selection[0] = (unsigned char)(from + 11);
+    d.selection[6] = (unsigned char)(i < 5 ? i + 6 : 6);
+    d.selection[8] = (unsigned char)down;
+    return d;
+}
+
+/* The opponent's strongest monster, when there is a trick to play on it: it
+ * stands in attack, and neither side is held back from attacking. Or -1. */
+static int prey(const HmBoard *b)
+{
+    const int top = strongest_foe(b);
+    return top < 0 || b->pinned || b->enemy_pinned || (b->enemy[top].flags & HM_DEFENSE) ? -1 : top;
+}
+
+/* Whether everything the opponent shows would lose by attacking `c`, and its
+ * strongest by little. An attack that ends the duel does not wait. */
+static int ambushes(const HmBoard *b, HmCard c)
+{
+    const int top = prey(b);
+    int i, over;
+    if (top < 0) return 0;
+    over = c.attack - b->enemy[top].attack;
+    if (over <= 0 || over > AMBUSH_MARGIN || over >= b->enemy_lp) return 0;
+    for (i = 0; i < 5; i++)
+        if (b->enemy[i].id > 0 && b->enemy[i].attack + Hm_StarBonus(b->enemy[i].star, c.star) >= c.attack) return 0;
+    return 1;
+}
+
+/* The hand's monster for an ambush, the strongest that will do, if none in
+ * play could simply win the fight: its place in the hand, or -1. */
+static int ambusher(const HmBoard *b, const HmOptions *o, const HmCard *hand, const int *order, int n)
+{
+    const int top = prey(b);
+    int i;
+    if (top < 0) return -1;
+    for (i = 0; i < 5; i++) if (monster(b->own[i]) && b->own[i].attack > b->enemy[top].attack) return -1;
+    for (i = 0; i < n; i++) {
+        HmCard c = hand[order[i]];
+        if (o->guardian && Hm_ChooseStar(b, o, c, b->pinned)) c.star = c.star2;
+        if (ambushes(b, c)) return order[i];
+    }
+    return -1;
+}
+
+/* A magic card that does nothing now, to set as if it were a trap while this
+ * side's best holds the field and its back row is empty: its place in the
+ * hand, or -1. It can still be played from there when it is of use. */
+static int false_trap(const HmBoard *b, const HmOptions *o, const HmRules *r)
+{
+    const int top = strongest_foe(b);
+    int i, best = 0, target, first;
+    for (i = 0; i < 5; i++) {
+        if (b->back[i].id) return -1;
+        if (monster(b->own[i])) best = max(best, b->own[i].attack);
+    }
+    if (top < 0 || best < b->enemy[top].attack) return -1;
+    for (i = 0; i < b->hand_count; i++)
+        if ((b->hand[i].type == 20 || b->hand[i].type == 22) && spell(b, o, r, b->hand[i], &target, &first) <= 0) return i;
+    return -1;
+}
+
+int AiPlanner_Lure(const HmBoard *b)
+{
+    const int top = prey(b);
+    int i, able = 0, foes = 0, limit = 0, ambush = -1, bait = -1;
+    if (top < 0) return -1;
+    for (i = 0; i < 5; i++) {
+        const HmCard c = b->own[i];
+        const int hidden = (c.flags & HM_DOWN) && !(c.flags & HM_DEFENSE);
+        foes += b->enemy[i].id != 0;
+        limit = max(limit, trap_limit(b->back[i]));
+        if (!monster(c) || (c.flags & HM_USED)) continue;
+        if (c.attack > b->enemy[top].attack) {
+            able++;
+            if (hidden && ambushes(b, c)) ambush = i;
+        } else if (hidden && (bait < 0 || c.attack > b->own[bait].attack)) bait = i;
+    }
+    if (able) return able == 1 ? ambush : -1;           /* two that win the fight win it now */
+    return foes == 1 && limit >= b->enemy[top].attack ? bait : -1; /* a trap stops one attack */
 }
 
 /* The game's twelve bytes for a monster's play, and the planner's score of it. */
@@ -234,6 +370,13 @@ HmDecision AiPlanner_Hand(const HmBoard *b, const HmOptions *o, const HmRules *r
     s_plan_rules = r;
     for (i = 0; i < b->hand_count; i++) hand[i] = as_played(b, o, r, b->hand[i]);
     n = by_strength(b, hand, order);
+    if (turn->tricks) {
+        if (room && (from = ambusher(b, o, hand, order, n)) >= 0) {
+            play = (Play){hand[from], {from}, 1, -1, 0, 0};
+            return decision(b, o, r, &play);
+        }
+        if (turn->tricks > 1 && (from = false_trap(b, o, r)) >= 0) return lay(b, from, 1);
+    }
     if (n && turn->slip && n > 1) {
         /* Not its day: a monster, but not the best one. */
         from = order[1 + (turn->slip - 1) % (n - 1)];
@@ -245,6 +388,7 @@ HmDecision AiPlanner_Hand(const HmBoard *b, const HmOptions *o, const HmRules *r
         if (!room) play = best_replacement(b, o, r, turn, hand, 0);
         fusion = best_fusion(b, o, r, turn, hand, &play);
         if (fusion.count) play = fusion;
+        if (turn->clears && (from = clearing_card(b, o, r, &play)) >= 0) return lay(b, from, 0);
         /* Against a monster it sees, and can neither beat nor survive, the
            wall that holds, or the trap that stops it, is the strongest card
            it has. */
@@ -254,19 +398,20 @@ HmDecision AiPlanner_Hand(const HmBoard *b, const HmOptions *o, const HmRules *r
                 break;
             }
             if (turn->traps && (!turn->walls || i == n) && (from = stopping_trap(b)) >= 0) {
-                mine.result = 1;
-                mine.selection[0] = (unsigned char)(from + 11);
-                for (i = 0; b->back[i].id; i++) {}
-                mine.selection[6] = (unsigned char)(i + 6);
-                mine.selection[8] = 1;
-                return mine;
+                return lay(b, from, 1);
             }
         }
     }
+    if (!n && turn->clears && (from = clearing_card(b, o, r, &play)) >= 0) return lay(b, from, 0);
     /* What the planner makes of the hand's other cards: played when it does
        more, at once, than the monster would; or when no monster can be. */
     rest = *b;
     for (i = 0; i < b->hand_count; i++) if (monster(b->hand[i])) rest.hand[i] = (HmCard){0};
+    /* A card that would destroy a single monster is kept for a stronger one. */
+    if (turn->clears && play.count && occupied(b->enemy) == 1) {
+        const HmCard foe = (from = strongest_foe(b)) >= 0 ? b->enemy[from] : (HmCard){0};
+        for (i = 0; i < b->hand_count; i++) if (destroys(b->hand[i], foe)) rest.hand[i] = (HmCard){0};
+    }
     plain.fusion = 0;
     magic = Hm_PlanHand(&rest, &plain, r);
     if (!play.count) {
@@ -277,4 +422,26 @@ HmDecision AiPlanner_Hand(const HmBoard *b, const HmOptions *o, const HmRules *r
     mine = decision(b, o, r, &play);
     if (magic.result && !magic.selection[8] && magic.score > mine.score + MAGIC_MARGIN) return magic;
     return mine;
+}
+
+HmDecision AiPlanner_Retreat(const HmBoard *b)
+{
+    HmDecision d = {{0}, 0, 0, 0};
+    int i, j;
+    for (i = 0; i < 5; i++) {
+        const HmCard c = b->own[i];
+        int beaten = 0, beats = 0;
+        if (!c.id || (c.flags & (HM_USED | HM_DEFENSE)) || !stays(c.effect)) continue;
+        for (j = 0; j < 5; j++) if (b->enemy[j].id > 0) {
+            const HmCard e = b->enemy[j];
+            beaten |= e.attack + Hm_StarBonus(e.star, c.star) > c.attack;
+            beats |= c.attack + Hm_StarBonus(c.star, e.star) > ((e.flags & HM_DEFENSE) ? e.defense : e.attack);
+        }
+        if (!beaten || beats) continue;
+        d.result = 2;
+        d.selection[9] = (unsigned char)(i + 1);
+        d.selection[11] = 1;
+        break;
+    }
+    return d;
 }

@@ -7,6 +7,7 @@ typedef struct {
     unsigned char skill[2], fuse[2]; /* against the first opponent and the last */
     unsigned char distracted, window, sees, capped, luck;
     unsigned short life[2];
+    unsigned char tricks[2];
 } Level;
 
 enum { BLIND, BOSSES, ALL }; /* who knows the player's face-down cards: BOSSES are those the disc lets */
@@ -15,65 +16,75 @@ static const Level levels[AI_LEVEL_COUNT] = {
     [AI_LEVEL_TOURNAMENT] = {
         "KaibaCorp Tournament",
         "Made for this edition: opponents play the strongest of their five cards, fuse rarely at first and get better every round.",
-        {10, 90}, {6, 88}, 0, 5, BOSSES, 1, 0, {8000, 8000}},
+        {10, 90}, {6, 88}, 0, 5, BOSSES, 1, 0, {8000, 8000}, {0, 0}},
     [AI_LEVEL_STROLL] = {
         "Stroll in Cairo",
         "To learn or to relax: opponents start with 6000 life points, get distracted now and then and almost never fuse.",
-        {0, 35}, {3, 25}, 25, 5, BLIND, 1, 0, {8000, 6000}},
+        {0, 35}, {3, 25}, 25, 5, BLIND, 1, 0, {8000, 6000}, {0, 0}},
     [AI_LEVEL_APPRENTICE] = {
         "Magician's Apprentice",
         "A little easier than the tournament: opponents make a mistake here and there and fuse less.",
-        {5, 60}, {5, 50}, 10, 5, BLIND, 1, 0, {8000, 8000}},
+        {5, 60}, {5, 50}, 10, 5, BLIND, 1, 0, {8000, 8000}, {0, 0}},
     [AI_LEVEL_PRIEST] = {
         "Pharaoh's Priest",
         "Opponents plan their attacks from the start and fuse often. Won cards are 25% more likely to be rare ones.",
-        {40, 95}, {25, 95}, 0, 5, BOSSES, 1, 25, {8000, 8000}},
+        {40, 95}, {25, 95}, 0, 5, BOSSES, 1, 25, {8000, 8000}, {0, 0}},
     [AI_LEVEL_SHADOW] = {
         "Shadow Realm",
         "Opponents choose among eight cards, not five, and fuse without limits. Better odds of rare cards.",
-        {60, 100}, {45, 100}, 0, 8, BOSSES, 0, 50, {8000, 8000}},
+        {60, 100}, {45, 100}, 0, 8, BOSSES, 0, 50, {8000, 8000}, {0, 0}},
     [AI_LEVEL_NIGHTMARE] = {
         "Nitemare's Nightmare",
         "They look twenty cards ahead, know your face-down cards and never miss a fusion. The best odds of rare cards.",
-        {100, 100}, {100, 100}, 0, 20, ALL, 0, 100, {8000, 8000}},
+        {100, 100}, {100, 100}, 0, 20, ALL, 0, 100, {8000, 8000}, {0, 0}},
     [AI_LEVEL_ANIME] = {
         "Anime Duel",
         "4000 life points each, as on television: short duels, where one good attack decides.",
-        {25, 95}, {20, 95}, 0, 5, BOSSES, 1, 0, {4000, 4000}},
+        {25, 95}, {20, 95}, 0, 5, BOSSES, 1, 0, {4000, 4000}, {0, 0}},
     [AI_LEVEL_CHAIN] = {
         "Fusion Chain",
         "Every opponent fuses in every turn it can, from the first duel on.",
-        {30, 95}, {100, 100}, 0, 5, BOSSES, 0, 25, {8000, 8000}},
+        {30, 95}, {100, 100}, 0, 5, BOSSES, 0, 25, {8000, 8000}, {0, 0}},
     [AI_LEVEL_EYE] = {
         "Millennium Eye",
         "They play fair with their hands, but see through your face-down cards, as Pegasus does.",
-        {50, 95}, {15, 90}, 0, 5, ALL, 1, 25, {8000, 8000}},
+        {50, 95}, {15, 90}, 0, 5, ALL, 1, 25, {8000, 8000}, {0, 0}},
     [AI_LEVEL_HEART] = {
         "Heart of the Cards",
         "The opponents believe in their decks: they choose among the next twelve cards, not only the five in hand.",
-        {30, 95}, {10, 90}, 0, 12, BOSSES, 1, 25, {8000, 8000}},
+        {30, 95}, {10, 90}, 0, 12, BOSSES, 1, 25, {8000, 8000}, {0, 0}},
     /* Its numbers come from the record against each opponent (ladder()). */
     [AI_LEVEL_LADDER] = {
         "Pharaoh's Ladder",
         "Follows your Free Duel record with each opponent: wins make it smarter and its prizes better, losses give you some air.",
-        {40, 40}, {30, 30}, 0, 5, BOSSES, 1, 0, {8000, 8000}},
+        {40, 40}, {30, 30}, 0, 5, BOSSES, 1, 0, {8000, 8000}, {0, 0}},
     [AI_LEVEL_ROULETTE] = {
         "Millennium Roulette",
         "Another difficulty in every duel, told as it starts. You never know what the Millennium Items have chosen.",
-        {10, 90}, {6, 88}, 0, 5, BOSSES, 1, 0, {8000, 8000}},
+        {10, 90}, {6, 88}, 0, 5, BOSSES, 1, 0, {8000, 8000}, {0, 0}},
     [AI_LEVEL_ORIGINAL] = {
         "Original (PS1)",
         "The opponents of the 1999 game, with their mistakes and their habit of peeking at the next cards of the deck.",
-        {0, 0}, {0, 0}, 0, 5, BLIND, 0, 0, {8000, 8000}},
+        {0, 0}, {0, 0}, 0, 5, BLIND, 0, 0, {8000, 8000}, {0, 0}},
+    /* What limits its fusions is the shuffled deck, as it is the player's: no
+     * most ATK, and nobody knows a card that is not on the table. The first
+     * decks of the game fuse in four hands out of five, more than any deck the
+     * player starts with: those opponents miss one now and then. */
+    [AI_LEVEL_FAIR] = {
+        "My Difficulty",
+        "Your own odds: a shuffled deck, five cards, no peeking. They fuse in any turn, use magic when it pays and now and then set a trap for you.",
+        {35, 95}, {50, 100}, 0, 5, BLIND, 0, 0, {8000, 8000}, {4, 30}},
 };
 
 static const unsigned char listed[] = {
-    AI_LEVEL_TOURNAMENT, AI_LEVEL_STROLL, AI_LEVEL_APPRENTICE, AI_LEVEL_PRIEST, AI_LEVEL_SHADOW, AI_LEVEL_NIGHTMARE,
+    AI_LEVEL_TOURNAMENT, AI_LEVEL_FAIR, AI_LEVEL_STROLL, AI_LEVEL_APPRENTICE, AI_LEVEL_PRIEST, AI_LEVEL_SHADOW, AI_LEVEL_NIGHTMARE,
     AI_LEVEL_ANIME, AI_LEVEL_CHAIN, AI_LEVEL_EYE, AI_LEVEL_HEART, AI_LEVEL_LADDER, AI_LEVEL_ROULETTE,
     AI_LEVEL_ORIGINAL,
 };
 
-/* What the roulette may draw: every level whose rules stand by themselves. */
+/* What the roulette may draw: every level whose rules stood by themselves
+ * when it was made. One more here would change what a seed draws, and with it
+ * the duels of every replay of the roulette. */
 static const unsigned char drawn[] = {
     AI_LEVEL_TOURNAMENT, AI_LEVEL_STROLL, AI_LEVEL_APPRENTICE, AI_LEVEL_PRIEST, AI_LEVEL_SHADOW, AI_LEVEL_NIGHTMARE,
     AI_LEVEL_ANIME, AI_LEVEL_CHAIN, AI_LEVEL_EYE, AI_LEVEL_HEART,
@@ -153,6 +164,7 @@ void AiLevels_Profile(AiProfile *out, int level, int stage, int peeks, int wins,
     out->luck = is->luck;
     out->life[0] = is->life[0];
     out->life[1] = is->life[1];
+    out->tricks = between(is->tricks, stage);
     if (level == AI_LEVEL_LADDER) ladder(out, wins, losses);
 }
 

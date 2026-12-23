@@ -30,8 +30,9 @@ feita](notes/processo.md).
 - **28 cartas novas**, da geração seguinte à do jogo ([a lista](notes/mais-cartas.md)).
 - **Adversários que jogam a carta mais forte das cinco da mão** e fundem:
   raramente nas primeiras rodadas, quase sempre no fim.
-- **13 níveis de dificuldade**, do Passeio no Cairo ao Pesadelo de Nitemare,
-  contando o Original do PS1 ([o que cada um faz](notes/dificuldade.md)).
+- **14 níveis de dificuldade**, do Passeio no Cairo ao Pesadelo de Nitemare,
+  contando o Original do PS1 e um em que o adversário tem as mesmas chances que
+  você ([o que cada um faz](notes/dificuldade.md)).
 - **Quem joga com uma carta dá essa carta.** As 750 caem de alguém, conforme a
   raridade.
 - **1, 3 ou 5 cartas por vitória**, escolhidas no launcher.

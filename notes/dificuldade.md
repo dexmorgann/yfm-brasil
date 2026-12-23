@@ -31,11 +31,18 @@ As exceções, todas de propósito:
   perde;
 - em dois níveis fáceis ele se distrai de vez em quando.
 
+Um monstro que perderia para o que ele vê na sua mesa, e que não vence nada nela, vai
+para a **defesa**, seja qual for o ATK. No disco não é assim: oito deles (Blue-eyes
+White Dragon, Blue-eyes Ultimate Dragon, Gate Guardian, Perfectly Ultimate Great Moth,
+Meteor B. Dragon, B. Skull Dragon, Black Luster Soldier e Metalzoa) ficam em ataque
+até diante de um 4500. Só o nível Original (PS1) conserva esse costume.
+
 ## Os níveis
 
 | Nº | Nível | Em inglês | Como é |
 | --: | --- | --- | --- |
 | 0 | **Torneio KaibaCorp** (padrão) | KaibaCorp Tournament | Feito para esta edição. Fusões raras no começo; melhora a cada rodada. |
+| 13 | **Minha Dificuldade** | My Difficulty | As mesmas chances que você: cinco cartas, sem espiar, fusão em qualquer turno, magia na hora certa e, às vezes, um truque. [Como é](#minha-dificuldade). |
 | 1 | **Passeio no Cairo** | Stroll in Cairo | Para aprender ou relaxar: adversário com 6000 pontos de vida, distraído, quase não funde. |
 | 2 | **Aprendiz de Mago** | Magician's Apprentice | Um pouco mais fácil que o torneio. |
 | 3 | **Sacerdote do Faraó** | Pharaoh's Priest | Planeja os ataques desde o início e funde muito. Sorte +25%. |
@@ -49,7 +56,7 @@ As exceções, todas de propósito:
 | 11 | **Roleta do Milênio** | Millennium Roulette | Sorteia um nível (1 a 9 ou o padrão) a cada duelo. |
 | 12 | **Original (PS1)** | Original (PS1) | As regras do disco, sem mudança. |
 
-O nº é o que se escreve em `settings.txt`; a ordem na tela é essa mesma.
+O nº é o que se escreve em `settings.txt`; a ordem na tela é a da tabela.
 
 ### Os números
 
@@ -58,6 +65,7 @@ O nº é o que se escreve em `settings.txt`; a ordem na tela é essa mesma.
 | Nível | Habilidade | Chance de fundir | Distração | Escolhe entre | Vê viradas | Limite da fusão | Vida (você/ele) |
 | --- | --- | --- | --: | --: | --- | --- | --- |
 | Torneio KaibaCorp | 10 → 90 | 6 → 88% | – | 5 | os do disco* | sim | 8000/8000 |
+| Minha Dificuldade | 35 → 95 | 50 → 100% | – | 5 | não | não | 8000/8000 |
 | Passeio no Cairo | 0 → 35 | 3 → 25% | 25% | 5 | não | sim | 8000/6000 |
 | Aprendiz de Mago | 5 → 60 | 5 → 50% | 10% | 5 | não | sim | 8000/8000 |
 | Sacerdote do Faraó | 40 → 95 | 25 → 95% | – | 5 | os do disco* | sim | 8000/8000 |
@@ -86,6 +94,42 @@ O nº é o que se escreve em `settings.txt`; a ordem na tela é essa mesma.
   por base. Mana joga como Jono, Kisara como um Sumo Mago, Aknadin como Sebek.
 - **Distração**: chance de, naquele turno, jogar outro monstro que não o mais
   forte.
+
+### Minha Dificuldade
+
+Feita a partir do que incomoda em quem joga há anos: no PS1 os adversários procuram a
+fusão em até vinte cartas do deck, e por isso fundem em quase toda primeira rodada;
+quando perdem o primeiro monstro, passam a jogar só a carta mais forte; e guardam a
+magia para quando já têm um monstro em campo. Aqui:
+
+- **As chances são as suas.** Deck embaralhado, cinco cartas na mão, nenhuma espiada,
+  nem no deck, nem nas suas cartas viradas, nem para os chefes que no disco espiam.
+- **Fundem em qualquer turno**, também depois de perder a primeira fusão, e sem limite
+  de ATK. Se a mão não tem fusão, não há fusão. Com os decks desta edição isso dá uma
+  fusão no primeiro turno em 33% dos duelos, na média: de 20% (Mokuba, Nitemare) a
+  54% (Mountain Mage). Um deck inicial seu tem uma na mão em 65% das vezes.
+- **Com menos de 10 cartas no deck**, em vez de parar, fundem duas cartas quando nada
+  do que têm segura o seu monstro.
+- **Magia na hora certa, com ou sem monstro em campo**: se o seu melhor monstro está
+  400 de ATK ou mais acima de tudo o que ele tem ou pode baixar, uma carta que o
+  destrua (Raigeki, Dark Hole, Crush Card, a que destrói o tipo dele) sai antes de
+  qualquer monstro. Contra um monstro só, que ele consegue vencer, ela é guardada.
+- **Às vezes tentam enganar você**, em até 4% dos turnos com o primeiro adversário e
+  30% com o último, quando a mesa deixa:
+  - *emboscada*: um monstro até 1000 de ATK mais forte que o seu desce virado, em
+    ataque, e **não ataca**. Quem o ataca perde o monstro e fica aberto no turno
+    seguinte;
+  - *isca*: um monstro que perderia fica em ataque na frente de uma armadilha que
+    para o seu;
+  - *armadilha falsa*: uma magia que ainda não serve desce virada, como se fosse uma.
+
+  Medido em duelos inteiros, dá uma emboscada a cada cinco duelos contra Nitemare,
+  uma a cada dez contra o Kaiba do torneio e quase nenhuma no começo.
+
+Contra os primeiros adversários é bem mais dura que o nível padrão (um deck inicial
+vence Simon em 69% dos duelos, e não em 99%); do Kaiba em diante as duas se igualam.
+Todos os números estão na linha dela em `ai_levels.c` e no alto de `ai_planner.c`
+(`WORTH_CLEARING`, `AMBUSH_MARGIN`).
 
 ### Escada do Faraó
 
@@ -138,7 +182,7 @@ adversário), `ai_brain_test.c` (a ligação com o duelo) e `level_note_test.c`.
 Os testes conferem as regras em duelos montados por eles. A IA também foi vista
 jogando no programa de verdade, com o [disco de mentira](torneio.md#o-que-já-foi-visto-e-o-que-falta):
 os 18 do torneio por 12 turnos cada no nível Torneio KaibaCorp (180 jogadas), os
-outros 18 personagens novos por até 9 (131 jogadas) e os 13 níveis por 8 turnos cada.
+outros 18 personagens novos por até 9 (131 jogadas) e cada nível por 8 turnos.
 Todas as jogadas foram a carta mais forte ou uma das exceções daqui.
 O mesmo duelo dá as mesmas jogadas, carta por carta, no Windows, no Linux e no
 Android.

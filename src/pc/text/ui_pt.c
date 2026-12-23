@@ -327,6 +327,10 @@ const UiPair Ui_Portuguese[] = {
     { "The opponents of the 1999 game, with their mistakes and their habit of peeking at the next cards of the deck.",
       "Os adversários do jogo de 1999, com os erros deles e a mania de espiar as próximas cartas do deck." },
 
+    { "My Difficulty", "Minha Dificuldade" },
+    { "Your own odds: a shuffled deck, five cards, no peeking. They fuse in any turn, use magic when it pays and now and then set a trap for you.",
+      "As suas chances: deck embaralhado, cinco cartas, sem espiar. Fundem em qualquer turno, usam magia na hora certa e, às vezes, armam para você." },
+
     /* src/pc/cards/level_note.c */
     { "Pharaoh's Ladder: step %d of 100", "Escada do Faraó: degrau %d de 100" },
     { "Millennium Roulette: %s", "Roleta do Milênio: %s" },

@@ -28,6 +28,7 @@ enum {
     AI_LEVEL_LADDER,       /* follows the player's record against each one */
     AI_LEVEL_ROULETTE,     /* another level every duel */
     AI_LEVEL_ORIGINAL,     /* the disc's own scripts */
+    AI_LEVEL_FAIR,         /* the player's own odds: five cards, no peeking, a fusion in any turn */
     AI_LEVEL_COUNT
 };
 
@@ -48,6 +49,7 @@ typedef struct {
     int sees;        /* whether it knows the player's face-down cards */
     int luck;        /* chance in 100 that a won card is rolled twice and the rarer kept */
     int life[2];     /* starting life points: the player's, the opponent's */
+    int tricks;      /* chance in 100 that a turn in which it could fool the player does (ai_planner.h) */
 } AiProfile;
 
 #define AI_LIFE_POINTS 8000
@@ -77,7 +79,7 @@ void AiLevels_Profile(AiProfile *out, int level, int stage, int peeks, int wins,
 /* 0 to 99, always the same for the same duel, turn and question: nothing is
  * drawn from the game's own random numbers, which a replay and the disc's
  * order of cards depend on. */
-enum { AI_ROLL_FUSE, AI_ROLL_DISTRACTED, AI_ROLL_WHICH, AI_ROLL_STAR };
+enum { AI_ROLL_FUSE, AI_ROLL_DISTRACTED, AI_ROLL_WHICH, AI_ROLL_STAR, AI_ROLL_TRICK };
 int AiLevels_Roll(unsigned seed, unsigned turn, int question);
 
 #endif
