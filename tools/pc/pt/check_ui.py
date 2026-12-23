@@ -56,7 +56,7 @@ JAVA_LOG = re.compile(r"Log\.[a-z]+\((?:\"(?:\\.|[^\"\\])*\"|[^\";])*\);", re.S)
 KEY = re.compile(r"[a-z][a-z0-9_]*")
 # Os mods que vêm com o jogo: a janela Mods mostra o que o mod.json diz. Os desta edição já são em português.
 MODS = ROOT / "mods"
-OURS = {"equilibrio", "grande-torneio"}
+OURS = {"equilibrio", "grande-torneio", "cartas-novas", "decks-iniciais"}
 # Nada do que se dá a estas funções aparece na tela.
 SILENT = {
     "fprintf", "printf", "puts", "fputs", "perror", "LOG", "Log_Printf", "getenv", "setenv", "unsetenv", "strcmp", "strncmp",

@@ -20,7 +20,10 @@
  * new one. Where the disc is read never changes -- a replacement is still its
  * own base -- so its deck and drops are edited the way any duelist's are.
  * Two mods replacing the same one are settled as an edited pool is: the last
- * to name it has it.
+ * to name it has it. It may also "replace" one a mod before it adds, by its
+ * identity ("mod-id:key"): what the entry gives goes over that mod's, the rest
+ * stays, and the duelist is the same one -- its place, its identity and its
+ * record.
  *
  * An added entry may ask for a "slot", the id it wants, which is its place on
  * the grid: page slot / 40, cell slot % 40. Slots are handed out once every

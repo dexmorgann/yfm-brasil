@@ -14,7 +14,8 @@
 - salvar: quem salva na loja, fecha o programa, abre de novo e carrega enfrenta o mesmo adversário que enfrentaria;
 - livre: um adversário novo já vencido está na segunda página do Duelo Livre, dá as cartas da opção escolhida e o jogo
   volta para lá; um que ainda não apareceu fica trancado;
-- zerada: com a história no fim, todos os personagens que ela traz estão no Duelo Livre.
+- zerada: com a história no fim, todos os personagens que ela traz estão no Duelo Livre;
+- versoes: quem só existe no Duelo Livre (o Joey, a Mai e o Kaiba da Batalha da Cidade) aparece com as vitórias que pede.
 
 Em todas, o programa não pode ter nenhuma queixa dos mods que vêm com ele.
 
@@ -52,6 +53,7 @@ ESPERA_ESCOLHA = 0x0D                                        # o comando do rote
 PRIMEIRO_NOVO, TEXTO_DO_AVISO = 40, 0x20
 NOME_DO_JOGADOR = 0x801B125A                                 # onde os textos o leem
 CARTAS = 5
+PLACAR = 0x51C                                               # as vitórias e derrotas dos do disco, a partir do deck
 
 
 def fichas():
@@ -266,13 +268,37 @@ def livre(abrir, pasta):
     return erros, f"venceu o {novos[1]} de novo e ganhou {ganhou} cartas"
 
 
+def versoes(abrir, pasta):
+    """Cada um que o Duelo Livre abre por vitórias sobre outro (os da Batalha da Cidade) entra com as que pede, e nem uma antes."""
+    erros, todos = [], fichas()
+    pedem = {f["slot"]: (f["unlock"]["beat"], f["unlock"]["wins"]) for f in todos.values() if "unlock" in f}
+    with abrir(pasta) as g:
+        g.comecar()
+        g.step(60)
+        for falta, esperados in ((1, []), (0, sorted(pedem))):
+            for quem, vitorias in pedem.values():
+                if (nosso := quem.split(":")[-1]) in todos:
+                    onde = "gFreeDuel_aExtraRecords", 4 * todos[nosso]["slot"]
+                else:
+                    onde = "gDuel_awPlayerDeck", PLACAR + 4 * montar.DUELISTAS.index(quem)
+                g.poke(onde[0], struct.pack("<H", vitorias - falta), onde[1])
+            g.goto("debug")
+            g.step(30)
+            g.goto("free_duel")
+            g.step(120)
+            confere(erros, f"abertos com {'uma vitória a menos' if falta else 'as vitórias pedidas'}",
+                    [quem for quem in sorted(pedem) if g.u8("gFreeDuel_abExtraAvailable", quem)], esperados)
+    return erros, " e ".join(f"{historia.quem_e(quem)} com {n} sobre {sobre}" for quem, (sobre, n) in sorted(pedem.items()))
+
+
 # Perde na rodada 1 e na 3, dos novos; salva antes de um do disco, de um novo, no meio e perto do fim. As mais demoradas primeiro.
 PROVAS = {
     "historia": [(historia.historia, rota) for rota in historia.ESPERADO],
     "tudo": [(tudo,)], "desfecho": [(historia.desfecho, quem) for quem in ("aknadin", "ladrao")],
     "salvar": [(salvar, v) for v in (12, 5, 2, 1)], "abertura": [(historia.abertura, qual) for qual in historia.ABERTURAS],
-    "decks": [(historia.decks, 9)], "livre": [(livre,)], "zerada": [(historia.zerada,)], "perder": [(perder, 3), (perder, 1)]}
-NO_PC = ("historia", "desfecho", "abertura", "decks", "livre", "zerada")
+    "decks": [(historia.decks, 9)], "livre": [(livre,)], "zerada": [(historia.zerada,)],
+    "versoes": [(versoes,)], "perder": [(perder, 3), (perder, 1)]}
+NO_PC = ("historia", "desfecho", "abertura", "decks", "livre", "zerada", "versoes")
 
 
 def queixas(pasta):

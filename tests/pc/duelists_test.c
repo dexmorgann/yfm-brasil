@@ -372,6 +372,57 @@ int main(void)
         rmdir(ROSTER);
     }
 
+    /* "replace" of one a mod before this adds, by its identity: what the
+     * entry gives goes over that mod's, and the rest stays -- the place, the
+     * identity, the base, the round and when it is shown. */
+    build("{\"duelists\":[{\"id\":\"d\",\"copy\":\"Teana\",\"name\":\"Dee\",\"slot\":44,\"face\":{\"dialog\":\"0x4B\"},"
+          "\"campaign\":{\"before\":\"Kaiba\"},\"unlock\":{\"beat\":\"Simon Muran\",\"wins\":3}},"
+          "{\"id\":\"e\",\"copy\":\"Heishin\",\"name\":\"Eee\",\"face\":{\"dialog\":\"0x4B\"}}]}",
+          "{\"duelists\":[{\"id\":\"mine\",\"replace\":\"a:d\",\"name\":\"Dora\"},"
+          "{\"replace\":\"a:e\",\"face\":{\"card\":\"Dark Magician\"},\"unlock\":{\"wins\":2},\"slot\":50,\"campaign\":{}},"
+          "{\"replace\":\"a:nobody\",\"name\":\"Nobody\"}]}");
+    assert(notes == 3);                       /* the slot, the round, and the one no mod adds */
+    assert(Duelists_Count() == 45 && !strcmp(Duelists_Name(44), "Dora") && Duelists_BaseId(44) == 2);
+    assert(!strcmp(Duelists_Identity(44), "a:d") && Duelists_Find("a:d") == 44 && Duelists_Named("Dee") < 0);
+    assert(Duelists_Find("b:mine") == 44);    /* as its own "decks" and "drops" files name it */
+    assert(rivals_placed[0] == 44 && rivals_read == 1);
+    assert(Duelists_Portrait(44)[0] == 0x5A && face_asked.from == DISC_FACE_DIALOG);
+    assert(!strcmp(Duelists_Name(40), "Eee") && Duelists_BaseId(40) == 8);
+    assert(Duelists_Portrait(40)[0] == 0x5A && face_asked.from == DISC_FACE_CARD && face_asked.number == 35);
+    memset(save, 0, sizeof save);
+    wins(1, 2);
+    assert(!Duelists_Unlocked(save, 44) && Duelists_Unlocked(save, 40));
+    wins(1, 3);
+    assert(Duelists_Unlocked(save, 44));
+    /* A second mod's goes over the first's, and says so. A PNG goes over a
+     * face and a face over a PNG; the player's own picture over both, by the
+     * id of the duelist and not the entry's. */
+    {
+        FILE *file;
+        portraits_read = 1;
+        build("{\"duelists\":[{\"id\":\"d\",\"copy\":\"Teana\",\"face\":{\"dialog\":\"0x4B\"}},"
+              "{\"id\":\"e\",\"copy\":\"Teana\",\"portrait\":\"e.png\"}]}",
+              "{\"duelists\":[{\"id\":\"x\",\"replace\":\"a:d\",\"portrait\":\"x.png\"},"
+              "{\"id\":\"y\",\"replace\":\"a:e\",\"face\":{\"card\":7}},"
+              "{\"id\":\"z\",\"replace\":\"a:d\",\"name\":\"Dora\"}]}");
+        assert(notes == 1 && !strcmp(portrait_path, "./x.png") && !strcmp(Duelists_Name(40), "Dora"));
+        assert(Duelists_Portrait(40)[0] == 0xA5 && Duelists_Portrait(41)[0] == 0x5A && face_asked.number == 7);
+        mkdir(ROSTER, 0777);
+        mkdir(ROSTER "/portraits", 0777);
+        file = fopen(ROSTER "/portraits/d.png", "wb");
+        assert(file);
+        fclose(file);
+        user_dir = ROSTER;
+        build("{\"duelists\":[{\"id\":\"d\",\"copy\":\"Teana\",\"face\":{\"dialog\":\"0x4B\"}}]}",
+              "{\"duelists\":[{\"id\":\"x\",\"replace\":\"a:d\",\"portrait\":\"x.png\"}]}");
+        assert(!strcmp(portrait_path, ROSTER "/portraits/d.png") && Duelists_Portrait(40)[0] == 0xA5);
+        portraits_read = 0;
+        user_dir = NULL;
+        remove(ROSTER "/portraits/d.png");
+        rmdir(ROSTER "/portraits");
+        rmdir(ROSTER);
+    }
+
     /* No conditions is shown from the start. */
     memset(save, 0, sizeof save);
     build("{\"duelists\":[{\"id\":\"x\",\"copy\":\"Heishin\"}]}", NULL);

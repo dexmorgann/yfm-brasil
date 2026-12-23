@@ -5,7 +5,8 @@
  * disc's tables. Checks the family index, what a bad entry is told, the roll
  * (each variant by its chance, one random number apiece, none for a card
  * without variants or for the CPU when a variant did not ask), and the
- * family's copy count for the deck limit.
+ * family's copy count for the deck limit. A second mod changes cards the
+ * first added ("replace" with an identity).
  *
  * Mods_Load and Cards_Build run once a process, so this is one run. */
 #define _POSIX_C_SOURCE 200809L /* before any header: cards.c's strdup */
@@ -268,7 +269,16 @@ int main(void)
                "{\"copy\":\"cardvariants:own\",\"id\":\"ownalt\",\"variant_permille\":300,\"variant_label\":\"Own alt\"},"
                "{\"copy\":\"cardvariants:alt1\",\"id\":\"nested\",\"variant_permille\":100},"
                "{\"copy\":\"cardvariants:nothing\",\"id\":\"lost\",\"variant_permille\":100}]}");
-    write_text("settings.txt", "mod.cardvariants=1\n");
+    /* A mod after it changes what it added: "own" twice, "share" once, and
+     * one that is no card. */
+    make_dir("mods/restyle");
+    write_text("mods/restyle/mod.json",
+               "{\"id\":\"restyle\",\"after\":[\"cardvariants\"],\"cards\":["
+               "{\"replace\":\"cardvariants:own\",\"name\":\"Renamed\",\"attack\":2500,\"level\":7,\"password\":\"12345678\"},"
+               "{\"replace\":\"cardvariants:own:1\",\"defense\":700},"
+               "{\"replace\":\"cardvariants:share\",\"description\":\"Not shared.\"},"
+               "{\"replace\":\"cardvariants:nothing\",\"name\":\"Lost\"}]}");
+    write_text("settings.txt", "mod.cardvariants=1\nmod.restyle=1\n");
     snprintf(path, sizeof(path), "%s/mods", root);
     assert(!setenv("MEMORIES_MODS_DIR", path, 1));
     snprintf(path, sizeof(path), "%s/settings.txt", root);
@@ -276,7 +286,7 @@ int main(void)
     assert(!setenv("MEMORIES_USER_DIR", root, 1));
     Settings_Load();
     Mods_Load();
-    assert(Mods_LoadedCount() == 1);
+    assert(Mods_LoadedCount() == 2);
 
     Cards_Build();
 
@@ -310,6 +320,19 @@ int main(void)
     assert(Cards_NameText(733) && Cards_NameText(733) == Cards_NameText(725));
     assert(Cards_DescriptionText(733) && Cards_DescriptionText(733) == Cards_DescriptionText(725));
     assert(!Cards_NameText(726));   /* a variant of a card of the disc has the disc's */
+
+    /* Changed in place: the same ids and identities, what each entry gives over what the card had, and the rest as
+     * it was (a "replace" of a card of the disc without a name goes back to the disc's). */
+    assert(Cards_FindIdentity("cardvariants:own:1") == 725 && Cards_FindIdentity("cardvariants:share:1") == 723);
+    assert(!memcmp(Cards_NameText(725), "Renamed\xFF", 8) && !memcmp(Cards_DescriptionText(725), "Its\0own\0words.\xFF", 15));   /* (a space is code 0) */
+    assert((gDuel_adwCardStats[724] & 0x1FF) == 250 && ((gDuel_adwCardStats[724] >> 9) & 0x1FF) == 70);
+    assert((gDuel_abCardLevelAttr[725] & 0xF) == 7 && own_password[725] && passwords[725] == 0x12345678u);
+    assert((gDuel_adwCardStats[732] & 0x1FF) == 250);   /* its variant is of the card as it is now */
+    assert(!Cards_NameText(723) && !memcmp(Cards_DescriptionText(723), "Not\0shared.\xFF", 12));
+    assert((gDuel_adwCardStats[722] & 0x1FF) == 100 && !own_password[723]);
+    notes = Mods_Status(Mods_Loaded(1));
+    assert(strstr(notes, "cards[1]: 725 cardvariants:own:1 is replaced by restyle too"));
+    assert(strstr(notes, "cards[3]: \"replace\" must name a card of the disc, 1 to 722, or a card a mod added"));
 
     /* What the mod's author is told. */
     notes = Mods_Status(Mods_Loaded(0));

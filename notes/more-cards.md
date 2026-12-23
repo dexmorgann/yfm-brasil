@@ -43,8 +43,9 @@ The release ships no card mod; the checks below were made with test mods
 | `count` | how many cards this entry adds (default 1) |
 | `count_setting` | read `count` from one of the mod's settings instead, so `MEMORIES_MOD_<ID>_COUNT=5000` or `mod.<id>.count=5000` in the settings file changes it without editing the manifest |
 | `name` | the cards' own name; `{n}` is the card's number within the entry and `{id}` its card id. Without one a card has its base's name. Letters, digits, spaces and ``!"#$%&'()*+,-./:<>?`` are what the game's font has; accented letters and others the port adds ([translations](translation.md)) work too |
-| `description` | the card's own text (UTF-8: accented letters work, [translations](translation.md)), wrapped as the retail texts are (lines of up to twenty letters, broken at spaces; `\n` breaks a line where it stands). The codes the FM Editor shows work too: `{f8 0B NN}` an icon (two letters wide), `{f8 0A NN}` a color ([the tables](#card-text-codes)), `{g X}` a glyph by number. Eight lines is the most any retail text has. Without one a card has its base's text |
+| `description` | the card's own text (UTF-8: accented letters work, [translations](translation.md)), wrapped as the retail texts are (lines of up to twenty letters, broken at spaces; `\n` breaks a line where it stands). The codes the FM Editor shows work too: `{f8 0B NN}` an icon (two letters wide), `{f8 0A NN}` a color ([the tables](#card-text-codes)), `{g X}` a glyph by number. Eight lines is the most any retail text has. Without one a card has its base's text. It may be one text a language too: `{"en": "...", "pt": "..."}`, by the [languages' codes](translation.md); English stands for one that is missing |
 | `art` | a PNG in the mod (a path relative to its directory): the card's picture and, made from the same image, the small one the hand and field show. Any size: the middle of it at the card's shape is taken and scaled to 102x96 and 40x32, and its colors reduced to the 255 and 63 each has. An image bigger than that is also drawn at its own resolution when View > Console resolution is set above 1x (Internal 2x, 4x), as a texture pack's image is ([HD pictures](#hd-pictures)), so 408x384 (4x) or 816x768 (8x) looks best |
+| `picture` | instead of `art`: one of the disc's own pictures, in other colors if it says, so that a mod ships none: `{"card": "Eldeen", "hue": 260, "saturation": 110, "light": 100}`. `card` is a card of the disc; `hue` turns the colors round, in degrees; `saturation` and `light` are percentages of what they were (100 left out). It is read from the player's disc when the card is first seen ([a picture of the disc's](#a-picture-of-the-discs)) |
 | `thumbnail` | a PNG for the small picture alone, when the scaled-down `art` does not read well at 40x32; bigger than 40x32, it is drawn at its own resolution too |
 | `field_art` | a PNG (same sizing rule as `art`) for the 3D Monsters mod's Card art style cutout alone, on top of the card on the duel field: never patched into the card's own record, so the Library, hand, trade screen and detail panel keep showing `art` (or the base's own picture) untouched. Without one the cutout shows the same picture everything else does |
 | `art_transparent` | `true`: a part of the `art` PNG that is mostly transparent (under half alpha) stays see-through, so what is behind the picture (a frame style's frame) shows there, in the `thumbnail` too; the default `false` draws the picture over black. Needs a `card_layout` frame style to show anything behind it |
@@ -170,6 +171,37 @@ earlier one's place whether it gives them or not: left out, the card's own
 come back. Notes add up ([below](#notes-on-a-card)). The Mods window names
 the mod whose keys are used and the one whose are dropped
 ([When mods overlap](modding.md#when-mods-overlap)).
+
+### A card another mod added
+
+`replace` may name a card another entry added as well, by its identity:
+
+```json
+{ "after": ["cartas-novas"],
+  "cards": [{ "replace": "cartas-novas:dark-magician-girl", "art": "art/my-picture.png", "attack": 2100 }] }
+```
+
+The mod must load after the one that adds the card (`after`, `requires` or
+`priority`); a card that is not there yet is noted and the entry left out.
+The card stays the same one, with its identity, its place and what the saves
+say of it, and it takes the same keys. There is one difference: what the
+entry leaves out stays as the adding mod has it, its name, text, password and
+pictures included, because no disc has any for it to go back to. This is how
+a small mod gives an added card another picture without copying the rest.
+
+### A picture of the disc's
+
+A card a mod adds needs a picture, and a mod that shipped one of the game's
+would be shipping the game. `picture` names a card of the disc instead, and
+the port reads that card's record from the player's disc the first time the
+new card is shown (`src/pc/cards/disc_picture.c`): the big picture and the
+small one, with their palettes turned to the colors asked, so that the new
+card is told from the one it borrows from. Black stays black. The title plate
+is made from the card's own name, as with an `art`.
+
+`art` goes over `picture` when an entry has both. A disc that cannot be read
+leaves the card with its base's picture. `hue` runs from 0 to 359: 120 takes
+red to green, 240 red to blue.
 
 ## Frame color
 
@@ -598,8 +630,11 @@ its base's place instead: when a duel's reward roll lands on the base, the
 game picks evenly among the base and every such copy. The base's family is
 won exactly as often as the base was, and without such copies the game's
 random numbers go exactly as before. `opponents` does the same for the cards
-an opponent's deck is dealt. Starter decks and passwords are the disc's, so a
-new card is never in a starter deck and has no password.
+an opponent's deck is dealt. The disc's starter decks and passwords are of
+retail cards too: a new card is in a [starter deck](starter-deck.md) only when
+a mod's `starter`, `starter_pools` or `starter_themes` names it, and has a
+password only when its entry gives one. An opponent's [`decks` and
+`drops`](gameplay-tables.md) may name a new card by its identity.
 
 `MEMORIES_DEBUG_CHEST=3` (every card, three copies, new ones included) and
 `MEMORIES_DEBUG_DECK="723-762"` (the deck, as ids and ranges) are the

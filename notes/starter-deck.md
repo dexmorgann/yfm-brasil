@@ -5,7 +5,8 @@ seven weighted pools the disc draws them from. Several decks may be offered,
 and one is picked for each new game.
 
 A mod may instead weight pools of its own and let the game draw from them,
-with `starter_pools` below. The disc's own generator, and the table it reads,
+with `starter_pools` below, or offer several sets of pools of which one is
+picked for each new game, with `starter_themes`. The disc's own generator, and the table it reads,
 are in [starter-deck pool tables](starter-deck-pools.md).
 
 ## The manifest
@@ -162,3 +163,40 @@ window's overlaps and the FM Editor's Conflicts tab say it as well
 
 The editor's Starter decks tab writes `starter` on its *Fixed decks* page and
 `starter_pools` on its *Weighted pools* page.
+
+## Themes
+
+`starter_themes` is a list of sets of pools. One is picked for each new game,
+by `weight`, and the forty cards are dealt from its pools as `starter_pools`
+deals them:
+
+```json
+{
+    "id": "decks-iniciais",
+    "starter_themes": [
+        { "name": "Dragons", "weight": 1, "flag": "0x100",
+          "pools": [
+              { "draws": 38, "cards": { "Baby Dragon": 10, "Blackland Fire Dragon": 6 } },
+              { "draws": 1,  "cards": { "cartas-novas:masked-dragon:1": 1 } },
+              { "draws": 1,  "cards": { "Mountain": 1 } }
+          ] }
+    ]
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `pools` | what `starter_pools` is; the draws must add up to forty, or the theme is left out and the Mods window says so |
+| `weight` | how often this theme is the one picked, against the others; 1 without one |
+| `flag` | a story flag the new game starts with (0x70 to 0x11F are free), by which a [scene](historia.md) may know which deck the player was dealt |
+| `name` | for the log |
+
+The order a new game asks in is: a written deck that weighs anything, a theme,
+plain pools, the disc's rows. So a deck written in any applied mod, the FM
+Editor's included, is dealt in place of every theme. The themes of the applied
+mods add up, as the decks do. The first random number picks the theme and the
+rest draw the cards; the name screen spends one every frame it is up, so two
+new games do not start alike.
+
+This port's own themes are twelve, in `mods/decks-iniciais`
+([decks-iniciais.md](decks-iniciais.md), in Portuguese).

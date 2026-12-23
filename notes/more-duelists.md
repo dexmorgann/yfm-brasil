@@ -233,6 +233,21 @@ its name, face, way of playing and unlock become this file's.
 
 **Two mods replacing the same duelist:** the one loading later has it.
 
+**One another mod added** can be replaced too, by its identity (the mod's id,
+a colon and the duelist's own):
+
+```json
+{ "replace": "grande-torneio:mokuba", "name": "My Mokuba", "portrait": "art/mokuba.png" }
+```
+
+The mod must load after the one that adds the duelist (`after`). What the entry
+gives goes over that mod's, and what it leaves out stays as that mod has it:
+`name`, `portrait`, `face`, `ai`, `ranks`, `unlock`, `bust`. The duelist is the
+same one, with its place, its round of the tournament and its record in the
+saves; `slot` and `campaign` stay the adding mod's to say. The deck and the
+drops are edited as anyone's: `decks/` and `drops/` files with this file's id,
+or a manifest's `"decks": { "grande-torneio:mokuba": ... }`.
+
 A replacement that changes only one thing is a normal way to tweak a disc
 duelist — this changes nothing but how duels against Nitemare are scored:
 
@@ -248,6 +263,14 @@ What the Free Duel grid and the duel call it. Without one it uses its base's.
 
 Only letters the game has can be shown; anything it cannot draw is left out and
 noted in the Mods window.
+
+It may be one name a language, by the [languages' codes](translation.md):
+`{"en": "Thief King Bakura", "pt": "Rei dos Ladrões"}`. English stands for a
+language that is missing.
+
+Another mod's `decks`, `drops`, `unlock` or `campaign` finds a duelist by the
+name shown, which a language or a later mod may change. Its identity,
+`"mod-id:key"`, never does: use that for a duelist a mod adds.
 
 ### `slot` — where it sits on the grid
 
@@ -288,6 +311,30 @@ A path to its picture, for when the file is not `portraits/<id>.png`:
 
 Relative to the mod, and it cannot reach outside it. You rarely want this — see
 [the `portraits/` folder](#the-portraits-folder).
+
+### `face` — a picture of the disc's
+
+A mod that has no picture of its own to give may name one of the disc's, which
+is read from the player's disc when the duelist is first shown
+(`src/pc/cards/disc_picture.c`):
+
+```json
+{ "copy": "Seto", "face": { "duelist": "Kaiba", "saturation": 45, "light": 92 } }
+```
+
+| `face` | What it takes |
+| --- | --- |
+| `{"duelist": "Kaiba"}` | the Free Duel portrait of one of the disc's thirty-nine |
+| `{"dialog": "0x4B"}` | a small portrait of the campaign's dialogues, by its code ([the bank](dialog-portrait-bank.md)) |
+| `{"card": "Judge Man", "crop": [11, 0, 80]}` | a square of a card's 102 by 96 picture: left, top and side; the middle without `crop` |
+
+Each takes `hue` (degrees), `saturation` and `light` (percentages), as a card's
+[`picture`](more-cards.md#a-picture-of-the-discs) does, so that two duelists
+with one face are told apart.
+
+A PNG goes over it, in this order: the player's own `portraits/<key>.png`
+([your own folder](#your-own-folder)), the entry's `portrait`, the mod's
+`portraits/<key>.png`, then `face`, then the base's portrait.
 
 ---
 
@@ -349,7 +396,13 @@ before one of the disc's nine opponents (`before`), with what it says in it
 (`title`, `intro`, `won`). Without an `unlock` it reaches Free Duel once it is
 beaten there. The Grande Torneio KaibaCorp mod is made of nine of them. The
 keys, in Portuguese, are in [the tournament's notes](torneio.md); the code is
-`src/pc/free_duel/rivals.c`, whose header says it in English.
+`src/pc/free_duel/rivals.c`, whose header says it in English. With a `flag`, a
+story flag no text of the disc's names (0x70 to 0x11F), the round comes back
+when the credits clear the story and it is played again.
+
+A duelist may be met in a scene of the story a mod adds instead
+([historia.md](historia.md), in Portuguese; `src/pc/free_duel/story.h`). It too
+is in Free Duel once it is beaten.
 
 ```json
 { "id": "mokuba", "copy": "Seto", "name": "Mokuba Kaiba",
@@ -1176,6 +1229,10 @@ Put `duelists/`, `decks/`, `drops/` and `portraits/` there and they work
 exactly as a mod's do. They are read **last**, so a character you add is placed
 after every mod's and never moves one of theirs.
 
+`portraits/` there does one thing more: a picture named by a duelist's own key
+goes over whatever its mod gives, so `portraits/mokuba.png` is a new face for
+the tournament's `grande-torneio:mokuba`, with no mod and no JSON to write.
+
 Your win and loss records live in that same `duelists/` folder, named by the
 save and ending `.txt`. Only `*.json` is read as a duelist, so the two sit side
 by side without trouble.
@@ -1488,7 +1545,8 @@ roster the FM Editor made: the pages, the portraits against the game's frames,
 a duel's deck and its drop.
 
 `tests/pc/duelists_test.c` (`ctest -R pc_duelists`) covers what is settled
-without a screen: slots and their collisions, replacement precedence, the AI
+without a screen: slots and their collisions, replacement precedence, one mod's
+`replace` of another's duelist, the AI
 row's layering, face-down sight, every unlock condition, the rank rules, the
 folder reader, the mod API's resolver, which string id names a duelist, what a
 name in a manifest reaches, a record round-tripped through the sidecar by an

@@ -377,7 +377,7 @@ static unsigned char plate_pictures[CARD_TABLE_ID_END];   /* 1: the plate is a "
  * record, so nothing else the card's art shows (Library, hand, trade, the
  * detail panel) is touched by it. NULL: the cutout uses the card's own art. */
 static unsigned char *field_art_records[CARD_TABLE_ID_END];
-static const char *replaced[CARD_ID_END];          /* the mod that replaced a retail card */
+static const char *replaced[CARD_TABLE_ID_END];    /* the mod that replaced a card */
 static unsigned short *variants[2];                 /* per use: copies, grouped by base */
 static unsigned short variant_start[2][CARD_ID_END + 1];
 
@@ -1770,7 +1770,7 @@ typedef struct RefreshSnapshot {
     unsigned short variant_base[CARD_TABLE_ID_END];
     unsigned short variant_permille[CARD_TABLE_ID_END];
     unsigned char variant_opponents[CARD_TABLE_ID_END];
-    const char *replaced[CARD_ID_END];
+    const char *replaced[CARD_TABLE_ID_END];
     unsigned char *names[CARD_TABLE_ID_END];
     unsigned char *descriptions[CARD_TABLE_ID_END];
     unsigned char *plates[CARD_TABLE_ID_END];
@@ -1812,6 +1812,13 @@ static unsigned char *kept_text(unsigned char *made, unsigned char *was)
     }
 }
 
+/* A card as a note says it: by the disc's name, or a mod's by its identity. */
+static void card_said(int id, char *out, size_t size)
+{
+    if (id > CARD_COUNT) snprintf(out, size, "%s", identities[id]);
+    else retail_name(id, out, size);
+}
+
 /* What tells an entry's PNG from another, and from itself before it was painted over: never 0. */
 static unsigned file_says(const char *path)
 {
@@ -1845,7 +1852,7 @@ static void add_entry(const char *mod, const char *directory, int index, const J
     unsigned char *title = NULL, *named_plate = NULL, *field_art_record = NULL;
     int parts = 0;
     int base = 0, origin, count, n, value, has_password;
-    int variant_of_mod_card = 0;    /* a variant of a card another entry added: it has that card's name and pictures */
+    int of_mod_card = 0;    /* a replace or a variant of a card another entry added: it has that card's name and pictures */
     unsigned stats, password = CARD_PASSWORD_NONE, entry_fusion_groups = 0;
     int entry_has_fusion_groups = 0;
     int entry_finish = 0;   /* -1: as the card has it */
@@ -1873,18 +1880,23 @@ static void add_entry(const char *mod, const char *directory, int index, const J
     if (Json_TypeOf(copy) == JSON_STRING &&
         (!isdigit((unsigned char)*Json_String(copy, "")) || strchr(Json_String(copy, ""), ':'))) {   /* a mod's id may start with a digit */
         const char *text = Json_String(copy, "");
-        /* A variant may be of a card another entry added, named by its identity. */
-        base = !replace && Json_Member(entry, "variant_permille") && strchr(text, ':') ? mod_card_named(text)
-                                                                                     : retail_by_name(text);
+        /* A replace and a variant may be of a card another entry added, named by its identity. */
+        if (strchr(text, ':') && (replace || Json_Member(entry, "variant_permille"))) {
+            base = mod_card_named(text);
+            of_mod_card = base != 0;
+        } else {
+            base = retail_by_name(text);
+        }
     } else {
         /* narrow(): a "copy"/"replace" far past int range would otherwise
          * wrap into 1..CARD_COUNT and pass the check just below. */
         base = narrow(Json_Number(copy, 0));
     }
-    variant_of_mod_card = base > CARD_COUNT && base <= gCard_nCount && !replace && Json_Member(entry, "variant_permille");
-    if ((base < 1 || base > CARD_COUNT) && !variant_of_mod_card) {
+    if (base > CARD_COUNT && base <= gCard_nCount && !replace && Json_Member(entry, "variant_permille")) of_mod_card = 1;
+    if ((base < 1 || base > CARD_COUNT) && !of_mod_card) {
         NOTE(mod, "cards[%d]: \"%s\" must name a card of the disc, 1 to %d%s", index, replace ? "replace" : "copy",
-             CARD_COUNT, Json_Member(entry, "variant_permille") ? ", or a card a mod added (\"mod-id:key\")" : "");
+             CARD_COUNT, replace || Json_Member(entry, "variant_permille")
+                             ? ", or a card a mod added (\"mod-id:key\")" : "");
         return;
     }
     origin = Cards_BaseId(base);   /* the card of the disc that base is, or is a copy of */
@@ -1892,14 +1904,15 @@ static void add_entry(const char *mod, const char *directory, int index, const J
         add_notes(mod, index, base, Json_Member(entry, "notes"));
         return;
     }
-    /* "replace" changes the retail card itself, in place: one card, no new
-     * id, and nothing of it goes in the save. */
+    /* "replace" changes the card itself, in place: one card, no new id, and
+     * nothing of it goes in the save. What it leaves out is the disc's own for
+     * a card of the disc, and stays as it was for one a mod added. */
     count = replace ? 1 : narrow(Json_Number(Json_Member(entry, "count"), 1));
     if (!replace && setting && *setting) count = Mods_Setting(mod, setting, count);
     if (count < 0) count = 0;
     if (replace && replaced[base]) {
-        char text[128];
-        retail_name(base, text, sizeof(text));
+        char text[192];
+        card_said(base, text, sizeof(text));
         NOTE(mod, "cards[%d]: %d %s is replaced by %s too; what this entry sets goes over it", index, base, text,
              replaced[base]);
     }
@@ -2105,7 +2118,7 @@ static void add_entry(const char *mod, const char *directory, int index, const J
             }
         }
     }
-    if (variant_of_mod_card && !entry_has_fusion_groups) {
+    if (of_mod_card && !entry_has_fusion_groups) {
         entry_fusion_groups = fusion_groups[base];
         entry_has_fusion_groups = has_fusion_groups[base];
     }
@@ -2393,20 +2406,20 @@ static void add_entry(const char *mod, const char *directory, int index, const J
          * still point at it. */
         names[id] = name && *name
                         ? kept_text(encode_name(mod, name, n, id), refresh_was ? refresh_was->names[id] : NULL)
-                        : variant_of_mod_card ? names[base] : NULL;
+                        : of_mod_card ? names[base] : NULL;
         descriptions[id] = description && *description
                                ? kept_text(encode_description(mod, description, id),
                                            refresh_was ? refresh_was->descriptions[id] : NULL)
-                               : variant_of_mod_card ? descriptions[base] : NULL;
+                               : of_mod_card ? descriptions[base] : NULL;
         if (cards_refreshing && ((name && *name && !names[id]) || (description && *description && !descriptions[id])))
             refresh_no_memory = 1;
         add_notes(mod, index, id, Json_Member(entry, "notes"));
         /* Reset as names and descriptions are, so a later mod's entry for
          * the same card without one does not keep an earlier mod's. */
-        own_password[id] = (unsigned char)(has_password != 0);
+        if (has_password || !(replace && of_mod_card)) own_password[id] = (unsigned char)(has_password != 0);
         if (has_password) passwords[id] = password;
-        art_handles[id] = parts ? art_handle : variant_of_mod_card ? art_handles[base] : 0;
-        art_parts[id] = (unsigned char)(parts ? parts : variant_of_mod_card ? art_parts[base] : 0);
+        art_handles[id] = parts ? art_handle : of_mod_card ? art_handles[base] : 0;
+        art_parts[id] = (unsigned char)(parts ? parts : of_mod_card ? art_parts[base] : 0);
         if (field_path[0] && !field_art_record) {
             if (refresh_was->field_art_says[id] == field_says) {
                 field_art_records[id] = refresh_was->field_art_records[id];   /* the PNG it was made from */
@@ -2423,8 +2436,8 @@ static void add_entry(const char *mod, const char *directory, int index, const J
             }
         }
         if (field_art_record) field_art_records[id] = field_art_record;
-        else if (!field_path[0]) field_art_records[id] = variant_of_mod_card ? field_art_records[base] : NULL;
-        field_art_says[id] = field_says ? field_says : variant_of_mod_card ? field_art_says[base] : 0;
+        else if (!field_path[0]) field_art_records[id] = of_mod_card ? field_art_records[base] : NULL;
+        field_art_says[id] = field_says ? field_says : of_mod_card ? field_art_says[base] : 0;
         if (title_path[0] && !title && !(refresh_was->plate_pictures[id] && refresh_was->plate_says[id] == title_says)) {
             char why[1300];
             title = calloc(1, CARD_TITLE_BYTES);
@@ -2469,9 +2482,9 @@ static void add_entry(const char *mod, const char *directory, int index, const J
             /* Neither: the plate goes with the name, so a later mod's
              * replace that gives none shows the card's own name on the
              * picture too, not an earlier mod's plate. A variant of a card a mod added has its plate. */
-            plates[id] = variant_of_mod_card ? plates[base] : NULL;
-            plate_pictures[id] = variant_of_mod_card ? plate_pictures[base] : 0;
-            plate_says[id] = variant_of_mod_card ? plate_says[base] : 0;
+            plates[id] = of_mod_card ? plates[base] : NULL;
+            plate_pictures[id] = of_mod_card ? plate_pictures[base] : 0;
+            plate_says[id] = of_mod_card ? plate_says[base] : 0;
         }
         if (replace) {
             if (Json_Member(entry, "variant_permille") || Json_Member(entry, "variant_label"))
@@ -2483,7 +2496,7 @@ static void add_entry(const char *mod, const char *directory, int index, const J
             context->use[id] = 0;
             continue;
         }
-        if (variant_of_mod_card) {
+        if (of_mod_card) {
             /* A mistake (noted) in a variant of a card a mod added: the card is there, with that card's look, but it
              * is won by no share (the shares are of the disc's cards). */
             context->use[id] = 0;
@@ -2496,8 +2509,8 @@ static void add_entry(const char *mod, const char *directory, int index, const J
     }
     if (!cards_refreshing) {
         if (replace) {
-            char text[128];
-            retail_name(origin, text, sizeof(text));
+            char text[192];
+            card_said(base, text, sizeof(text));
             say("%s: card %d %s replaced", mod, base, text);
         } else if (count) {
             char text[128];

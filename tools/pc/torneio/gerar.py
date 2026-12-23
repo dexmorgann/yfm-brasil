@@ -615,7 +615,8 @@ def duelista(chave, ficha, slot):
     """O duelists/<chave>.json de quem não é do disco."""
     saida = {"copy": ficha["copia"], "name": ficha["nome"], "slot": slot, "face": ficha["rosto"]}
     if "libera" in ficha:
-        saida["unlock"] = ficha["libera"]
+        quem = ficha["libera"]["beat"]          # os do disco têm nome; os nossos, só "mod:chave" o jogo acha
+        saida["unlock"] = {**ficha["libera"], "beat": quem if quem in JOGO else f"grande-torneio:{quem}"}
     return saida
 
 

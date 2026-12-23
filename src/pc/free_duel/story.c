@@ -3,6 +3,7 @@
 #include "duelists.h"
 #include "game/campaign_flags.h"
 #include "pc/cards/tables.h"
+#include "pc/compat/fs.h"
 #include "pc/debug/log.h"
 #include "pc/mods/json.h"
 #include "pc/mods/mods.h"

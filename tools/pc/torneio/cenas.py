@@ -36,7 +36,7 @@ import functools
 import re
 from pathlib import Path
 
-from adversarios import HISTORIA, RIVAIS
+from adversarios import HISTORIA, JOGO, RIVAIS
 
 LINHAS, LETRAS = 3, 32
 LETRAS_DO_NOME = 7          # o nome do jogador, no espaço que ele pode ocupar
@@ -448,6 +448,8 @@ def conferir():
         if ("libera" in ficha) == (quem in com_duelo):
             erros.append(f"{quem}: " + ("tem \"libera\" e um duelo na história" if quem in com_duelo else
                                         "não tem duelo na história nem \"libera\": nunca apareceria"))
+        if "libera" in ficha and ficha["libera"]["beat"] not in {**JOGO, **RIVAIS, **HISTORIA}:
+            erros.append(f"{quem}: \"libera\" pede vitórias sobre {ficha['libera']['beat']}, que não existe")
     return erros
 
 

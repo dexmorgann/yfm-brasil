@@ -93,6 +93,7 @@ typedef struct {
     int slot;                      /* the id asked for, or -1 for the next free */
     int replace;                   /* a stock duelist to take over, or -1 */
     const char *mod;               /* whose entry it is, for a note */
+    char changed_as[IDENTITY_MAX];   /* the last entry whose "replace" went over an added one, or "" */
     int index;                     /* its place in that mod's list, for a note */
     unsigned char used;            /* this record stands for a duelist */
 } Duelist;
@@ -202,8 +203,11 @@ int Duelists_Find(const char *identity)
     for (i = 0; i < added_top; i++) {
         if (added[i].used && !strcmp(added[i].identity, identity)) return DUELISTS_RETAIL_COUNT + i;
     }
-    /* A stock duelist a mod took over answers to the identity that took it,
-     * so a mod's own pool files name it the way its duelists/ file did. */
+    /* A duelist a mod's "replace" took over answers to the identity that took
+     * it, so a mod's own pool files name it the way its duelists/ file did. */
+    for (i = 0; i < added_top; i++) {
+        if (added[i].used && !strcmp(added[i].changed_as, identity)) return DUELISTS_RETAIL_COUNT + i;
+    }
     for (i = 0; i < DUELISTS_RETAIL_COUNT; i++) {
         if (replaced[i].used && !strcmp(replaced[i].identity, identity)) return i;
     }
@@ -767,6 +771,17 @@ static int taken_identity(const char *identity)
     return 0;
 }
 
+/* The entry of a duelist a mod adds, still waiting for a place, by its
+ * identity; or NULL. */
+static Duelist *pending_named(const char *identity)
+{
+    int i;
+    for (i = 0; i < pending_count; i++) {
+        if (pending[i].replace < 0 && !strcmp(pending[i].identity, identity)) return &pending[i];
+    }
+    return NULL;
+}
+
 /* "face": {"dialog": "0x4B"}, {"duelist": name} or {"card": name, "crop":
  * [x, y, side]}, with the colors a card's "picture" may take. */
 static void read_face(const char *mod, const JsonValue *value, int index, Duelist *one)
@@ -812,7 +827,7 @@ static void read_one_duelist(const char *mod, const char *mod_directory, const J
     const char *key = named ? named : Json_String(Json_Member(entry, "id"), NULL);
     const JsonValue *over = Json_Member(entry, "replace");
     const JsonValue *where = Json_Member(entry, "slot");
-    Duelist one;
+    Duelist one, *theirs = NULL;
     int base, target = -1;
 
     if (Json_TypeOf(entry) != JSON_OBJECT) {
@@ -828,39 +843,56 @@ static void read_one_duelist(const char *mod, const char *mod_directory, const J
      * duelist: it is the entry's base as well, since a replacement still
      * reads the disc where that duelist does. */
     if (over) {
-        target = Duelists_Named(Json_String(over, NULL));
-        if (target <= 0 || target >= DUELISTS_RETAIL_COUNT) {
-            Mods_Note(mod, "duelists[%d]: replace names no stock duelist (1-%d)",
-                      index, DUELISTS_RETAIL_COUNT - 1);
+        const char *whom = Json_String(over, NULL);
+        /* Or one an earlier mod adds, by its identity: the entry is read over
+         * that mod's, and what it leaves out stays as that mod has it. */
+        if (whom && strchr(whom, ':')) theirs = pending_named(whom);
+        if (!theirs) target = Duelists_Named(whom);
+        if (!theirs && (target <= 0 || target >= DUELISTS_RETAIL_COUNT)) {
+            Mods_Note(mod, "duelists[%d]: replace names no stock duelist (1-%d), nor one a mod before this adds "
+                      "(\"mod-id:key\")", index, DUELISTS_RETAIL_COUNT - 1);
             return;
         }
         if (copy) Mods_Note(mod, "duelists[%d]: replace and copy together; copy is left out", index);
     }
     /* The base is what the disc answers for: without one there is no
      * portrait, no deck and no AI to fall back on. */
-    base = over ? target : Duelists_Named(copy);
+    base = theirs ? theirs->base : over ? target : Duelists_Named(copy);
     if (base <= 0 || base >= DUELISTS_RETAIL_COUNT) {
         Mods_Note(mod, "duelists[%d]: copy names no retail duelist (1-%d)",
                   index, DUELISTS_RETAIL_COUNT - 1);
         return;
     }
 
-    memset(&one, 0, sizeof one);
-    one.base = base;
-    one.story = -1;
-    one.tower = -1;
-    one.sight = -1;                /* the base's, until "ai" says otherwise */
-    one.replace = target;
-    one.slot = -1;
-    one.bust = -1;
-    one.rival = -1;
-    one.mod = mod;
-    one.index = index;
-    one.used = 1;
+    if (theirs) {
+        if (theirs->changed_as[0])
+            Mods_Note(mod, "duelists[%d]: %s is changed by %s too; what this entry sets goes over it", index,
+                      theirs->identity, theirs->changed_as);
+        one = *theirs;             /* and back in its place at the end */
+        if (key) snprintf(one.changed_as, sizeof one.changed_as, "%s:%s", mod, key);
+        else snprintf(one.changed_as, sizeof one.changed_as, "%s:#%d", mod, index);
+        if (Json_Member(entry, "ai")) {
+            one.mod = mod;         /* whom settle_ai has something to tell */
+            one.index = index;
+        }
+    } else {
+        memset(&one, 0, sizeof one);
+        one.base = base;
+        one.story = -1;
+        one.tower = -1;
+        one.sight = -1;            /* the base's, until "ai" says otherwise */
+        one.replace = target;
+        one.slot = -1;
+        one.bust = -1;
+        one.rival = -1;
+        one.mod = mod;
+        one.index = index;
+        one.used = 1;
+    }
     /* "slot" asks for an id of its own: which page the grid shows it on
-     * and where. Meaningless for a replacement, which has the stock
-     * duelist's place. */
-    if (where && target >= 0) {
+     * and where. Meaningless for a replacement, which has the place of the
+     * duelist it takes over. */
+    if (where && over) {
         Mods_Note(mod, "duelists[%d]: a replacement keeps its duelist's place; slot is left out", index);
     } else if (where) {
         const int asked = (int)Json_Number(where, -1);
@@ -872,8 +904,12 @@ static void read_one_duelist(const char *mod, const char *mod_directory, const J
         }
     }
     if (name) {
-        snprintf(one.name, sizeof one.name, "%s", name);
-        one.glyphs = name_glyphs(mod, name);
+        unsigned char *glyphs = name_glyphs(mod, name);
+        if (glyphs || !theirs) {
+            Memories_LowFree(one.glyphs);
+            snprintf(one.name, sizeof one.name, "%s", name);
+            one.glyphs = glyphs;
+        }
     }
     if (!one.glyphs && target < 0) {
         /* An added duelist without a name of its own: its base's, made here
@@ -896,6 +932,8 @@ static void read_one_duelist(const char *mod, const char *mod_directory, const J
             const JsonValue *card = Json_Member(unlock, "card");
             const char *beat = Json_String(Json_Member(unlock, "beat"), NULL);
             const char *named = Json_String(card, NULL);
+            one.beat[0] = one.card[0] = '\0';
+            one.tower = -1;
             if (beat) snprintf(one.beat, sizeof one.beat, "%s", beat);
             if (named) snprintf(one.card, sizeof one.card, "%s", named);
             else if (card) snprintf(one.card, sizeof one.card, "%ld", Json_Number(card, 0));
@@ -918,7 +956,7 @@ static void read_one_duelist(const char *mod, const char *mod_directory, const J
                 }
             }
             one.has_unlock = (unsigned char)(one.beat[0] || one.card[0] || one.wins > 0 || one.story >= 0 ||
-                                             one.tower >= 0);
+                                             one.tower >= 0 || one.tower_only);
             if (!one.has_unlock)
                 Mods_Note(mod, "duelists[%d]: unlock names no condition, so it is shown from the start", index);
         }
@@ -1021,12 +1059,13 @@ static void read_one_duelist(const char *mod, const char *mod_directory, const J
          * kept for the scaled picture to draw at its own size
          * (duelists.h). One file, both pictures. */
         const char *art = Json_String(Json_Member(entry, "portrait"), NULL);
+        const char *own = theirs ? strchr(theirs->identity, ':') + 1 : key;
         char path[1024], why[256];
-        int have = 0;
+        int have = 0, given = 0;
         /* The player's own picture for it comes first: "portraits/<id>.png"
          * in the user folder, whichever mod the duelist is from. */
-        if (key && Paths_UserDir() &&
-            snprintf(path, sizeof path, "%s/portraits/%s.png", Paths_UserDir(), key) < (int)sizeof path) {
+        if (own && Paths_UserDir() &&
+            snprintf(path, sizeof path, "%s/portraits/%s.png", Paths_UserDir(), own) < (int)sizeof path) {
             FILE *file = fopen(path, "rb");
             if (file) {
                 fclose(file);
@@ -1056,12 +1095,23 @@ static void read_one_duelist(const char *mod, const char *mod_directory, const J
                 Mods_Note(mod, "duelists[%d]: %s", index, why);
                 free(record);
             } else {
+                free(one.portrait);
+                free(one.art);
                 one.portrait = record;
                 one.art = malloc(strlen(path) + 1);
                 if (one.art) strcpy(one.art, path);
+                given = 1;
             }
         }
-        if (!one.portrait && Json_Member(entry, "face")) read_face(mod, Json_Member(entry, "face"), index, &one);
+        if (!given && Json_Member(entry, "face")) {
+            free(one.portrait);
+            free(one.art);
+            one.portrait = NULL;
+            one.art = NULL;
+            one.face_of[0] = '\0';
+            memset(&one.face, 0, sizeof one.face);
+            read_face(mod, Json_Member(entry, "face"), index, &one);
+        }
     }
     {   /* Its own large character (busts.h), over its base's campaign one;
          * "replace_bust" puts it in the campaign too, for a disc duelist
@@ -1085,11 +1135,17 @@ static void read_one_duelist(const char *mod, const char *mod_directory, const J
         const JsonValue *campaign = Json_Member(entry, "campaign");
         char where[64];
         snprintf(where, sizeof where, "duelists[%d]", index);
-        if (campaign && target >= 0) {
+        if (campaign && theirs) {
+            Mods_Note(mod, "%s: campaign is the adding mod's to say; its duelist keeps the round it has", where);
+        } else if (campaign && target >= 0) {
             Mods_Note(mod, "%s: campaign is for a duelist a mod adds; the disc's own have their rounds", where);
         } else if (campaign) {
             one.rival = Rivals_Read(mod, campaign, where);
         }
+    }
+    if (theirs) {
+        *theirs = one;             /* the same duelist: its identity, its place and its cards stay */
+        return;
     }
     /* An entry without an id of its own is identified by its place, which
      * moves when the list is edited; saves are the reason to give one. */
