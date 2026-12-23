@@ -9,7 +9,8 @@ como uma pessoa e confere o que o programa guarda do campo, da mão e dos pontos
 - magias: o Hammer Shot destrói só o monstro mais forte do adversário, e o Enemy Controller vira esse monstro para a defesa;
 - armadilhas: o Magic Cylinder tira de quem ataca o ATK do próprio monstro, e o Draining Shield o dá a quem se defende; nos
   dois o atacante continua em campo;
-- cacador: o Buster Blader e o Dark Paladin ganham 500 por Dragão à mostra do adversário, e por mais nenhum;
+- cacador: o Buster Blader e o Dark Paladin ganham 500 por Dragão à mostra do adversário, e por mais nenhum; o Dark
+  Paladin, ao chegar, destrói só o mais forte dos Dragões dele;
 - dele: o Nitemare com estas cartas na mão, no nível padrão e na Minha Dificuldade: faz o ritual com os tributos da mão e
   ataca no mesmo turno, destrói o monstro que não vence mesmo sem nenhum em campo, vira para a defesa o que assim consegue
   derrubar, deixa a armadilha esperando, e põe na defesa o monstro de 3000 que não tem como vencer."""
@@ -236,13 +237,17 @@ def vence(uma, outra):
 
 
 def cacador(abrir, pasta, carta):
-    """Buster Blader ou Dark Paladin: 500 de ATK por Dragão à mostra do adversário, vistos no resultado de um ataque."""
+    """Buster Blader ou Dark Paladin: 500 de ATK por Dragão à mostra do adversário, vistos no resultado de um ataque.
+    O Dark Paladin destrói antes o mais forte deles, e nenhum outro monstro, por forte que seja."""
     erros = []
+    derruba = carta == "Dark Paladin"
     with abrir(pasta) as g:
         g.menu()
-        for alvo, dragoes in (("Summoned Skull", 0), ("Summoned Skull", 1), ("Summoned Skull", 2),
-                              ("Blue-eyes White Dragon", 1)):
-            deles = [alvo, *["Blue-eyes White Dragon"] * (dragoes - (alvo == "Blue-eyes White Dragon"))]
+        for alvo, outros in (("Summoned Skull", []), ("Summoned Skull", ["Blue-eyes White Dragon"]),
+                             ("Summoned Skull", ["Blue-eyes White Dragon"] * 2),
+                             ("Blue-eyes White Dragon", ["Blue-eyes White Dragon"] * derruba),
+                             ("Curse of Dragon", ["Gate Guardian", "Blue-eyes White Dragon"])):
+            deles = [alvo, *outros]
             mesa = Mesa(g, [carta, *["Winged Kuriboh"] * 2], deles)
             mesa.viver(30000)
             for _ in deles:
@@ -257,6 +262,13 @@ def cacador(abrir, pasta, carta):
                 if nome:
                     mesa.marcas(1, lugar, tirar=VIRADA | DEFESA)
             mesa.jogar(carta, mostrar=True)
+            if derruba and "Blue-eyes White Dragon" in dele:
+                deles.remove("Blue-eyes White Dragon")
+            dele = mesa.campo(1)
+            if sorted(filter(None, dele)) != sorted(deles):
+                erros.append(f"{carta} chegou, e o adversário ficou com {dele}, e não {deles}")
+                continue
+            dragoes = sum(CARTAS[nome]["tipo"] == "Dragon" for nome in deles)
             eu, ele = mesa.campo().index(carta), dele.index(alvo)
             forca = [CARTAS[carta]["atk"] + 500 * dragoes, CARTAS[alvo]["atk"]]
             minha, a_dele = mesa.estrela(0, eu), mesa.estrela(1, ele)
@@ -266,7 +278,7 @@ def cacador(abrir, pasta, carta):
             minha_perda, perda_dele = max(0, forca[1] - forca[0]), max(0, forca[0] - forca[1])
             confere(erros, f"{carta} contra {alvo}, com {dragoes} Dragões à mostra", (mesa.vida(0), mesa.vida(1)),
                     (30000 - minha_perda, 30000 - perda_dele))
-    return erros, "500 por Dragão à mostra, e só por ele"
+    return erros, "500 por Dragão à mostra, e só por ele" + "; ao chegar, destrói o mais forte deles" * derruba
 
 
 def dele(abrir, pasta, nivel):
@@ -297,6 +309,10 @@ def dele(abrir, pasta, nivel):
              ([], ["Dark Master - Zorc"], []), sobrou)
         for carta in ("Raigeki", "Dark Hole", "Dragon Capture Jar", "Hammer Shot"):
             cena(f"{carta} sem nenhum monstro em campo", ["Blue-eyes White Dragon"], [carta], ([], [], []), sobrou)
+        mesa = cena("Dark Paladin diante de um Dragão de 4500", ["Blue-eyes Ultimate Dragon"], ["Dark Paladin"],
+                    ([], ["Dark Paladin"], []), sobrou)
+        if mesa:
+            confere(erros, "o ataque direto dele em seguida", mesa.vida(0), 8000 - CARTAS["Dark Paladin"]["atk"])
         if nivel != MINHA_DIFICULDADE:       # nela ele não desce logo o Dark Elf contra um monstro fraco
             cena("Enemy Controller", ["Winged Kuriboh", "Summoned Skull"], ["Dark Elf", "Enemy Controller"],
                  ([], ["Dark Elf"], []), sobrou)
@@ -310,7 +326,7 @@ def dele(abrir, pasta, nivel):
                     (8000 - 3000, 8000, so("Blue-eyes White Dragon", FRACA)))
         cena("o de 3000 diante do de 4500", ["Winged Kuriboh", "Blue-eyes Ultimate Dragon"], ["Blue-eyes White Dragon"], [True],
              lambda mesa: [m["defense_position"] for m in g.duel()[1]["monsters"] if m and NOMES[m["id"]] == "Blue-eyes White Dragon"])
-    return erros, "ritual, remoção sem monstro em campo, armadilha e defesa"
+    return erros, "ritual, remoção sem monstro em campo, caça ao Dragão, armadilha e defesa"
 
 
 PROVAS = [(rituais,), (equipamentos,), (magias,), (armadilhas,), (cacador, "Buster Blader"), (cacador, "Dark Paladin"),

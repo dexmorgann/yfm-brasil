@@ -1,10 +1,12 @@
 {
  "pow": {
   "cartas-novas:buster-blader:1": 13,
+  "cartas-novas:dark-paladin:1": 10,
   "cartas-novas:guardian-eatos:1": 13
  },
  "tec": {
   "cartas-novas:buster-blader:1": 8,
+  "cartas-novas:dark-paladin:1": 6,
   "cartas-novas:guardian-eatos:1": 8
  }
 }

@@ -961,8 +961,8 @@
    "copy": "Cosmo Queen",
    "name": "Dark Paladin",
    "description": {
-    "en": "Half mage, half dragon slayer: +500 ATK for each face-up Dragon of the opponent.",
-    "pt": "Meio mago, meio caçador de dragões: +500 de ATK por Dragão à mostra do adversário."
+    "en": "Put down face up, he destroys the opponent's strongest Dragon. +500 ATK for each face-up Dragon they have.",
+    "pt": "Ao entrar virado para cima, destrói o Dragão mais forte do adversário. +500 de ATK por Dragão à mostra dele."
    },
    "picture": {
     "card": "Magician of Black Chaos",
@@ -977,6 +977,13 @@
    "attack": 2900,
    "defense": 2400,
    "monster_effects": [
+    {
+     "when": "summon",
+     "do": "destroy",
+     "target": "opponent",
+     "type": "Dragon",
+     "which": "strongest"
+    },
     {
      "when": "face_up",
      "do": "boost",

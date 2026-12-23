@@ -31,15 +31,15 @@ depende do nível de dificuldade.
 <!-- tabela: torneio -->
 | # | Adversário | Força | Mão com fusão | # | Adversário | Força | Mão com fusão |
 | --: | --- | --: | --: | --: | --- | --: | --: |
-| 1 | **Mokuba Kaiba** | 881 | 49% | 10 | Shadi | 1565 | 71% |
+| 1 | **Mokuba Kaiba** | 881 | 49% | 10 | Shadi | 1567 | 71% |
 | 2 | Rex Raptor | 974 | 49% | 11 | **Panik** | 1625 | 48% |
-| 3 | **Téa Gardner** | 1049 | 88% | 12 | Yami Bakura | 1671 | 39% |
-| 4 | Weevil Underwood | 1134 | 37% | 13 | **Para & Dox** | 1740 | 68% |
+| 3 | **Téa Gardner** | 1049 | 88% | 12 | Yami Bakura | 1685 | 39% |
+| 4 | Weevil Underwood | 1133 | 37% | 13 | **Para & Dox** | 1740 | 68% |
 | 5 | **Bonz** | 1209 | 57% | 14 | Pegasus | 1793 | 34% |
-| 6 | Mai Valentine | 1299 | 66% | 15 | **Arkana** | 1850 | 38% |
-| 7 | **Mako Tsunami** | 1360 | 66% | 16 | Isis | 1896 | 39% |
-| 8 | Bandit Keith | 1438 | 46% | 17 | **Joey Wheeler** | 1956 | 56% |
-| 9 | **Espa Roba** | 1500 | 47% | 18 | Kaiba | 2010 | 54% |
+| 6 | Mai Valentine | 1287 | 66% | 15 | **Arkana** | 1850 | 38% |
+| 7 | **Mako Tsunami** | 1360 | 66% | 16 | Isis | 1900 | 39% |
+| 8 | Bandit Keith | 1434 | 46% | 17 | **Joey Wheeler** | 1956 | 56% |
+| 9 | **Espa Roba** | 1500 | 47% | 18 | Kaiba | 2013 | 54% |
 <!-- fim da tabela -->
 
 Em negrito, os novos. A força sobe em degraus de uns 50 a 100 pontos. No disco ela dá
@@ -193,7 +193,7 @@ Uma vez a cada tantas vitórias S/A POW, com uma carta por vitória:
 | Carta | Nos últimos | Antes deles | No torneio |
 | --- | --- | --- | --- |
 | Cosmo Queen | 146: Heishin, Heishin 2nd, DarkNite, Nitemare | 205: Guardian Neku, Aknadin · 341: Mahad, Mago Negro |  |
-| Dark Paladin | 146: DarkNite | 205: Yami Yugi |  |
+| Dark Paladin | 146: DarkNite, Nitemare | 205: Guardian Neku, Yami Yugi |  |
 | Black Luster Soldier | 146: Seto 3rd, DarkNite, Nitemare | 205: Yami Yugi · 341: High Mage Kepura · 512: Karim |  |
 | Blue-eyes White Dragon | 146: Seto 3rd, Nitemare | 205: Seto 2nd, Kaiba (Batalha) · 341: Kisara | 2048: Kaiba |
 | Metalzoa | 146: Heishin 2nd, Nitemare | 205: Guardian Sebek | 2048: Bandit Keith |
@@ -205,7 +205,7 @@ Uma vez a cada tantas vitórias S/A POW, com uma carta por vitória:
 | Gate Guardian | 293: Heishin 2nd, Seto 3rd, DarkNite, Nitemare | 410: Labyrinth Mage, Seto 2nd · 683: High Mage Kepura | 2048: Para & Dox |
 | Blue-eyes Ultimate Dragon | 293: Seto 3rd, Nitemare | 410: Kaiba (Batalha) · 683: Kisara | 2048: Kaiba |
 | Gate Guardian Ritual | 256: Seto 3rd | 341: Labyrinth Mage | 2048: Para & Dox |
-| Magic Cylinder | 256: Seto 3rd | 341: Yami Yugi · 512: Mahad, Mago Negro |  |
+| Magic Cylinder | 256: Seto 3rd, Nitemare | 341: Guardian Sebek, Yami Yugi · 512: Mahad, Mago Negro |  |
 | Ultimate Dragon | 256: Seto 3rd | 341: Seto 2nd, Kaiba (Batalha) · 512: Kisara | 2048: Kaiba |
 <!-- fim da tabela -->
 
@@ -219,6 +219,37 @@ Dragon do que seguir em frente.
 Agora os cinco dão de 3% a 4%, cada um com as cartas do seu tema. O Meadow Mage continua
 tendo o Dark Magician (1 em 410) e o Meteor B. Dragon (1 em 1024), só que quem quer três
 deles gasta menos vitórias com os últimos adversários.
+
+### A resposta aos três dragões
+
+Quase todo mundo fecha o jogo original do mesmo jeito: três Meteor B. Dragon do Meadow
+Mage, os equipamentos que servem neles (Dragon Treasure, Bright Castle, Megamorph) e o
+Twin-headed Thunder Dragon no primeiro turno. Aqui esse deck continua bom, mas não é mais
+barato, nem o melhor:
+
+- **Custa mais.** No disco, os três Meteor saem em umas 300 vitórias contra o Meadow Mage.
+  Agora são umas 880 com os últimos adversários, ou 180 com cinco cartas por vitória, e
+  outras cartas fortes caem mais depressa.
+- **Cada um dos últimos tem a sua resposta**, com cartas que os outros mods também usam
+  para isso:
+
+| Adversário | O que ele faz com quem depende de um dragão enorme |
+| --- | --- |
+| Seto 2nd | vira o mais forte para a defesa (Enemy Controller) e o vence |
+| Guardian Sebek | devolve o golpe: Magic Cylinder tira de você o ATK de quem atacou, e Reverse Trap faz os equipamentos diminuírem o monstro |
+| Guardian Neku | caça dragões: Buster Blader, Dark Paladin e Dragon Capture Jar, que destrói todos |
+| Heishin 2nd | destrói o que vê: Raigeki, Dark Hole, Hammer Shot, Dragon Capture Jar |
+| Seto 3rd | Enemy Controller, Crush Card, Magic Cylinder e Dragon Capture Jar |
+| DarkNite e Nitemare | trazem o Dark Paladin, que ao chegar destrói o seu Dragão mais forte |
+| Yami Yugi, no Duelo Livre | Buster Blader e Dark Paladin |
+
+- **A resposta é só para ele.** O Twin-headed Thunder Dragon é do tipo Trovão, e nada disso
+  o alcança; quem joga com um pouco de cada coisa enfrenta os mesmos adversários de antes.
+
+Em duelos simulados, com a IA do jogo dos dois lados e no nível padrão, o deck dos três
+Meteor caiu de 60% para 53% de vitórias contra DarkNite e de 69% para 58% contra Nitemare;
+um deck de magos e demônios, sem nenhum dragão, vence 56% e 61%, e um deck variado, 31% e
+35%, como antes.
 
 ## Mudar um adversário
 

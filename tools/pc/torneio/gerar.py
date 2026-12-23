@@ -301,11 +301,13 @@ def escolher_parceiras(cartas, fusoes, ficha, monstros, deck):
     return escolhidas
 
 
-def pesar_deck(cartas, ficha, monstros, parceiras=()):
+def pesar_deck(cartas, ficha, monstros, parceiras=(), novas=None):
     """Os pesos do deck: as magias levam a sua fração, os ases o peso deles, e
     os outros monstros o que falta, inclinados para os mais fortes ou os mais
     fracos até a melhor carta da mão ser a força da ficha. Se só o tema não
-    chega lá, os ases aparecem mais, ou menos."""
+    chega lá, os ases aparecem mais, ou menos. `novas` são as cartas novas que
+    entram por cima deste deck (NOVAS_NO_JOGO): contam na força, e não saem
+    daqui, que são de outro mod."""
     de_magia = round(TOTAL * ficha["fracao"])
     rituais = [n for n in ficha["magias"] if cartas[n]["tipo"] == "Ritual"]
     outras = {n: p for n, p in ficha["magias"].items() if n not in rituais}
@@ -327,24 +329,33 @@ def pesar_deck(cartas, ficha, monstros, parceiras=()):
         pesos = {n: max(2.0, w * resto / soma) for n, w in pesos.items()}
         return {**encher(pesos, resto, lambda n: MAIOR_PESO), **ases, **magias}
 
+    novas = novas or {}
+
+    def forca(deck):
+        sobra = (TOTAL - sum(novas.values())) / TOTAL
+        return melhor_da_mao(cartas, {**{n: w * sobra for n, w in deck.items()}, **novas})
+
     def buscar(baixo, alto, deck):
         for _ in range(40):
             meio = (baixo + alto) / 2
-            if melhor_da_mao(cartas, deck(meio)) < ficha["forca"]:
+            if forca(deck(meio)) < ficha["forca"]:
                 baixo = meio
             else:
                 alto = meio
         return deck((baixo + alto) / 2)
-    if melhor_da_mao(cartas, com(INCLINACAO, 1)) < ficha["forca"]:
+    if forca(com(INCLINACAO, 1)) < ficha["forca"]:
         return arredondar(buscar(1.0, 12.0, lambda x: com(INCLINACAO, x)))
-    if melhor_da_mao(cartas, com(-INCLINACAO, 1)) > ficha["forca"]:
+    if forca(com(-INCLINACAO, 1)) > ficha["forca"]:
         return arredondar(buscar(0.0, 1.0, lambda x: com(-INCLINACAO, x)))
     return arredondar(buscar(-INCLINACAO, INCLINACAO, lambda x: com(x, 1)))
 
 
-def montar_decks(cartas, fusoes, originais, fichas, completar):
+def montar_decks(cartas, fusoes, originais, fichas, completar, novas=None):
     """Os decks de `fichas`; com `completar`, toda carta do jogo entra em ao
-    menos um (as sem dono vão para quem combina mais com elas)."""
+    menos um (as sem dono vão para quem combina mais com elas). `novas` são as
+    que cada um recebe por cima (pesar_deck)."""
+    novas = novas or {}
+    todas = com_novas(cartas) if novas else cartas
     listas = {nome: escolher_monstros(cartas, ficha, originais.get(nome, {}), MONSTROS_POR_DECK)
               for nome, ficha in fichas.items()}
     if completar:
@@ -369,11 +380,11 @@ def montar_decks(cartas, fusoes, originais, fichas, completar):
             listas[melhor].append(carta["nome"])
     for nome, ficha in fichas.items():
         listas[nome] += completar_simples(cartas, ficha, listas[nome])
-    decks = {nome: pesar_deck(cartas, ficha, listas[nome]) for nome, ficha in fichas.items()}
+    decks = {nome: pesar_deck(todas, ficha, listas[nome], novas=novas.get(nome)) for nome, ficha in fichas.items()}
     for nome, ficha in fichas.items():
         parceiras = escolher_parceiras(cartas, fusoes, ficha, listas[nome], decks[nome])
         if parceiras:
-            decks[nome] = pesar_deck(cartas, ficha, listas[nome], parceiras)
+            decks[nome] = pesar_deck(todas, ficha, listas[nome], parceiras, novas.get(nome))
     return decks
 
 
@@ -584,8 +595,9 @@ def conferir(cartas, decks, premios, com_as_novas):
         if not 35 <= b - a <= 110:
             erros.append(f"torneio: de {antes} ({a:.0f}) para {depois} ({b:.0f})")
     for nome, deck in decks.items():
+        # Os decks são acertados com as cartas novas; sem elas fica um pouco para lá ou para cá.
         real = melhor_da_mao(cartas, deck)
-        if abs(real - FICHAS[nome]["forca"]) > 25:
+        if abs(real - FICHAS[nome]["forca"]) > (25 if com_as_novas else 50):
             erros.append(f"{nome}: a melhor da mão é {real:.0f}, e a força pedida, {FICHAS[nome]['forca']}")
     # Adversários do mesmo degrau valem o mesmo: nenhum é o "melhor farm".
     for grupo in IGUAIS:
@@ -741,7 +753,7 @@ def main():
     originais = ler_decks_originais()
     fusoes_do_disco = ler_fusoes(do_disco)
     fusoes = herdar_fusoes(fusoes_do_disco)
-    decks = montar_decks(do_disco, fusoes_do_disco, originais, JOGO, completar=True)
+    decks = montar_decks(do_disco, fusoes_do_disco, originais, JOGO, completar=True, novas=NOVAS_NO_JOGO)
     for fichas in (RIVAIS, HISTORIA):
         decks.update(montar_decks(cartas, fusoes, originais, fichas, completar=False))
     premios = {nome: montar_premios(cartas, etapa(nome), deck) for nome, deck in decks.items()}

@@ -57,9 +57,12 @@ TIPOS = {"Dragon": "Dragão", "Spellcaster": "Mago", "Zombie": "Zumbi", "Warrior
          "Rock": "Rocha", "Plant": "Planta", "Magic": "Magia", "Trap": "Armadilha", "Ritual": "Ritual",
          "Equip": "Equipamento"}
 MAGIAS = ("Magic", "Trap", "Ritual", "Equip")
-# Quem caça dragões fica mais forte a cada um que o adversário tem à mostra.
+# Quem caça dragões fica mais forte a cada um que o adversário tem à mostra. O
+# Dark Paladin também derruba o maior deles ao chegar: é a resposta a quem joga
+# com três de 3500 e todos os equipamentos em cima (notes/torneio.md).
 CONTRA_DRAGOES = [{"when": "face_up", "do": "boost", "target": "self", "attack": 500, "defense": 0,
                    "for_each": {"whose": "opponent", "type": "Dragon"}}]
+DERRUBA_DRAGAO = [{"when": "summon", "do": "destroy", "target": "opponent", "type": "Dragon", "which": "strongest"}]
 
 CARTAS = [
     # --- uma para cada tema de deck inicial (iniciais.py) ---
@@ -236,8 +239,9 @@ CARTAS = [
     # --- fortes, as de assinatura de quem as usa (adversarios.py) ---
     carta("dark-paladin", "Dark Paladin", "Spellcaster", "Dark", 8, 2900, 2400,
           "Cosmo Queen", ("Magician of Black Chaos", 160, 120, 115),
-          "Meio mago, meio caçador de dragões: +500 de ATK por Dragão à mostra do adversário.",
-          "Half mage, half dragon slayer: +500 ATK for each face-up Dragon of the opponent.", CONTRA_DRAGOES),
+          "Ao entrar virado para cima, destrói o Dragão mais forte do adversário. +500 de ATK por Dragão à mostra dele.",
+          "Put down face up, he destroys the opponent's strongest Dragon. +500 ATK for each face-up Dragon they have.",
+          DERRUBA_DRAGAO + CONTRA_DRAGOES),
     carta("guardian-eatos", "Guardian Eatos", "Fairy", "Wind", 8, 2500, 2000,
           "Orion the Battle King", ("Dark Witch", 180, 90, 120),
           "Guardiã dos ventos. Dizem que cada pena dela guarda uma espada.",

@@ -51,7 +51,7 @@ def casos():
     cartas, fusoes = gerar.com_novas(do_disco), gerar.ler_fusoes(do_disco)
     originais = gerar.ler_decks_originais()
     fichas = {**gerar.JOGO, **gerar.RIVAIS, **gerar.HISTORIA}
-    decks = gerar.montar_decks(do_disco, fusoes, originais, gerar.JOGO, completar=True)
+    decks = gerar.montar_decks(do_disco, fusoes, originais, gerar.JOGO, completar=True, novas=gerar.NOVAS_NO_JOGO)
     for nossos in (gerar.RIVAIS, gerar.HISTORIA):
         decks.update(gerar.montar_decks(cartas, gerar.herdar_fusoes(fusoes), originais, nossos, completar=False))
     com_numeros = lambda pesos: {cartas[nome]["id"]: peso for nome, peso in pesos.items()}

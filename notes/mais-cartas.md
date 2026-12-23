@@ -7,8 +7,9 @@ podia deixar de tê-la, ou numa jogada que o jogo não tinha.
 
 Elas valem em tudo: no deck, na luta em 3D, nas fusões, nos equipamentos, na Biblioteca e
 nos prêmios. Quase todos os monstros são como os do disco, que não têm efeito. Os dois
-caçadores de dragões (Buster Blader e Dark Paladin) são a exceção: +500 de ATK por Dragão
-à mostra do adversário.
+caçadores de dragões são a exceção: Buster Blader e Dark Paladin ganham +500 de ATK por
+Dragão à mostra do adversário, e o Dark Paladin, ao entrar virado para cima, ainda destrói
+o Dragão mais forte dele ([para que servem](torneio.md#a-resposta-aos-três-dragões)).
 
 São do mod **Cartas novas** (`mods/cartas-novas`), que se liga e desliga em
 **Jogo > Mods** (vale depois de reiniciar). Sem ele, os adversários e os decks
@@ -75,7 +76,7 @@ Fracas de propósito: dão cara nova ao começo do jogo sem o tornar mais fácil
 | Vorse Raider | Besta-Guerreira | 1900/1200 | rara | Kaiba (Batalha) 64 · Seto 2nd 64 · Kaiba 146 |
 | Barrel Dragon | Máquina | 2600/2200 | ultra | Guardian Sebek 158 · Bandit Keith 2048 |
 | Amazoness Swords Woman | Guerreiro | 1500/1600 | incomum | Mai (Batalha) 34 · Mai Valentine 43 |
-| Dark Paladin | Mago | 2900/2400 | lendária | DarkNite 146 · Yami Yugi 205 |
+| Dark Paladin | Mago | 2900/2400 | lendária | DarkNite 146 · Nitemare 146 · Guardian Neku 205 · Yami Yugi 205 |
 | Guardian Eatos | Fada | 2500/2000 | ultra | Guardian Neku 158 · High Mage Atenza 256 |
 | Levia-Dragon - Daedalus | Serpente Marinha | 2600/1500 | ultra | Labyrinth Mage 158 · High Mage Secmeton 256 |
 | Mystical Beast of Serket | Fada | 2500/2000 | ultra | Guardian Sebek 158 · High Mage Martis 256 · Shada 410 |
@@ -122,7 +123,7 @@ Performance of Sword, Hungry Burger, Dokurorider e Mask of Shine & Dark.
 | --- | --- | --- | --- | --- |
 | Enemy Controller | Magia | Esquerda, direita, A, B! O monstro mais forte do adversário vai para a defesa. | super | Seto 3rd 146 · Kaiba (Batalha) 171 · Seto 2nd 171 · Kaiba 1024 |
 | Hammer Shot | Magia | O martelo cai sobre o monstro mais forte do adversário e o destrói. | ultra | DarkNite 186 · Heishin 2nd 186 · Aknadin 256 |
-| Magic Cylinder | Armadilha | Engole o ataque e o cospe de volta: quem atacou perde em LP o ATK do próprio monstro. | lendária | Seto 3rd 256 · Yami Yugi 341 · Mahad, Mago Negro 512 |
+| Magic Cylinder | Armadilha | Engole o ataque e o cospe de volta: quem atacou perde em LP o ATK do próprio monstro. | lendária | Nitemare 256 · Seto 3rd 256 · Guardian Sebek 341 · Yami Yugi 341 · e mais 1 |
 | Draining Shield | Armadilha | Para o ataque, e você ganha em LP o ATK do monstro que atacou. | super | High Mage Secmeton 256 · Mana, a Maga 341 · Ocean Mage 341 · Isis 1024 |
 <!-- fim da tabela -->
 

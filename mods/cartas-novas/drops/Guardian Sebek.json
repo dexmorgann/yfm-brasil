@@ -2,12 +2,14 @@
  "pow": {
   "cartas-novas:barrel-dragon:1": 13,
   "cartas-novas:beast-of-serket:1": 13,
-  "cartas-novas:seven-completed:1": 8
+  "cartas-novas:seven-completed:1": 8,
+  "cartas-novas:magic-cylinder:1": 6
  },
  "tec": {
   "cartas-novas:barrel-dragon:1": 8,
   "cartas-novas:beast-of-serket:1": 8,
-  "cartas-novas:seven-completed:1": 16
+  "cartas-novas:seven-completed:1": 16,
+  "cartas-novas:magic-cylinder:1": 12
  },
  "bcd": {
   "cartas-novas:seven-completed:1": 4
