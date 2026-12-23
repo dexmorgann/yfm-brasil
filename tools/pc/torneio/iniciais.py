@@ -210,7 +210,7 @@ def mod(cartas, em_ordem):
     return {
         "id": "decks-iniciais", "name": "Decks iniciais variados", "version": "1.0", "author": "recomp-br",
         "description": f"{len(TEMAS)} temas de deck inicial, um sorteado a cada novo jogo: dragões, floresta, anjos e "
-                       "outros (notes/decks-iniciais.md).",
+                       "outros.",
         "enabled": True, "after": ["cartas-novas"],
         "starter_themes": [{
             "name": tema["nome"], "flag": f"0x{tema['marca']:X}",

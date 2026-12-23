@@ -3,9 +3,19 @@
  "name": "Grande Torneio e História",
  "version": "1.1",
  "author": "recomp-br",
- "description": "O torneio da KaibaCorp com 18 adversários em vez de 9, e cenas e personagens novos na história: ao todo, 27 duelistas a mais, que também entram no Duelo Livre (notes/torneio.md, notes/historia.md).",
+ "description": "O torneio da KaibaCorp com 18 adversários em vez de 9, e cenas e personagens novos na história: ao todo, 27 duelistas a mais, que também entram no Duelo Livre.",
  "enabled": true,
  "after": [
   "cartas-novas"
+ ],
+ "settings": [
+  {
+   "key": "cenas",
+   "label": "Cenas novas na história",
+   "type": "bool",
+   "default": 1,
+   "restart": true,
+   "description": "Desligado, fica só a história do disco. O torneio de 18 continua."
+  }
  ]
 }

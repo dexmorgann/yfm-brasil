@@ -5,6 +5,7 @@
 
 - historia: um jogo novo, do título aos créditos, com cada cena nova na sua hora (historia.py): quem aceita todos os
   convites, em português, e quem recusa, perde e tenta de novo, em inglês e pelo outro caminho até o fim;
+- do_disco: com a opção "Cenas novas na história" desligada, a história do disco, sem o atalho do começo, com os 18 do torneio;
 - abertura: nenhuma resposta do começo pula o Egito e vai direto ao torneio;
 - decks: jogos novos começam com decks iniciais de temas diferentes, cada um com uma carta nova;
 - desfecho: perder um duelo obrigatório dos novos na história acaba o jogo, como os do disco;
@@ -85,10 +86,14 @@ def com_visitas():
 class Partida(yfm_control.Game):
     originais = False       # as variáveis nos endereços originais: o aplicativo do celular não traz a tabela delas
 
-    def __init__(self, programa, pasta, paciencia, idioma=6, desligado=None):
+    def __init__(self, programa, pasta, paciencia, idioma=6, desligado=None, opcoes=None):
+        """`desligado` é um mod que fica de fora; `opcoes`, os ajustes de cada mod: {mod: {ajuste: valor}}."""
         ambiente = {"MEMORIES_NO_MONITOR": "1", "MEMORIES_LAUNCHER": "0", "MEMORIES_TRACE": "mods"}
+        ambiente |= {f"{mod}_{ajuste}": valor for mod, dele in (opcoes or {}).items() for ajuste, valor in dele.items()}
         if desligado:
-            ambiente["MEMORIES_MOD_" + desligado.upper().replace("-", "_")] = "0"
+            ambiente[desligado] = 0
+        ambiente = {chave if chave.startswith("MEMORIES_") else "MEMORIES_MOD_" + chave.upper().replace("-", "_"): str(valor)
+                    for chave, valor in ambiente.items()}
         super().__init__(executable=programa, out=pasta, env=ambiente,
                          settings={"language": idioma, "card_drops": CARTAS, "skip_intro": 1}, command_timeout=paciencia,
                          timeout=paciencia)
@@ -314,12 +319,12 @@ def desligar(abrir, pasta, mod):
 
 # Perde na rodada 1 e na 3, dos novos; salva antes de um do disco, de um novo, no meio e perto do fim. As mais demoradas primeiro.
 PROVAS = {
-    "historia": [(historia.historia, rota) for rota in historia.ESPERADO],
+    "historia": [(historia.historia, rota) for rota in historia.ESPERADO], "do_disco": [(historia.do_disco,)],
     "tudo": [(tudo,)], "desfecho": [(historia.desfecho, quem) for quem in ("aknadin", "ladrao")],
     "salvar": [(salvar, v) for v in (12, 5, 2, 1)], "abertura": [(historia.abertura, qual) for qual in historia.ABERTURAS],
     "decks": [(historia.decks, 9)], "livre": [(livre,)], "zerada": [(historia.zerada,)],
     "versoes": [(versoes,)], "perder": [(perder, 3), (perder, 1)], "desligar": [(desligar, mod) for mod in DA_EDICAO]}
-NO_PC = ("historia", "desfecho", "abertura", "decks", "livre", "zerada", "versoes", "desligar")
+NO_PC = ("historia", "do_disco", "desfecho", "abertura", "decks", "livre", "zerada", "versoes", "desligar")
 
 
 def queixas(pasta):

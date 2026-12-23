@@ -3,7 +3,7 @@
  "name": "Cartas novas",
  "version": "1.0",
  "author": "recomp-br",
- "description": "28 cartas da geração seguinte, com a figura de uma carta parecida do seu disco em outras cores (notes/mais-cartas.md).",
+ "description": "28 cartas da geração seguinte, com a figura de uma carta parecida do seu disco em outras cores.",
  "enabled": true,
  "after": [
   "equilibrio"

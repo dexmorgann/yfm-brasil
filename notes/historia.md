@@ -4,8 +4,14 @@ A história do jogo está inteira e na ordem dela: o Egito, o golpe de Heishin, 
 torneio da KaibaCorp, a volta e o fim. Por cima dela há cenas novas, com 15
 encontros fora do torneio, e os 9 rivais [do torneio](torneio.md).
 
-Tudo isso é do mod **Grande Torneio e História** (`mods/grande-torneio`). Desligado
-em **Jogo > Mods** (vale depois de reiniciar), a história volta a ser só a do disco.
+Tudo isso é do mod **Grande Torneio e História** (`mods/grande-torneio`). Em
+**Jogo > Mods** há duas maneiras de ter menos (valem depois de reiniciar):
+
+- **Cenas novas na história**, nos ajustes dele: desligada, fica só a história do
+  disco, sem o atalho de que fala a próxima parte e com os 18 do torneio. Os
+  personagens das cenas aparecem no Duelo Livre quando a história acaba.
+- **O mod inteiro:** desligado, volta o jogo como no disco, com 9 no torneio e com o
+  atalho.
 
 ## Por que o jogo ia direto para o torneio
 
@@ -130,6 +136,8 @@ isis-sacerdotisa: Não o acorde. Ele já ganhou de três guardas hoje.
   `languages/pt.txt`: o número está entre colchetes, logo acima.
 - `@uma-vez` guarda no save que ela já foi contada. As marcas livres vão de `70` a
   `11F`; as desta edição estão na [tabela abaixo](#as-marcas).
+- `@sempre` conta a cena mesmo com a opção *Cenas novas na história* desligada. Só a
+  da janela tem.
 - O resto do que se pode escrever (duelo, imagem, marcas, blocos) está no começo de
   [`cenas.py`](../tools/pc/torneio/cenas.py).
 
@@ -140,6 +148,7 @@ python3 tools/pc/torneio/gerar.py                                # refaz as cena
 python3 tools/pc/build_game32.py                                 # leva os mods para o programa de teste
 python3 tools/pc/torneio/testes/jogar.py --so abertura           # nenhuma resposta do começo pula o Egito
 python3 tools/pc/torneio/testes/jogar.py --so historia           # do título aos créditos, por dois caminhos
+python3 tools/pc/torneio/testes/jogar.py --so do_disco           # e com as cenas novas desligadas
 ```
 
 Uma cena nova muda a ordem que o teste espera: acrescente-a a `ESPERADO`, em
@@ -181,6 +190,7 @@ cima de um baralho.{page}{f8 16}{end}
 | `once`, `won` | a marca que ela põe ao começar, e a que põe quando o duelo é ganho |
 | `after` | `"shop"`: o duelo volta à loja de cartas |
 | `loss` | `"again"`: perder o duelo não acaba o jogo |
+| `setting` | um ajuste do mod: desligado, a cena não é contada |
 
 Os códigos do texto são os [das traduções](translation.md), com mais três:
 `{face mana}` põe o retrato de um adversário, `{duel mana 00 7200}` começa o duelo
@@ -190,11 +200,13 @@ inteiro está em [`story.h`](../src/pc/free_duel/story.h).
 ## O que já foi visto e o que falta
 
 A história foi **jogada inteira no programa de verdade**, do título aos créditos, com
-o [disco de mentira](torneio.md#o-que-já-foi-visto-e-o-que-falta), por dois caminhos:
+o [disco de mentira](torneio.md#o-que-já-foi-visto-e-o-que-falta), de três maneiras:
 
 - em português, aceitando todos os convites e salvando Teana no meio: 66 duelos;
 - em inglês, recusando cada convite, perdendo na segunda vez e ganhando na terceira,
-  e salvando Teana por último: 73 duelos.
+  e salvando Teana por último: 73 duelos;
+- com *Cenas novas na história* desligada, voltando para o quarto na primeira noite:
+  51 duelos, os do disco e os 18 do torneio.
 
 Cada cena veio na hora dela e nenhuma se repetiu fora de hora. As três maneiras de
 responder a Simon no começo levam ao mesmo Egito, perder um duelo obrigatório acaba o

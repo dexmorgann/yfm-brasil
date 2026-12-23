@@ -29,14 +29,16 @@
  *   loss       "again": a lost duel goes back like a won one, without the
  *              "won" flag; without it a loss is a game over, as the
  *              campaign's are
+ *   setting    one of the mod's settings, with "value" as in any entry
+ *              (Mods_EntryUsed): the scene is told only while it is on
  *
  * One scene is told each time a box opens: the first of those told once, in
  * the order they are given, and with none of them left, those with no "once"
  * in turn, so that somebody the player will not duel yet does not stand in
  * the others' way.
  *
- * A duelist one of them has a duel with is in Free Duel once it is beaten,
- * unless its entry has an "unlock" of its own (duelists.h).
+ * A duelist one of them has a duel with is in Free Duel once it is beaten, or
+ * the story is over, unless its entry has an "unlock" of its own (duelists.h).
  *
  * The flags 0x70 to 0x11F are free for "once" and "won": no text or script of
  * the disc's names them, a save keeps them, and the credits clear them with

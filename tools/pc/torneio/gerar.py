@@ -631,14 +631,14 @@ def arquivos(cartas, decks, premios, das_novas):
     saida["mods/equilibrio/mod.json"] = {
         "id": "equilibrio", "name": "Prêmios equilibrados", "version": "1.1", "author": "recomp-br",
         "description": "As 722 cartas caem de algum adversário, cada um dá o que tem no deck, e a chance segue a "
-                       "raridade (notes/torneio.md).",
+                       "raridade.",
         "enabled": True}
     saida["mods/grande-torneio/mod.json"] = {
         "id": "grande-torneio", "name": "Grande Torneio e História", "version": "1.1", "author": "recomp-br",
         "description": f"O torneio da KaibaCorp com 18 adversários em vez de 9, e cenas e personagens novos na "
                        f"história: ao todo, {len(RIVAIS) + len(HISTORIA)} duelistas a mais, que também entram no "
-                       "Duelo Livre (notes/torneio.md, notes/historia.md).",
-        "enabled": True, "after": ["cartas-novas"]}
+                       "Duelo Livre.",
+        "enabled": True, "after": ["cartas-novas"], "settings": [cenas.OPCAO]}
     rivais = [chave for chave in ordem_do_torneio() if chave in RIVAIS]
     for i, chave in enumerate(rivais + list(HISTORIA)):
         ficha = FICHAS[chave]

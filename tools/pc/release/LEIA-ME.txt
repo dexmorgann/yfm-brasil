@@ -77,7 +77,8 @@ outras cores. Para pôr uma imagem sua no lugar, use o FM Editor.
 
 São quatro mods já ligados: "Grande Torneio e História", "Prêmios
 equilibrados", "Cartas novas" e "Decks iniciais variados". Cada um se desliga
-sozinho em Mods.
+sozinho em Mods. Para ter só a história do disco, com os 18 do torneio, desligue
+"Cenas novas na história", nos ajustes do primeiro.
 
 Um save da versão 1.0.0 continua de onde parou. Para ver o começo da história e
 os decks novos, comece um jogo novo.

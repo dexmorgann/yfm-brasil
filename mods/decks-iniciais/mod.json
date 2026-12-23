@@ -3,7 +3,7 @@
  "name": "Decks iniciais variados",
  "version": "1.0",
  "author": "recomp-br",
- "description": "12 temas de deck inicial, um sorteado a cada novo jogo: dragões, floresta, anjos e outros (notes/decks-iniciais.md).",
+ "description": "12 temas de deck inicial, um sorteado a cada novo jogo: dragões, floresta, anjos e outros.",
  "enabled": true,
  "after": [
   "cartas-novas"

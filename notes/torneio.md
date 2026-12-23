@@ -10,7 +10,8 @@ Esta edição traz quatro mods já ligados:
 | **Decks iniciais variados** (`mods/decks-iniciais`) | [12 temas](decks-iniciais.md) de deck inicial, um sorteado a cada jogo novo. |
 
 Cada um se liga e desliga sozinho em **Jogo > Mods** (vale depois de reiniciar o
-jogo).
+jogo). As cenas novas têm um interruptor só delas nos ajustes do primeiro: sem elas,
+fica [a história do disco](historia.md) com os 18 do torneio.
 
 > **Não edite os arquivos `.json` desses mods.** Eles são gerados. Mexa nas
 > tabelas de [`tools/pc/torneio/`](../tools/pc/torneio/) (`adversarios.py`,

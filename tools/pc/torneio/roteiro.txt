@@ -388,6 +388,7 @@ bakura-ladrao: Boa noite, principezinho. / Esta vai ser comprida.
 == janela
 @na-marca 6E
 @em-vez-do-original
+@sempre
 !imagem 05 00
 - O quarto do príncipe está em silêncio...
 = The prince's chamber is silent...

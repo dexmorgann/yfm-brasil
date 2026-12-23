@@ -56,6 +56,12 @@ int Mods_Loaded(int at) { return at; }
 int Mods_Active(int mod) { (void)mod; return 1; }
 const char *Mods_Id(int mod) { (void)mod; return mod_id; }
 const char *Mods_Directory(int mod) { (void)mod; return mod_directory; }
+static const char *off = "off";         /* the one setting that is */
+int Mods_EntryUsed(const char *id, const JsonValue *entry, const char *where)
+{
+    (void)id, (void)where;
+    return strcmp(Json_String(Json_Member(entry, "setting"), ""), off) != 0;
+}
 static const char *user_dir;
 const char *Paths_UserDir(void) { return user_dir; }
 static char told_last[64];      /* the id of the last scene the module said it told */
@@ -204,13 +210,16 @@ static void when_they_are_told(void)
     build("{\"scenes\": ["
           "{\"id\": \"one\", \"before\": \"0x051F\", \"if\": \"0x23\", \"unless\": [\"0x26\", 39], \"once\": \"0x70\"},"
           "{\"id\": \"two\", \"before\": [\"0x051F\", \"0x0520\"], \"beat\": \"Simon Muran\", \"not_beat\": \"mana\"},"
-          "{\"id\": \"place\", \"before\": \"0x0601\", \"instead\": true},"
+          "{\"id\": \"unwanted\", \"before\": \"0x0601\", \"instead\": true, \"setting\": \"off\"},"
+          "{\"id\": \"place\", \"before\": \"0x0601\", \"instead\": true, \"setting\": \"on\"},"
           "{\"id\": \"night\", \"at_flag\": \"0x6E\", \"instead\": true},"
           "{\"id\": \"last\", \"follows\": \"0x05D6\", \"once\": \"0x74\"},"
           "{\"id\": \"either\", \"before\": \"0x0602\", \"any\": [\"0x5D\", \"0x6D\"]},"
           "{\"id\": \"met\", \"at_flag\": \"0x49\", \"once\": \"0x71\"}]}",
-          "[either]\nEither.{end}\n[one]\nOne.{end}\n\n[two]\nTwo.{end}\n[place]\nPlace.{end}\n[night]\nNight.{end}\n[last]\nLast.{end}\n[met]\nMet.{end}\n");
+          "[either]\nEither.{end}\n[one]\nOne.{end}\n\n[two]\nTwo.{end}\n[place]\nPlace.{end}\n[unwanted]\n{duel mana}{end}\n[night]\nNight.{end}\n[last]\nLast.{end}\n[met]\nMet.{end}\n");
     assert(!notes);
+    /* One whose setting is off is never told; its duelist is still the story's. */
+    assert(Story_HasDuel(FIRST_ADDED));
     /* Its flags: one set, two clear, and one of its own. */
     assert(Story_Text(0x51F, disc, &first) == disc && !first);
     flags[0x23] = 1;
@@ -403,9 +412,11 @@ static void shipped(const char *folder)
     assert(document);
     mod_id = "grande-torneio";
     mod_directory = folder;
-    for (i = 0; i < sizeof languages / sizeof languages[0]; i++) {
-        int told = 0;
-        language = languages[i];
+    /* In each language, and then with the new scenes off: only those with no setting are told. */
+    for (i = 0; i < 2 * sizeof languages / sizeof languages[0]; i++) {
+        int told = 0, left_out = 0;
+        language = languages[i % 2];
+        off = i < 2 ? "off" : "cenas";
         notes = 0;
         Story_Clear();
         Story_Build();
@@ -419,6 +430,7 @@ static void shipped(const char *folder)
             const JsonValue *flag = Json_Member(scene, "at_flag"), *beat = Json_Member(scene, "beat");
             const char *id = Json_String(Json_Member(scene, "id"), "?");
             const unsigned char *first = NULL, *text;
+            const int kept = strcmp(Json_String(Json_Member(scene, "setting"), ""), off) != 0;
             int instead, found = 0, visits;
             memset(flags, 0, sizeof flags);
             memset(records, 0, sizeof records);
@@ -448,12 +460,18 @@ static void shipped(const char *folder)
                     found = first || text != disc;
                 }
             }
+            if (!kept) {
+                assert(strcmp(told_last, id));
+                left_out++;
+                continue;
+            }
             if (!found || strcmp(told_last, id)) fprintf(stderr, "scene %s is never told\n", id);
             assert(found && !strcmp(told_last, id));
             told++;
         }
-        assert(told > 0);
+        assert(told > 0 && (left_out > 0) == (i >= 2));
     }
+    off = "off";
     Json_Free(document);
 }
 

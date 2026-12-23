@@ -187,7 +187,7 @@ def mod():
     return {
         "id": "cartas-novas", "name": "Cartas novas", "version": "1.0", "author": "recomp-br",
         "description": f"{len(CARTAS)} cartas da geração seguinte, com a figura de uma carta parecida do seu disco em "
-                       "outras cores (notes/mais-cartas.md).",
+                       "outras cores.",
         # Depois dele: os decks do equilíbrio substituem os do disco, e estas
         # cartas entram nos que ficarem.
         "enabled": True, "after": ["equilibrio"],

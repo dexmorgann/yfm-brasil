@@ -296,6 +296,8 @@ ESPERADO = {
     @15 rei-dos-ladroes-volta duelo:rei-dos-ladroes rei-dos-ladroes-venceu loja
     @15 duelo:31 duelo:33 duelo:34 aknadin-na-escada duelo:35 duelo:36 duelo:37 duelo:38 epilogo créditos""",
 }
+# As cenas que ficam quando a opção "Cenas novas na história" é desligada: só a que tira o atalho do começo.
+SEMPRE = {ficha["id"] for ficha, _ in roteiro._cenas() if "setting" not in ficha}
 # Os três jeitos de responder ao Simon no começo: fugir do palácio na hora, continuar ouvindo até ele se cansar, e voltar para
 # o quarto quando ele manda. No jogo original, os dois últimos pulam o Egito inteiro.
 ABERTURAS = {
@@ -321,6 +323,22 @@ def historia(abrir, pasta, rota):
         veio = seguir(g, RECUSA if recusas else ACEITA, {nome: [1] for nome in OPCIONAIS} if recusas else None,
                       perder={HEISHIN: 1, **{nome: 1 for nome in OPCIONAIS if recusas}})
         erros = comparar(sem_respostas(veio), ESPERADO[rota].split())
+        if not marca(g, ZERADA):
+            erros.append("o fim da história não ficou marcado")
+    return erros, f"{sum(isinstance(p, str) and p.startswith(('duelo:', 'perde:')) for p in veio)} duelos até os créditos"
+
+
+def do_disco(abrir, pasta):
+    """Com as cenas novas desligadas, a história é a do disco, do começo aos créditos, com os 18 do torneio e sem o atalho: quem
+    volta para o quarto na primeira noite foge pela janela. Os personagens das cenas esperam o fim dela no Duelo Livre."""
+    passeio, respostas = ABERTURAS["quarto"]
+    so_deles = [passo for passo in ESPERADO["aceita"].split()[4:]
+                if passo not in {ficha["id"] for ficha, _ in roteiro._cenas()} - SEMPRE
+                and passo.partition(":")[2] not in roteiro.HISTORIA]
+    with abrir(pasta, opcoes={"grande-torneio": {"cenas": 0}}) as g:
+        novo_jogo(g)
+        veio = seguir(g, passeio + ACEITA[2:], respostas, perder={HEISHIN: 1})
+        erros = comparar(sem_respostas(veio), "@14 janela @14 duelo:1".split() + so_deles)
         if not marca(g, ZERADA):
             erros.append("o fim da história não ficou marcado")
     return erros, f"{sum(isinstance(p, str) and p.startswith(('duelo:', 'perde:')) for p in veio)} duelos até os créditos"

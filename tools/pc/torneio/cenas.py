@@ -12,6 +12,7 @@ O roteiro, linha por linha:
     @se marca, @sem marca   só com a marca posta, só sem ela (MARCAS e DO_JOGO)
     @se-uma marca marca     com pelo menos uma delas
     @uma-vez marca          uma vez só, e a marca lembra
+    @sempre                 mesmo com a opção "Cenas novas na história" do mod desligada
     @volta loja             depois do duelo, volta à loja de onde o jogador veio
     @derrota repete         perder o duelo não é fim de jogo: dá para tentar outra vez
 
@@ -37,6 +38,11 @@ import re
 from pathlib import Path
 
 from adversarios import HISTORIA, JOGO, RIVAIS
+
+# A opção do mod que liga as cenas. Desligada, fica a história do disco, sem o
+# atalho do começo (a cena @sempre), e o torneio de 18.
+OPCAO = {"key": "cenas", "label": "Cenas novas na história", "type": "bool", "default": 1, "restart": True,
+         "description": "Desligado, fica só a história do disco. O torneio de 18 continua."}
 
 LINHAS, LETRAS = 3, 32
 LETRAS_DO_NOME = 7          # o nome do jogador, no espaço que ele pode ocupar
@@ -340,6 +346,8 @@ def _montar():
             cena["at_flag"] = f"0x{marca(suas['na-marca'][0]):X}"
         if "em-vez-do-original" in suas:
             cena["instead"] = True
+        if "sempre" not in suas:
+            cena["setting"] = OPCAO["key"]
         se, sem = [marca(v) for v in suas.get("se", [])], [marca(v) for v in suas.get("sem", [])]
         uma = [marca(v) for v in suas.get("se-uma", [])]
         duelo = any(passo[1] == "duelo" for passo in passos)

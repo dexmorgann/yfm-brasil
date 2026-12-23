@@ -3,6 +3,7 @@
   {
    "id": "isis-sacerdotisa-venceu",
    "before": "0x051F",
+   "setting": "cenas",
    "once": "0x78",
    "if": "0x77"
   },
@@ -12,18 +13,21 @@
     "0x053C",
     "0x051F"
    ],
+   "setting": "cenas",
    "once": "0x72",
    "if": "0x71"
   },
   {
    "id": "mahad-venceu",
    "before": "0x053C",
+   "setting": "cenas",
    "once": "0x75",
    "if": "0x74"
   },
   {
    "id": "ladrao-venceu",
    "before": "0x053F",
+   "setting": "cenas",
    "once": "0x7C",
    "if": "0x7B"
   },
@@ -33,24 +37,28 @@
     "0x054A",
     "0x056B"
    ],
+   "setting": "cenas",
    "once": "0x82",
    "if": "0x81"
   },
   {
    "id": "joey-reino-venceu",
    "before": "0x056E",
+   "setting": "cenas",
    "once": "0x86",
    "if": "0x85"
   },
   {
    "id": "yugi-venceu",
    "before": "0x0570",
+   "setting": "cenas",
    "once": "0x89",
    "if": "0x88"
   },
   {
    "id": "mana-maga-venceu",
    "before": "0x05D8",
+   "setting": "cenas",
    "once": "0x92",
    "if": "0x91"
   },
@@ -60,12 +68,14 @@
     "0x0575",
     "0x0585"
    ],
+   "setting": "cenas",
    "once": "0x95",
    "if": "0x94"
   },
   {
    "id": "karim-venceu",
    "before": "0x057D",
+   "setting": "cenas",
    "once": "0x9B",
    "if": "0x9A"
   },
@@ -75,18 +85,21 @@
     "0x0575",
     "0x0585"
    ],
+   "setting": "cenas",
    "once": "0x98",
    "if": "0x97"
   },
   {
    "id": "kisara-venceu",
    "before": "0x05D8",
+   "setting": "cenas",
    "once": "0x9E",
    "if": "0x9D"
   },
   {
    "id": "rei-dos-ladroes-venceu",
    "before": "0x05D8",
+   "setting": "cenas",
    "once": "0xA1",
    "if": "0xA0"
   },
@@ -96,78 +109,93 @@
     "0x0575",
     "0x0585"
    ],
+   "setting": "cenas",
    "once": "0xA4",
    "if": "0xA3"
   },
   {
    "id": "aknadin-venceu",
    "before": "0x05D9",
+   "setting": "cenas",
    "once": "0xA7",
    "if": "0xA6"
   },
   {
    "id": "deck-dragoes",
    "before": "0x0501",
+   "setting": "cenas",
    "if": "0x100"
   },
   {
    "id": "deck-floresta",
    "before": "0x0501",
+   "setting": "cenas",
    "if": "0x101"
   },
   {
    "id": "deck-anjos",
    "before": "0x0501",
+   "setting": "cenas",
    "if": "0x102"
   },
   {
    "id": "deck-guerreiros",
    "before": "0x0501",
+   "setting": "cenas",
    "if": "0x103"
   },
   {
    "id": "deck-magos",
    "before": "0x0501",
+   "setting": "cenas",
    "if": "0x104"
   },
   {
    "id": "deck-mar",
    "before": "0x0501",
+   "setting": "cenas",
    "if": "0x105"
   },
   {
    "id": "deck-maquinas",
    "before": "0x0501",
+   "setting": "cenas",
    "if": "0x106"
   },
   {
    "id": "deck-mortos-vivos",
    "before": "0x0501",
+   "setting": "cenas",
    "if": "0x107"
   },
   {
    "id": "deck-feras",
    "before": "0x0501",
+   "setting": "cenas",
    "if": "0x108"
   },
   {
    "id": "deck-trevas",
    "before": "0x0501",
+   "setting": "cenas",
    "if": "0x109"
   },
   {
    "id": "deck-tempestade",
    "before": "0x0501",
+   "setting": "cenas",
    "if": "0x10A"
   },
   {
    "id": "deck-deserto",
    "before": "0x0501",
+   "setting": "cenas",
    "if": "0x10B"
   },
   {
    "id": "isis-sacerdotisa",
    "before": "0x051F",
+   "setting": "cenas",
    "once": "0x76",
    "won": "0x77",
    "unless": [
@@ -182,6 +210,7 @@
     "0x053C",
     "0x051F"
    ],
+   "setting": "cenas",
    "once": "0x70",
    "won": "0x71",
    "unless": [
@@ -195,12 +224,14 @@
    "id": "cartas-em-branco",
    "before": "0x053E",
    "instead": true,
+   "setting": "cenas",
    "once": "0x79",
    "unless": "0x47"
   },
   {
    "id": "mahad",
    "before": "0x053C",
+   "setting": "cenas",
    "once": "0x73",
    "won": "0x74",
    "if": "0x6F",
@@ -214,6 +245,7 @@
    "id": "de-onde-voce-e",
    "before": "0x052C",
    "instead": true,
+   "setting": "cenas",
    "once": "0x8D",
    "if": "0x26",
    "unless": "0x47"
@@ -221,6 +253,7 @@
   {
    "id": "ladrao",
    "before": "0x053F",
+   "setting": "cenas",
    "won": "0x7B",
    "unless": "0x7B"
   },
@@ -235,6 +268,7 @@
     "0x054A",
     "0x056B"
    ],
+   "setting": "cenas",
    "once": "0x80",
    "won": "0x81",
    "unless": [
@@ -247,11 +281,13 @@
   {
    "id": "sonho-do-kaiba",
    "before": "0x056D",
+   "setting": "cenas",
    "once": "0x83"
   },
   {
    "id": "joey-reino",
    "before": "0x056E",
+   "setting": "cenas",
    "once": "0x84",
    "won": "0x85",
    "unless": "0x85",
@@ -261,6 +297,7 @@
   {
    "id": "yugi",
    "before": "0x0570",
+   "setting": "cenas",
    "once": "0x87",
    "won": "0x88",
    "unless": "0x88",
@@ -270,26 +307,31 @@
   {
    "id": "so-o-bakura",
    "before": "0x0571",
+   "setting": "cenas",
    "once": "0x8A"
   },
   {
    "id": "a-pedra-do-pegasus",
    "before": "0x0572",
+   "setting": "cenas",
    "once": "0x8B"
   },
   {
    "id": "vespera",
    "before": "0x0573",
+   "setting": "cenas",
    "once": "0x8C"
   },
   {
    "id": "chegada",
    "follows": "0x057B",
+   "setting": "cenas",
    "once": "0x8E"
   },
   {
    "id": "mana-maga",
    "before": "0x05D8",
+   "setting": "cenas",
    "once": "0x90",
    "won": "0x91",
    "unless": "0x91",
@@ -301,6 +343,7 @@
     "0x0575",
     "0x0585"
    ],
+   "setting": "cenas",
    "once": "0x93",
    "won": "0x94",
    "if": "0x54",
@@ -310,6 +353,7 @@
   {
    "id": "karim",
    "before": "0x057D",
+   "setting": "cenas",
    "once": "0x99",
    "won": "0x9A",
    "if": "0x51",
@@ -322,6 +366,7 @@
     "0x0575",
     "0x0585"
    ],
+   "setting": "cenas",
    "once": "0x96",
    "won": "0x97",
    "if": "0x92",
@@ -331,6 +376,7 @@
   {
    "id": "kisara",
    "before": "0x05D8",
+   "setting": "cenas",
    "once": "0x9C",
    "won": "0x9D",
    "any": [
@@ -343,6 +389,7 @@
   {
    "id": "rei-dos-ladroes",
    "before": "0x05D8",
+   "setting": "cenas",
    "once": "0x9F",
    "won": "0xA0",
    "if": [
@@ -358,6 +405,7 @@
     "0x0575",
     "0x0585"
    ],
+   "setting": "cenas",
    "once": "0xA2",
    "won": "0xA3",
    "any": [
@@ -370,6 +418,7 @@
   {
    "id": "aknadin",
    "before": "0x05D9",
+   "setting": "cenas",
    "won": "0xA6",
    "if": "0x5D",
    "unless": "0xA6"
@@ -377,17 +426,20 @@
   {
    "id": "aknadin-na-escada",
    "follows": "0x05C7",
+   "setting": "cenas",
    "once": "0xA7",
    "if": "0x6D",
    "unless": "0xA6"
   },
   {
    "id": "epilogo",
-   "follows": "0x05D6"
+   "follows": "0x05D6",
+   "setting": "cenas"
   },
   {
    "id": "isis-sacerdotisa-volta",
    "before": "0x051F",
+   "setting": "cenas",
    "won": "0x77",
    "if": "0x76",
    "unless": [
@@ -402,6 +454,7 @@
     "0x053C",
     "0x051F"
    ],
+   "setting": "cenas",
    "won": "0x71",
    "if": "0x70",
    "unless": [
@@ -414,6 +467,7 @@
   {
    "id": "mahad-volta",
    "before": "0x053C",
+   "setting": "cenas",
    "won": "0x74",
    "if": "0x73",
    "unless": [
@@ -428,6 +482,7 @@
     "0x054A",
     "0x056B"
    ],
+   "setting": "cenas",
    "won": "0x81",
    "if": "0x80",
    "unless": [
@@ -440,6 +495,7 @@
   {
    "id": "joey-reino-volta",
    "before": "0x056E",
+   "setting": "cenas",
    "won": "0x85",
    "if": "0x84",
    "unless": "0x85",
@@ -449,6 +505,7 @@
   {
    "id": "yugi-volta",
    "before": "0x0570",
+   "setting": "cenas",
    "won": "0x88",
    "if": "0x87",
    "unless": "0x88",
@@ -458,6 +515,7 @@
   {
    "id": "mana-maga-volta",
    "before": "0x05D8",
+   "setting": "cenas",
    "won": "0x91",
    "if": "0x90",
    "unless": "0x91",
@@ -469,6 +527,7 @@
     "0x0575",
     "0x0585"
    ],
+   "setting": "cenas",
    "won": "0x94",
    "if": "0x93",
    "unless": "0x94",
@@ -477,6 +536,7 @@
   {
    "id": "karim-volta",
    "before": "0x057D",
+   "setting": "cenas",
    "won": "0x9A",
    "if": "0x99",
    "unless": "0x9A",
@@ -488,6 +548,7 @@
     "0x0575",
     "0x0585"
    ],
+   "setting": "cenas",
    "won": "0x97",
    "if": "0x96",
    "unless": "0x97",
@@ -496,6 +557,7 @@
   {
    "id": "kisara-volta",
    "before": "0x05D8",
+   "setting": "cenas",
    "won": "0x9D",
    "if": "0x9C",
    "unless": "0x9D",
@@ -504,6 +566,7 @@
   {
    "id": "rei-dos-ladroes-volta",
    "before": "0x05D8",
+   "setting": "cenas",
    "won": "0xA0",
    "if": "0x9F",
    "unless": "0xA0",
@@ -515,6 +578,7 @@
     "0x0575",
     "0x0585"
    ],
+   "setting": "cenas",
    "won": "0xA3",
    "if": "0xA2",
    "unless": "0xA3",

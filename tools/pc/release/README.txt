@@ -99,7 +99,8 @@ off. The release includes:
   Grande Torneio e História
                nine more duelists in the KaibaCorp tournament, 18 in all, and
                new scenes in the story (in Portuguese and English) with 15 more;
-               they join the Free Duel too
+               they join the Free Duel too. Its setting "Cenas novas na história"
+               turned off leaves the disc's own story and the tournament of 18
   Prêmios equilibrados
                every duelist gives the cards of its deck, by their rarity,
                and all 722 cards can be won

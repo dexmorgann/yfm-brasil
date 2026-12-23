@@ -42,6 +42,7 @@ typedef struct {
     int beat[LIST_MAX], beat_count, not_beat[LIST_MAX], not_beat_count;
     int once, won;                     /* flags, 0 none */
     int to_shop, again;
+    int off;                           /* its setting is: never told, but its duelist is still the story's */
     int duelist;                       /* its duel's, 0 none */
     int faces[FACES_MAX], face_count;
     const unsigned char *text;
@@ -383,8 +384,9 @@ static void read_folder(const char *mod, const char *directory)
             Mods_Note(mod, "story: the campaign holds %d scenes more", SCENES_MAX);
             break;
         }
-        if (read_scene(mod, entry, index, &scenes[scene_count]) && compile_scene(mod, texts, &scenes[scene_count]))
-            scene_count++;
+        if (!read_scene(mod, entry, index, &scenes[scene_count]) || !compile_scene(mod, texts, &scenes[scene_count]))
+            continue;
+        scenes[scene_count++].off = !Mods_EntryUsed(mod, entry, "story/scenes.json");
     }
     free(texts);
     Json_Free(document);
@@ -413,7 +415,7 @@ void Story_Build(void)
 static int holds(const Scene *scene)
 {
     int i;
-    if (scene->once && Campaign_TestStoryFlag(scene->once)) return 0;
+    if (scene->off || (scene->once && Campaign_TestStoryFlag(scene->once))) return 0;
     for (i = 0; i < scene->set_count; i++) {
         if (!Campaign_TestStoryFlag(scene->set[i])) return 0;
     }
