@@ -471,7 +471,10 @@ bar is drawn over the picture instead of pushing it down. Where the system
 gives the density (Android), a button is 48 to 80 dp wide (13% of the
 short side otherwise, and never above 16% of it; with Simple, nor so big
 that the columns would reach the D-pad's ring: 6.4 buttons tall in all),
-and SELECT, START, MENU and Simple's frames take a touch a button tall. The
+and SELECT, START, MENU and Simple's frames take a touch a button tall. On a
+screen so short that Game's SELECT and START come into the D-pad's and the
+face buttons' reach (a 720p phone, or one that shows everything larger), a
+touch on what is drawn of one is still that button's (`zone_at`). The
 save slot and deck slot menus, which the pad plays, keep between its
 columns (and below Simple's top row) while it shows (`TouchPad_FreeSpan`,
 `TouchPad_TopRowBottom`, `Menu_SetOverlayArea`); narrower than their one-row
@@ -4578,6 +4581,11 @@ makes its desktop context, checks the profile as SDL does (the WGL
 extension and `GL_ARB_ES3_compatibility` or later), and stays on desktop
 GL if it is missing. Off Windows it is GLX's ES profile or the system's
 EGL (Mesa).
+
+**On a phone: `MEMORIES_GLES=0`** (a line of `environment.txt`) leaves
+OpenGL ES out, as on a system that has it no more: SDL's own renderer
+(Metal on an iPhone, [`iphone.md`](iphone.md)) shows the software GPU's
+picture, at 1x.
 
 Checked (2026-10-05), `MEMORIES_GLES=1` against desktop GL on the same
 build, frame dumps of the scaled picture (`MEMORIES_DETERMINISTIC=1`,

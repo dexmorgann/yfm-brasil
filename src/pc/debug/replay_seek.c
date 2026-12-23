@@ -27,7 +27,7 @@ static size_t assembled_room;
 
 static size_t default_budget(void)
 {
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
     return (size_t)64 * MIB;
 #else
     return sizeof(void *) == 4 ? (size_t)128 * MIB : (size_t)256 * MIB;

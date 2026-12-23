@@ -30,6 +30,7 @@ static const uint16_t bits_of[TOUCH_BUTTONS] = {
 
 static int mode, style, touched, blocked, card_button, width, height, top;
 static float density; /* window pixels per dp, 0 unknown (TouchPad_SetDensity) */
+static int side_left, side_right; /* what the styles leave free at the window's sides (TouchPad_SetSides) */
 static int rects[TOUCH_BUTTONS][4]; /* all 0: not in this style */
 /* A button's width, and how far from their middles the D-pad and the face
  * buttons take a touch; the percent of it each has in the player's layout. */
@@ -139,16 +140,17 @@ static int button_size(void)
 static void lay_out_game(int s)
 {
     int m = s * 35 / 100, bottom, menu_y;
+    const int from = side_left + m, to = width - side_right - m; /* the columns' outer edges */
     unit = s;
     reach = 2 * s;
-    dpad_x = m + s * 3 / 2;
-    face_x = width - m - s * 3 / 2;
+    dpad_x = from + s * 3 / 2;
+    face_x = to - s * 3 / 2;
     dpad_y = face_y = top + (height - top) * 56 / 100;
     menu_y = top + m / 2 + s + m / 2;
     if (dpad_y - 2 * s < menu_y + s) dpad_y = face_y = menu_y + 3 * s;
-    place(TOUCH_MENU, m, menu_y + s / 4, s * 4 / 3, s / 2);
+    place(TOUCH_MENU, from, menu_y + s / 4, s * 4 / 3, s / 2);
     if (card_button)
-        place(TOUCH_CARD, m + s * 5 / 3, menu_y + s / 4, s * 4 / 3, s / 2);
+        place(TOUCH_CARD, from + s * 5 / 3, menu_y + s / 4, s * 4 / 3, s / 2);
     place(TOUCH_UP, dpad_x - s / 2, dpad_y - s * 3 / 2, s, s);
     place(TOUCH_DOWN, dpad_x - s / 2, dpad_y + s / 2, s, s);
     place(TOUCH_LEFT, dpad_x - s * 3 / 2, dpad_y - s / 2, s, s);
@@ -157,10 +159,10 @@ static void lay_out_game(int s)
     place(TOUCH_CROSS, face_x - s / 2, face_y + s / 2, s, s);
     place(TOUCH_SQUARE, face_x - s * 3 / 2, face_y - s / 2, s, s);
     place(TOUCH_CIRCLE, face_x + s / 2, face_y - s / 2, s, s);
-    place(TOUCH_L2, m, top + m / 2, s, s);
-    place(TOUCH_L1, m + s * 23 / 20, top + m / 2, s, s);
-    place(TOUCH_R1, width - m - s * 43 / 20, top + m / 2, s, s);
-    place(TOUCH_R2, width - m - s, top + m / 2, s, s);
+    place(TOUCH_L2, from, top + m / 2, s, s);
+    place(TOUCH_L1, from + s * 23 / 20, top + m / 2, s, s);
+    place(TOUCH_R1, to - s * 43 / 20, top + m / 2, s, s);
+    place(TOUCH_R2, to - s, top + m / 2, s, s);
     bottom = height - m / 2;
     place(TOUCH_SELECT, dpad_x - s, bottom - s * 3 / 5, s * 2, s / 2);
     place(TOUCH_START, face_x - s * 4 / 5, bottom - s * 4 / 5, s * 8 / 5, s * 4 / 5);
@@ -184,23 +186,25 @@ static void lay_out_game(int s)
 #define ROW_H(s) ((s) * 11 / 20)
 static void lay_out_simple(int s)
 {
-    int m, y, row_x, row_w[3], i, card_w, four;
+    int m, y, row_x, row_w[3], i, card_w, four, from, to;
     if (s * 64 / 10 > height - top) s = (height - top) * 10 / 64;
     if (s < 1) s = 1;
     m = s * 35 / 100;
+    from = side_left + m; /* the columns' outer edges */
+    to = width - side_right - m;
     unit = s;
     reach = RING(s);
     y = top + m / 2;
-    place(TOUCH_L2, m, y, COLUMN_W(s), TALL_H(s));
-    place(TOUCH_R2, width - m - COLUMN_W(s), y, COLUMN_W(s), TALL_H(s));
+    place(TOUCH_L2, from, y, COLUMN_W(s), TALL_H(s));
+    place(TOUCH_R2, to - COLUMN_W(s), y, COLUMN_W(s), TALL_H(s));
     y += TALL_H(s) + GAP(s);
-    place(TOUCH_L1, m, y, COLUMN_W(s), TALL_H(s));
-    place(TOUCH_R1, width - m - COLUMN_W(s), y, COLUMN_W(s), TALL_H(s));
+    place(TOUCH_L1, from, y, COLUMN_W(s), TALL_H(s));
+    place(TOUCH_R1, to - COLUMN_W(s), y, COLUMN_W(s), TALL_H(s));
     y += TALL_H(s) + GAP(s);
-    place(TOUCH_SELECT, m, y, COLUMN_W(s), SHORT_H(s));
-    place(TOUCH_START, width - m - COLUMN_W(s), y, COLUMN_W(s), SHORT_H(s));
-    dpad_x = m + RING(s);
-    face_x = width - m - RING(s);
+    place(TOUCH_SELECT, from, y, COLUMN_W(s), SHORT_H(s));
+    place(TOUCH_START, to - COLUMN_W(s), y, COLUMN_W(s), SHORT_H(s));
+    dpad_x = from + RING(s);
+    face_x = to - RING(s);
     dpad_y = face_y = height - m / 2 - RING(s);
     place(TOUCH_UP, dpad_x - s / 2, dpad_y - s * 3 / 2, s, s);
     place(TOUCH_DOWN, dpad_x - s / 2, dpad_y + s / 2, s, s);
@@ -215,7 +219,8 @@ static void lay_out_simple(int s)
     row_w[2] = s * 6 / 5;
     card_w = s * 19 / 20;
     four = row_w[0] + row_w[1] + row_w[2] + card_w + 3 * (s / 10);
-    if (card_button && width / 2 + four / 2 <= width - m - COLUMN_W(s) - s / 5) {
+    if (card_button && width / 2 + four / 2 <= to - COLUMN_W(s) - s / 5 &&
+        width / 2 - four / 2 >= from + COLUMN_W(s) + s / 5) {
         /* The four fit between the columns: one row, CARD last. */
         row_x = width / 2 - four / 2;
         for (i = 0; i < 3; i++) {
@@ -378,6 +383,17 @@ int TouchPad_SetDensity(float pixels_per_dp)
     return TouchPad_Shown();
 }
 
+int TouchPad_SetSides(int left, int right)
+{
+    if (left < 0) left = 0;
+    if (right < 0) right = 0;
+    if (left == side_left && right == side_right) return 0;
+    side_left = left;
+    side_right = right;
+    lay_out();
+    return TouchPad_Shown();
+}
+
 int TouchPad_Layout(int window_w, int window_h, int bar)
 {
     if (window_w == width && window_h == height && bar == top) return 0;
@@ -431,23 +447,41 @@ static int in_button(TouchButton button, int x, int y)
            y < top + h + grow;
 }
 
-/* The D-pad's and the face buttons' reach first, then a button: with Game's
- * the first whose larger rectangle takes the touch; with Simple's the one
- * of those whose middle is nearest (a column's stacked buttons reach into
- * each other's). */
-static Zone zone_at(int x, int y, TouchButton *button)
+/* The button from `first` to `last` drawn at x, y, the one whose middle is
+ * nearest where two are, and how far that is, squared; -1 where none is. */
+static long drawn_at(TouchButton first, TouchButton last, int x, int y, TouchButton *button)
 {
     TouchButton b;
-    long dpad = TouchPad_RingRadius(0), face = TouchPad_RingRadius(1), best = -1;
-    /* A button the player put inside a reach is still that button. */
-    for (b = TOUCH_L1; laid_by_player() && b < TOUCH_BUTTONS; b++) {
+    long best = -1;
+    for (b = first; b <= last; b++) {
         const int *r = rects[b];
         long d = distance2(x, y, r[0] + r[2] / 2, r[1] + r[3] / 2);
         if (!r[2] || x < r[0] || y < r[1] || x >= r[0] + r[2] || y >= r[1] + r[3] || (best >= 0 && d >= best)) continue;
         *button = b;
         best = d;
     }
-    if (best >= 0) return ZONE_BUTTON;
+    return best;
+}
+
+/* The D-pad's and the face buttons' reach first, then a button: with Game's
+ * the first whose larger rectangle takes the touch; with Simple's the one
+ * of those whose middle is nearest (a column's stacked buttons reach into
+ * each other's). */
+static Zone zone_at(int x, int y, TouchButton *button)
+{
+    TouchButton b, under;
+    long dpad = TouchPad_RingRadius(0), face = TouchPad_RingRadius(1);
+    long best = drawn_at(TOUCH_L1, TOUCH_BUTTONS - 1, x, y, button), beside;
+    /* A button drawn inside a reach is still that button: one that the player
+     * put there, and Game's SELECT and START where the screen is so short
+     * that they come into the reaches (a small phone, or one with everything
+     * shown larger). Those may come over an arrow or a face button too: there
+     * it is the one whose middle is nearer. */
+    if (best >= 0) {
+        beside = laid_by_player() ? -1 : drawn_at(TOUCH_UP, TOUCH_SQUARE, x, y, &under);
+        if (beside < 0 || best < beside) return ZONE_BUTTON;
+        best = -1;
+    }
     if (distance2(x, y, dpad_x, dpad_y) <= dpad * dpad) return ZONE_DPAD;
     if (distance2(x, y, face_x, face_y) <= face * face) return ZONE_FACE;
     for (b = TOUCH_L1; b < TOUCH_BUTTONS; b++) {

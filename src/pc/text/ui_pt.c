@@ -913,6 +913,7 @@ const UiPair Ui_Portuguese[] = {
       "%s Este mod tem código, que o jogo ainda não roda %s. Ele fica desligado e não muda nada no jogo." },
     { "in this build", "nesta versão" },
     { "on Android", "no Android" },
+    { "on an iPhone", "no iPhone" },
     { "%s %s %s code, which the game cannot run %s yet. %s off and change%s nothing in the game.",
       "%s %s %s código, que o jogo ainda não roda %s. %s, e nada no jogo muda por isso.%.0s" },
     { "have", "têm" },
@@ -1775,6 +1776,21 @@ const UiPair Ui_Portuguese[] = {
     { "Only the game's replays and saves can be shared from here.",
       "Daqui só dá para compartilhar os replays e saves do jogo." },
     { "Saving to Downloads needs Android 10 or later.", "Salvar em Downloads precisa do Android 10 ou mais novo." },
+
+    /* src/pc/platform/ios.c, ios_ui.m */
+    { "The iPhone had no memory left for the game.\n\nClose the other apps, or turn the iPhone off and on, and open the game again.\n\n(%s)",
+      "O iPhone ficou sem memória para o jogo.\n\nFeche os outros aplicativos, ou desligue e ligue o iPhone, e abra o jogo de novo.\n\n(%s)" },
+    { "Open the game again", "Abra o jogo de novo" },
+    { "The game has to start again for this, and an iPhone does not let it do that by itself.\n\nIt closes now. Open it again and it goes on from here.",
+      "Para isto o jogo precisa abrir de novo, e o iPhone não deixa que ele faça isso sozinho.\n\nEle fecha agora. Abra-o de novo, e ele continua daqui." },
+    { "Close the game", "Fechar o jogo" },
+    { "The chosen file's address is too long.", "O endereço do arquivo escolhido é longo demais." },
+    { "Another file is being chosen.", "Outro arquivo já está sendo escolhido." },
+    { "The game is not on the screen.", "O jogo não está na tela." },
+    { "The file is not there any more.", "O arquivo não está mais lá." },
+    /* a mod with someone else's code, in the Mods window (src/pc/mods/mods.c) */
+    { "has code of its own, which an iPhone does not let a game load: here only the code mods that come with the game work",
+      "tem código próprio, e o iPhone não deixa um jogo carregar código de fora: aqui só funcionam os mods de código que vêm com o jogo" },
 
     /* src/pc/cards/cards.c */
     { "Tables", "Tabelas" },

@@ -30,7 +30,9 @@
 #ifdef _WIN32
 #include "win32.h"
 #else
+#ifndef __APPLE__
 #include <sys/syscall.h>
+#endif
 #include "signal_context.h"
 #endif
 
@@ -477,7 +479,7 @@ void Platform_SetClockRate(int percent)
 
 int Platform_ClockRate(void) { return rate; }
 
-#ifndef __ANDROID__ /* android.c: GLES only */
+#ifndef MEMORIES_PHONE /* android.c, ios.c: GLES only */
 int Platform_HasDesktopGL(void) { return 1; }
 int Platform_GuestMemoryHelp(char *why, size_t size)
 {

@@ -177,12 +177,12 @@ static int boundary(void)
     return game_stack && Memories_Arm64Boundary.sp >= (uintptr_t)game_stack &&
            Memories_Arm64Boundary.sp < (uintptr_t)game_stack + STACK_SIZE && !(Memories_Arm64Boundary.sp & 15);
 }
-#ifdef __ANDROID__
-/* As the fixed backend (state.c): the game runs on game_stack, which ART
- * does not know, so SDL work that may call Java runs on the thread's own
- * stack, below where the process side waits (service.sp). */
+#ifdef MEMORIES_PHONE
+/* As the fixed backend (state.c): the game runs on game_stack, which the
+ * system's own runtime does not know (ART; on an iPhone, UIKit), so SDL work
+ * that may call it runs on the thread's own stack, below where the process
+ * side waits (service.sp). */
 void Memories_CallOnStack(void (*function)(void *), void *argument, uintptr_t top);
-static unsigned jni_guard_count;
 
 static int on_game_stack(uintptr_t here)
 {
@@ -198,6 +198,9 @@ void Memories_OnHostStack(void (*function)(void *), void *argument)
     }
     function(argument);
 }
+#endif
+#ifdef __ANDROID__
+static unsigned jni_guard_count;
 
 void Memories_JniGuard(const char *name)
 {

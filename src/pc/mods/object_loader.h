@@ -25,7 +25,9 @@
  * name (`<library>.<target>.o`; the 32-bit games' is `<library>.o`). The
  * macOS ARM64 game links a dylib instead (build_mod.py --target macos,
  * ObjectLoader_LoadPath, `<library>.dylib`): its "libraries" key is "macos",
- * so an Android object named under "aarch64" is never handed to it. */
+ * so an Android object named under "aarch64" is never handed to it. The
+ * iPhone's game goes by the same names, and links the libraries of the mods
+ * that come with it into its executable. */
 #if defined(__APPLE__) && defined(__aarch64__) && defined(MEMORIES_TRANSLATED)
 #define OBJECT_LOADER_TARGET "macos"
 #elif defined(__x86_64__) && defined(_WIN32)
@@ -60,7 +62,7 @@ typedef struct {
      * holds the build folder and each header's MD5) and .comment are left
      * out, so a rebuild that makes the same code hashes the same. */
     uint32_t hash;
-    void *native_handle;   /* macOS ARM64 dylib, retained while callbacks exist */
+    void *native_handle;   /* macOS ARM64 dylib, retained while callbacks exist; on an iPhone the BuiltInMod */
     /* An aarch64-translated object's MemoriesModUnregisterGlobals, called
      * on ObjectLoader_Free: its globals leave the translated runtime
      * before the memory they are in is given back. */
@@ -77,6 +79,11 @@ void *ObjectLoader_Symbol(const LoadedObject *object, const char *name);
 void ObjectLoader_Free(LoadedObject *object);
 #if defined(__APPLE__) && defined(__aarch64__) && defined(MEMORIES_TRANSLATED)
 int ObjectLoader_LoadPath(const char *path, LoadedObject *object, char *error, size_t error_size);
+#endif
+#ifdef MEMORIES_IOS
+/* Whether that library is one of the game's own mods, whose code is in the
+ * executable (built_in_mods.h): the only ones an iPhone runs. */
+int ObjectLoader_HasCode(const char *path);
 #endif
 
 #endif

@@ -70,7 +70,7 @@ static void restart_environment(void)
 static unsigned restart_control_port;
 void Platform_RestartKeepsControl(unsigned port) { restart_control_port = port; }
 
-#ifndef __ANDROID__
+#ifndef MEMORIES_PHONE
 /* The kept port, given up at the start of the restart that takes it: one that fails early leaves no later restart a port. */
 static unsigned take_control_port(void)
 {
@@ -118,7 +118,7 @@ int Platform_RestartGame(void)
 
 static char **launch_argv;
 
-#if !defined(_WIN32) && !defined(__ANDROID__) /* android.c: an app cannot re-execute itself */
+#if !defined(_WIN32) && !defined(MEMORIES_PHONE) /* android.c, ios.c: an app cannot re-execute itself */
 int Platform_RestartGame(void)
 {
     const unsigned control_port = take_control_port();
@@ -261,6 +261,9 @@ static int print_version(void)
     return 0;
 }
 
+#ifdef MEMORIES_IOS
+#define main Memories_Main /* the program's own is SDL's way into the app (ios_ui.m), whose start calls this (ios.c) */
+#endif
 int main(int argc, char **argv)
 {
 #ifdef _WIN32

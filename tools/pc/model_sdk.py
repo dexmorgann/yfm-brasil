@@ -63,7 +63,7 @@ STAMP = "config/pc/model_sdk.json"
 # What the repository calls the tools' own folder, for string literals.
 PREFIXES = ("config/pc/", "src/", "tools/pc/")
 # The SDK's copy of a header comes from build_game32.write_sdk, with these exceptions.
-ANDROID_STAND_INS = "src/pc/compat/android/"
+PHONE_PARTS = ("src/pc/compat/android/", "src/pc/compat/ios/", "src/pc/platform/ios_", "src/pc/mods/built_in_mods")
 LIBC_HEADERS = "src/pc/mods/sdk/"
 
 
@@ -160,8 +160,7 @@ def digested() -> set[str]:
 def shipped_header(name: str) -> bool:
     """Whether write_sdk copies a header of the checkout (src/**/*.h) as it is
     to include/<same name>."""
-    return name.startswith("src/") and name.endswith(".h") and not name.startswith(ANDROID_STAND_INS) \
-        and not name.startswith(LIBC_HEADERS)
+    return name.startswith("src/") and name.endswith(".h") and not name.startswith((*PHONE_PARTS, LIBC_HEADERS))
 
 
 def wanted() -> dict[str, str]:
@@ -177,7 +176,7 @@ def wanted() -> dict[str, str]:
     missing = [name for name in wanted if not (root / name).is_file()]
     if missing:
         raise SystemExit("model_sdk: the tools need files the checkout lacks: " + ", ".join(sorted(missing)[:8]))
-    lost = [name for name in wanted if name.startswith(("src/pc/compat/android/", LIBC_HEADERS))]
+    lost = [name for name in wanted if name.startswith((*PHONE_PARTS, LIBC_HEADERS))]
     if lost:
         raise SystemExit("model_sdk: the tools need headers the SDK does not carry as they are: " + ", ".join(lost[:8]))
     return dict(sorted(wanted.items()))

@@ -30,7 +30,13 @@ def within_root(path):
     return path
 
 
-def inspect_binary(path):
+# Mach-O's numbers for the systems a program is built for (LC_BUILD_VERSION).
+PLATFORMS = {"macOS": 1, "iOS": 2, "iOS simulator": 7}
+
+
+def inspect_binary(path, system="macOS", oldest=MINIMUM):
+    """The program's bytes, once it is known to be ARM64, for `system` from
+    `oldest` on, and to need no library but the system's."""
     data = path.read_bytes()
     magic, cpu, _, kind, count, commands, _, _ = struct.unpack_from("<8I", data)
     if (magic, cpu, kind) != (0xFEEDFACF, 0x0100000C, 2):
@@ -44,8 +50,8 @@ def inspect_binary(path):
             raise ValueError("invalid Mach-O load command")
         if command == 0x32:  # LC_BUILD_VERSION
             platform, version = struct.unpack_from("<II", data, offset + 8)
-            if platform != 1:
-                raise ValueError("expected a macOS executable")
+            if platform != PLATFORMS[system]:
+                raise ValueError(f"expected an executable for {system}")
             minimum = (version >> 16, (version >> 8) & 255, version & 255)
         if command in (0xC, 0x80000018, 0x8000001F, 0x20, 0x80000023):
             name_offset = struct.unpack_from("<I", data, offset + 8)[0]
@@ -57,8 +63,8 @@ def inspect_binary(path):
                     f"non-system runtime dependency cannot be shipped: {name}"
                 )
         offset += size
-    if minimum != tuple(map(int, MINIMUM.split("."))) + (0,):
-        raise ValueError(f"build must explicitly target macOS {MINIMUM}, got {minimum}")
+    if minimum != tuple(map(int, oldest.split("."))) + (0,):
+        raise ValueError(f"build must explicitly target {system} {oldest}, got {minimum}")
     return data
 
 

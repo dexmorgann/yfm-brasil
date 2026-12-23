@@ -48,7 +48,7 @@
 #include "pc/debug/replay_remote.h"
 #include "host_actions.h"
 #include "launch.h"
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
 #include "pc/debug/replay_list.h"             /* File > My replays */
 #include "pc/guest/translated_state_memory.h" /* MEMORIES_STATE_REGIONS_FORMAT */
 #include <time.h>
@@ -159,7 +159,7 @@ enum { MENU_FILE, MENU_VIDEO, MENU_AUDIO, MENU_GAME, MENU_VIEW, MENU_DEBUG, MENU
 #define HELP_ITEMS 7
 #endif
 enum { SUB_SCALE, SUB_MENU_SIZE, SUB_SPEED, SUB_FPS, SUB_CHEATS, SUB_TRACE, SUB_SCALING, SUB_ASPECT, SUB_RESOLUTION, SUB_COLOR, SUB_EFFECTS, SUB_JUMP, SUB_ANTIALIAS, SUB_FILTER, SUB_RANK, SUB_LANGUAGE, SUB_PGXP, SUB_TOUCH, SUB_ROTATION, SUB_HD_FAST, SUB_REPLAY, SUB_MY_REPLAYS, SUB_DIFFICULTY, SUB_CARD_DROPS, SUB_COUNT };
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
 #define RESOLUTION_ITEMS 3
 #else
 #define RESOLUTION_ITEMS 4 /* with Internal 8x */
@@ -171,9 +171,9 @@ enum { SUB_SCALE, SUB_MENU_SIZE, SUB_SPEED, SUB_FPS, SUB_CHEATS, SUB_TRACE, SUB_
 #define VIDEO_ITEMS 15
 #endif
 /* Replays (notes/replays.md): File > Play replay... and Stop replay, Game > Record replay and Record replay from
- * boot..., File > Replay (the replay remote's rows), and File > My replays on Android (the app's own
+ * boot..., File > Replay (the replay remote's rows), and File > My replays on a phone (the app's own
  * replays, which no file manager there shows). Export saves... and Import saves...: save_transfer.h. */
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
 #define FILE_ITEMS 16 /* with My replays */
 #else
 #define FILE_ITEMS 15
@@ -188,7 +188,7 @@ static Menu menus[MENU_COUNT] = {
               {"State slot 4", 0, ITEM_RADIO, RADIO_STATE_SLOT, -1, 4},
               {"Play replay...", 0, ITEM_ACTION, ACT_PLAY_REPLAY, -1, 0, ITEM_GROUP_BREAK},
               {"Stop replay", 0, ITEM_ACTION, ACT_STOP_REPLAY, -1, 0, ITEM_DISABLED},
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
               {"My replays", 0, ITEM_SUBMENU, 0, -1, SUB_MY_REPLAYS},
 #endif
               {"Replay", 0, ITEM_SUBMENU, 0, -1, SUB_REPLAY, ITEM_DISABLED},
@@ -334,7 +334,7 @@ static Menu submenus[SUB_COUNT] = {
     {"Resolution", {{"Console resolution", 0, ITEM_RADIO, 0, SET_INTERNAL_SCALE, 1},
                      {"Internal 2x", 0, ITEM_RADIO, 0, SET_INTERNAL_SCALE, 2},
                      {"Internal 4x", 0, ITEM_RADIO, 0, SET_INTERNAL_SCALE, 4}
-#ifndef __ANDROID__
+#ifndef MEMORIES_PHONE
                      , {"Internal 8x", RESOLUTION_8X_HINT, ITEM_RADIO, 0, SET_INTERNAL_SCALE, 8}
 #endif
                      }, RESOLUTION_ITEMS},
@@ -434,6 +434,7 @@ static int consumed_press[8];
 static int scroll[2];
 static struct { int active, level, x, y, from, dragged; } drag;
 #define SCROLL_BAND (ITEM_H / 2)
+static int side_left, side_right; /* what the bar's words and the menus leave free at the sides (Menu_SetSides) */
 /* The part of the window overlays keep within (Menu_SetOverlayArea). */
 static int span_left, span_right, span_top = -1;
 
@@ -1128,12 +1129,23 @@ int Menu_Height(void) { return MENU_H; }
 
 static void layout_bar(void)
 {
-    int i, at = 0;
+    int i, at = side_left;
     for (i = 0; i < MENU_COUNT; i++) {
         menus[i].w = text_width(Ui_Text(menus[i].label)) + BAR_PAD * 2;
         menus[i].x = at;
         at += menus[i].w;
     }
+}
+
+void Menu_SetSides(int left, int right)
+{
+    if (left < 0) left = 0;
+    if (right < 0) right = 0;
+    if (left == side_left && right == side_right) return;
+    side_left = left;
+    side_right = right;
+    if (ready) layout_bar();
+    changed = 1;
 }
 
 /* A language whose text is not there (language.h) cannot be chosen. */
@@ -1383,12 +1395,12 @@ static void set_reason(int id, const char *why)
 }
 
 /* The effects (present_pass.c) need the desktop presenter or an OpenGL ES 3
- * context (Android): the SDL fallback does not run them.
+ * context (a phone): the SDL fallback does not run them.
  * xBR is also the OpenGL picture pass's, on the textures, at Internal 2x
  * and up (gl_picture.c). */
 static void update_effect_items(int console, const char *no_picture)
 {
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
     const char *why = present_pass ? NULL : "needs OpenGL ES 3";
 #else
     const char *why = present_pass ? NULL : "needs desktop OpenGL";
@@ -1406,7 +1418,7 @@ static void update_hd_items(void)
 {
     static const int ids[] = {MENU_ITEM_HD_TEXT, MENU_ITEM_OPPONENT_NAME, MENU_ITEM_PGXP, MENU_ITEM_HD_FAST};
     int console = Settings_Get(SET_INTERNAL_SCALE) < 2;
-#ifdef __ANDROID__ /* the system's GL is GLES (sdl.c, es_wanted) */
+#ifdef MEMORIES_PHONE /* the system's GL is GLES (sdl.c, es_wanted) */
     const char *hd_why = !hd_picture ? "needs OpenGL ES 3" : console ? "needs Internal 2x" : NULL;
     const char *name_why = !hd_picture && !console ? "needs OpenGL ES 3 or 1x" : NULL;
 #else
@@ -1427,7 +1439,7 @@ static void update_hd_items(void)
             }
         }
     }
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
     update_effect_items(console, "needs OpenGL ES 3");
 #else
     update_effect_items(console, "needs OpenGL 3");
@@ -1502,6 +1514,7 @@ static void drop_box(int level, int *x, int *y, int *w, int *h, int *full)
 {
     const Menu *menu = level_menu(level);
     int i, widest = 0, shortcuts = 0, height = DROP_PAD * 2;
+    const int edge = canvas ? canvas->width - side_right : 0;
     for (i = 0; i < menu->count; i++) {
         const Item *item = &menu->items[i];
         int wide;
@@ -1529,14 +1542,14 @@ static void drop_box(int level, int *x, int *y, int *w, int *h, int *full)
         if (*w < menu->w) {
             *w = menu->w;
         }
-        if (canvas && *x + *w > canvas->width) *x = canvas->width > *w ? canvas->width - *w : 0;
+        if (canvas && *x + *w > edge) *x = edge > *w ? edge - *w : 0;
     } else {
         int px, py, pw, ph, pfull;
         drop_box(0, &px, &py, &pw, &ph, &pfull);
         *x = px + pw - 2;
         *y = item_top(0, sub_item) - DROP_PAD;
-        if (canvas && *x + *w + SHADOW > canvas->width && px - *w + 2 >= 0) *x = px - *w + 2;
-        else if (canvas && *x + *w > canvas->width) *x = canvas->width > *w ? canvas->width - *w : 0;
+        if (canvas && *x + *w + SHADOW > edge && px - *w + 2 >= side_left) *x = px - *w + 2;
+        else if (canvas && *x + *w > edge) *x = edge > *w ? edge - *w : 0;
         if (canvas && *y + *h > canvas->height) *y = canvas->height - *h > MENU_H ? canvas->height - *h : MENU_H;
     }
     if (canvas && *y + *h > canvas->height) {
@@ -1903,10 +1916,72 @@ static void choose_notice(int button, int *quit);
 
 int Menu_NoticeShown(void) { return ready && notice.shown; }
 
+/* The widgets, each after a '\n', in lines the log has room for (log.c's message): "menu widgets 1/2: ...". */
+static void log_in_parts(char *line)
+{
+    enum { ROOM = 300, PARTS = 16 };
+    char *part[PARTS + 1] = {line}, *at = line, *next;
+    int last = 0, i;
+    while ((next = strchr(at + 1, '\n')) != NULL) {
+        const char *after = strchr(next + 1, '\n');
+        if (!after) after = next + strlen(next);
+        if (after - part[last] > ROOM && last < PARTS - 1) part[++last] = next;
+        at = next;
+    }
+    for (at = line; *at; at++)
+        if (*at == '\n') *at = ' ';
+    part[last + 1] = at;
+    for (i = 0; i <= last; i++)
+        LOG(LOG_WINDOW, "menu widgets %d/%d:%.*s", i + 1, last + 1, (int)(part[i + 1] - part[i]), part[i]);
+}
+
+/* MEMORIES_TRACE=window: where the bar's menus, the open menus' rows and a notice's buttons are now, in window pixels,
+ * each time that changes: with a panel's widgets (panel.c) and the touch controls (sdl.c), what a script's taps on a
+ * phone go by. A row is named as the code does (English), a notice's button as it is shown; one scrolled out of a menu
+ * taller than the window, or that is off, is left out. */
+static void log_widgets(void)
+{
+    static char last[4096];
+    char line[4096];
+    size_t used = 0;
+    int i, level;
+    if (!Log_Wanted(LOG_WINDOW)) return;
+    line[0] = '\0';
+    if (notice.shown) {
+        for (i = 0; i < notice.count && used + 128 < sizeof(line); i++) {
+            int x, y, w;
+            notice_button(i, &x, &y, &w);
+            used += (size_t)snprintf(line + used, sizeof(line) - used, "\nbutton \"%.80s\"=%d,%d", notice.buttons[i],
+                                     x + w / 2, y + NOTICE_BUTTON_H / 2);
+        }
+    } else if (visible) {
+        for (i = 0; i < MENU_COUNT && used + 128 < sizeof(line); i++)
+            used += (size_t)snprintf(line + used, sizeof(line) - used, "\nmenu \"%.80s\"=%d,%d", menus[i].label,
+                                     menus[i].x + menus[i].w / 2, MENU_H / 2);
+        for (level = 0; level < (open_sub >= 0 ? 2 : open_menu >= 0 ? 1 : 0); level++) {
+            const Menu *menu = level_menu(level);
+            int x, y, w, h, full;
+            drop_box(level, &x, &y, &w, &h, &full);
+            for (i = 0; i < menu->count && used + 128 < sizeof(line); i++) {
+                const Item *item = &menu->items[i];
+                const int middle = item_top(level, i) + ITEM_H / 2;
+                if (item->kind == ITEM_SEPARATOR || item_off(item) || item_at(level, x + w / 2, middle) != i) continue;
+                used += (size_t)snprintf(line + used, sizeof(line) - used, "\nrow \"%.80s\"=%d,%d", item->label, x + w / 2,
+                                         middle);
+            }
+        }
+    }
+    if (!strcmp(line, last)) return;
+    snprintf(last, sizeof(last), "%s", line);
+    if (used) log_in_parts(line);
+    else LOG(LOG_WINDOW, "menu widgets 1/1: none");
+}
+
 void Menu_DrawNotice(MenuCanvas *into)
 {
     canvas = into;
     if (Menu_NoticeShown()) draw_notice();
+    log_widgets();
 }
 
 int Menu_NoticePad(uint16_t pressed, int *quit)
@@ -2014,6 +2089,7 @@ void Menu_Draw(MenuCanvas *into)
     }
     update_card_drops_item();
     update_replay_items();
+    log_widgets();
     if (!visible) {
         if (notice.shown) draw_notice();
         return;
@@ -2396,23 +2472,28 @@ static void record_boot_chosen(int button, int *quit)
     }
 }
 
-#ifdef __ANDROID__
-/* --- Android: replays the app keeps, takes in and sends on (notes/replays.md, "Android") ------------------------- */
+#ifdef MEMORIES_PHONE
+/* --- phones: replays the app keeps, takes in and sends on (notes/replays.md, "Android") -------------------------- */
 
 #ifdef MEMORIES_TRANSLATED
-#define START_TRANSLATED 1 /* the app's arm64 game: its states are the translated build's */
+#define START_TRANSLATED 1 /* the app's arm64 game (an iPhone's always): its states are the translated build's */
 #else
 #define START_TRANSLATED 0
+#endif
+#ifdef MEMORIES_IOS
+#define START_SYSTEM "iOS"
+#else
+#define START_SYSTEM "Android"
 #endif
 #define REPLAY_MIME "application/zip"            /* what Share says it is (OpenWith's filters take it back) */
 #define REPLAY_SAVE_MIME "application/octet-stream" /* Downloads keeps a .yfmreplay's name under it */
 
-/* The one way into a play on Android, whatever chose the file (the picker's copy, My replays, Open with, the Mods
+/* The one way into a play on a phone, whatever chose the file (the picker's copy, My replays, Open with, the Mods
  * import's hand-over): not a replay, or one whose start cannot load here, is refused before the restart; then the
  * desktop's question. A copy taken in for it (`received`) that is refused goes. */
 static void ignore_mod(const char *id, const char *detail, void *context) { (void)id, (void)detail, (void)context; }
 
-static void android_play_ask(const char *file, int received)
+static void phone_play_ask(const char *file, int received)
 {
     char why[sizeof(notice.text)];
     int language;
@@ -2422,7 +2503,7 @@ static void android_play_ask(const char *file, int received)
         replay_not_played("That file is not a replay of this game, or it is damaged.");
         return;
     }
-    if (ReplayList_StartRefusal(file, START_TRANSLATED, "Android", (int)sizeof(void *) * 8,
+    if (ReplayList_StartRefusal(file, START_TRANSLATED, START_SYSTEM, (int)sizeof(void *) * 8,
                                 MEMORIES_STATE_REGIONS_FORMAT, why, sizeof(why)) != REPLAY_START_FINE) {
         fprintf(stderr, "memories-pc: replay: %s refused before the restart: %s\n", file, why);
         if (received) remove(file);
@@ -2441,8 +2522,8 @@ static void share_replay(const char *file)
 {
     static const char *const ok[] = {"OK"};
     char why[600];
-    if (!Android_ShareFile(file, offered_saves ? REPLAY_SAVE_MIME : REPLAY_MIME,
-                           offered_saves ? "YFM Re-Decomp saves" : "YFM Re-Decomp replay", why, sizeof(why)))
+    if (!Phone_ShareFile(file, offered_saves ? REPLAY_SAVE_MIME : REPLAY_MIME,
+                         offered_saves ? "YFM Re-Decomp saves" : "YFM Re-Decomp replay", why, sizeof(why)))
         Menu_ShowNotice(offered_saves ? "Saves not shared" : "Replay not shared", why, ok, 1, 0, NULL);
 }
 
@@ -2450,7 +2531,7 @@ static void save_replay(const char *file)
 {
     static const char *const ok[] = {"OK"};
     char why[600], saved[160], text[400];
-    if (!Android_SaveToDownloads(file, REPLAY_SAVE_MIME, saved, sizeof(saved), why, sizeof(why))) {
+    if (!Phone_SaveToDownloads(file, REPLAY_SAVE_MIME, saved, sizeof(saved), why, sizeof(why))) {
         Menu_ShowNotice(offered_saves ? "Saves not saved to Downloads" : "Replay not saved to Downloads", why, ok, 1, 0,
                         NULL);
         return;
@@ -2470,14 +2551,14 @@ static void saved_chosen(int button, int *quit)
 {
     (void)quit;
     if (button == 0) share_replay(replay_offered);
-    else if (button == 1 && Android_DownloadsOffered()) save_replay(replay_offered);
+    else if (button == 1 && Phone_DownloadsOffered()) save_replay(replay_offered);
 }
 
 static void show_saved(const char *file)
 {
     static const char *const with_save[] = {"Share", "Save to Downloads", "OK"}, *const share_only[] = {"Share", "OK"};
     char text[300];
-    int save = Android_DownloadsOffered();
+    int save = Phone_DownloadsOffered();
     offered_saves = 0;
     snprintf(replay_offered, sizeof(replay_offered), "%s", file);
     snprintf(text, sizeof(text), Ui_Text("Saved as %s. File > My replays has it."), base_name(file));
@@ -2489,7 +2570,7 @@ static void show_exported(const char *file, const char *note)
 {
     static const char *const with_save[] = {"Share", "Save to Downloads", "OK"}, *const share_only[] = {"Share", "OK"};
     char text[900];
-    int save = Android_DownloadsOffered();
+    int save = Phone_DownloadsOffered();
     offered_saves = 1;
     snprintf(replay_offered, sizeof(replay_offered), "%s", file);
     snprintf(text, sizeof(text), Ui_Text("Your progress is in %s. Send it to the other device, and use File > Import "
@@ -2539,9 +2620,9 @@ static void update_my_replays(void)
 static void my_replay_chosen(int button, int *quit)
 {
     (void)quit;
-    if (button == 0) android_play_ask(replay_offered, 0);
+    if (button == 0) phone_play_ask(replay_offered, 0);
     else if (button == 1) share_replay(replay_offered);
-    else if (button == 2 && Android_DownloadsOffered()) save_replay(replay_offered);
+    else if (button == 2 && Phone_DownloadsOffered()) save_replay(replay_offered);
 }
 
 /* A row of My replays: Play, Share, Save to Downloads (Android 10 and later) or Cancel. */
@@ -2550,7 +2631,7 @@ static void my_replay_ask(int index)
     static const char *const with_save[] = {"Play", "Share", "Save to Downloads", "Cancel"},
                              *const share_only[] = {"Play", "Share", "Cancel"};
     char text[400];
-    int save = Android_DownloadsOffered();
+    int save = Phone_DownloadsOffered();
     if (index < 0 || index >= my_replay_count) return;
     offered_saves = 0;
     snprintf(replay_offered, sizeof(replay_offered), "%s", my_replays[index].path);
@@ -2560,7 +2641,7 @@ static void my_replay_ask(int index)
     Menu_ShowNotice("My replays", text, save ? with_save : share_only, save ? 4 : 3, save ? 3 : 2, my_replay_chosen);
 }
 
-/* A replay being copied in (android.c): its progress in a notice of its own, whose Stop ends the copy. */
+/* A replay being copied in (android.c, ios.c): its progress in a notice of its own, whose Stop ends the copy. */
 #define COPY_TITLE "Copying the replay"
 static int copy_shown = -1; /* the MB the notice says, -1 when it is not up */
 static int copy_stopping;   /* Stop was pressed: nothing shown until the copy has ended */
@@ -2615,7 +2696,7 @@ static void export_saves(const char *file)
         Menu_ShowNotice("Saves not exported", why, saves_ok, 1, 0, NULL);
         return;
     }
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
     show_exported(file, why);
     (void)text;
 #else
@@ -2628,7 +2709,7 @@ static void export_chosen(int button, int *quit)
 {
     (void)quit;
     if (button) return;
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
     {
         /* In the app's own folder, then Share or Save to Downloads, as a replay. */
         char name[64], relative[80], file[1100];
@@ -2694,7 +2775,7 @@ static void import_saves(const char *file)
     char why[600], holds[400], text[700];
     int card = import_card(file);
     int ok = !card && SaveTransfer_Prepare(Paths_UserDir(), file, save_sound, holds, sizeof(holds), why, sizeof(why));
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
     remove(file);   /* the copy the picker's document was read into */
 #endif
     if (card) return;
@@ -2715,7 +2796,7 @@ static void update_saves(void)
     static int told;
     char file[1200], why[600], text[sizeof(notice.text)], ids[1000];
     if (!ready) return;
-#ifndef __ANDROID__
+#ifndef MEMORIES_PHONE
     switch (Platform_ChosenSavesExport(file, sizeof(file), why, sizeof(why))) {
     case 1: export_saves(file); break;
     case -2: Menu_ShowNotice("Saves not exported", why, saves_ok, 1, 0, NULL); break;
@@ -2755,7 +2836,7 @@ static void update_replay_items(void)
     char title[64], text[sizeof(notice.text)];
     char chosen[1024];
     int recording = Recorder_Recording(), replay = Recorder_PlayingReplay(), remote, m, i;
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
     static int file_open;
     /* My replays as the File menu opens (a directory read and each zip's directory: not at every draw). */
     if ((open_menu == MENU_FILE) != file_open) {
@@ -2785,7 +2866,7 @@ static void update_replay_items(void)
     }
     if (!notice.shown && Recorder_TakeNotice(title, sizeof(title), text, sizeof(text))) {
         static const char *const ok[] = {"OK"};
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
         /* "Replay saved" names its file (the recorder says the whole path), with Share and Save to Downloads. */
         if (!strcmp(title, "Replay saved") && ReplayFile_Is(text)) show_saved(text);
         else
@@ -2793,8 +2874,8 @@ static void update_replay_items(void)
         Menu_ShowNotice(title, text, ok, 1, 0, NULL);
     }
     switch (Platform_ChosenReplay(chosen, sizeof(chosen), text, sizeof(text))) {
-#ifdef __ANDROID__
-    case 1: android_play_ask(chosen, 1); break; /* a copy in replays/received/ */
+#ifdef MEMORIES_PHONE
+    case 1: phone_play_ask(chosen, 1); break; /* a copy in replays/received/ */
 #else
     case 1: play_replay_ask(chosen); break;
 #endif
@@ -2842,7 +2923,7 @@ static void activate(const Item *item, int *quit)
                         stop_replay_chosen);
         break;
     }
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
     case ACT_MY_REPLAY: my_replay_ask(item->value); break;
 #endif
     case ACT_REPLAY_REMOTE: ReplayRemote_Press(item->value, "File > Replay"); break;   /* as the pad's button: no host action */

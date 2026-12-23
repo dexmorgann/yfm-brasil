@@ -1,4 +1,6 @@
-"""Pinned static macOS ARM64 dependencies; no package manager required."""
+"""Pinned static dependencies for Apple's ARM64 systems: the Mac's, and the
+iPhone's, for the device and for the simulator; no package manager required.
+The archives are unpacked once, for all three."""
 
 import hashlib
 import json
@@ -9,7 +11,7 @@ import subprocess
 import tarfile
 from pathlib import Path
 
-from build_config import MACOS_MINIMUM
+from build_config import IOS_MINIMUM, MACOS_MINIMUM
 from dependency_archives import ARCHIVES
 from fetch_tools import download, unpack
 from fetch_tools import ensure as ensure_tool
@@ -17,17 +19,40 @@ from fetch_tools import ensure as ensure_tool
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "tmp/pc/macos-deps"
 INSTALL = OUT / "install"
+# By build target (build_config.py): xcrun's name for the SDK, the oldest
+# system the game runs on, and where the libraries are built and installed.
+SYSTEMS = {
+    "macos": {"sdk": "macosx", "minimum": MACOS_MINIMUM, "out": OUT},
+    "ios": {"sdk": "iphoneos", "minimum": IOS_MINIMUM, "out": ROOT / "tmp/pc/ios-deps/device"},
+    "ios-simulator": {"sdk": "iphonesimulator", "minimum": IOS_MINIMUM, "out": ROOT / "tmp/pc/ios-deps/simulator"},
+}
+# zstd is LLVM's, for the guest pass (llvm_guest.py), which runs on the Mac.
+NAMES = ("zstd", "zlib", "libpng", "freetype", "sdl-source")
+IOS_NAMES = NAMES[1:]
 
 
-def sdk_path():
+def install_folder(system="macos"):
+    return SYSTEMS[system]["out"] / "install"
+
+
+def sdk_path(system="macos"):
     sdk = Path(
         subprocess.check_output(
-            ["xcrun", "--sdk", "macosx", "--show-sdk-path"], text=True
+            ["xcrun", "--sdk", SYSTEMS[system]["sdk"], "--show-sdk-path"], text=True
         ).strip()
     )
     if not (sdk / "usr/include/stdlib.h").is_file():
-        raise RuntimeError(f"xcrun returned an invalid macOS SDK: {sdk}")
+        raise RuntimeError(f"xcrun returned an invalid {SYSTEMS[system]['sdk']} SDK: {sdk}")
     return sdk
+
+
+def apple_clang(system, name="clang"):
+    """Xcode's own compiler for an SDK. It builds what is Objective-C and the
+    iPhone's libraries, and links the iPhone's game: LLVM's archive has no
+    run-time library of its own for that system (@available asks for it)."""
+    return subprocess.check_output(
+        ["xcrun", "--sdk", SYSTEMS[system]["sdk"], "--find", name], text=True
+    ).strip()
 
 
 def source(name):
@@ -49,13 +74,20 @@ def source(name):
     return folder
 
 
-def ensure(names=("zstd", "zlib", "libpng", "freetype", "sdl-source"), jobs=8):
+def ensure(names=None, jobs=8, system="macos"):
     if platform.system() != "Darwin" or platform.machine() != "arm64":
-        raise RuntimeError("macOS dependency builder requires an ARM64 Mac")
-    from llvm_guest import toolchain
+        raise RuntimeError("The dependency builder for Apple's systems requires an ARM64 Mac")
+    phone = system != "macos"
+    names = names or (IOS_NAMES if phone else NAMES)
+    out, install, minimum = SYSTEMS[system]["out"], install_folder(system), SYSTEMS[system]["minimum"]
+    sdk = sdk_path(system)
+    if phone:
+        compilers = {"clang": apple_clang(system), "clang++": apple_clang(system, "clang++")}
+    else:
+        from llvm_guest import toolchain
 
-    llvm = toolchain()
-    sdk = sdk_path()
+        llvm = toolchain()
+        compilers = {"clang": str(llvm / "bin/clang"), "clang++": str(llvm / "bin/clang++")}
     cmake, ninja = ensure_tool("cmake", pinned=True), ensure_tool("ninja", pinned=True)
     options = {
         "zstd": [
@@ -75,8 +107,8 @@ def ensure(names=("zstd", "zlib", "libpng", "freetype", "sdl-source"), jobs=8):
             "-DPNG_TESTS=OFF",
             "-DPNG_TOOLS=OFF",
             "-DPNG_FRAMEWORK=OFF",
-            f"-DZLIB_LIBRARY={INSTALL}/lib/libz.a",
-            f"-DZLIB_INCLUDE_DIR={INSTALL}/include",
+            f"-DZLIB_LIBRARY={install}/lib/libz.a",
+            f"-DZLIB_INCLUDE_DIR={install}/include",
         ],
         "freetype": [
             "-DBUILD_SHARED_LIBS=OFF",
@@ -93,8 +125,14 @@ def ensure(names=("zstd", "zlib", "libpng", "freetype", "sdl-source"), jobs=8):
             "-DSDL_TEST_LIBRARY=OFF",
             "-DSDL_EXAMPLES=OFF",
             "-DSDL_INSTALL=ON",
+            # What an iPhone asks the player's leave for (Bluetooth, the camera,
+            # the motion sensors) and the game has no use for. Controllers
+            # come through the system's own GameController all the same.
+            *(["-DSDL_HIDAPI=OFF", "-DSDL_CAMERA=OFF", "-DSDL_SENSOR=OFF"] if phone else []),
         ],
     }
+    # CMake takes a build for the machine it runs on unless it is told the system.
+    system_options = ["-DCMAKE_SYSTEM_NAME=iOS", "-DCMAKE_SYSTEM_PROCESSOR=arm64"] if phone else []
     libraries = dict(
         zip(
             options, ("libzstd.a", "libz.a", "libpng16.a", "libfreetype.a", "libSDL3.a")
@@ -109,9 +147,8 @@ def ensure(names=("zstd", "zlib", "libpng", "freetype", "sdl-source"), jobs=8):
         return {"path": str(executable), "version": version}
 
     compiler_identity = {
-        "clang": tool_identity(llvm / "bin/clang", "--version"),
-        "clang++": tool_identity(llvm / "bin/clang++", "--version"),
-        "llvm": tool_identity(llvm / "bin/llvm-config", "--version"),
+        **{name: tool_identity(path, "--version") for name, path in compilers.items()},
+        **({} if phone else {"llvm": tool_identity(llvm / "bin/llvm-config", "--version")}),
         "cmake": tool_identity(cmake, "--version"),
         "ninja": tool_identity(ninja, "--version"),
     }
@@ -119,7 +156,7 @@ def ensure(names=("zstd", "zlib", "libpng", "freetype", "sdl-source"), jobs=8):
         directory = source(name)
         if name == "zstd":
             directory /= "build/cmake"
-        build = OUT / "build" / name
+        build = out / "build" / name
         stamp = build / "complete.json"
         command = [
             cmake,
@@ -131,14 +168,16 @@ def ensure(names=("zstd", "zlib", "libpng", "freetype", "sdl-source"), jobs=8):
             "Ninja",
             f"-DCMAKE_MAKE_PROGRAM={ninja}",
             "-DCMAKE_BUILD_TYPE=Release",
-            f"-DCMAKE_C_COMPILER={llvm}/bin/clang",
-            f"-DCMAKE_CXX_COMPILER={llvm}/bin/clang++",
+            *system_options,
+            f"-DCMAKE_C_COMPILER={compilers['clang']}",
+            f"-DCMAKE_CXX_COMPILER={compilers['clang++']}",
+            *([f"-DCMAKE_OBJC_COMPILER={compilers['clang']}"] if phone else []),
             "-DCMAKE_OSX_ARCHITECTURES=arm64",
-            f"-DCMAKE_OSX_DEPLOYMENT_TARGET={MACOS_MINIMUM}",
+            f"-DCMAKE_OSX_DEPLOYMENT_TARGET={minimum}",
             f"-DCMAKE_OSX_SYSROOT={sdk}",
-            f"-DCMAKE_INSTALL_PREFIX={INSTALL}",
-            f"-DCMAKE_PREFIX_PATH={INSTALL}",
-            f"-DCMAKE_FIND_ROOT_PATH={INSTALL};{sdk}",
+            f"-DCMAKE_INSTALL_PREFIX={install}",
+            f"-DCMAKE_PREFIX_PATH={install}",
+            f"-DCMAKE_FIND_ROOT_PATH={install};{sdk}",
             "-DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY",
             "-DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY",
             "-DCMAKE_FIND_ROOT_PATH_MODE_PACKAGE=ONLY",
@@ -147,7 +186,7 @@ def ensure(names=("zstd", "zlib", "libpng", "freetype", "sdl-source"), jobs=8):
             "-DCMAKE_FIND_USE_SYSTEM_ENVIRONMENT_PATH=OFF",
             "-DCMAKE_FIND_USE_PACKAGE_REGISTRY=OFF",
             "-DCMAKE_FIND_USE_SYSTEM_PACKAGE_REGISTRY=OFF",
-            f"-DCMAKE_SYSTEM_PREFIX_PATH={INSTALL};/usr",
+            f"-DCMAKE_SYSTEM_PREFIX_PATH={install};/usr",
             "-DPKG_CONFIG_EXECUTABLE=/usr/bin/false",
             "-DCMAKE_POLICY_VERSION_MINIMUM=3.5",
             *options[name],
@@ -164,7 +203,7 @@ def ensure(names=("zstd", "zlib", "libpng", "freetype", "sdl-source"), jobs=8):
         if (
             stamp.is_file()
             and stamp.read_text() == fingerprint
-            and (INSTALL / "lib" / libraries[name]).is_file()
+            and (install / "lib" / libraries[name]).is_file()
         ):
             continue
         # CMake preserves cached compiler and install-prefix values in its
@@ -185,6 +224,7 @@ def ensure(names=("zstd", "zlib", "libpng", "freetype", "sdl-source"), jobs=8):
                 "LDFLAGS",
                 "SDKROOT",
                 "MACOSX_DEPLOYMENT_TARGET",
+                "IPHONEOS_DEPLOYMENT_TARGET",
             )
         }
         subprocess.run(command, check=True, env=environment)
@@ -194,7 +234,7 @@ def ensure(names=("zstd", "zlib", "libpng", "freetype", "sdl-source"), jobs=8):
             env=environment,
         )
         subprocess.run([cmake, "--install", str(build)], check=True, env=environment)
-        if not (INSTALL / "lib" / libraries[name]).is_file():
+        if not (install / "lib" / libraries[name]).is_file():
             raise RuntimeError(f"{name} did not install {libraries[name]}")
         stamp.write_text(fingerprint)
-    return INSTALL
+    return install

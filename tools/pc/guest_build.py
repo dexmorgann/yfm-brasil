@@ -1,6 +1,8 @@
 """Shared guest address tables and Darwin compiler flags for games and mods."""
 
-from build_config import MACOS_MINIMUM, ROOT
+from pathlib import Path
+
+from build_config import IOS_MINIMUM, MACOS_MINIMUM, ROOT
 
 HOST_LIBC = {
     "printf",
@@ -75,8 +77,20 @@ def maps():
 ANDROID_API = 24
 
 
+def apple_system(sdk):
+    """The build target an Apple SDK is for, by its folder's name, as xcrun
+    gives it: MacOSX15.5.sdk, iPhoneOS18.5.sdk, iPhoneSimulator18.5.sdk."""
+    name = Path(sdk).name.lower()
+    if name.startswith("iphoneos"):
+        return "ios"
+    if name.startswith("iphonesimulator"):
+        return "ios-simulator"
+    return "macos"
+
+
 def darwin_flags(sdk):
-    """Target flags: Darwin with an SDK path, Android arm64 when sdk is None
+    """Target flags: Darwin with an SDK path (macOS, or the iPhone's system
+    where the SDK is its own), Android arm64 when sdk is None
     (build_arm64.py --target android-arm64-translated). -fsigned-char: MIPS and Darwin's char is
     signed, Linux AArch64's is not."""
     if sdk is None:
@@ -84,7 +98,25 @@ def darwin_flags(sdk):
         # cannot load a library from its data folder, targetSdk 29+):
         # build_mod.py --target aarch64-translated.
         return [f"--target=aarch64-linux-android{ANDROID_API}", "-fPIC", "-fsigned-char"]
+    system = apple_system(sdk)
+    if system != "macos":
+        # The whole triple: the device's code and the simulator's differ in it alone.
+        simulator = "-simulator" if system == "ios-simulator" else ""
+        return [f"--target=arm64-apple-ios{IOS_MINIMUM}{simulator}", "-isysroot", str(sdk)]
     return ["-isysroot", str(sdk), f"-mmacosx-version-min={MACOS_MINIMUM}"]
+
+
+def compat_flags(sdk):
+    """What is read before a unit's own text: Darwin's extensions, and what
+    tells a phone's game from the desktops' (src/pc/compat). The iPhone's
+    folder also comes first for <SDL3/SDL_opengl.h>, empty there in SDL."""
+    if sdk is None:
+        folder = ROOT / "src/pc/compat/android"
+        return ["-I" + str(folder), "-include", str(folder / "android_compat.h")]
+    if apple_system(sdk) == "macos":
+        return ["-D_DARWIN_C_SOURCE"]
+    folder = ROOT / "src/pc/compat/ios"
+    return ["-D_DARWIN_C_SOURCE", "-I" + str(folder), "-include", str(folder / "ios_compat.h")]
 
 
 def guest_frontend_flags(sdk):
@@ -102,9 +134,6 @@ def guest_frontend_flags(sdk):
         "-DMEMORIES_TRANSLATED",
         "-D_LANGUAGE_C",
         "-DLANGUAGE_C",
-        *(["-D_DARWIN_C_SOURCE"] if sdk is not None else [
-            "-I" + str(ROOT / "src/pc/compat/android"),
-            "-include", str(ROOT / "src/pc/compat/android/android_compat.h"),
-        ]),
+        *compat_flags(sdk),
         "-I" + str(ROOT / "src"),
     ]

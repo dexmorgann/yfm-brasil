@@ -2686,7 +2686,7 @@ static void decode_start(void)
      * holds the pack's images beside them and is the app the system ends
      * first when it is in the background (96: the Build Deck's 34 sheets
      * are partly read again, 34 ms instead of 22 on Windows). */
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
     decode_ahead_limit = sizeof(void *) > 4 ? (size_t)96 << 20 : (size_t)48 << 20;
 #else
     decode_ahead_limit = sizeof(void *) > 4 ? (size_t)192 << 20 : (size_t)48 << 20;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""macOS ARM64 driver for the common PC build.
+"""Translated ARM64 driver for the common PC build: macOS, Android and the iPhone.
 
 The driver emits IR under tmp, compiles every resident and configured
 module unit, and links native SDK/platform services. Missing game functions use
@@ -33,6 +33,7 @@ from build_config import (
     TARGETS,
     game_sources,
     native_sources,
+    objective_c_sources,
 )
 from direct_overlay_bridges import ENTRIES as DIRECT_OVERLAY_ENTRIES
 import model_gate_port
@@ -40,6 +41,7 @@ from direct_overlay_bridges import emit_bridge, validate_signature
 from guest_build import (
     CHECKED_LIBC,
     HOST_LIBC,
+    compat_flags,
     darwin_flags,
     guest_frontend_flags,
     maps,
@@ -63,6 +65,8 @@ HOST_HEAP_UNITS = {
     "src/pc/cards/fusion_table.c",
     # The launcher's scene: a picture as large as the window, made before the game has a heap.
     "src/pc/platform/launcher_window.c",
+    # The iPhone's copy of the disc's image, before it too.
+    "src/pc/platform/ios.c",
     # States kept in memory (a replay's checkpoints): the sink a state is
     # written into and the pages cut from it. They are the player's own copies
     # of what a state holds, and a block of the guest heap would be in every
@@ -139,6 +143,10 @@ ROOT = Path(__file__).resolve().parents[2]
 # (--target android-arm64-translated).
 ANDROID_BIN = None
 NM = "nm"
+# Set by main() for the iPhone's builds (--target ios, ios-simulator): the
+# target's name. Mach-O and Darwin's flags are macOS's; what is a phone's is
+# asked for with it.
+IOS = None
 
 
 def c_symbol(name):
@@ -794,10 +802,63 @@ def write_mod_translation(build, address_tables):
     (build / "mod_translation.json").write_text(json.dumps(table, indent=1, sort_keys=True) + "\n")
 
 
+def compile_objective_c(build, target, path_for, sdk, dependencies):
+    """The iPhone's Objective-C units, by Xcode's own compiler: the objects."""
+    from macos_deps import apple_clang
+
+    objects = []
+    for source in objective_c_sources(target):
+        obj = path_for("obj", source, ".o")
+        log = path_for("logs", source, ".object.log")
+        command = [
+            apple_clang(IOS), *darwin_flags(sdk), "-x", "objective-c", "-fobjc-arc", "-std=gnu11", "-O2",
+            "-Wall", "-Wextra", "-Werror", "-DMEMORIES_PC", "-DMEMORIES_TRANSLATED", *compat_flags(sdk),
+            "-I" + str(ROOT / "src"), "-I" + str(dependencies / "include"), "-c", source, "-o", str(obj),
+        ]
+        if run_logged(command, log):
+            print(log.read_text(encoding="utf-8", errors="replace"))
+            raise SystemExit("Objective-C compilation failed: " + str(log))
+        objects.append(str(obj))
+    return objects
+
+
+# What the iPhone's game is linked with: SDL's (its CMakeLists.txt, "IOS"),
+# CoreText for the system's fonts. OpenGL ES is weak: Apple has deprecated it
+# since iOS 12, and a system without it starts the game all the same, which
+# then draws through SDL's Metal renderer (sdl.c).
+IOS_FRAMEWORKS = (
+    "UIKit", "Foundation", "CoreFoundation", "CoreGraphics", "QuartzCore", "Metal", "AVFoundation", "AudioToolbox",
+    "CoreAudio", "CoreVideo", "CoreMedia", "GameController", "CoreHaptics", "CoreMotion", "CoreText",
+    "UniformTypeIdentifiers",
+)
+
+
+def link_ios(build, objects, sdk, dependencies):
+    """The iPhone's executable, linked by Xcode's own compiler (macos_deps.apple_clang)."""
+    from macos_deps import apple_clang
+
+    binary = build / TARGETS[IOS]["executable"]
+    command = [
+        apple_clang(IOS), *darwin_flags(sdk), *objects,
+        *[str(dependencies / "lib" / name) for name in ("libfreetype.a", "libpng16.a", "libz.a", "libSDL3.a")],
+        "-liconv", *[word for name in IOS_FRAMEWORKS for word in ("-framework", name)],
+        "-weak_framework", "OpenGLES", "-o", str(binary),
+    ]
+    (build / "link-command.json").write_text(json.dumps(command, indent=2) + "\n")
+    log = build / "logs/link.log"
+    status = run_logged(command, log)
+    if status:
+        print("\n".join(log.read_text(encoding="utf-8", errors="replace").splitlines()[:60]))
+    print("Link " + (f"failed: {log}" if status else f"succeeded: {binary}"), flush=True)
+    return status
+
+
 def link_game(
-    build, jobs, path_for, tables, export_object, cc, sdk, flags, dependencies
+    build, jobs, path_for, tables, export_object, cc, sdk, flags, dependencies, extra=()
 ):
-    """Compile generated tables and link the native executable."""
+    """Compile generated tables and link the native executable. `extra`: the
+    objects of what only the iPhone's game has (its Objective-C, and the code
+    mods that come with it)."""
     generated_tables = build / "tables.c"
     generated_tables.write_text(tables)
     tables_obj = build / "tables.o"
@@ -826,6 +887,13 @@ def link_game(
         print("Link " + ("failed: " + str(build / "logs/link.log") if status
                          else "succeeded: " + str(build / "libgame.so")), flush=True)
         return status
+    if IOS:
+        return link_ios(
+            build,
+            [*[str(path_for("obj", s, ".o")) for s, g in jobs], str(tables_obj), str(export_object), *extra],
+            sdk,
+            dependencies,
+        )
     command = [
         cc,
         *darwin_flags(sdk),
@@ -891,7 +959,9 @@ def link_game(
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", choices=("macos", "android-arm64-translated"), default="macos")
+    parser.add_argument(
+        "--target", choices=("macos", "android-arm64-translated", "ios", "ios-simulator"), default="macos"
+    )
     parser.add_argument("--build", type=Path)
     parser.add_argument("--jobs", type=int, default=8)
     parser.add_argument("--compile-only", action="store_true")
@@ -918,7 +988,7 @@ def main():
     import sys
 
     sys.argv = [sys.argv[0]]
-    global ANDROID_BIN, NM
+    global ANDROID_BIN, IOS, NM
     llvm = toolchain()
     if args.target == "android-arm64-translated":
         import build_android_deps
@@ -932,8 +1002,9 @@ def main():
         cc = str(llvm / "bin/clang")
         from macos_deps import ensure, sdk_path
 
-        dependencies = ensure(jobs=args.jobs)
-        sdk = str(sdk_path())
+        IOS = args.target if args.target != "macos" else None
+        dependencies = ensure(jobs=args.jobs, system=args.target)
+        sdk = str(sdk_path(args.target))
     build = (args.build or ROOT / TARGETS[args.target]["build"]).resolve()
     for d in ["raw", "ir", "obj", "logs"]:
         (build / d).mkdir(parents=True, exist_ok=True)
@@ -941,7 +1012,7 @@ def main():
     groups = game_sources()
     target = TARGETS[args.target]
     natives = native_sources(target)
-    if ANDROID_BIN:
+    if ANDROID_BIN or IOS:
         # GLES has no fixed function (build_game32.py ANDROID_BACKEND);
         # the loader is libmain.so's own unit.
         natives = sorted({*natives, "src/pc/render/gl_desktop_none.c"})
@@ -996,7 +1067,7 @@ def main():
     fingerprint_inputs.extend(
         path
         for path in (ROOT / "src").rglob("*")
-        if path.is_file() and path.suffix in {".c", ".h", ".inc", ".S"}
+        if path.is_file() and path.suffix in {".c", ".h", ".inc", ".S", *([".m"] if IOS else [])}
     )
     fingerprint_inputs.extend(
         path
@@ -1107,8 +1178,14 @@ def main():
     )
     if ANDROID_BIN:
         write_mod_translation(build, address_tables)
+    extra = []
+    if IOS:
+        import build_ios_mods
+
+        extra = compile_objective_c(build, target, path_for, sdk, dependencies)
+        extra += build_ios_mods.build(build, cc, sdk, NM, args.jobs)
     status = link_game(
-        build, jobs, path_for, tables, export_object, cc, sdk, flags, dependencies
+        build, jobs, path_for, tables, export_object, cc, sdk, flags, dependencies, extra
     )
     from build_game32 import release_version
 
@@ -1117,9 +1194,7 @@ def main():
             revision=revision,
             version=release_version(),
             fingerprint=fingerprint_file.read_text().strip(),
-            binary_sha256=hashlib.sha256(
-                (build / ("libgame.so" if ANDROID_BIN else "memories-arm64")).read_bytes()
-            ).hexdigest(),
+            binary_sha256=hashlib.sha256((build / target["executable"]).read_bytes()).hexdigest(),
         )
         (build / "build-identity.json").write_text(
             json.dumps(identity, indent=2) + "\n"

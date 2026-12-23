@@ -69,8 +69,11 @@
  * Java against the game stack and logs one that runs there.
  * MEMORIES_TEST_JAVA=<frame>[box|guard] makes such calls from inside the
  * game loop, in Platform_Frame and in the present's pump (java_test), and
- * with "guard" calls the guard on the game stack once, to show it fires. */
-#ifdef SDL_PLATFORM_ANDROID
+ * with "guard" calls the guard on the game stack once, to show it fires.
+ * The iPhone's game does the same, for the same calls run UIKit there (the
+ * file picker, the share sheet, the keyboard, the run loop itself): the
+ * system's code gets the stack the system gave the thread. */
+#ifdef MEMORIES_PHONE
 #define HERE(name) name##_here
 #else
 #define HERE(name) name
@@ -119,6 +122,10 @@ static SDL_Texture *es_shown;
 static int es_shown_w, es_shown_h, es_shown_last; /* last: the window's last frame was the pass's */
 static PFNGLBINDFRAMEBUFFERPROC es_bind_framebuffer;
 static GLint es_framebuffer;
+#ifdef MEMORIES_IOS
+static PFNGLBINDRENDERBUFFERPROC es_bind_renderbuffer;
+static GLint es_renderbuffer;
+#endif
 /* The OpenGL picture pass has a context: the desktop's own or the renderer's. */
 static int gl_pass(void) { return use_gl || es_picture; }
 static int picture_w, picture_h;
@@ -195,7 +202,7 @@ static int text_event(const SDL_Event *event);
 /* The pointer's place is a mouse's (it hovers): the mouse events SDL makes
  * of a touch move it only while the finger is down, and leave it where the
  * finger lifted, so they never reveal the bar by hovering. */
-#ifdef SDL_PLATFORM_ANDROID
+#ifdef MEMORIES_PHONE
 static int pointer_is_mouse;
 #else
 static int pointer_is_mouse = 1;
@@ -205,7 +212,13 @@ static int focus_clock_rate = 100, focus_paused;
 /* A phone or tablet app sent to the background (SDL's application events,
  * which desktops never send): the game clock stops until it comes back. */
 static int background_clock_rate, background_paused;
-/* Android: until when (real_now_us) a still picture is repainted after
+#ifdef MEMORIES_IOS
+static int in_background; /* off the screen altogether, where iOS ends an app that draws (hold_in_background) */
+#endif
+/* Window pixels at the left and right that what is drawn over the picture
+ * leaves free: an iPhone's Dynamic Island and round corners (relayout). */
+static int side_left, side_right;
+/* A phone: until when (real_now_us) a still picture is repainted after
  * the app comes back (repaint_menu, below). */
 static uint64_t foreground_repaint_until;
 static float known_refresh; /* what the wayland driver reported before a fallback to x11 */
@@ -248,14 +261,96 @@ static int test_window(int *w, int *h, float *density)
 }
 #endif
 
+/* The window as it is laid out: in the pixels it is drawn in. SDL measures
+ * a window in pixels on every phone but the iPhone, where it is measured in
+ * points, two or three pixels each, and the places of the mouse's events and
+ * the safe area with it (a desktop's high-density display too, where the
+ * system's own points are the size the player chose, and are kept). The
+ * menus, the panels and the touch controls draw their own pixels, so there
+ * the size is asked for in pixels, and what comes in points is multiplied as
+ * it comes in (place_event); a finger's place is a part of the window. */
+static bool window_size(int *w, int *h)
+{
+#ifdef MEMORIES_IOS
+    return SDL_GetWindowSizeInPixels(window, w, h);
+#else
+    return SDL_GetWindowSize(window, w, h);
+#endif
+}
+
+static bool window_safe_area(SDL_Rect *safe)
+{
+    if (!SDL_GetWindowSafeArea(window, safe)) return false;
+#ifdef MEMORIES_IOS
+    {
+        const float density = SDL_GetWindowPixelDensity(window);
+        safe->x = (int)((float)safe->x * density + 0.5f);
+        safe->y = (int)((float)safe->y * density + 0.5f);
+        safe->w = (int)((float)safe->w * density + 0.5f);
+        safe->h = (int)((float)safe->h * density + 0.5f);
+    }
+#endif
+    return true;
+}
+
+#ifdef MEMORIES_IOS
+static void scale_event(SDL_Event *event, float by)
+{
+    switch (event->type) {
+    case SDL_EVENT_MOUSE_MOTION:
+        event->motion.x *= by;
+        event->motion.y *= by;
+        event->motion.xrel *= by;
+        event->motion.yrel *= by;
+        break;
+    case SDL_EVENT_MOUSE_BUTTON_DOWN: case SDL_EVENT_MOUSE_BUTTON_UP:
+        event->button.x *= by;
+        event->button.y *= by;
+        break;
+    case SDL_EVENT_MOUSE_WHEEL:
+        event->wheel.mouse_x *= by;
+        event->wheel.mouse_y *= by;
+        break;
+    default:
+        break;
+    }
+}
+#endif
+
+/* An event of SDL's, its place made one of the layout's (window_size). */
+static void place_event(SDL_Event *event)
+{
+#ifdef MEMORIES_IOS
+    if (window) scale_event(event, SDL_GetWindowPixelDensity(window));
+#else
+    (void)event;
+#endif
+}
+
+/* An event of our own (run_event_script), whose place is the layout's: into
+ * SDL's queue, as SDL would have put it there. */
+static void push_event(const SDL_Event *own)
+{
+    SDL_Event event = *own;
+#ifdef MEMORIES_IOS
+    if (window) scale_event(&event, 1.0f / SDL_GetWindowPixelDensity(window));
+#endif
+    SDL_PushEvent(&event);
+}
+
 /* Window pixels per density-independent pixel where the screen is touched
  * (Android: the display's densityDpi / 160, as the system has it now; SDL's
  * content scale is the density at the start, and stays so after Display
- * size changes it: pump() reads it again and lays out anew), 0 on a
- * desktop, which keeps the mouse's sizes. */
+ * size changes it: pump() reads it again and lays out anew. An iPhone's
+ * points are as large, and its density never changes), 0 on a desktop,
+ * which keeps the mouse's sizes. */
 static float touch_density(void)
 {
-#ifdef SDL_PLATFORM_ANDROID
+#if defined(MEMORIES_IOS)
+    const SDL_DisplayMode *mode = window ? NULL : SDL_GetCurrentDisplayMode(SDL_GetPrimaryDisplay());
+    const float density = window ? SDL_GetWindowPixelDensity(window) : mode ? mode->pixel_density : 0.0f;
+    return density > 0.0f ? density : 1.0f;
+#elif defined(SDL_PLATFORM_ANDROID)
     SDL_DisplayID display = window ? SDL_GetDisplayForWindow(window) : SDL_GetPrimaryDisplay();
     float density = Android_Density();
     if (density <= 0.0f) density = display ? SDL_GetDisplayContentScale(display) : 0.0f;
@@ -313,19 +408,27 @@ static void restore_game_context(void)
  * drawing goes out first, and SDL_FlushRenderer also marks the state SDL
  * keeps (program, textures, viewport, blending, scissor) as unknown, so its
  * next batch sets it again. What SDL sets once and relies on is put back
- * after: the framebuffer it draws into and its pixel alignments (1). */
+ * after: the framebuffer it draws into and its pixel alignments (1); on an
+ * iPhone, where the window's framebuffer is one of SDL's own and not 0, also
+ * the renderbuffer behind it, since what is bound is what is presented. */
 static void es_enter(void)
 {
     if (!es_context) return;
     SDL_FlushRenderer(renderer);
     if (SDL_GL_GetCurrentContext() != es_context) SDL_GL_MakeCurrent(window, es_context);
     glGetIntegerv(GL_FRAMEBUFFER_BINDING, &es_framebuffer);
+#ifdef MEMORIES_IOS
+    glGetIntegerv(GL_RENDERBUFFER_BINDING, &es_renderbuffer);
+#endif
 }
 
 static void es_leave(void)
 {
     if (!es_context) return;
     es_bind_framebuffer(GL_FRAMEBUFFER, (GLuint)es_framebuffer);
+#ifdef MEMORIES_IOS
+    es_bind_renderbuffer(GL_RENDERBUFFER, (GLuint)es_renderbuffer);
+#endif
     glPixelStorei(GL_PACK_ALIGNMENT, 1);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 }
@@ -371,9 +474,10 @@ static void resize_mods(int w, int h)
 }
 int HERE(Platform_OpenFolder)(const char *path)
 {
-#ifdef SDL_PLATFORM_ANDROID
+#ifdef MEMORIES_PHONE
     /* An app has no file manager window to open: SDL_OpenURL there takes a
-     * URI for an activity, and a plain path opens nothing. */
+     * URI for an activity (an address, on an iPhone), and a plain path opens
+     * nothing. */
     (void)path;
     return -1;
 #endif
@@ -388,7 +492,7 @@ int HERE(Platform_OpenFolder)(const char *path)
 }
 int HERE(Platform_OpenUrl)(const char *url) { return SDL_OpenURL(url) ? 0 : -1; }
 
-#ifndef SDL_PLATFORM_ANDROID
+#ifndef MEMORIES_PHONE
 /* The Mods window's Mods folder... (mods_window.c, ModsWindow_SetFolderPicker):
  * the system's folder dialog. It answers on a thread of its own, and the
  * window asks for the answer once per pump, so the game and the window go on
@@ -498,7 +602,7 @@ static int picked_zip(char *path, size_t size, char *why, size_t why_size)
 }
 #endif
 
-#ifndef SDL_PLATFORM_ANDROID
+#ifndef MEMORIES_PHONE
 /* File > Play replay... (menu.c): the system's file dialog, from the
  * user folder's replays/, answered on its own thread as the zip one is. */
 static struct {
@@ -632,10 +736,10 @@ int Platform_ChosenSavesExport(char *path, size_t size, char *why, size_t why_si
     if ((length < 9 || SDL_strcasecmp(path + length - 9, ".yfmsaves")) && length + 10 < size) strcat(path, ".yfmsaves");
     return 1;
 }
-#endif /* Android's are android.c's: the system's picker, the document copied into replays/received/ */
+#endif /* a phone's are android.c's or ios.c's: the system's picker, the document copied into replays/received/ */
 static int panel_overlay(void);
 static void open_panel(int kind);
-#ifdef SDL_PLATFORM_ANDROID
+#ifdef MEMORIES_PHONE
 static int replay_hand_over(const char *zip, char *why, size_t why_size);
 #endif
 static int mods_read_clipboard(char *out, size_t capacity)
@@ -654,7 +758,7 @@ void HERE(Platform_OpenMods)(void)
 {
     sigset_t previous;
     ModsWindow_SetClipboard(mods_read_clipboard, mods_write_clipboard);
-#ifndef SDL_PLATFORM_ANDROID
+#ifndef MEMORIES_PHONE
     ModsWindow_SetFolderPicker(pick_folder, picked_folder);
     ModsWindow_SetModpackPicker(pick_zip, picked_zip);
 #endif
@@ -780,7 +884,7 @@ void HERE(Platform_OpenControls)(void)
 
 /* --- Mods and Controls as panels inside the window (panel.h) --------- */
 
-/* Where a second window cannot open (Android), Mods and Controls are
+/* Where a second window cannot open (a phone), Mods and Controls are
  * panels inside this one; MEMORIES_PANELS=overlay shows them so on a
  * desktop too, for testing. The game is paused while one shows (its picture
  * is covered and the panel has the input) and goes on at its speed after. */
@@ -793,7 +897,7 @@ static LauncherAction start_answer;
 static int panel_overlay(void)
 {
     if (starting) return 1; /* no game to put a window beside yet */
-#ifdef SDL_PLATFORM_ANDROID
+#ifdef MEMORIES_PHONE
     return 1;
 #else
     const char *wanted = getenv("MEMORIES_PANELS");
@@ -823,7 +927,7 @@ static void layout_panel(void)
 {
     SDL_Rect safe;
     static SDL_Rect logged;
-    if (window && SDL_GetWindowSafeArea(window, &safe)) {
+    if (window && window_safe_area(&safe)) {
 #ifdef SDL_PLATFORM_ANDROID
         if (!panel_typing && !panel_rest_known) {
             panel_rest = safe;
@@ -843,7 +947,7 @@ static void layout_panel(void)
 static void open_panel(int kind)
 {
     if (kind == PANEL_CONTROLS) controls_key_labels();
-#ifdef SDL_PLATFORM_ANDROID
+#ifdef MEMORIES_PHONE
     /* An app has no mods folder the player can open: Import mod... takes a
      * mod's .zip through the system's file picker instead. */
     if (kind == PANEL_MODS) {
@@ -851,11 +955,13 @@ static void open_panel(int kind)
         HdPack_SetNet(Platform_HdNet());
         ModsWindow_SetImport(Platform_PickModZip, Platform_PickedModZip, Platform_FetchModZip);
         ModsWindow_SetReplayHandOver(replay_hand_over); /* a replay that reaches it is played */
+#ifdef SDL_PLATFORM_ANDROID
         /* and Mods folder... takes a folder of the phone's storage */
         ModsWindow_SetFolderPicker(Platform_PickModsFolder, Platform_PickedModsFolder);
         ModsWindow_SetFolderAccess(Platform_ModsFolderAccess, Platform_AskModsFolderAccess,
                                    Platform_AskedModsFolderAccess, Platform_ModsFolderCanAsk,
                                    Platform_ModsFolderRight);
+#endif
     }
 #endif
     if (!Panel_Open(kind)) return;
@@ -940,7 +1046,7 @@ static void panel_after(int tapped)
 static void pump(void);
 static void run_event_script(unsigned frame);
 
-#ifdef SDL_PLATFORM_ANDROID
+#ifdef MEMORIES_PHONE
 /* A replay that reached the Mods import (ModsWindow_SetReplayHandOver): copied into replays/received/ as one opened
  * with the game is, and the panel closes at the end of its tick, for the Play question (menu.c). */
 static int replay_handed_over;
@@ -950,7 +1056,9 @@ static int replay_hand_over(const char *zip, char *why, size_t why_size)
     replay_handed_over = 1;
     return 1;
 }
+#endif
 
+#ifdef SDL_PLATFORM_ANDROID
 /* A .zip opened with the game from another app (OpenWith.java; "Open with"
  * or Share): twice a second, whether it left its record, and then the Mods
  * panel opens on the import of that file, which asks before it imports. The
@@ -1551,8 +1659,8 @@ static void block_signals(sigset_t *previous)
 static void restore_signals(const sigset_t *previous) { pthread_sigmask(SIG_SETMASK, previous, NULL); }
 
 int Platform_Scale(void) { return scale; }
-#ifdef SDL_PLATFORM_ANDROID
-int Platform_HasWindowModes(void) { return 0; } /* the whole screen, always (android.c) */
+#ifdef MEMORIES_PHONE
+int Platform_HasWindowModes(void) { return 0; } /* the whole screen, always (android.c, ios.c) */
 #else
 int Platform_HasWindowModes(void) { return 1; }
 #endif
@@ -1720,10 +1828,10 @@ int HERE(Platform_StartAudio)(void (*mix)(int16_t *, size_t))
     if (dump || getenv("MEMORIES_NO_AUDIO") || getenv("MEMORIES_HEADLESS") || !window) {
         return Platform_StartSilentAudio(mix, dump);
     }
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
     /* 256 frames starved AAudio on a phone (Xiaomi 11T Pro, Android 14): its
      * track got 5 s of sound every 6.3 s, crackling and gaps; 1024 (23 ms)
-     * keeps it fed. */
+     * keeps it fed. The same on an iPhone. */
     SDL_SetHint(SDL_HINT_AUDIO_DEVICE_SAMPLE_FRAMES, "1024");
 #else
     /* SDL's ALSA backend at 256 frames (5.8 ms) ran dry hundreds of times
@@ -1770,7 +1878,7 @@ static void relayout(void)
     int ph = logical_h, area_h, mode = Settings_Get(SET_SCALING);
     float factor;
     if ((!renderer && !use_gl) || picture_w <= 0 || picture_h <= 0 ||
-        !SDL_GetWindowSize(window, &window_w, &window_h) ||
+        !window_size(&window_w, &window_h) ||
         !(use_gl ? SDL_GetWindowSizeInPixels(window, &output_w, &output_h) :
                     SDL_GetRenderOutputSize(renderer, &output_w, &output_h)) ||
         window_w <= 0 || window_h <= 0) {
@@ -1782,6 +1890,17 @@ static void relayout(void)
     if (area_h < 1) area_h = 1;
     layout.win_w = window_w;
     layout.win_h = window_h;
+#ifdef MEMORIES_IOS
+    {
+        SDL_Rect safe;
+        if (window_safe_area(&safe)) {
+            side_left = safe.x;
+            side_right = window_w - safe.x - safe.w;
+            if (TouchPad_SetSides(side_left, side_right)) menu_dirty = 1;
+            Menu_SetSides(side_left, side_right);
+        }
+    }
+#endif
     if (TouchPad_Layout(window_w, window_h, menu)) menu_dirty = 1;
     /* The player's own touch layout, read once the window's size is known. */
     if (!touch_layout_loaded) {
@@ -1823,6 +1942,12 @@ static void relayout(void)
         layout.dst.h = (float)(ph * k);
         layout.dst.x = (float)(window_w - pw * k) * 0.5f;
         layout.dst.y = (float)menu + (float)(area_h - ph * k) * 0.5f;
+    }
+    {
+        static SDL_FRect logged;
+        if (memcmp(&logged, &layout.dst, sizeof(logged)))
+            LOG(LOG_WINDOW, "picture %.0fx%.0f at %.0f,%.0f", layout.dst.w, layout.dst.h, layout.dst.x, layout.dst.y);
+        logged = layout.dst;
     }
     if (overlay && (canvas.width != window_w || canvas.height != window_h)) {
         SDL_DestroyTexture(overlay);
@@ -2103,6 +2228,27 @@ static void bounds_grow(int *rx, int *ry, int *rw, int *rh, int x, int y, int w,
     *rx = x; *ry = y; *rw = w; *rh = h;
 }
 
+/* MEMORIES_TRACE=window: where the touch controls' buttons are now, in window pixels, each time that changes: with a
+ * panel's widgets (panel.c), what a script's taps on a phone go by. */
+static void log_touch_pad(void)
+{
+    static const char *const names[TOUCH_BUTTONS] = {
+        "up", "down", "left", "right", "triangle", "circle", "cross", "square", "l1", "l2", "r1", "r2", "select", "start",
+        "menu", "states", "speed", "card"};
+    static char last[512];
+    char line[512];
+    size_t used = 0;
+    int x, y, w, h;
+    if (!Log_Wanted(LOG_WINDOW)) return;
+    line[0] = '\0';
+    for (int button = 0; button < TOUCH_BUTTONS && used + 32 < sizeof(line); button++)
+        if (TouchPad_Rect((TouchButton)button, &x, &y, &w, &h))
+            used += (size_t)snprintf(line + used, sizeof(line) - used, " %s=%d,%d", names[button], x + w / 2, y + h / 2);
+    if (!strcmp(line, last)) return;
+    snprintf(last, sizeof(last), "%s", line);
+    LOG(LOG_WINDOW, "touch controls:%s", used ? line : " hidden");
+}
+
 static void draw_overlay(int *x, int *y, int *w, int *h)
 {
     int hx, hy, hw, hh, tx, ty, tw, th, left, right, row;
@@ -2123,6 +2269,7 @@ static void draw_overlay(int *x, int *y, int *w, int *h)
      * Without the pad they keep their place in Hud_Draw. */
     if (TouchPad_Shown()) Hud_DrawMods(&canvas);
     TouchPadArt_Draw(&canvas, &tx, &ty, &tw, &th); /* under the menu and the HUD */
+    log_touch_pad();
     if (TouchPad_Editing()) { /* the edit's frames, controls and hint, over every button */
         int ex, ey, ew, eh;
         TouchPadArt_DrawEdit(&canvas, &ex, &ey, &ew, &eh);
@@ -2132,7 +2279,10 @@ static void draw_overlay(int *x, int *y, int *w, int *h)
      * played with the pad) and below its top row, and below the bar while
      * it shows (pushing the picture down or drawn over it); from the top
      * only where a bar drawn over the picture is hidden. */
-    if (!TouchPad_FreeSpan(&left, &right)) left = right = 0;
+    if (!TouchPad_FreeSpan(&left, &right)) {
+        left = side_left;
+        right = side_left + side_right > 0 ? layout.win_w - side_right : 0;
+    }
     row = TouchPad_TopRowBottom();
     Menu_SetOverlayArea(left, right, row ? row : bar_overlays() && !menu_visible ? 0 : -1);
     /* A question (Menu_ShowNotice: Quit the game?, ...) is over everything
@@ -2653,16 +2803,24 @@ static bool SDLCALL app_event(void *userdata, SDL_Event *event)
             ControlsRuntime_ResetKeys();
             LOG(LOG_WINDOW, "app in the background: clock stopped (was %d%%)", background_clock_rate);
         }
+#ifdef MEMORIES_IOS
+        if (event->type == SDL_EVENT_DID_ENTER_BACKGROUND) in_background = 1;
+        /* Still on the screen: what was drawn so far has to be done with before it leaves it. */
+        else if (es_context && SDL_GL_GetCurrentContext() == es_context) glFinish();
+#endif
         break;
     case SDL_EVENT_DID_ENTER_FOREGROUND:
 #ifdef SDL_PLATFORM_ANDROID
         ModsWindow_RefreshAccess(); /* All files access may have been given in Settings meanwhile */
 #endif
+#ifdef MEMORIES_IOS
+        in_background = 0;
+#endif
         if (background_paused) {
             background_paused = 0;
             if (background_clock_rate && Platform_ClockRate() == 0) Platform_SetClockRate(background_clock_rate);
             menu_dirty = 1;
-#ifdef SDL_PLATFORM_ANDROID
+#ifdef MEMORIES_PHONE
             /* The window's surface comes back a moment after this event:
              * a still picture (a panel, which pauses the game, or the
              * system's file picker it opened) repainted only now stayed
@@ -2699,6 +2857,21 @@ static void set_mouse_relative(int relative)
     LOG(LOG_INPUT, "mouse %s", relative ? "captured" : "released");
 }
 
+#ifdef MEMORIES_IOS
+/* The app has left the screen. SDL stops an Android app's own thread there;
+ * iOS lets an app run on for some seconds, and ends one that draws with
+ * OpenGL ES in them. So the game waits here, in the middle of its pump and
+ * with nothing half drawn, for as long as the system lets it run and then
+ * keeps it still, until it is back on the screen (or is closed for good). */
+static void hold_in_background(void)
+{
+    while (in_background && !quit) {
+        SDL_PumpEvents();
+        SDL_Delay(20);
+    }
+}
+#endif
+
 static void pump(void)
 {
     SDL_Event event;
@@ -2726,6 +2899,10 @@ static void pump(void)
     }
     while (SDL_PollEvent(&event)) {
         MenuEvent menu_event;
+#ifdef MEMORIES_IOS
+        hold_in_background();
+#endif
+        place_event(&event);
         translate(&event, &menu_event);
         if(event.type==SDL_EVENT_KEYMAP_CHANGED){controls_key_labels();continue;}
         if (event.type == SDL_EVENT_FINGER_DOWN || event.type == SDL_EVENT_FINGER_MOTION ||
@@ -2890,6 +3067,7 @@ static void pump(void)
         /* The safe area moves too: a phone that shows its side keys while its keyboard is up
          * (a Samsung in landscape) takes that strip out of it, so the panel's buttons leave it. */
         case SDL_EVENT_WINDOW_RESIZED: case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED: case SDL_EVENT_WINDOW_SAFE_AREA_CHANGED:
+        case SDL_EVENT_WINDOW_METAL_VIEW_RESIZED: /* Metal's picture follows the window a moment after it */
 #ifdef SDL_PLATFORM_ANDROID
             if (event.type != SDL_EVENT_WINDOW_SAFE_AREA_CHANGED) panel_rest_known = 0; /* turned or resized */
 #endif
@@ -3025,6 +3203,9 @@ static void pump(void)
         default: break;
         }
     }
+#ifdef MEMORIES_IOS
+    hold_in_background(); /* the last poll, which found no more events, may have been the one it left in */
+#endif
     if (mods_window && ModsWindow_Tick()) mods_dirty = 1; /* the folder picker's answer */
     if (mods_window && mods_dirty) draw_mods();
     mods_dirty = 0;
@@ -3102,7 +3283,7 @@ static void pump(void)
     if (Panel_Shown()) {
         run_event_script(current_frame);
         if (Panel_Tick()) menu_dirty = 1;
-#ifdef SDL_PLATFORM_ANDROID
+#ifdef MEMORIES_PHONE
         /* A replay the Mods import handed over (replay_hand_over): its question is the game's notice, over the
          * picture, so the panel goes. */
         if (replay_handed_over && Panel_Shown() == PANEL_MODS) Panel_Close();
@@ -3187,8 +3368,20 @@ static void create_window(const char *title)
     int fitted = fit_scale(scale, 320, 240);
     const char *gles = getenv("MEMORIES_GLES");
     SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
+    int width = 320 * fitted, height;
     update_menu_scale(240 * fitted + 26 * Menu_AutoScale(240 * fitted));
-#ifdef __APPLE__
+    height = 240 * fitted + Menu_Height();
+#ifdef MEMORIES_TEST_HOOKS
+    {   /* that size from the start: SDL's software renderer does not follow a window made another before it is shown */
+        float density;
+        int w, h;
+        if (test_window(&w, &h, &density)) {
+            width = w;
+            height = h;
+        }
+    }
+#endif
+#if defined(__APPLE__) && !defined(MEMORIES_IOS)
     /* The default macOS context is 2.1. Integer textures need 3.2 core,
      * with shader-based presentation instead of immediate-mode quads. */
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
@@ -3198,13 +3391,15 @@ static void create_window(const char *title)
 #endif
     /* Desktop GL where the system has it (platform.h); else, or without a
      * context, the SDL renderer. */
-    window = Platform_HasDesktopGL() ? SDL_CreateWindow(title, 320 * fitted, 240 * fitted + Menu_Height(),
-                                                        flags | SDL_WINDOW_OPENGL) : NULL;
+    window = Platform_HasDesktopGL() ? SDL_CreateWindow(title, width, height, flags | SDL_WINDOW_OPENGL) : NULL;
     gl_context = window ? SDL_GL_CreateContext(window) : NULL;
     use_gl = gl_context != NULL;
-    /* OpenGL ES 3 for the renderer: always where the system's GL is GLES,
-     * on a desktop only when asked (MEMORIES_GLES=1) and the driver has it. */
-    es_wanted = !Platform_HasDesktopGL() || (use_gl && gles && *gles && strcmp(gles, "0") != 0);
+    /* OpenGL ES 3 for the renderer: always where the system's GL is GLES
+     * (MEMORIES_GLES=0 tries such a system without it, as an iOS that has
+     * dropped it would be: SDL's own renderer), on a desktop only when asked
+     * (MEMORIES_GLES=1) and the driver has it. */
+    es_wanted = Platform_HasDesktopGL() ? use_gl && gles && *gles && strcmp(gles, "0") != 0
+                                        : !gles || strcmp(gles, "0") != 0;
     if (use_gl && es_wanted) {
         if (driver_has_es3()) {
             SDL_SetHint(SDL_HINT_OPENGL_ES_DRIVER, "0"); /* the driver's ES profile, not an EGL library */
@@ -3235,22 +3430,15 @@ static void create_window(const char *title)
         window = NULL;
         if (es_wanted) {
             ask_for_es3();
-            window = SDL_CreateWindow(title, 320 * fitted, 240 * fitted + Menu_Height(), flags | SDL_WINDOW_OPENGL);
+            window = SDL_CreateWindow(title, width, height, flags | SDL_WINDOW_OPENGL);
             if (!window) {
                 fprintf(stderr, "memories-pc: no window for OpenGL ES 3 (%s)\n", SDL_GetError());
                 SDL_GL_ResetAttributes();
                 es_wanted = 0;
             }
         }
-        if (!window) window = SDL_CreateWindow(title, 320 * fitted, 240 * fitted + Menu_Height(), flags);
+        if (!window) window = SDL_CreateWindow(title, width, height, flags);
     }
-#ifdef MEMORIES_TEST_HOOKS
-    {
-        float density;
-        int w, h;
-        if (window && test_window(&w, &h, &density)) SDL_SetWindowSize(window, w, h);
-    }
-#endif
 #ifdef SDL_PLATFORM_ANDROID
     if (window) Android_ClearSystemBars();
 #endif
@@ -3261,6 +3449,10 @@ static void es_open(int start_pass)
 {
     es_context = SDL_GL_GetCurrentContext();
     es_bind_framebuffer = (PFNGLBINDFRAMEBUFFERPROC)SDL_GL_GetProcAddress("glBindFramebuffer");
+#ifdef MEMORIES_IOS
+    es_bind_renderbuffer = (PFNGLBINDRENDERBUFFERPROC)SDL_GL_GetProcAddress("glBindRenderbuffer");
+    if (!es_bind_renderbuffer) es_context = NULL;
+#endif
     if (!es_context || !es_bind_framebuffer) {
         es_context = NULL;
         return;
@@ -3363,7 +3555,7 @@ static int software_gl_renderer(void)
                     strstr(name, "Software Rasterizer"));
 }
 
-#ifndef SDL_PLATFORM_ANDROID /* android.c: the picker copies the image into the app */
+#ifndef MEMORIES_PHONE /* android.c, ios.c: the picker copies the image into the app */
 typedef struct DiscSelection {
     SDL_AtomicInt done;
     char *path;
@@ -3658,10 +3850,11 @@ static int loading_first = 1; /* the next draw is the first */
  * mode change before it (immersive fullscreen) it is made again; a frame
  * presented before that never reaches the display, and a long parse follows
  * the first draw at once. Events are pumped until the window is shown and its
- * size has held for a few checks, at most half a second. */
+ * size has held for a few checks, at most half a second. An iPhone's window
+ * turns on its side in that time when the phone was held upright. */
 static void loading_wait_for_surface(void)
 {
-#ifdef SDL_PLATFORM_ANDROID
+#ifdef MEMORIES_PHONE
     const uint64_t until = real_now_us() + 500000;
     int w0 = 0, h0 = 0, stable = 0;
     while (real_now_us() < until && !loading_quit) {
@@ -3735,7 +3928,7 @@ int Platform_ShowLoading(const char *line, unsigned done, unsigned total)
     }
     /* Away: the surface may be gone until the app is back. */
     if (background_paused) return 0;
-    if (!SDL_GetWindowSize(window, &w, &h) || w <= 0 || h <= 0) return 0;
+    if (!window_size(&w, &h) || w <= 0 || h <= 0) return 0;
     if (use_gl && !SDL_GetWindowSizeInPixels(window, &output_w, &output_h)) return 0;
     /* The window's shape in LOADING_PIXELS: 960x540 for 16:9. */
     cw = (int)SDL_sqrt((double)LOADING_PIXELS * (double)w / (double)h);
@@ -3937,7 +4130,7 @@ int Platform_Open(const char *title)
      * moves: a phone's is the whole screen, in immersive mode, from the start.
      * (Where the window is a plain one the mode waits for Menu_Init, below.)
      * The screen takes the window's size each time it draws. */
-#ifdef SDL_PLATFORM_ANDROID
+#ifdef MEMORIES_PHONE
     apply_display_settings();
 #else
     if (covers_screen()) apply_display_settings();
@@ -3946,8 +4139,8 @@ int Platform_Open(const char *title)
     Loading_Begin(&loading_sink);
     open_mods();
     Menu_Init();
-#ifdef SDL_PLATFORM_ANDROID
-    /* One window, always the whole screen, no update check (android.c):
+#ifdef MEMORIES_PHONE
+    /* One window, always the whole screen, no update check (android.c, ios.c):
      * the window's size and mode and the update check are dimmed; Mods and
      * Controls open as panels inside the window. */
     Menu_SetPlatformItems(1, 0, 0);
@@ -4390,10 +4583,10 @@ static void run_event_script(unsigned frame)
                           : SDLK_UNKNOWN;
             event.key.scancode = SDL_GetScancodeFromKey(event.key.key, NULL);
             event.key.windowID = SDL_GetWindowID(window);
-            if (press) SDL_PushEvent(&event);
+            if (press) push_event(&event);
             event.type = SDL_EVENT_KEY_UP;
             event.key.down = false;
-            if (release) SDL_PushEvent(&event);
+            if (release) push_event(&event);
             script = name + n;
         } else if (strcmp(kind, "tap") == 0 || strcmp(kind, "fdown") == 0 || strcmp(kind, "fup") == 0) {
             /* A finger at window pixels x, y (the touch controls): "tap"
@@ -4406,9 +4599,9 @@ static void run_event_script(unsigned frame)
             event.tfinger.x = layout.win_w > 0 ? (float)x / (float)layout.win_w : 0;
             event.tfinger.y = layout.win_h > 0 ? (float)y / (float)layout.win_h : 0;
             event.tfinger.windowID = SDL_GetWindowID(window);
-            if (strcmp(kind, "fup") != 0) SDL_PushEvent(&event);
+            if (strcmp(kind, "fup") != 0) push_event(&event);
             event.type = SDL_EVENT_FINGER_UP;
-            if (strcmp(kind, "fdown") != 0) SDL_PushEvent(&event);
+            if (strcmp(kind, "fdown") != 0) push_event(&event);
         } else if (strcmp(kind, "mdown") == 0 || strcmp(kind, "mup") == 0) {
             /* "mdown:right"; a bare "mdown" is the left button. */
             const char *name = *script == ':' ? script + 1 : script;
@@ -4421,7 +4614,7 @@ static void run_event_script(unsigned frame)
             event.button.x = (float)(layout.dst.x + layout.dst.w / 2);
             event.button.y = (float)(layout.dst.y + layout.dst.h / 2);
             event.button.windowID = SDL_GetWindowID(window);
-            SDL_PushEvent(&event);
+            push_event(&event);
             script = name + n;
         } else if (strcmp(kind, "text") == 0) { /* "text:abc", as typed: kept while SDL's queue points at it */
             static char typed[16][32];
@@ -4432,7 +4625,7 @@ static void run_event_script(unsigned frame)
             event.type = SDL_EVENT_TEXT_INPUT;
             event.text.text = text;
             event.text.windowID = SDL_GetWindowID(window);
-            SDL_PushEvent(&event);
+            push_event(&event);
             script += 1 + n;
         } else if (strcmp(kind, "rel") == 0) {
             x = (int)strtol(script + 1, &end, 10);
@@ -4444,7 +4637,7 @@ static void run_event_script(unsigned frame)
             event.motion.xrel = (float)x;
             event.motion.yrel = (float)y;
             event.motion.windowID = SDL_GetWindowID(window);
-            SDL_PushEvent(&event);
+            push_event(&event);
         } else {
             x = (int)strtol(script + 1, &end, 10);
             y = (int)strtol(end + 1, &end, 10);
@@ -4455,7 +4648,7 @@ static void run_event_script(unsigned frame)
             event.motion.x = (float)x;
             event.motion.y = (float)y;
             event.motion.windowID = SDL_GetWindowID(window);
-            SDL_PushEvent(&event);
+            push_event(&event);
             if (which || strcmp(kind, "click") == 0) {
                 memset(&event, 0, sizeof(event));
                 event.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
@@ -4466,10 +4659,10 @@ static void run_event_script(unsigned frame)
                 event.button.x = (float)x;
                 event.button.y = (float)y;
                 event.button.windowID = SDL_GetWindowID(window);
-                SDL_PushEvent(&event);
+                push_event(&event);
                 event.type = SDL_EVENT_MOUSE_BUTTON_UP;
                 event.button.down = false;
-                SDL_PushEvent(&event);
+                push_event(&event);
             }
         }
         if (*script == ',') {
@@ -4529,11 +4722,11 @@ void HERE(Platform_Frame)(unsigned frame)
     Tower_Frame();
     Update_Frame();
     if (Menu_TakeChanged()) menu_dirty = 1;
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
     /* The menu takes the recorder's notices where it is drawn, which is only when something asks for it: on a phone
      * nobody touches (a recording stopped by a control client, one recovered at startup) nothing else would. */
     if (window && !Menu_NoticeShown() && Recorder_NoticeWaiting()) menu_dirty = 1;
-    /* ...and a replay taken in (android.c): the picker's answer, the copy's progress and its end. */
+    /* ...and a replay taken in (android.c, ios.c): the picker's answer, the copy's progress and its end. */
     if (window && Platform_ReplayPending()) menu_dirty = 1;
 #endif
     if (window) {
@@ -4565,7 +4758,7 @@ void HERE(Platform_Frame)(unsigned frame)
     scripted_bits2 = Platform_ScriptedBits2(frame);
 }
 
-#ifdef SDL_PLATFORM_ANDROID
+#ifdef MEMORIES_PHONE
 /* The entry points named by HERE above, on the thread's own stack. */
 typedef struct {
     const char *text, *more;
@@ -4617,10 +4810,12 @@ static void start_audio_on_host(void *call)
 void Platform_Frame(unsigned frame)
 {
     HostCall call = {NULL, NULL, (int)frame, 0};
+#ifdef SDL_PLATFORM_ANDROID
     /* MEMORIES_TEST_JAVA=<frame>guard: the guard itself, called here on the
      * game stack as a missed path would (no Java call is made), so its log
      * line and count can be seen to work. */
     if (java_test_now(frame) && java_test_guard) Memories_JniGuard("MEMORIES_TEST_JAVA=<frame>guard");
+#endif
     Memories_OnHostStack(frame_on_host, &call);
 }
 void Platform_PumpEvents(void) { Memories_OnHostStack(pump_on_host, NULL); }

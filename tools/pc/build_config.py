@@ -11,6 +11,7 @@ import model_gate  # noqa: E402
 
 # Declared deployment baseline; runtime compatibility is validated separately.
 MACOS_MINIMUM = "11.0"
+IOS_MINIMUM = "15.0"
 
 # Keep host platform, machine architecture, native calling ABI, and guest
 # memory strategy explicit.  In particular, Windows x64 and Linux x64 are
@@ -103,6 +104,31 @@ TARGETS = {
         "driver": "build_arm64.py",
         "build": "tmp/pc/macos",
         "executable": "memories-arm64",
+    },
+    # The iPhone's game (notes/iphone.md): the same translated backend, whose
+    # code neither asks for a fixed host address nor makes any at run time,
+    # which iOS allows no app to do. It is built on a Mac, once for the device
+    # and once for the simulator, which runs the same arm64 code against
+    # another SDK: a binary of one does not load on the other.
+    "ios": {
+        "platform": "ios",
+        "architecture": "arm64",
+        "abi": "darwin-lp64",
+        "memory_model": "translated-32",
+        "guest_assembly": "translated-arm64",
+        "driver": "build_arm64.py",
+        "build": "tmp/pc/ios",
+        "executable": "memories-ios",
+    },
+    "ios-simulator": {
+        "platform": "ios",
+        "architecture": "arm64",
+        "abi": "darwin-lp64",
+        "memory_model": "translated-32",
+        "guest_assembly": "translated-arm64",
+        "driver": "build_arm64.py",
+        "build": "tmp/pc/ios-simulator",
+        "executable": "memories-ios",
     },
 }
 
@@ -379,6 +405,16 @@ def native_sources(target, backend="sdl"):
         )
     sources.update(LUA_SOURCES)
     return sorted(sources)
+
+
+def objective_c_sources(target):
+    """The iPhone's Objective-C units: its system's own screens (the file
+    picker, the share sheet). They are host code, outside native_sources and
+    the guest pass, since Xcode's compiler builds them and LLVM's the rest
+    (build_arm64.py, compile_objective_c)."""
+    if target.get("platform") != "ios":
+        return []
+    return sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "src/pc/platform").glob("*.m"))
 
 
 _QUOTED_INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]*"([^"]+)"', re.M)

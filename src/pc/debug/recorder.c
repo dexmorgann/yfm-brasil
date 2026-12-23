@@ -3,7 +3,7 @@
 #include "recorder.h"
 #include "replay_file.h"
 #include "pc/text/ui_text.h"
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
 #include "replay_list.h" /* replays/received/'s sweep at startup */
 #endif
 #include "replay_seek.h"
@@ -416,7 +416,7 @@ static void report_pack(const char *file, int failed, const char *why, int quiet
         /* A salvage's pack that failed is not tried at every start: its folder is the sweep's. */
         if (quiet == PACK_SALVAGED || quiet == PACK_SALVAGED_ENDED) ReplayFile_SalvageFailed(file);
     } else if (quiet == PACK_SALVAGED) {
-#ifdef __ANDROID__ /* the only system that salvages (recorder_init) */
+#ifdef MEMORIES_PHONE /* only an app salvages (recorder_init) */
         /* The file's name: a phone's notice has no room for the path, which the log keeps. File > My replays lists it. */
         const char *slash = strrchr(file, '/');
         fprintf(stderr, "memories-pc: replay: recovered %s\n", file);
@@ -472,7 +472,7 @@ static void hold_pack(const char *file)
     nanosleep(&span, NULL);
 }
 
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
 /* A recording the game was closed in, ended at its last frame (ReplayFile_Salvage): packed as a stopped one is, and
  * told as recovered when its pack ends (report_pack). One that had its end (closed while it was packed) is told as saved. */
 static void salvaged(const char *file, unsigned long long recording_size, int had_end, void *context)
@@ -2356,11 +2356,11 @@ void Recorder_Init(void)
         end_pauses = pause && *pause && strcmp(pause, "0");
     }
     if (hold && *hold && (pack_hold_ms = (unsigned)strtoul(hold, NULL, 10)) != 0) ReplayFile_SetPackHook(hold_pack);
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
     /* A recording the app was killed in (in the background, most likely), ended at its last frame and packed, before the
      * sweep below would take its folder for a leftover. Only here: the app runs one game process (SDLActivity is
-     * singleInstance; Restart and OpenWith run no game), so a recording with no E line is no other game's under way, as it
-     * may be on a desktop, where two games can share the folder. */
+     * singleInstance; Restart and OpenWith run no game; an iPhone's app is one process always), so a recording with no E
+     * line is no other game's under way, as it may be on a desktop, where two games can share the folder. */
     ReplayFile_Salvage(boot_asked ? boot_file : NULL, salvaged, NULL);
     {
         /* The copies taken in to be played (replay_list.h): the newest few stay, and the one this start plays. */

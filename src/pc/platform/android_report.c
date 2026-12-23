@@ -884,7 +884,7 @@ int Android_OfferStartupReport(const char *title, const char *message, const cha
 
 /* --- a file of the app's folder (a replay) ---------------------------- */
 
-int Android_DownloadsOffered(void)
+int Phone_DownloadsOffered(void)
 {
     char value[PROP_VALUE_MAX];
     property("ro.build.version.sdk", value);
@@ -933,7 +933,7 @@ static int file_call(Java *call, int share, const char *path, const char *mime, 
     return 1;
 }
 
-int Android_ShareFile(const char *path, const char *mime, const char *subject, char *why, size_t why_size)
+int Phone_ShareFile(const char *path, const char *mime, const char *subject, char *why, size_t why_size)
 {
     Java call;
     if (!file_call(&call, 1, path, mime, subject, why, why_size)) return 0;
@@ -947,12 +947,12 @@ int Android_ShareFile(const char *path, const char *mime, const char *subject, c
     return 1;
 }
 
-int Android_SaveToDownloads(const char *path, const char *mime, char *saved, size_t saved_size, char *why,
+int Phone_SaveToDownloads(const char *path, const char *mime, char *saved, size_t saved_size, char *why,
                             size_t why_size)
 {
     Java call;
     if (saved_size) saved[0] = '\0';
-    if (!Android_DownloadsOffered()) {
+    if (!Phone_DownloadsOffered()) {
         snprintf(why, why_size, "Saving to Downloads needs Android 10 or later.");
         return 0;
     }

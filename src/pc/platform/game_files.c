@@ -223,6 +223,9 @@ const char *GameFiles_Disc(char *why, size_t why_size)
         (!Paths_User(folder, sizeof(folder), "game") && search(folder)) || search("game")) {
         return found;
     }
+#ifdef MEMORIES_IOS
+    if (search(Paths_UserDir())) return found; /* where a computer's file sharing puts a file in the app */
+#endif
     found[0] = '\0';
     snprintf(folder, sizeof(folder), "%s%cgame", Paths_ProgramDir(), SEPARATOR);
 #ifdef _WIN32

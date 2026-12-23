@@ -37,6 +37,7 @@ SHOWS_IN = {
                                           "text_wrap", "button_w", "button", "segment", "tab_item", "say"},
     "src/pc/debug/recorder.c": {"notify", "after_stop"},
     "src/pc/platform/android.c": {"disc_call"},
+    "src/pc/platform/ios_ui.m": {"put"},   # o motivo de uma falha, que ios.c mostra
 }
 # Tabelas cujos literais aparecem na tela.
 TABLES = {
@@ -88,7 +89,8 @@ TOKEN = re.compile(
     r'(?P<comment>/\*.*?\*/|//[^\n]*)|(?P<string>"(?:\\.|[^"\\\n])*")|(?P<char>\'(?:\\.|[^\'\\\n])*\')'
     r"|(?P<name>[A-Za-z_]\w*)|(?P<space>\s+)|(?P<other>.)", re.S)
 ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "0": "\0", "a": "\a", "b": "\b", "f": "\f", "v": "\v"}
-SETUPS = ({}, {"__ANDROID__": 1, "__LP64__": 1}, {"_WIN32": 1}, {"__APPLE__": 1, "__LP64__": 1})
+SETUPS = ({}, {"__ANDROID__": 1, "__LP64__": 1, "MEMORIES_PHONE": 1}, {"_WIN32": 1}, {"__APPLE__": 1, "__LP64__": 1},
+          {"__APPLE__": 1, "__LP64__": 1, "MEMORIES_IOS": 1, "MEMORIES_PHONE": 1})
 DIRECTIVE = re.compile(r"%(?:%|[-+ #0]*(?:\*|\d+)?(?:\.(?:\*|\d+)?)?(?:hh|h|ll|l|z|j|t)?[a-zA-Z])")
 
 
@@ -117,29 +119,32 @@ def unescape(literal):
 def active(source, macros):
     """O arquivo com as linhas que `macros` não compila trocadas por linhas vazias. Uma condição que
     este programa não entende vale dos dois lados."""
-    out, stack = [], []
+    out, stack = [], []   # de cada #if aberto: [o ramo de agora, os de antes dele]
     for line in source.split("\n"):
         found = re.match(r"\s*#\s*(ifdef|ifndef|if|elif|else|endif)\b(.*)", line)
         if found:
             word, rest = found.group(1), re.sub(r"/\*.*?\*/|//.*", "", found.group(2)).strip()
             if word in ("ifdef", "ifndef", "if"):
-                stack.append(truth(word, rest, macros))
-            elif word == "elif" and stack:
-                before = stack.pop()
-                now = truth("if", rest, macros)
-                stack.append(False if before is True else now)
-            elif word == "else" and stack:
-                stack[-1] = None if stack[-1] is None else not stack[-1]
+                stack.append([truth(word, rest, macros), []])
+            elif word in ("elif", "else") and stack:
+                now, before = stack[-1]
+                before.append(now)
+                now = truth("if", rest, macros) if word == "elif" else True
+                if True in before:
+                    now = False
+                elif None in before and now is True:
+                    now = None
+                stack[-1][0] = now
             elif word == "endif" and stack:
                 stack.pop()
             out.append("")
         else:
-            out.append(line if all(state is not False for state in stack) else "")
+            out.append(line if all(state is not False for state, _ in stack) else "")
     return "\n".join(out)
 
 
 def truth(word, rest, macros):
-    known = ("__ANDROID__", "_WIN32", "__APPLE__", "__LP64__")
+    known = ("__ANDROID__", "_WIN32", "__APPLE__", "__LP64__", "MEMORIES_IOS", "MEMORIES_PHONE")
     if word in ("ifdef", "ifndef"):
         if rest not in known:
             return None
@@ -297,7 +302,7 @@ def read_pairs():
 
 
 def sources():
-    for path in sorted((ROOT / "src/pc").rglob("*.c")):
+    for path in sorted([*(ROOT / "src/pc").rglob("*.c"), *(ROOT / "src/pc").rglob("*.m")]):
         name = path.relative_to(ROOT).as_posix()
         if name.startswith(("src/pc/text/ui_", "src/pc/cards/editor", "src/pc/platform/editor_")):
             continue

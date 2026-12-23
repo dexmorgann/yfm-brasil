@@ -49,7 +49,8 @@ feita](notes/processo.md).
 do programa: [`LEIA-ME.txt`](tools/pc/release/LEIA-ME.txt). Em resumo: extraia o pacote, abra
 `memories-pc.exe` (Windows) ou `./memories-pc` (Linux), aponte o `.bin` do seu
 disco americano (SLUS-01411) e aperte **JOGAR**. No Android, instale o `.apk` e
-escolha o `.bin` na primeira tela.
+escolha o `.bin` na primeira tela. A versão para **iPhone** está em testes: [como
+instalar e o que falta ver](notes/iphone.md).
 
 O save de um emulador (`.mcr`, `.mcd`, `.srm`, `.gme`...) entra por **Arquivo >
 Importar saves...**.
@@ -61,6 +62,7 @@ Importar saves...**.
 | Jogar agora, do código | `./play.sh` ou `play.bat`, com o `.bin` em `game/` | Python 3; no Linux, também `gcc` |
 | Linux | `python3 tools/pc/build_game32.py` | gcc de 32 bits (`gcc-multilib`) |
 | Android | `python3 tools/pc/build_game32.py --target android-arm64-v8a` | SDK e NDK do Android, JDK 17 |
+| iPhone | `python3 tools/pc/build_arm64.py --target ios` e `python3 tools/pc/package_ios.py`, ou o [`ios.yml`](.github/workflows/ios.yml) no GitHub | um Mac com Xcode; o do GitHub serve |
 | O FM Editor | `python3 tools/pc/editor_facil/montar.py` | Python 3 |
 
 Os detalhes estão em [PC build](notes/pc-build.md) e [macOS

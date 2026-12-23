@@ -1820,7 +1820,11 @@ static int seek_line(const char *line, long long *frame)
  * also have been set back between the Set and the Take (a time sync, summer
  * time does not count: it is the epoch): a marker from the future by up to
  * MARKER_SKEW_SECONDS is still the order it was. */
+#ifdef MEMORIES_IOS
+#define MARKER_FRESH_SECONDS 600 /* the player opens the game again (ios.c) */
+#else
 #define MARKER_FRESH_SECONDS 120
+#endif
 #define MARKER_SKEW_SECONDS 10
 
 /* Takes the marker: the file it names, only when the marker is an order, that

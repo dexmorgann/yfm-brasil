@@ -96,7 +96,13 @@ int Paths_MakeDirs(const char *path)
         char separator = work[i];
         if (!SEPARATOR(separator) || SEPARATOR(work[i - 1])) continue;
         work[i] = '\0';
+#ifdef MEMORIES_IOS
+        /* An app sees no folder above its own (its sandbox refuses to make one there, and to look whether it is
+         * there): what those say is nothing, and the last folder's own answer below is the one that counts. */
+        (void)make_dir(work);
+#else
         if (make_dir(work)) return -1;
+#endif
         work[i] = separator;
     }
     if (make_dir(work)) return -1;
@@ -570,11 +576,11 @@ const char *Paths_UserDir(void)
         }
     }
     /* A root that cannot be made is not worth carrying: fall back beside the
-     * game, which is where the port kept everything before. Not on Android,
+     * game, which is where the port kept everything before. Not on a phone,
      * where "beside the game" is no folder the app can write, and where the
-     * folder was made before the game started (android.c): one that is
+     * folder was made before the game started (android.c, ios.c): one that is
      * gone now stays the folder, and the writes into it fail there. */
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
     if (Paths_MakeDirs(user_dir)) fprintf(stderr, "memories-pc: cannot create %s: %s\n", user_dir, strerror(errno));
 #else
     if (Paths_MakeDirs(user_dir)) {

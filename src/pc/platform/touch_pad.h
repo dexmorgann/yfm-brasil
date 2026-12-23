@@ -59,6 +59,11 @@ int TouchPad_Layout(int window_w, int window_h, int top);
  * 48 to 80 dp, rather than a share of the window. 1 when the layout
  * changed. */
 int TouchPad_SetDensity(float pixels_per_dp);
+/* Window pixels at the window's left and right that the styles leave free
+ * (an iPhone's Dynamic Island, and the round corners across from it): the
+ * columns start that much further in. A button the player put there stays.
+ * 1 when the layout changed. */
+int TouchPad_SetSides(int left, int right);
 /* While a menu or a notice is up the pad steps aside: it draws nothing and
  * takes no touch, so their rows and buttons are the finger's, and what it
  * held is let go. 1 when that changed what is shown. */

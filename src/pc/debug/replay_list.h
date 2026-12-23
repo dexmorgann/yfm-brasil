@@ -1,6 +1,6 @@
 #ifndef MEMORIES_PC_DEBUG_REPLAY_LIST_H
 #define MEMORIES_PC_DEBUG_REPLAY_LIST_H
-/* The replays in the app's own folder, as Android's menus see them (notes/replays.md, "Android"): since Android 11 no
+/* The replays in the app's own folder, as a phone's menus see them (notes/replays.md, "Android"): since Android 11 no
  * file manager and no system picker shows that folder, so the game lists, shares and takes in replays itself. Built on
  * Android only, and for its test (tests/pc/replay_list_test.c, MEMORIES_REPLAY_LIST_TEST), as report_folder.c is.
  *

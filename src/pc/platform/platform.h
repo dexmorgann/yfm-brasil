@@ -31,8 +31,8 @@ void Platform_OpenLauncher(void);
  * inside the window from it, and come back to it. 0 at once without a
  * window. */
 int Platform_RunLauncher(void);
-/* Android only (android.c; sdl.c hands them to ModsWindow_SetImport there):
- * a mod's .zip through the system's file picker, for the Mods panel's
+/* The phones only (android.c, ios.c; sdl.c hands them to ModsWindow_SetImport
+ * there): a mod's .zip through the system's file picker, for the Mods panel's
  * Import mod... Platform_PickModZip opens the picker and returns at once (0,
  * or -1 with why); Platform_PickedModZip is 0 while it is open, 1 once a
  * file was chosen, -1 when none was, -2 on a failure (why);
@@ -46,8 +46,9 @@ int Platform_PickModZip(char *why, size_t why_size);
 int Platform_PickedModZip(char *why, size_t why_size);
 int Platform_FetchModZip(char *path, size_t size, char *why, size_t why_size, unsigned *done, unsigned *total,
                          const int *cancel);
-/* Android only: a .zip the player opened with the game, from "Open with" or
- * Share in another app (OpenWith.java writes the document's URI to a record
+/* Android only (never one on an iPhone, where these answer 0): a .zip the
+ * player opened with the game, from "Open with" or Share in another app
+ * (OpenWith.java writes the document's URI to a record
  * in the internal files folder). Platform_OpenedModWaiting is whether there
  * is one; Platform_TakeOpenedMod takes it (removes the record) and makes the
  * next Platform_PickModZip answer with it at once (1; 0 with why: the
@@ -82,9 +83,9 @@ const char *Platform_ModsFolderRight(void);
 int Platform_TakePendingModsFolder(char *path, size_t size);
 int Platform_AskModsFolderAccess(char *why, size_t why_size);
 int Platform_AskedModsFolderAccess(char *why, size_t why_size);
-/* Android only (android.c; sdl.c hands it to HdPack_SetNet there): the
- * network for the Mods panel's HD pack... (src/pc/mods/hd_pack.h), Java's
- * HttpURLConnection on the download's own thread. */
+/* Android only (android.c; sdl.c hands it to HdPack_SetNet there; NULL on an
+ * iPhone): the network for the Mods panel's HD pack... (src/pc/mods/hd_pack.h),
+ * Java's HttpURLConnection on the download's own thread. */
 struct HdNet;
 const struct HdNet *Platform_HdNet(void);
 void Platform_OpenControls(void);
@@ -100,7 +101,7 @@ int Platform_OpenUrl(const char *url);
 /* Re-exec with the original arguments; returns only on failure. A restart drops MEMORIES_CONTROL (no client follows it),
  * unless Platform_RestartKeepsControl(port) was called before it: then the new game listens on that port, the one bound
  * (a replay's jump before its first checkpoint, whose client follows; notes/agent-control.md, `seek`). Desktop only;
- * Android's restart ignores it. */
+ * a phone's restart ignores it. */
 int Platform_RestartGame(void);
 void Platform_RestartKeepsControl(unsigned port);
 /* Show a VRAM rectangle (15-bit, or packed 24-bit RGB bytes) and pump events. */
@@ -134,7 +135,7 @@ void Platform_ApplyDisplaySettings(void);
 int Platform_HasWindowModes(void);
 /* Whether the window may use the desktop OpenGL renderer (gl_picture.c and
  * present_pass.c: desktop GL, #version 130 shaders). 0 where the system's
- * GL is GLES (Android), whose context SDL would hand over all the same; the
+ * GL is GLES (a phone), whose context SDL would hand over all the same; the
  * SDL renderer (opengles2) then presents, in an OpenGL ES 3.0 context where
  * the device has one, with gl_picture.c drawing in it (sdl.c, es_wanted),
  * else showing the software GPU's picture. */
@@ -197,17 +198,20 @@ int Android_OfferStartupReport(const char *title, const char *message, const cha
  * `button` as SDL_ShowMessageBox. */
 struct SDL_MessageBoxData;
 int Android_ShowMessageBox(const struct SDL_MessageBoxData *data, int *button);
-/* android_report.c: a file of the app's replays/ (replays/received/ too) sent on, as the crash report is
- * (notes/replays.md, "Android"). Android_ShareFile opens the system's share sheet with it attached, through
- * ReportProvider's replays root (a content:// URI the chosen app is granted to read; no copy is made), `mime` its type
- * and `subject` the share's subject: 1, or 0 with why. Android_SaveToDownloads copies it into the phone's Downloads
- * (MediaStore, Android 10 and later: Android_DownloadsOffered says whether this device has it): 1 with the name
- * Downloads gave it in `saved`, or 0 with why. On the game's thread (the Java calls run on its own stack). */
-int Android_DownloadsOffered(void);
-int Android_ShareFile(const char *path, const char *mime, const char *subject, char *why, size_t why_size);
-int Android_SaveToDownloads(const char *path, const char *mime, char *saved, size_t saved_size, char *why,
-                            size_t why_size);
-/* android.c: a replay taken in from outside the app (notes/replays.md, "Android"): the document File > Play
+#endif
+#ifdef MEMORIES_PHONE
+/* android_report.c, ios.c: a file of the app's replays/ (replays/received/ too) or exports/ sent on, as the crash
+ * report is (notes/replays.md, "Android"). Phone_ShareFile opens the system's share sheet with it attached (on Android
+ * through ReportProvider's replays root, a content:// URI the chosen app is granted to read; no copy is made), `mime`
+ * its type and `subject` the share's subject: 1, or 0 with why. Phone_SaveToDownloads copies it into the phone's
+ * Downloads (MediaStore, Android 10 and later; an iPhone has "Save to Files" in the share sheet instead:
+ * Phone_DownloadsOffered says whether this device has it): 1 with the name Downloads gave it in `saved`, or 0 with why.
+ * On the game's thread (the system's calls run on its own stack). */
+int Phone_DownloadsOffered(void);
+int Phone_ShareFile(const char *path, const char *mime, const char *subject, char *why, size_t why_size);
+int Phone_SaveToDownloads(const char *path, const char *mime, char *saved, size_t saved_size, char *why,
+                          size_t why_size);
+/* android.c, ios.c: a replay taken in from outside the app (notes/replays.md, "Android"): the document File > Play
  * replay... chose in the system's picker (Platform_ChooseReplay), one opened with the game from another app
  * (open-replay.txt, Platform_TakeOpenedReplay) or a replay that reached the Mods import (Platform_ReceiveReplayFile,
  * the copy it made, moved in at once, or copied from another volume). Each is copied into replays/received/ on a
@@ -448,8 +452,8 @@ void Platform_SetSteppedAudio(int on);
 void Platform_ChooseReplay(void);
 int Platform_ChosenReplay(char *path, size_t size, char *why, size_t why_size);
 /* File > Import saves... and Export saves... (save_transfer.h; Import takes a memory card file too, save_slots.h). Import: the system's dialog for a file, answered
- * once by Platform_ChosenSavesImport, asked each frame: 1 with a path to read (on Android the document copied to
- * imports/incoming.yfmsaves, on a thread), -2 with why, else 0 or -1. Export, on the desktop only (a phone's goes
+ * once by Platform_ChosenSavesImport, asked each frame: 1 with a path to read (on a phone the document taken in as
+ * imports/incoming.yfmsaves, on Android on a thread), -2 with why, else 0 or -1. Export, on the desktop only (a phone's goes
  * to the share sheet): where to write it. */
 void Platform_ChooseSavesImport(void);
 int Platform_ChosenSavesImport(char *path, size_t size, char *why, size_t why_size);

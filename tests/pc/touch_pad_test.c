@@ -135,6 +135,104 @@ static void test_untouched(void)
     }
 }
 
+/* The window's sides left free (an iPhone's Dynamic Island and round corners, TouchPad_SetSides): in both styles, on an
+ * iPhone 16 Pro's screen held either way, every button keeps clear of them, the left column comes in by the left one
+ * exactly and the right column by the right one, nothing changes size, and each takes its touches; 0 and 0 is the
+ * layout there was. */
+static void test_sides(void)
+{
+    static const int sides[][2] = {{186, 186}, {186, 0}, {0, 186}, {0, 0}};
+    int before[TOUCH_BUTTONS][4], s, i, b, x, y, w, h;
+    TouchPad_SetMode(TOUCH_PAD_SHOW);
+    clear_words();
+    for (s = 0; s < 2; s++) {
+        TouchPad_SetStyle(s);
+        TouchPad_SetDensity(3.0f);
+        TouchPad_SetSides(0, 0);
+        TouchPad_Layout(2622, 1206, 60);
+        for (b = 0; b < TOUCH_BUTTONS; b++) {
+            memset(before[b], 0, sizeof(before[b]));
+            TouchPad_Rect((TouchButton)b, &before[b][0], &before[b][1], &before[b][2], &before[b][3]);
+        }
+        for (i = 0; i < (int)(sizeof(sides) / sizeof(sides[0])); i++) {
+            const int left = sides[i][0], right = sides[i][1];
+            assert(TouchPad_SetSides(left, right) == (i > 0 || left || right));
+            assert(!TouchPad_SetSides(left, right)); /* the same again: nothing to draw */
+            for (b = 0; b < TOUCH_BUTTONS; b++) {
+                int moved;
+                if (!TouchPad_Rect((TouchButton)b, &x, &y, &w, &h)) {
+                    assert(!before[b][2]);
+                    continue;
+                }
+                assert(w == before[b][2] && h == before[b][3] && y == before[b][1]);
+                assert(x >= left && x + w <= 2622 - right);
+                moved = x - before[b][0];
+                if (before[b][0] + w / 2 < 2622 / 3) assert(moved == left);
+                else if (before[b][0] + w / 2 > 2622 * 2 / 3) assert(moved == -right);
+                else assert(!moved); /* Simple's top row, in the middle */
+            }
+            check_hits(s ? "Simple" : "Game", 2622, 1206, 60, 3.0f);
+        }
+    }
+    TouchPad_SetSides(-5, -5); /* none */
+    TouchPad_Layout(2622, 1206, 60);
+    assert(!TouchPad_SetSides(0, 0));
+    TouchPad_SetDensity(0.0f);
+    TouchPad_SetStyle(TOUCH_STYLE_GAME);
+}
+
+/* Every button is there to press on every phone, as short as its screen is for a finger: on each of these screens, with
+ * its sides free or an iPhone's, with the menu bar above the pad (as a desktop's window has it) or not, and with
+ * everything on it shown from a little smaller to a lot larger (no less than 288 dp between the long edges), in both
+ * styles, a touch on a button's middle is that button, and one anywhere on it is that button or another drawn there. */
+static void test_short_screens(void)
+{
+    static const int screens[][2] = {{1280, 720}, {1334, 750}, {1600, 720}, {1792, 828}, {1920, 1080}, {2340, 1080},
+                                     {2400, 1080}, {2556, 1179}, {2622, 1206}, {2868, 1320}, {3088, 1440}, {3200, 1440}};
+    static const float shown[] = {1.5f, 2.0f, 2.25f, 2.5f, 2.625f, 3.0f, 3.375f, 3.75f, 4.0f, 4.5f, 5.0f};
+    int s, i, k, sides, bar, b, other, column, row, x, y, w, h, ox, oy, ow, oh, short_ones = 0;
+    TouchPad_SetMode(TOUCH_PAD_SHOW);
+    clear_words();
+    for (s = 0; s < 2; s++) for (i = 0; i < (int)(sizeof(screens) / sizeof(screens[0])); i++)
+    for (k = 0; k < (int)(sizeof(shown) / sizeof(shown[0])); k++) for (sides = 0; sides < 2; sides++) for (bar = 0; bar < 2; bar++) {
+        const float dp = shown[k];
+        if ((float)screens[i][1] / dp < 288.0f) continue;
+        short_ones += (float)screens[i][1] / dp < 340.0f;
+        TouchPad_SetStyle(s);
+        TouchPad_SetDensity(dp);
+        TouchPad_SetSides(sides ? (int)(62 * dp) : 0, sides ? (int)(62 * dp) : 0);
+        TouchPad_Layout(screens[i][0], screens[i][1], bar ? (int)(44 * dp) : 0);
+        for (b = 0; b < TOUCH_BUTTONS; b++) {
+            if (!TouchPad_Rect((TouchButton)b, &x, &y, &w, &h)) continue;
+            for (column = 1; column <= 9; column += 2) for (row = 1; row <= 9; row += 2) {
+                const int at_x = x + w * column / 10, at_y = y + h * row / 10, middle = column == 5 && row == 5;
+                uint16_t bits;
+                TouchPad_Finger(TOUCH_FINGER_DOWN, 20, at_x, at_y);
+                bits = TouchPad_Update();
+                for (other = 0; other < TOUCH_BUTTONS; other++) {
+                    const uint16_t bit = TouchPad_Bit((TouchButton)other);
+                    if (other != b && (middle || !TouchPad_Rect((TouchButton)other, &ox, &oy, &ow, &oh) || at_x < ox ||
+                                       at_y < oy || at_x >= ox + ow || at_y >= oy + oh)) continue;
+                    if (other <= TOUCH_RIGHT && !middle ? bits & bit : bit ? bits == bit : !bits && TouchPad_Held((TouchButton)other))
+                        break;
+                }
+                if (other == TOUCH_BUTTONS) {
+                    fprintf(stderr, "style %d, %dx%d at %.3f a dp, bar %d, sides %d: button %d at %d,%d pressed %04x\n",
+                            s, screens[i][0], screens[i][1], dp, bar, sides, b, at_x, at_y, bits);
+                    abort();
+                }
+                TouchPad_Finger(TOUCH_FINGER_UP, 20, at_x, at_y);
+                TouchPad_Update();
+                take_all();
+            }
+        }
+    }
+    assert(short_ones > 40);
+    TouchPad_SetSides(0, 0);
+    TouchPad_SetDensity(0.0f);
+    TouchPad_SetStyle(TOUCH_STYLE_GAME);
+}
+
 /* A word for every button: what is set is what is read, and an out of range
  * one reads as 0 (and is kept as 0). */
 static void test_word_round_trip(void)
@@ -795,6 +893,8 @@ int main(void)
      * it was put, through a drag, a pinch, a resize, a restart. */
     TouchPad_SetMode(TOUCH_PAD_SHOW);
     test_untouched();
+    test_sides();
+    test_short_screens();
     test_word_round_trip();
     test_store_load_cycles();
     test_orientation_apart();
@@ -806,7 +906,7 @@ int main(void)
     test_held_let_go();
     test_card_button();
     puts("touch pad: showing, D-pad angles, face buttons, taps, fingers, hiding, MENU, blocking, density, "
-         "both styles' hits, Simple's top row and columns, and the layout's words (untouched, round trip, "
+         "both styles' hits, Simple's top row and columns, the sides left free, short screens, and the layout's words (untouched, round trip, "
          "store and load, drag, clamp, resize, pinch, cancel, reset, garbled, the EDIT button (off, on, tap) passed");
     return 0;
 }

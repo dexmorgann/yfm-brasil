@@ -2122,6 +2122,20 @@ if(Python3_Interpreter_FOUND)
         add_test(NAME pc_ui_words
             COMMAND "${Python3_EXECUTABLE}" tools/pc/pt/check_ui.py
             WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+        # The iPhone's package (tools/pc/package_ios.py) over a made-up program, and
+        # its system part (src/pc/platform/ios.c) with a stand-in for its screens.
+        # 77: no SDL headers under tmp/pc.
+        if(NOT WIN32)
+            add_test(NAME pc_package_ios
+                COMMAND "${Python3_EXECUTABLE}" tools/pc/test_package_ios.py
+                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+        endif()
+        if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+            add_test(NAME pc_ios_system
+                COMMAND "${Python3_EXECUTABLE}" tools/pc/test_ios_system.py
+                WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+            set_tests_properties(pc_ios_system PROPERTIES SKIP_RETURN_CODE 77)
+        endif()
         # The Portuguese text of the game (languages/pt.txt) has every string, code
         # and branch of the English it was made from.
         add_test(NAME pc_pt_listing

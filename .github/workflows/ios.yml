@@ -1,0 +1,203 @@
+name: iPhone
+
+# The iPhone's game (notes/iphone.md). A Mac builds it twice: for the phone, as
+# an .ipa that nobody has signed yet, and for Apple's simulator, where
+# tools/pc/test_ios_simulator.py opens it and plays it by touch. No game data
+# and no secret: the disc is a stand-in made here. By hand only, as a whole
+# run takes about an hour.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The release's tag, vX.Y.Z (empty for a development build)
+        default: ''
+      earlier_run:
+        description: Test the game an earlier run built (its number, as in its address) instead of building one
+        default: ''
+      ios:
+        description: The simulator's iOS versions
+        type: choice
+        options: ['18.6 and 26.2', '18.6', '26.2', '27', all]
+        default: '18.6 and 26.2'
+      only:
+        description: Stages of the test to run, with spaces between (empty for all of them)
+        default: ''
+
+permissions:
+  contents: read
+  actions: read   # an earlier run's files
+
+concurrency:
+  group: ios-${{ github.ref }}-${{ inputs.earlier_run }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # The program reads its first values in the disc's executable on a phone, so
+  # the stand-in has them, out of the 32-bit game's objects: Linux makes both.
+  disc:
+    if: inputs.earlier_run == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Linux build tools
+        run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends gcc-14 gcc-multilib clang lld cmake ninja-build libpng-dev libxml2
+      - name: Use GCC 14 for the game sources
+        run: |
+          mkdir -p "$RUNNER_TEMP/pc-compiler"
+          ln -s /usr/bin/gcc-14 "$RUNNER_TEMP/pc-compiler/gcc"
+          echo "$RUNNER_TEMP/pc-compiler" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            tmp/pc/linux-sysroot
+            tmp/pc/linux-sysroot-downloads
+            tmp/pc/sdl-source
+            tmp/pc/sdl-m32-portable
+            tmp/pc/llvm-mingw
+          key: release-linux-${{ runner.os }}-${{ hashFiles('tools/pc/build_linux_sysroot.py', 'tools/pc/fetch_tools.py', 'tools/pc/build_win32_deps.py') }}
+      - name: The 32-bit game
+        run: python tools/pc/build_game32.py
+      - name: The stand-in disc
+        run: |
+          python tools/pc/torneio/testes/disco_de_mentira.py disco.bin --celular
+          gzip -1 disco.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stand-in-disc
+          path: disco.bin.gz
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7
+
+  app:
+    if: inputs.earlier_run == ''
+    name: app (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [ios, ios-simulator]
+    runs-on: macos-15
+    timeout-minutes: 120
+    env:
+      TARGET: ${{ matrix.target }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            tmp/pc/llvm-macos
+            tmp/pc/tools/macos
+            tmp/pc/macos-deps
+            tmp/pc/ios-deps
+          key: ${{ matrix.target }}-llvm21.1.8-${{ hashFiles('tools/pc/macos_toolchain.json', 'tools/pc/macos_deps.py', 'tools/pc/dependency_archives.py', 'tools/pc/fetch_tools.py') }}
+      - name: Xcode
+        run: xcodebuild -version && xcodebuild -showsdks | grep -i ios
+      - name: Build the game
+        run: |
+          if [ -n "$VERSION" ]; then export MEMORIES_VERSION="$VERSION"; fi
+          python tools/pc/build_arm64.py --target "$TARGET"
+      - name: Pack it
+        run: |
+          options=()
+          if [ -n "$VERSION" ]; then options+=(--version "$VERSION"); fi
+          if [ "$TARGET" = ios-simulator ]; then
+            python tools/pc/package_ios.py --simulator "${options[@]}"
+            mkdir -p out
+            tar -czf out/ios-simulator-app.tar.gz -C tmp/pc-release/ios-simulator/stage YFMBrasil.app
+          else
+            python tools/pc/package_ios.py "${options[@]}"
+            python tools/pc/test_package_ios.py --archive tmp/pc-release/ios/*.ipa
+            mkdir -p out
+            cp tmp/pc-release/ios/*.ipa tmp/pc-release/ios/*.sha256 out/
+            if [ -f tmp/pc-release/ios/altstore.json ]; then cp tmp/pc-release/ios/altstore.json out/; fi
+          fi
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: out/*
+          if-no-files-found: error
+          retention-days: 30
+      - name: What the build said
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}-logs
+          path: tmp/pc/${{ matrix.target }}/logs
+          retention-days: 7
+
+  simulator:
+    name: simulator (iOS ${{ matrix.ios }})
+    needs: [disc, app]
+    if: ${{ !cancelled() && (inputs.earlier_run != '' || (needs.disc.result == 'success' && needs.app.result == 'success')) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: >-
+          ${{ fromJSON(inputs.ios == '18.6' && '[{"runner": "macos-15", "ios": "18.6"}]'
+          || inputs.ios == '26.2' && '[{"runner": "macos-15", "ios": "26.2"}]'
+          || inputs.ios == '27' && '[{"runner": "xcode-27", "ios": "27"}]'
+          || inputs.ios == 'all' && '[{"runner": "macos-15", "ios": "18.6"}, {"runner": "macos-15", "ios": "26.2"}, {"runner": "xcode-27", "ios": "27"}]'
+          || '[{"runner": "macos-15", "ios": "18.6"}, {"runner": "macos-15", "ios": "26.2"}]') }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    env:
+      IOS: ${{ matrix.ios }}
+      ONLY: ${{ inputs.only }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pillow
+      - uses: actions/download-artifact@v4
+        with:
+          name: stand-in-disc
+          path: given
+          run-id: ${{ inputs.earlier_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-simulator
+          path: given
+          run-id: ${{ inputs.earlier_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Unpack them
+        run: |
+          gunzip given/disco.bin.gz
+          tar -xzf given/ios-simulator-app.tar.gz -C given
+      # The newest Xcode's simctl knows the systems of the older ones too.
+      - name: Xcode
+        run: |
+          newest=$(ls -d /Applications/Xcode_*.app | grep -vi 'beta\|candidate' | sort -V | tail -1)
+          sudo xcode-select -s "$newest"
+          xcodebuild -version
+          xcrun simctl list runtimes
+      - name: Open the game and play it
+        run: |
+          stages=()
+          for stage in $ONLY; do stages+=(--only "$stage"); done
+          python tools/pc/test_ios_simulator.py --app given/YFMBrasil.app --disc given/disco.bin --runtime "$IOS" "${stages[@]}"
+      - name: What it saw
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: seen-ios-${{ matrix.ios }}
+          path: |
+            tmp/pc/ios-simulator-test
+            !tmp/pc/ios-simulator-test/**/*.bin
+            !tmp/pc/ios-simulator-test/**/*.state
+          if-no-files-found: ignore
+          retention-days: 14

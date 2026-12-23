@@ -3156,17 +3156,20 @@ static int import_names(ModsImport *import, int (*pick)(const ModsImportMod *), 
 static int any_mod(const ModsImportMod *mod) { return mod != NULL; }
 /* Code this game cannot run: every code mod in a game built without the
  * code mod loader (MEMORIES_NO_CODE_MODS, where mods.c leaves such a mod
- * off; no build target sets it since the arm64 game loads code mods). A
- * game with the loader finds out at Apply whether the mod has an object
- * for it, and says so beside the mod (mods.c). */
+ * off; no build target sets it since the arm64 game loads code mods), and
+ * every one imported on an iPhone, whose code mods are those that come with
+ * the game (built_in_mods.h). A game with the loader finds out at Apply
+ * whether the mod has an object for it, and says so beside the mod (mods.c). */
 #ifdef __ANDROID__
 #define HERE "on Android" /* where code_off's mods cannot run */
+#elif defined(MEMORIES_IOS)
+#define HERE "on an iPhone"
 #else
 #define HERE "in this build"
 #endif
 static int code_off(const ModsImportMod *mod)
 {
-#ifdef MEMORIES_NO_CODE_MODS
+#if defined(MEMORIES_NO_CODE_MODS) || defined(MEMORIES_IOS)
     return mod->code;
 #else
     (void)mod;

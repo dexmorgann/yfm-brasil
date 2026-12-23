@@ -29,9 +29,11 @@ O disco é o de disco_de_mentira.py: figuras, sons e a história de verdade não
 yfm_control.py, e cada duelo é ganho (ou perdido) zerando a vida de um lado: como os adversários jogam é com
 tests/pc/ai_levels_test.c.
 
-Com --celular, o disco leva o que o aplicativo do Android lê nele, e as provas que olham variáveis só da versão do PC ou o
-registro do programa (NO_PC) ficam de fora. O programa pode ser um roteiro que abra o aplicativo com as variáveis
-MEMORIES_* que recebeu e encaminhe a porta MEMORIES_CONTROL (adb forward)."""
+Com --celular, o disco leva o que o aplicativo do Android (e o do iPhone) lê nele, e as provas que olham variáveis só da
+versão do PC ou o registro do programa (NO_PC) ficam de fora. O programa pode ser um roteiro que abra o aplicativo com as
+variáveis MEMORIES_* que recebeu e encaminhe a porta MEMORIES_CONTROL (adb forward; o do simulador do iPhone é o de
+tools/pc/test_ios_simulator.py). Com --disco, o disco de mentira vem pronto de outra máquina: montar o do celular pede a
+versão de 32 bits compilada."""
 import argparse
 import concurrent.futures
 import json
@@ -365,7 +367,8 @@ def main():
     opcoes.add_argument("--guardar", type=Path, help="deixa aqui, numa pasta nova, o disco, os saves e o que o programa disse")
     opcoes.add_argument("--de-uma-vez", type=int, default=max(1, min(4, os.cpu_count() or 1)), metavar="N", help="quantas partidas ao mesmo tempo")
     opcoes.add_argument("--paciencia", type=float, default=120, metavar="S", help="segundos que um comando pode levar")
-    opcoes.add_argument("--celular", action="store_true", help="para o aplicativo do Android (leia acima)")
+    opcoes.add_argument("--celular", action="store_true", help="para o aplicativo do Android ou do iPhone (leia acima)")
+    opcoes.add_argument("--disco", type=Path, help="o disco de mentira já montado (disco_de_mentira.py)")
     argumentos, opcoes = opcoes, opcoes.parse_args()
     if opcoes.guardar and opcoes.guardar.is_dir() and any(opcoes.guardar.iterdir()):
         argumentos.error(f"{opcoes.guardar} não está vazia, e o que outra vez deixou nela confundiria as provas")
@@ -376,8 +379,10 @@ def main():
     with tempfile.TemporaryDirectory() as temporaria:
         pasta = (opcoes.guardar or Path(temporaria)).resolve()
         pasta.mkdir(parents=True, exist_ok=True)
-        mentira.montar(opcoes.celular).gravar(pasta / "disco.bin")
-        os.environ["MEMORIES_DISC"] = str(pasta / "disco.bin")
+        disco = opcoes.disco.resolve() if opcoes.disco else pasta / "disco.bin"
+        if not opcoes.disco:
+            mentira.montar(opcoes.celular).gravar(disco)
+        os.environ["MEMORIES_DISC"] = str(disco)
         Partida.originais = opcoes.celular
 
         def abrir(onde, **mais):

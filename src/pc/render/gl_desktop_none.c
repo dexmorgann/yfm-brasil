@@ -1,10 +1,10 @@
-/* Where the system's OpenGL is GLES (Android), besides present_pass.c: the
+/* Where the system's OpenGL is GLES (a phone), besides present_pass.c: the
  * desktop presenter there and in sdl.c calls desktop GL's fixed function
  * (glBegin, glOrtho, the matrix stack), which GLES does not have. That path
  * is never taken there, since Platform_HasDesktopGL() is 0 and sdl.c shows
  * the picture through the SDL renderer's OpenGL ES context instead; these
  * only complete the link. */
-#ifdef __ANDROID__
+#ifdef MEMORIES_PHONE
 #include <SDL3/SDL_opengl.h>
 
 void APIENTRY glBegin(GLenum mode) { (void)mode; }

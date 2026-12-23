@@ -9,6 +9,10 @@
 #define MEMORIES_PC_COMPAT_ANDROID_H
 #if defined(__ANDROID__) && !defined(__ASSEMBLER__) /* also given to the .S units */
 
+/* A game that is a phone's app, as the iPhone's is too (compat/ios/ios_compat.h
+ * says what that means); what is Android's alone asks for __ANDROID__. */
+#define MEMORIES_PHONE 1
+
 #if __ANDROID_API__ < 30
 /* memfd_create's wrapper arrived in API 30; the system call is older than
  * every Android the port runs on (Linux 3.17). android.c. */

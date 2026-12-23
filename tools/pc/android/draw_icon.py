@@ -6,7 +6,9 @@
 
 make_icon.py makes the Android app's files from it; the pyramid stays in the
 middle two thirds, the part every phone shows. That middle is also the Windows
-program's icon, src/pc/platform/icon.ico (build_game32.py exe_resources)."""
+program's icon, src/pc/platform/icon.ico (build_game32.py exe_resources). The
+iPhone's (src/pc/platform/ios) show a little more around it: the whole square
+is the icon there, less the corners the system rounds."""
 import os, random, subprocess, sys, tempfile
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
@@ -65,9 +67,21 @@ def draw():
     return picture
 
 
+IPHONE = {"AppIcon60x60@2x.png": 120, "AppIcon60x60@3x.png": 180, "store.png": 512}   # store.png: AltStore's page of the app
+
+
+def iphone(picture, folder):
+    edge = SIDE // 11
+    square = picture.crop((edge, edge, SIDE - edge, SIDE - edge))
+    os.makedirs(folder, exist_ok=True)
+    for name, size in IPHONE.items():
+        square.resize((size, size), Image.LANCZOS).save(os.path.join(folder, name), optimize=True)
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     picture = draw()
+    iphone(picture, os.path.join(here, "..", "..", "..", "src", "pc", "platform", "ios"))
     with tempfile.TemporaryDirectory() as folder:
         path = os.path.join(folder, "icon.png")
         picture.save(path)

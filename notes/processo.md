@@ -1,10 +1,10 @@
 # Como esta edição foi feita
 
-Este é o relato do trabalho, do primeiro pedido à versão 1.1.0, feito em 22 e 23 de
-dezembro de 2026. Os pedidos e as decisões são da pessoa dona deste repositório, que
-joga e não programa. O código, os textos e os testes foram escritos por uma
-inteligência artificial (o Claude Code), em conversa com ela. O histórico do Git
-guarda cada passo; aqui está o porquê de cada um.
+Este é o relato do trabalho, do primeiro pedido à versão 1.1.0 e ao começo da versão
+para iPhone, feito em 22 e 23 de dezembro de 2026. Os pedidos e as decisões são da
+pessoa dona deste repositório, que joga e não programa. O código, os textos e os testes
+foram escritos por uma inteligência artificial (o Claude Code), em conversa com ela. O
+histórico do Git guarda cada passo; aqui está o porquê de cada um.
 
 | | 1.0.0 | 1.1.0 |
 | --- | --- | --- |
@@ -126,6 +126,32 @@ Com os programas de dentro dos pacotes, e não só com os da pasta de trabalho:
 O disco de mentira não tem figuras, músicas nem as cenas do disco. Por isso ainda
 faltam olhos de gente, com o disco de verdade, num Windows e num celular de verdade,
 para as imagens, a música e o tamanho das falas novas na tela.
+
+## A versão para iPhone
+
+O pedido: levar o jogo ao iPhone, como o [Gen1Recomp](https://gen1re.com/) fez com os
+Pokémon. Dá, do mesmo jeito que eles: um arquivo `.ipa`, instalado por fora da App
+Store com a conta Apple de quem joga.
+
+**O que ajudou.** O jogo do Android e o do Mac com chip da Apple já são traduzidos para o
+processador do iPhone, e já não geram código enquanto rodam, o que o iOS proíbe. Faltava o
+que é do sistema: escolher o disco pelo app Arquivos, compartilhar replays e saves,
+sair para a tela de início e voltar, os lados da tela que o recorte come, e um jeito de
+recomeçar o jogo, que o iOS também não deixa. Os mods com código foram ligados dentro do
+programa.
+
+**Como se testa sem ter um iPhone nem um Mac.** Só um Mac compila para iPhone. O GitHub
+empresta um a repositórios públicos, e este o usa ([`ios.yml`](../.github/workflows/ios.yml)):
+compila, abre o jogo num simulador de iPhone 16 Pro e joga por toque, com o disco de
+mentira. Antes de usar o Mac, o próprio roteiro do teste foi depurado num simulador de
+mentira: o jogo do Linux numa janela do tamanho da tela do iPhone, com o mouse no lugar do
+dedo.
+
+**Um defeito achado assim, que o Android também tinha.** Numa tela baixa, SELECT e START
+caíam na área das setas e dos botões de ação, e o jogo lia o toque como um deles. O teste dos
+botões agora passa por doze tamanhos de tela.
+
+O que já foi visto e o que falta está em [No iPhone](iphone.md#testes).
 
 ## Os passos no Git
 

@@ -80,9 +80,9 @@ typedef struct ReplayCheckpoint {
  * unique bytes of the pages, StatePages_UniqueBytes, and of the play's files the checkpoints keep, ReplayFolders_Bytes), as the strings of the environment (NULL or empty: the
  * default). A value that is no number says so on stderr and is the default (EVERY: off).
  * Defaults: EVERY is REPLAY_SEEK_EVERY_DEFAULT, 600 (10 s) on the Windows game (i686 and x64), the Linux game and
- * Android, 0 on macOS arm64 (a load there has not been run yet). The budget is 128 MiB where
+ * Android, 0 on macOS arm64 and the iPhone (a load there has not been run yet). The budget is 128 MiB where
  * a pointer is 32 bits (the address space also holds the picture's buffers), 256 MiB on a 64-bit desktop, 64 MiB on
- * Android. Safe to call again: it only sets the two numbers. */
+ * a phone. Safe to call again: it only sets the two numbers. */
 #if defined(_WIN32) || defined(__linux__) || defined(__ANDROID__)
 #define REPLAY_SEEK_EVERY_DEFAULT 600u
 #else

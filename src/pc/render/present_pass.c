@@ -84,11 +84,11 @@ FLASH_FUNCTIONS(DECLARE)
 #define FLASH_STEP "0.35"
 
 /* How the pass draws: the compatibility profile's fixed function (Windows
- * and Linux), macOS's core profile, or OpenGL ES 3 (Android, and
+ * and Linux), macOS's core profile, or OpenGL ES 3 (the phones, and
  * MEMORIES_GLES=1 on a desktop). The last two have no fixed function: the
  * quads come from a vertex buffer (PresentPass_Quad). */
 enum { PROFILE_COMPATIBILITY, PROFILE_CORE, PROFILE_ES };
-#ifdef __APPLE__
+#if defined(__APPLE__) && !defined(MEMORIES_IOS)
 static int profile = PROFILE_CORE;
 #else
 static int profile = PROFILE_COMPATIBILITY;
@@ -403,6 +403,7 @@ static int build(void)
  * framebuffers, one written while the other is read. */
 static int build_flash(void)
 {
+    GLint window = 0; /* the framebuffer the caller draws into: not 0 on an iPhone */
     int i;
 #define LOAD(type, name) \
     pp_##name = (type)SDL_GL_GetProcAddress("gl" #name); \
@@ -415,6 +416,7 @@ static int build_flash(void)
     m_history = pp_GetUniformLocation(measure, "history");
     m_area = pp_GetUniformLocation(measure, "area");
     m_rise = pp_GetUniformLocation(measure, "rise");
+    glGetIntegerv(GL_FRAMEBUFFER_BINDING, &window);
     glGenTextures(2, levels);
     pp_GenFramebuffers(2, level_fbo);
     for (i = 0; i < 2; i++) {
@@ -433,12 +435,12 @@ static int build_flash(void)
         pp_BindFramebuffer(GL_FRAMEBUFFER, level_fbo[i]);
         pp_FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, levels[i], 0);
         if (pp_CheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
-            pp_BindFramebuffer(GL_FRAMEBUFFER, 0);
+            pp_BindFramebuffer(GL_FRAMEBUFFER, (GLuint)window);
             fprintf(stderr, "memories-pc: present pass: flash framebuffer incomplete\n");
             return 0;
         }
     }
-    pp_BindFramebuffer(GL_FRAMEBUFFER, 0);
+    pp_BindFramebuffer(GL_FRAMEBUFFER, (GLuint)window);
     return 1;
 }
 
@@ -564,7 +566,7 @@ int PresentPass_Begin(unsigned texture, int source_h, float s0, float t0, float 
          * rectangle of them; sharp bilinear on its texels too. */
         GLint w = texture_w, h = texture_h;
         glBindTexture(GL_TEXTURE_2D, (GLuint)texture);
-#ifndef __ANDROID__
+#ifndef MEMORIES_PHONE
         if (profile != PROFILE_ES) {
             glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &w);
             glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &h);

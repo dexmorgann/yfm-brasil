@@ -63,16 +63,18 @@ SYM(VSync):
     stp d14, d15, [x9, #152]
     b SYM(Memories_VSync)
 #endif
-#ifndef __APPLE__
+#if !defined(__APPLE__) || defined(MEMORIES_IOS)
 /* void Memories_CallOnStack(void (*function)(void *), void *argument,
  * uintptr_t top): function(argument) with the stack pointer at `top`, then
- * back (translated_state_backend.c's Memories_OnHostStack, Android). The
+ * back (translated_state_backend.c's Memories_OnHostStack, the phones). The
  * frame record stays on the caller's stack. */
 .text
 .p2align 2
-.globl Memories_CallOnStack
+.globl SYM(Memories_CallOnStack)
+#ifndef __APPLE__
 .type Memories_CallOnStack, %function
-Memories_CallOnStack:
+#endif
+SYM(Memories_CallOnStack):
     stp x29, x30, [sp, #-32]!
     str x19, [sp, #16]
     mov x29, sp
@@ -86,5 +88,7 @@ Memories_CallOnStack:
     ldr x19, [sp, #16]
     ldp x29, x30, [sp], #32
     ret
+#endif
+#ifndef __APPLE__
 .section .note.GNU-stack,"",%progbits
 #endif

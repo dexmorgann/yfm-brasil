@@ -128,6 +128,10 @@
 #if defined(__APPLE__) && defined(__aarch64__) && defined(MEMORIES_TRANSLATED)
 #include "pc/guest/translated_runtime.h"   /* GuestRuntime_ModGlobals */
 #endif
+#ifdef MEMORIES_IOS
+#include "built_in_mods.h"
+#include "pc/platform/paths.h"
+#endif
 /* A 64-bit object's calls to a host function too far for the call's offset
  * (32 bits on x86-64, 28 on AArch64: the C library, far above 4 GB) go
  * through a veneer each, `jmp *[rip]` or `ldr x16, 8; br x16` and the
@@ -1144,9 +1148,29 @@ done:
 #endif
 }
 
+#ifdef MEMORIES_IOS
+/* The iPhone's game: the code mods that come with it are part of the
+ * executable (built_in_mods.h), found by where their library would be. */
+static const BuiltInMod *built_in(const char *path)
+{
+    const char *program = Paths_ProgramDir();
+    size_t length = strlen(program);
+    unsigned i;
+    if (strncmp(path, program, length) || path[length] != '/') return NULL;
+    for (i = 0; i < Memories_BuiltInModCount; i++)
+        if (!strcmp(path + length + 1, Memories_BuiltInMods[i].path)) return &Memories_BuiltInMods[i];
+    return NULL;
+}
+
+int ObjectLoader_HasCode(const char *path) { return built_in(path) != NULL; }
+#endif
+
 void *ObjectLoader_Symbol(const LoadedObject *object, const char *name)
 {
-#if defined(__APPLE__) && defined(__aarch64__) && defined(MEMORIES_TRANSLATED)
+#if defined(MEMORIES_IOS)
+    if (object && object->native_handle && name)
+        return strcmp(name, "MemoriesModInit") ? NULL : ((const BuiltInMod *)object->native_handle)->entry;
+#elif defined(__APPLE__) && defined(__aarch64__) && defined(MEMORIES_TRANSLATED)
     if (object && object->native_handle && name) return dlsym(object->native_handle, name);
 #endif
     size_t i;
@@ -1160,7 +1184,9 @@ void *ObjectLoader_Symbol(const LoadedObject *object, const char *name)
 
 void ObjectLoader_Free(LoadedObject *object)
 {
-#if defined(__APPLE__) && defined(__aarch64__) && defined(MEMORIES_TRANSLATED)
+#if defined(MEMORIES_IOS)
+    if (object->native_handle) ((const BuiltInMod *)object->native_handle)->remove();
+#elif defined(__APPLE__) && defined(__aarch64__) && defined(MEMORIES_TRANSLATED)
     if (object->native_handle) {
         void (*cleanup)(void) = dlsym(object->native_handle, "MemoriesModUnregisterGlobals");
         if (cleanup) cleanup();
@@ -1174,7 +1200,24 @@ void ObjectLoader_Free(LoadedObject *object)
     memset(object, 0, sizeof(*object));
 }
 
-#if defined(__APPLE__) && defined(__aarch64__) && defined(MEMORIES_TRANSLATED)
+#if defined(MEMORIES_IOS)
+int ObjectLoader_LoadPath(const char *path, LoadedObject *object, char *error, size_t error_size)
+{
+    const BuiltInMod *mod = built_in(path);
+    memset(object, 0, sizeof(*object));
+    if (error_size) error[0] = 0;
+    if (!mod) {
+        if (error_size) snprintf(error, error_size, "is code of another's, which an iPhone does not run");
+        return -1;
+    }
+    GuestRuntime_ModGlobals(1);   /* as ObjectLoader_Load does */
+    mod->add();
+    GuestRuntime_ModGlobals(0);
+    object->native_handle = (void *)mod;
+    object->hash = mod->hash;
+    return 0;
+}
+#elif defined(__APPLE__) && defined(__aarch64__) && defined(MEMORIES_TRANSLATED)
 int ObjectLoader_LoadPath(const char *path, LoadedObject *object, char *error, size_t error_size)
 {
     struct mach_header_64 header;

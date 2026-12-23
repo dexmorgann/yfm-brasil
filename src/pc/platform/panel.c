@@ -134,7 +134,7 @@ static void log_widgets(void)
                     {LAUNCHER_UI_SPEED + 1, "speed-100"}, {LAUNCHER_UI_SPEED + 3, "speed-200"},
                     {LAUNCHER_UI_LANGUAGE, "language"}, {LAUNCHER_UI_SHOW, "show"}, {LAUNCHER_UI_MODS, "mods"},
                     {LAUNCHER_UI_CONTROLS, "controls"}, {LAUNCHER_UI_QUIT, "quit"},
-                    {LAUNCHER_UI_LIST_CLOSE, "close-list"}, {LAUNCHER_UI_ENTRY, "entry0"}, {LAUNCHER_UI_ENTRY + 1, "entry1"}};
+                    {LAUNCHER_UI_LIST_CLOSE, "close-list"}};
     static char last[2048];
     char line[2048];
     size_t used = 0;
@@ -159,6 +159,12 @@ static void log_widgets(void)
         int x, y;
         if (ControlsWindow_Locate(CONTROLS_UI_BINDING + row * 2, &x, &y))
             used += (size_t)snprintf(line + used, sizeof(line) - used, " row%d=%d,%d", row, x + area_x, y + area_y);
+    }
+    /* The entries of the launcher's open list that show. */
+    for (int entry = 0; shown == PANEL_LAUNCHER && entry < 16 && used + 64 < sizeof(line); entry++) {
+        int x, y;
+        if (LauncherWindow_Locate(LAUNCHER_UI_ENTRY + entry, &x, &y))
+            used += (size_t)snprintf(line + used, sizeof(line) - used, " entry%d=%d,%d", entry, x + area_x, y + area_y);
     }
     if (strcmp(line, last)) {
         snprintf(last, sizeof(last), "%s", line);

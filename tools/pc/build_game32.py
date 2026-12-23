@@ -941,8 +941,9 @@ def write_sdk(build, target="i386"):
     sdk = f"{build}/sdk"
     for header in glob.glob("src/**/*.h", recursive=True):
         relative = os.path.relpath(header, "src")
-        if relative.startswith(os.path.join("pc", "compat", "android")):
-            continue   # the Android build's own stand-ins for system headers, not the game's
+        if relative.startswith((os.path.join("pc", "compat", "android"), os.path.join("pc", "compat", "ios"),
+                                os.path.join("pc", "platform", "ios_"), os.path.join("pc", "mods", "built_in_mods"))):
+            continue   # the phones' own stand-ins for system headers and parts of their games, not the game's
         if relative == os.path.join("pc", "audio", "fifo.h"):
             continue   # the host's audio FIFO (threads, nanosleep): it needs a system libc, which a mod's has not
         if relative.startswith((os.path.join("pc", "third_party", "lua"), os.path.join("pc", "mods", "lua_"),

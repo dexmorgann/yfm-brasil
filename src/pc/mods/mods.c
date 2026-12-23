@@ -3869,6 +3869,15 @@ static void *load_object(Mod *mod, const char *path)
 #endif
 }
 
+#ifdef MEMORIES_IOS
+/* Whether the mod's code is there to run: in the executable, as that of the mods that come with the game is. */
+static int library_present(const Mod *mod)
+{
+    char path[PATH_MAX_];
+    return snprintf(path, sizeof(path), "%s/%s", mod->directory, mod->library) < (int)sizeof(path) &&
+           ObjectLoader_HasCode(path);
+}
+#endif
 #if !defined(MEMORIES_NO_CODE_MODS) && !(defined(__APPLE__) && defined(__aarch64__) && defined(MEMORIES_TRANSLATED))
 /* Whether the mod's object for this game is there to load. */
 static int library_present(const Mod *mod)
@@ -4899,7 +4908,15 @@ static void activate_once(int index, int on)
          * phone there is no other game to point to either: the note says
          * which object is missing. Both say how one is made (notes/modding.md,
          * "Building one"). */
-#if !(defined(__APPLE__) && defined(__aarch64__) && defined(MEMORIES_TRANSLATED))
+#if defined(MEMORIES_IOS)
+        /* Someone else's code: no build of it would do (built_in_mods.h). */
+        if (!mod->broken && mod->library[0] && !mod->object.native_handle && !library_present(mod)) {
+            note(mod, "has code of its own, which an iPhone does not let a game load: here only the code mods that "
+                      "come with the game work");
+            drop_overrides(index);
+            return;
+        }
+#elif !(defined(__APPLE__) && defined(__aarch64__) && defined(MEMORIES_TRANSLATED))
         if (strcmp(OBJECT_LOADER_TARGET, "i386") && !mod->broken && mod->library[0] && !mod->object.image &&
             !mod->object.native_handle && !library_present(mod)) {
 #if defined(__ANDROID__) && defined(MEMORIES_TRANSLATED)

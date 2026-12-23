@@ -12,10 +12,11 @@ import tempfile
 from pathlib import Path
 
 from build_config import MACOS_MINIMUM
-from build_mod import module_definitions, module_pins, unit_flags
+from build_mod import IR_GLOBAL, module_definitions, module_pins, unit_flags
 from guest_build import (
     CHECKED_LIBC,
     HOST_LIBC,
+    darwin_flags,
     guest_frontend_flags,
     maps,
 )
@@ -86,9 +87,51 @@ def validate_imports(text, signatures):
     return has_entry
 
 
-def compile_units(sources, folder, compiler, sdk, flags, aliases, signatures, pins):
-    """Compile original C at O0, lower guest accesses, then generate O2 objects."""
-    objects, routines = [], []
+def mod_aliases(summary):
+    """The names a mod's units are renamed to before anything else: the
+    game's own aliases, the host's renames, and rand, which is the mods' own."""
+    aliases = dict(summary["aliases"])
+    aliases.update(
+        dict(
+            line.split()
+            for line in (ROOT / "config/pc/host_symbol_renames.txt").read_text().splitlines()
+            if line.strip()
+        )
+    )
+    aliases.update(rand="Mods_ModRand", srand="Mods_ModSrand")
+    return aliases
+
+
+def mod_flags(sdk, directory):
+    """What a mod's units are compiled with, before the guest pass."""
+    return [
+        *guest_frontend_flags(sdk),
+        "-fno-common",
+        "-DMEMORIES_MOD",
+        "-I" + str(directory),
+        "-Wno-gnu-folding-constant",
+        "-Wno-pointer-to-int-cast",
+    ]
+
+
+def lent_names(text):
+    """The names a unit's IR defines for the mod's other units: neither
+    static, nor a declaration."""
+    return set(inspect(text)["definitions"]) | {
+        name
+        for name, linkage in IR_GLOBAL.findall(text)
+        if linkage not in ("external", "internal", "private") and not name.startswith("llvm.")
+    }
+
+
+def compile_units(sources, folder, compiler, sdk, flags, aliases, signatures, pins, own=""):
+    """Compile original C at O0, lower guest accesses, then generate O2 objects.
+
+    `own`: put before every name the mod defines, for one that is linked into
+    the game (build_ios_mods.py) rather than loaded as a library of its own.
+    Two mods, or a mod and the game, then keep a name in common apart, as two
+    libraries do."""
+    objects, routines, texts = [], [], []
     has_entry = False
     # Every unit to IR first (a unit that asks for the game's flags gets
     # them, build_mod.unit_flags), and the module-range names any of them
@@ -103,10 +146,9 @@ def compile_units(sources, folder, compiler, sdk, flags, aliases, signatures, pi
         defined |= module_definitions(raw.read_text())
     for index, source in enumerate(sources):
         raw = folder / f"{index}.raw.ll"
-        routine = f"MemoriesModRegisterUnit_{index}"
         text = normalize(raw.read_text(), aliases)
         has_entry = validate_imports(text, signatures) or has_entry
-        text = normalize(
+        texts.append(normalize(
             text,
             {
                 name: "GuestRuntime_" + name
@@ -114,10 +156,13 @@ def compile_units(sources, folder, compiler, sdk, flags, aliases, signatures, pi
                 | CHECKED_LIBC
                 | {"malloc", "calloc", "realloc", "free"}
             },
-        )
+        ))
+    renames = {name: own + name for text in texts for name in lent_names(text)} if own else {}
+    for index, text in enumerate(texts):
+        routine = f"{own}MemoriesModRegisterUnit_{index}"
         text = process(
             "translate",
-            text,
+            normalize(text, renames) if own else text,
             pins=module_pins(text, pins, defined),
             registration=routine,
             mod_unit=True,
@@ -128,9 +173,7 @@ def compile_units(sources, folder, compiler, sdk, flags, aliases, signatures, pi
         subprocess.run(
             [
                 compiler,
-                "-isysroot",
-                sdk,
-                f"-mmacosx-version-min={MACOS_MINIMUM}",
+                *darwin_flags(sdk),
                 "-O2",
                 "-c",
                 str(ir),
@@ -233,27 +276,10 @@ def build(directory, out=None, *, game=None):
     game_summary_path = game / "summary.json"
     game_summary_bytes = game_summary_path.read_bytes()
     game_summary = json.loads(game_summary_bytes)
-    aliases = dict(game_summary["aliases"])
-    aliases.update(
-        dict(
-            line.split()
-            for line in (ROOT / "config/pc/host_symbol_renames.txt")
-            .read_text()
-            .splitlines()
-            if line.strip()
-        )
-    )
-    aliases.update(rand="Mods_ModRand", srand="Mods_ModSrand")
+    aliases = mod_aliases(game_summary)
     compiler = str(toolchain() / "bin/clang")
     sdk = str(sdk_path())
-    flags = [
-        *guest_frontend_flags(sdk),
-        "-fno-common",
-        "-DMEMORIES_MOD",
-        "-I" + str(directory),
-        "-Wno-gnu-folding-constant",
-        "-Wno-pointer-to-int-cast",
-    ]
+    flags = mod_flags(sdk, directory)
     revision = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
     ).strip()

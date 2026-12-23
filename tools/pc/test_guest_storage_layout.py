@@ -4,7 +4,7 @@
 import re
 import subprocess
 
-from build_config import FIXED_MEMORY, native_sources
+from build_config import FIXED_MEMORY, native_sources, objective_c_sources
 from build_config import TARGETS as BUILD_TARGETS
 from guest_test_compile import PS1_TARGETS as TARGETS
 from llvm_guest import ROOT, toolchain
@@ -112,6 +112,8 @@ def check_target_source_contract():
         "android-arm64-v8a",
         "android-arm64-translated",
         "android-x86",
+        "ios",
+        "ios-simulator",
     }
     fixed_targets = (
         "linux",
@@ -171,6 +173,25 @@ def check_target_source_contract():
     assert not (FIXED_MEMORY & translated_android)
     assert "src/pc/guest/state_aarch64.S" not in translated_android
     assert "src/pc/platform/android_loader.c" not in translated_android
+
+    # The iPhone's game, on the device and in the simulator: the macOS memory
+    # contract and its sources, and Objective-C of its own, for no other game.
+    for name in ("ios", "ios-simulator"):
+        phone = BUILD_TARGETS[name]
+        assert phone["memory_model"] == "translated-32"
+        assert (phone["architecture"], phone["abi"]) == (
+            BUILD_TARGETS["macos"]["architecture"],
+            BUILD_TARGETS["macos"]["abi"],
+        )
+        sources = set(native_sources(phone, None))
+        assert sources == translated
+        assert not any(source.endswith(".m") for source in sources)
+        assert objective_c_sources(phone) == ["src/pc/platform/ios_ui.m"]
+    assert not any(
+        objective_c_sources(target)
+        for name, target in BUILD_TARGETS.items()
+        if not name.startswith("ios")
+    )
 
     try:
         native_sources("arm64", None)

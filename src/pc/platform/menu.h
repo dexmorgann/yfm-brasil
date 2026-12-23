@@ -185,6 +185,10 @@ void Menu_SetTouchTarget(int pixels);
 /* That height (0 with a mouse): the Mods and Controls panels drawn inside
  * the window (panel.h) size their rows and buttons by it too. */
 int Menu_TouchTarget(void);
+/* Window pixels at the window's left and right that the bar's words and the
+ * menus leave free: an iPhone's Dynamic Island, and the round corners the
+ * bar's ends would be cut by. 0, the default, on any other screen. */
+void Menu_SetSides(int left, int right);
 /* The part of the window what is drawn over the picture keeps within (the
  * save slot and deck slot menus): across, between `left` and `right` (the
  * touch controls hold the sides while they show; the whole width when

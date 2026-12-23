@@ -305,7 +305,7 @@ static unsigned glyphs_generation = ~0u;
 static GLint u_glyphs;
 
 static const char *vertex_source =
-#ifdef __APPLE__
+#if defined(__APPLE__) && !defined(MEMORIES_IOS)
     "#version 150\n"
 #else
     "#version 130\n"
@@ -444,7 +444,7 @@ static const char *vertex_source =
  * Flag 128: a full-bleed card title, whose HD atlas ink is white instead of
  * the retail title CLUT's black. */
 static const char *fragment_source =
-#ifdef __APPLE__
+#if defined(__APPLE__) && !defined(MEMORIES_IOS)
     "#version 150\n"
 #else
     "#version 130\n"
@@ -2515,7 +2515,7 @@ static unsigned char *lean_of; /* per triangle of the flush: drawn by lean_progr
 static size_t lean_room;
 
 static const char *lean_vertex_source =
-#ifdef __APPLE__
+#if defined(__APPLE__) && !defined(MEMORIES_IOS)
     "#version 150\n"
 #else
     "#version 130\n"
@@ -2550,7 +2550,7 @@ static const char *lean_vertex_source =
  * to the primitive's, its place in the image with the same sums, in the
  * same order, then the same color and fade. */
 static const char *lean_fragment_source =
-#ifdef __APPLE__
+#if defined(__APPLE__) && !defined(MEMORIES_IOS)
     "#version 150\n"
 #else
     "#version 130\n"

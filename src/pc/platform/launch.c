@@ -15,7 +15,11 @@
  * replays' own requests (replay_file.c), an old one is not honoured: the
  * restart it was for never came up. */
 #define RESTARTED "restarted.txt"
+#ifdef MEMORIES_IOS
+#define FRESH_SECONDS 600 /* the player opens the game again (ios.c) */
+#else
 #define FRESH_SECONDS 120
+#endif
 #define SKEW_SECONDS 10
 
 static int for_replay, played, left_word;

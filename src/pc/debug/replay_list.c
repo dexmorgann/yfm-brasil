@@ -1,5 +1,5 @@
-/* The replays in the app's own folder, as Android's menus see them (replay_list.h). */
-#if defined(__ANDROID__) || defined(MEMORIES_REPLAY_LIST_TEST)
+/* The replays in the app's own folder, as a phone's menus see them (replay_list.h). */
+#if defined(MEMORIES_PHONE) || defined(MEMORIES_REPLAY_LIST_TEST)
 #define _POSIX_C_SOURCE 200809L /* lstat under -std=c11 on glibc */
 #include "pc/compat/fs.h"
 #include "replay_list.h"
