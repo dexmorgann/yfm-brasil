@@ -33,7 +33,8 @@
  * next rival or the disc's opponent; a loss is a game over, as every loss
  * of the tournament is. What was beaten is the entry's "flag" or, without
  * one, the duelist's own record in the save (Duelists_RecordSlot), so it
- * follows whichever save is loaded. */
+ * follows whichever save is loaded. The record counts beside the flag until
+ * the story is first finished, for the saves made before there was a flag. */
 
 struct JsonValue;
 

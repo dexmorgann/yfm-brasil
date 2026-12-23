@@ -2094,9 +2094,10 @@ if(Python3_Interpreter_FOUND)
         add_test(NAME pc_torneio
             COMMAND "${Python3_EXECUTABLE}" tools/pc/torneio/gerar.py --conferir
             WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
-        # The whole tournament, played by the program built with
-        # tools/pc/build_game32.py on a stand-in disc: the order, a loss, saves
-        # and Free Duel. 77: no such program here.
+        # The whole campaign, played by the program built with
+        # tools/pc/build_game32.py on a stand-in disc: the story by both its
+        # ways, the tournament's order, a loss, saves, the starter decks, Free
+        # Duel and each of the edition's mods turned off. 77: no such program here.
         add_test(NAME pc_torneio_jogado
             COMMAND "${Python3_EXECUTABLE}" tools/pc/torneio/testes/jogar.py
             WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")

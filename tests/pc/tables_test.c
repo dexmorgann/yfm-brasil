@@ -81,6 +81,7 @@ void Mods_Note(const char *id, const char *format, ...)
     va_end(arguments);
     notes++;
 }
+void Mods_NoteNoCard(const char *id, const char *where, const char *name) { Mods_Note(id, "%s \"%s\": no such card", where, name); }
 /* Mod "s" declares "on" (1) and "pick" (2); every other mod nothing. */
 int Mods_EntryUsed(const char *id, const JsonValue *entry, const char *where)
 {

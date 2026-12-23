@@ -15,7 +15,8 @@
 - livre: um adversário novo já vencido está na segunda página do Duelo Livre, dá as cartas da opção escolhida e o jogo
   volta para lá; um que ainda não apareceu fica trancado;
 - zerada: com a história no fim, todos os personagens que ela traz estão no Duelo Livre;
-- versoes: quem só existe no Duelo Livre (o Joey, a Mai e o Kaiba da Batalha da Cidade) aparece com as vitórias que pede.
+- versoes: quem só existe no Duelo Livre (o Joey, a Mai e o Kaiba da Batalha da Cidade) aparece com as vitórias que pede;
+- desligar: cada um dos quatro mods da edição pode ser desligado sozinho, e um jogo novo começa do mesmo jeito.
 
 Em todas, o programa não pode ter nenhuma queixa dos mods que vêm com ele.
 
@@ -53,6 +54,7 @@ ESPERA_ESCOLHA = 0x0D                                        # o comando do rote
 PRIMEIRO_NOVO, TEXTO_DO_AVISO = 40, 0x20
 NOME_DO_JOGADOR = 0x801B125A                                 # onde os textos o leem
 CARTAS = 5
+DA_EDICAO = ("cartas-novas", "decks-iniciais", "equilibrio", "grande-torneio")
 PLACAR = 0x51C                                               # as vitórias e derrotas dos do disco, a partir do deck
 
 
@@ -83,9 +85,11 @@ def com_visitas():
 class Partida(yfm_control.Game):
     originais = False       # as variáveis nos endereços originais: o aplicativo do celular não traz a tabela delas
 
-    def __init__(self, programa, pasta, paciencia, idioma=6):
-        super().__init__(executable=programa, out=pasta,
-                         env={"MEMORIES_NO_MONITOR": "1", "MEMORIES_LAUNCHER": "0", "MEMORIES_TRACE": "mods"},
+    def __init__(self, programa, pasta, paciencia, idioma=6, desligado=None):
+        ambiente = {"MEMORIES_NO_MONITOR": "1", "MEMORIES_LAUNCHER": "0", "MEMORIES_TRACE": "mods"}
+        if desligado:
+            ambiente["MEMORIES_MOD_" + desligado.upper().replace("-", "_")] = "0"
+        super().__init__(executable=programa, out=pasta, env=ambiente,
                          settings={"language": idioma, "card_drops": CARTAS, "skip_intro": 1}, command_timeout=paciencia,
                          timeout=paciencia)
 
@@ -291,14 +295,31 @@ def versoes(abrir, pasta):
     return erros, " e ".join(f"{historia.quem_e(quem)} com {n} sobre {sobre}" for quem, (sobre, n) in sorted(pedem.items()))
 
 
+def desligar(abrir, pasta, mod):
+    """Cada mod nosso pode ser desligado sozinho: um jogo novo começa com um deck que vale, e só quem cita as cartas novas se
+    queixa da falta delas, uma vez cada."""
+    erros = []
+    with abrir(pasta, desligado=mod) as g:
+        historia.novo_jogo(g)
+        deck = struct.unpack("<40H", g.peek("gDuel_awPlayerDeck", 80))
+        if min(deck) < 1 or max(map(deck.count, deck)) > 3:
+            erros.append(f"o deck inicial não vale: {sorted(deck)}")
+        novas = sum(carta > 722 for carta in deck)
+        confere(erros, "cartas novas no deck inicial", novas, 0 if mod in ("cartas-novas", "decks-iniciais") else 1)
+    ditas = re.findall(r"^memories-pc: mod (\S+): (.*)", Path(g.log_path).read_text(encoding="utf-8", errors="replace"), re.M)
+    confere(erros, "quem se queixou", sorted(quem for quem, _ in ditas),
+            ["decks-iniciais", "grande-torneio"] if mod == "cartas-novas" else [])
+    return erros, f"{len(ditas)} avisos, {novas} carta nova no deck inicial"
+
+
 # Perde na rodada 1 e na 3, dos novos; salva antes de um do disco, de um novo, no meio e perto do fim. As mais demoradas primeiro.
 PROVAS = {
     "historia": [(historia.historia, rota) for rota in historia.ESPERADO],
     "tudo": [(tudo,)], "desfecho": [(historia.desfecho, quem) for quem in ("aknadin", "ladrao")],
     "salvar": [(salvar, v) for v in (12, 5, 2, 1)], "abertura": [(historia.abertura, qual) for qual in historia.ABERTURAS],
     "decks": [(historia.decks, 9)], "livre": [(livre,)], "zerada": [(historia.zerada,)],
-    "versoes": [(versoes,)], "perder": [(perder, 3), (perder, 1)]}
-NO_PC = ("historia", "desfecho", "abertura", "decks", "livre", "zerada", "versoes")
+    "versoes": [(versoes,)], "perder": [(perder, 3), (perder, 1)], "desligar": [(desligar, mod) for mod in DA_EDICAO]}
+NO_PC = ("historia", "desfecho", "abertura", "decks", "livre", "zerada", "versoes", "desligar")
 
 
 def queixas(pasta):
@@ -339,7 +360,9 @@ def main():
             onde = pasta / "-".join([prova.__name__, *map(str, valores)])
             try:
                 os_erros, resumo = prova(abrir, onde, *valores)
-                return onde.name, os_erros + queixas(onde), resumo, time.monotonic() - comeco
+                if prova is not desligar:                    # ela mesma olha as queixas que espera
+                    os_erros = os_erros + queixas(onde)
+                return onde.name, os_erros, resumo, time.monotonic() - comeco
             except Exception as erro:                        # o que houver, com o nome da prova; as outras seguem
                 return onde.name, [f"{type(erro).__name__}: {erro}"], "parou", time.monotonic() - comeco
 

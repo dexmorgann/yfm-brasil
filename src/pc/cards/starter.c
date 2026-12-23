@@ -105,7 +105,7 @@ static void read_deck(const char *mod, const char *where, const JsonValue *entry
         snprintf(at, sizeof(at), "%s \"%s\"", where, name);
         id = Cards_Named(name);
         if (id <= 0) {
-            Mods_Note(mod, "%s: no such card", at);
+            Mods_NoteNoCard(mod, where, name);
             continue;
         }
         copies = Json_Number(member, -1);
@@ -277,7 +277,7 @@ static void read_pool(const char *mod, const char *where, const JsonValue *entry
         snprintf(at, sizeof(at), "%s \"%s\"", where, name);
         id = Cards_Named(name);
         if (id <= 0) {
-            Mods_Note(mod, "%s: no such card", at);
+            Mods_NoteNoCard(mod, where, name);
             continue;
         }
         weight = Json_Number(member, -1);

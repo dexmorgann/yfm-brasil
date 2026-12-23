@@ -370,7 +370,8 @@
      "name": "a novidade",
      "draws": 1,
      "cards": {
-      "cartas-novas:masked-dragon:1": 2048
+      "Winged Dragon #1": 1,
+      "cartas-novas:masked-dragon:1": 65534
      }
     },
     {
@@ -766,7 +767,8 @@
      "name": "a novidade",
      "draws": 1,
      "cards": {
-      "cartas-novas:mystic-tomato:1": 2048
+      "Bean Soldier": 1,
+      "cartas-novas:mystic-tomato:1": 65534
      }
     },
     {
@@ -1138,7 +1140,8 @@
      "name": "a novidade",
      "draws": 1,
      "cards": {
-      "cartas-novas:shining-angel:1": 2048
+      "Winged Egg of New Life": 1,
+      "cartas-novas:shining-angel:1": 65534
      }
     },
     {
@@ -1537,7 +1540,8 @@
      "name": "a novidade",
      "draws": 1,
      "cards": {
-      "cartas-novas:marauding-captain:1": 2048
+      "Dimensional Warrior": 1,
+      "cartas-novas:marauding-captain:1": 65534
      }
     },
     {
@@ -1934,7 +1938,8 @@
      "name": "a novidade",
      "draws": 1,
      "cards": {
-      "cartas-novas:apprentice-magician:1": 2048
+      "Mystic Lamp": 1,
+      "cartas-novas:apprentice-magician:1": 65534
      }
     },
     {
@@ -2331,7 +2336,8 @@
      "name": "a novidade",
      "draws": 1,
      "cards": {
-      "cartas-novas:cure-mermaid:1": 2048
+      "Rainbow Marine Mermaid": 1,
+      "cartas-novas:cure-mermaid:1": 65534
      }
     },
     {
@@ -2728,7 +2734,8 @@
      "name": "a novidade",
      "draws": 1,
      "cards": {
-      "cartas-novas:ufo-turtle:1": 2048
+      "Cyber Soldier of Darkworld": 1,
+      "cartas-novas:ufo-turtle:1": 65534
      }
     },
     {
@@ -3125,7 +3132,8 @@
      "name": "a novidade",
      "draws": 1,
      "cards": {
-      "cartas-novas:pyramid-turtle:1": 2048
+      "Dark Assailant": 1,
+      "cartas-novas:pyramid-turtle:1": 65534
      }
     },
     {
@@ -3523,7 +3531,8 @@
      "name": "a novidade",
      "draws": 1,
      "cards": {
-      "cartas-novas:giant-rat:1": 2048
+      "The Wicked Worm Beast": 1,
+      "cartas-novas:giant-rat:1": 65534
      }
     },
     {
@@ -3921,7 +3930,8 @@
      "name": "a novidade",
      "draws": 1,
      "cards": {
-      "cartas-novas:giant-germ:1": 2048
+      "Sangan": 1,
+      "cartas-novas:giant-germ:1": 65534
      }
     },
     {
@@ -4310,7 +4320,8 @@
      "name": "a novidade",
      "draws": 1,
      "cards": {
-      "cartas-novas:sonic-bird:1": 2048
+      "Takuhee": 1,
+      "cartas-novas:sonic-bird:1": 65534
      }
     },
     {
@@ -4707,7 +4718,8 @@
      "name": "a novidade",
      "draws": 1,
      "cards": {
-      "cartas-novas:gilasaurus:1": 2048
+      "Trakadon": 1,
+      "cartas-novas:gilasaurus:1": 65534
      }
     },
     {

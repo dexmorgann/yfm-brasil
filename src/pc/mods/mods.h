@@ -188,6 +188,11 @@ int Mods_EntryUsed(const char *id, const struct JsonValue *entry, const char *wh
  * a later summary (Starter_Check, Packs_Build) both show; a note it already
  * has is not added twice. */
 void Mods_Note(const char *id, const char *format, ...);
+/* As Mods_Note, for a card a mod names at `where` ("drops/joey.json \"pow\"") and
+ * no card answers to. The cards of another mod that is off or missing are one
+ * note, however many of them it names: a mod of cards may be turned off alone,
+ * and the decks and drops that name them go on with the rest. */
+void Mods_NoteNoCard(const char *id, const char *where, const char *name);
 
 /* Called once the game's frame is on its way to the GPU (libgpu's GsDrawOt),
  * which is where an extra pass can draw over the finished picture. */

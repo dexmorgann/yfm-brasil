@@ -413,7 +413,7 @@ RIVAIS = {
 }
 
 # --- a história e o Duelo Livre ----------------------------------------------
-# Quem as cenas novas (cenas.py, roteiro-pt.txt) põem no caminho, na ordem em
+# Quem as cenas novas (cenas.py, roteiro.txt) põem no caminho, na ordem em
 # que aparecem, e as versões que só o Duelo Livre tem. Os que se repetem são
 # versões do mesmo personagem, cada uma com o baralho da época.
 MANA = {"card": "Witch's Apprentice", "saturation": 130, "light": 115}

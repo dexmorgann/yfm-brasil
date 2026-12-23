@@ -100,6 +100,7 @@ void Mods_Note(const char *id, const char *format, ...)
     used = strlen(notes);
     snprintf(notes + used, sizeof(notes) - used, "\n");
 }
+void Mods_NoteNoCard(const char *id, const char *where, const char *name) { Mods_Note(id, "%s \"%s\": no such card", where, name); }
 int Log_Wanted(LogChannel channel) { (void)channel; return 0; }
 void Log_Printf(LogChannel channel, const char *format, ...) { (void)channel; (void)format; }
 int Mods_LoadedCount(void) { return 0; }

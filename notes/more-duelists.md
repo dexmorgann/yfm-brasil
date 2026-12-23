@@ -394,7 +394,7 @@ available from the start, or hold one back.
 An added duelist with a `campaign` also stands in the campaign's tournament,
 before one of the disc's nine opponents (`before`), with what it says in it
 (`title`, `intro`, `won`). Without an `unlock` it reaches Free Duel once it is
-beaten there. The Grande Torneio KaibaCorp mod is made of nine of them. The
+beaten there. The Grande Torneio e História mod has nine of them. The
 keys, in Portuguese, are in [the tournament's notes](torneio.md); the code is
 `src/pc/free_duel/rivals.c`, whose header says it in English. With a `flag`, a
 story flag no text of the disc's names (0x70 to 0x11F), the round comes back

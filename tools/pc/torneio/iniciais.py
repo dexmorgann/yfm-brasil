@@ -21,6 +21,8 @@ Campos de um tema:
 import random
 import re
 
+import cartas_novas
+
 # As faixas do jogo, pela soma de ATK e DEF, e o maior ATK de cada uma (há
 # zumbis de 1500 de ATK e nada de DEF). A última é a da carta mais forte.
 FAIXAS = [(450, 1050, 650), (1060, 1550, 1000), (1560, 2050, 1200), (2060, 2450, 1500)]
@@ -92,7 +94,11 @@ def conjuntos(cartas, tema):
                 continue
             valores[nome] = tema["tipos"].get(carta["tipo"], CONVIDADAS) * tema.get("menos", {}).get(nome, 1)
         saida.append((("fracos", "comuns", "bons", "o melhor")[i], quantas, pesos(valores)))
-    saida.append(("a novidade", 1, pesos({nova: 1 for nova in tema["novas"]})))
+    # A base da carta nova entra com peso 1 de 65535: só sai mesmo com o mod das
+    # cartas novas desligado, sozinha no conjunto, e o tema continua com 40.
+    bases = {nova["nome"]: nova["base"] for nova in cartas_novas.CARTAS}
+    saida.append(("a novidade", 1, {**{bases[nova]: 1 for nova in tema["novas"]},
+                                    **{nova: 65534 // len(tema["novas"]) for nova in tema["novas"]}}))
     saida.append(("a salvadora", 1, {"Dark Hole": 1024, "Raigeki": 1024}))
     saida.append(("terreno", 1, pesos(tema["terreno"])))
     saida.append(("equipamento", 1, pesos({e: 1 for e in tema["equipamentos"]})))

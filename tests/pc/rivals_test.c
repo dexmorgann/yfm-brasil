@@ -43,6 +43,7 @@ void Log_Printf(LogChannel channel, const char *format, ...) { (void)channel; (v
 int Tables_FreeDuelRecordCap(void) { return 999; }
 static int story;
 static unsigned char flags[0x800];
+#define STORY_OVER 0x706                /* Nitemare is in Free Duel */
 s32 Campaign_TestStoryFlag(s32 flag) { return flag == story || flags[flag]; }
 void Library_UpdateCardUsedFlag(s32 flag) { flags[flag] = 1; }
 static const char *language = "pt";
@@ -187,6 +188,15 @@ static void walk(void)
         assert(Rivals_Text(shops[i], disc) != disc);
         assert(Rivals_Text(intros[i], disc) == disc);
         assert(Rivals_Met(i, records[40 + i][0]));
+        /* The record alone will do (a save from before the flag) until the
+         * story ends; from there on the rival stands there again. */
+        flags[0xD0 + i] = 0;
+        assert(Rivals_Text(intros[i], disc) == disc);
+        flags[STORY_OVER] = 1;
+        upload_count = 0;
+        assert(Rivals_Text(intros[i], disc) != disc);
+        flags[STORY_OVER] = 0;
+        flags[0xD0 + i] = 1;
         /* A Free Duel against it is the Free Duel screen's to count. */
         gDuel_bPostDuelMainMode = MODE_FREE_DUEL;
         gMain_bActiveModeState = MODE_FREE_DUEL;

@@ -302,7 +302,8 @@ static int card(const char *mod, const char *where, const JsonValue *value)
 {
     int id = Cards_Reference(value);
     if (id > 0) return id;
-    if (Json_TypeOf(value) == JSON_STRING) Mods_Note(mod, "%s: no card \"%s\"", where, Json_String(value, ""));
+    if (strchr(Json_String(value, ""), ':')) Mods_NoteNoCard(mod, where, Json_String(value, ""));
+    else if (Json_TypeOf(value) == JSON_STRING) Mods_Note(mod, "%s: no card \"%s\"", where, Json_String(value, ""));
     else if (Json_TypeOf(value) == JSON_NUMBER) Mods_Note(mod, "%s: no card %ld", where, Json_Number(value, 0));
     else Mods_Note(mod, "%s: a card is a name, an id or a stable identity", where);
     return 0;
@@ -1154,7 +1155,7 @@ static void read_pool(const char *mod, const char *where, int duelist, int pool,
         snprintf(at, sizeof(at), "%s \"%s\"", where, name);
         id = Cards_Named(name);
         if (id <= 0) {
-            Mods_Note(mod, "%s: no such card", at);
+            Mods_NoteNoCard(mod, where, name);
             continue;
         }
         weight = Json_Number(member, -1);
@@ -1218,7 +1219,7 @@ static void read_fixed_deck(const char *mod, const char *where, int duelist, con
         snprintf(at, sizeof(at), "%s \"%s\"", where, name);
         id = Cards_Named(name);
         if (id <= 0) {
-            Mods_Note(mod, "%s: no such card", at);
+            Mods_NoteNoCard(mod, where, name);
             continue;
         }
         copies = Json_Number(member, -1);

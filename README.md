@@ -1,8 +1,8 @@
 # Yu-Gi-Oh! Forbidden Memories: edição recompilada
 
 O **Yu-Gi-Oh! Forbidden Memories** (PS1, USA) rodando direto no computador e no
-celular Android, em português, com um torneio maior, adversários que jogam bem e
-prêmios equilibrados.
+celular Android, em português, com a história original e cenas novas, um torneio
+maior, adversários que jogam bem e prêmios equilibrados.
 
 É uma edição de fã do [Yu-Gi-Oh! Forbidden Memories
 Recompiled](https://github.com/krystalgamer/Yu-Gi-Oh-Forbidden-Memories-Recompiled):
@@ -15,14 +15,23 @@ cópia do jogo**; nada do disco vem junto, a não ser o texto das versões europ
 
 - **Português do Brasil** nos menus e em todos os textos do jogo
   ([como foi feito](tools/pc/pt/README.md)).
+- **A história do disco, inteira e na ordem**, com cenas novas e 15 encontros pelo
+  caminho ([como ficou](notes/historia.md)). O atalho do original, que pulava o Egito e
+  ia direto para o torneio, não existe mais.
 - **Torneio KaibaCorp com 18 duelos** em vez de 9, com a força subindo aos poucos
-  ([a tabela](notes/torneio.md)). Os novos também entram no Duelo Livre.
+  ([a tabela](notes/torneio.md)).
+- **27 personagens do desenho e do mangá**, com nome, rosto e baralho próprios, também
+  no Duelo Livre: três Joeys, dois Yugis, Mokuba, Téa, Kisara, Mahad...
+  ([quem são](notes/torneio.md#os-personagens-novos)).
+- **Um deck inicial diferente a cada jogo novo**, de um entre 12 temas
+  ([quais são](notes/decks-iniciais.md)).
+- **28 cartas novas**, da geração seguinte à do jogo ([a lista](notes/mais-cartas.md)).
 - **Adversários que jogam a carta mais forte das cinco da mão** e fundem:
   raramente nas primeiras rodadas, quase sempre no fim.
 - **13 níveis de dificuldade**, do Passeio no Cairo ao Pesadelo de Nitemare,
   contando o Original do PS1 ([o que cada um faz](notes/dificuldade.md)).
-- **Quem joga com uma carta dá essa carta.** As 722 caem de alguém, conforme a
-  raridade. Nenhuma carta nova.
+- **Quem joga com uma carta dá essa carta.** As 750 caem de alguém, conforme a
+  raridade.
 - **1, 3 ou 5 cartas por vitória**, escolhidas no launcher.
 - **Velocidade de 0,5x a 4x, ou máxima**, com a música sempre no tempo dela.
 - **FM Editor em português**, por toque, no celular ou no computador
@@ -201,8 +210,10 @@ Run all commands from the repository root.
 
 ## Docs
 
-Em português: [torneio e prêmios](notes/torneio.md) · [dificuldade](notes/dificuldade.md) ·
-[FM Editor](tools/pc/editor_facil/README.md) · [tradução](tools/pc/pt/README.md)
+Em português: [história](notes/historia.md) · [torneio, personagens e
+prêmios](notes/torneio.md) · [decks iniciais](notes/decks-iniciais.md) · [cartas
+novas](notes/mais-cartas.md) · [dificuldade](notes/dificuldade.md) · [FM
+Editor](tools/pc/editor_facil/README.md) · [tradução](tools/pc/pt/README.md)
 
 [Modding](notes/modding.md) · [Advanced FM Editor](tools/pc/fm_editor/README.md) · [More cards](notes/more-cards.md) ·
 [More duelists](notes/more-duelists.md) · [Fusion helper](notes/fusion-helper.md) · [Card drops](notes/card-drops.md) ·

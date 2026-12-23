@@ -9,9 +9,10 @@ rebuilt from the decompiled game. It is a work in progress.
 This is a fan edition of the Yu-Gi-Oh! Forbidden Memories Recompiled project
 (https://github.com/krystalgamer/Yu-Gi-Oh-Forbidden-Memories-Recompiled). It
 adds Brazilian Portuguese, a launcher with difficulty levels, a choice of 1,
-3 or 5 cards per win and of the game's speed, a tournament of 18 opponents
-who play their strongest card, balanced drops, and FM-Editor.html, a page
-that makes mods in any browser (in Portuguese). It has no in-game editor.
+3 or 5 cards per win and of the game's speed, new scenes and characters in the
+story, a tournament of 18 opponents who play their strongest card, 28 cards,
+12 themes of starter deck, balanced drops, and FM-Editor.html, a page that
+makes mods in any browser (in Portuguese). It has no in-game editor.
 
 You need your own copy of the game: no part of its disc comes with it,
 apart from the text of the European releases' translations (below).
@@ -95,20 +96,25 @@ off. The release includes:
                hand is up
   AI Hard Mode optional opponent AI changes
   Yamyi Mods   optional gameplay adjustments
-  Grande Torneio KaibaCorp
-               nine more duelists in the KaibaCorp tournament, 18 in all;
+  Grande Torneio e História
+               nine more duelists in the KaibaCorp tournament, 18 in all, and
+               new scenes in the story (in Portuguese and English) with 15 more;
                they join the Free Duel too
   Prêmios equilibrados
                every duelist gives the cards of its deck, by their rarity,
                and all 722 cards can be won
+  Cartas novas 28 cards of the next generation, with pictures of your disc's
+               own cards in other colors
+  Decks iniciais variados
+               12 themes of starter deck, one drawn for each new game
   Drop missing cards
                the 82 cards no duelist of the disc gives can be won (not
                needed with Prêmios equilibrados)
   Reward Pool Selector
                choose which card pool a won duel gives from
 
-3D Monsters, Hand Camera, Grande Torneio KaibaCorp and Prêmios equilibrados
-start enabled. The others start disabled. If
+3D Monsters, Hand Camera and the four in Portuguese start enabled. The others
+start disabled. If
 you install the Forbidden Memories HD texture pack, it starts enabled when
 the game finds it. Your saved choices take priority: a mod you turn off
 stays off on later launches and after updates.

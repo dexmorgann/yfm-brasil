@@ -1296,6 +1296,8 @@ const UiPair Ui_Portuguese[] = {
       "%s (%s): sorteios descartados: %lld cartas, não %d; valem os decks iniciais do disco" },
     { "%s (%s): %s's \"%s\" clears what the earlier mods set",
       "%s (%s): %s limpa com \"%s\" o que os mods anteriores puseram" },
+    { "the cards of \"%s\" are left out: that mod is off or missing",
+      "as cartas de \"%s\" ficam de fora: esse mod está desligado ou não está aqui" },
     { "%s (%s): %s's fixed deck is dealt; the other edits of it are left out",
       "%s (%s): vale o deck fixo de %s; as outras edições dele ficam de fora" },
     { "%s (%s): %s%s (later in load order); the rest combines",

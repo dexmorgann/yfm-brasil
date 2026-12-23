@@ -2,8 +2,9 @@ Yu-Gi-Oh! Forbidden Memories: edição recompilada
 ================================================
 
 O jogo de PlayStation refeito para rodar direto no computador e no celular
-Android, em português, com um torneio maior, adversários que jogam bem e
-prêmios equilibrados. É um projeto de fã, sem ligação com a Konami.
+Android, em português, com a história original e cenas novas, um torneio maior,
+adversários que jogam bem e prêmios equilibrados. É um projeto de fã, sem
+ligação com a Konami.
 
 Você precisa da sua cópia do jogo: nada do disco vem junto, a não ser o texto
 das versões europeias. (README.txt, em inglês, tem os detalhes técnicos.)
@@ -50,19 +51,36 @@ no celular.
 O que esta edição muda no jogo
 ------------------------------
 
+- A história é a do disco, inteira e na ordem dela: o Egito, o golpe, o
+  torneio, a volta e o fim. O jogo original tem um atalho no começo que pula o
+  Egito e vai direto para o torneio; aqui nenhuma resposta pula nada.
+- Cenas e personagens novos no meio dela. Quinze pessoas aparecem pelo caminho e
+  chamam para um duelo; quase todos os convites podem ser recusados.
 - O torneio da KaibaCorp tem 18 duelos em vez de 9. Mokuba, Téa, Bonz, Mako,
   Espa Roba, Panik, Para e Dox, Arkana e Joey entram um antes de cada
-  adversário do disco, e a força sobe aos poucos. Vencidos, eles também
-  aparecem no Duelo Livre.
+  adversário do disco, e a força sobe aos poucos.
+- Todos eles têm nome, rosto e baralho próprios e, vencidos, ficam no Duelo
+  Livre. Mais três, da Batalha da Cidade, só aparecem lá.
+- Cada jogo novo começa com um deck diferente, de um entre 12 temas: dragões,
+  floresta, anjos, guerreiros, magos, mar, máquinas, mortos-vivos, feras,
+  trevas, tempestade e deserto.
+- São 28 cartas novas, da geração seguinte à do jogo. Os decks iniciais trazem
+  uma; as outras se ganham em duelo.
 - Os adversários jogam a carta mais forte das cinco que têm na mão, e fundem:
   raramente nas primeiras rodadas, cada vez mais até o fim.
-- Quem joga com uma carta dá essa carta. As 722 caem de alguém, e a chance
-  segue a raridade: uma comum sai em umas 12 a 48 vitórias, uma lendária em
-  umas 98 a 137 (com 1 carta por vitória e nota S ou A).
-- Nenhuma carta foi acrescentada.
+- Quem joga com uma carta dá essa carta. As 750 caem de alguém, e a chance
+  segue a raridade: uma comum sai em umas 12 a 49 vitórias, uma lendária em
+  umas 98 a 120 (com 1 carta por vitória e nota S ou A).
 
-O torneio e os prêmios são dois mods já ligados: "Grande Torneio KaibaCorp" e
-"Prêmios equilibrados". Desligue-os em Mods para voltar ao que o disco tem.
+Os rostos e as figuras novas são de retratos e cartas do seu próprio disco, com
+outras cores. Para pôr uma imagem sua no lugar, use o FM Editor.
+
+São quatro mods já ligados: "Grande Torneio e História", "Prêmios
+equilibrados", "Cartas novas" e "Decks iniciais variados". Cada um se desliga
+sozinho em Mods.
+
+Um save da versão 1.0.0 continua de onde parou. Para ver o começo da história e
+os decks novos, comece um jogo novo.
 
 Também vêm junto, do projeto original: "Monstros em 3D" (de pé sobre as cartas)
 e "Câmera livre na hora da mão", ligados; e, desligados, "Yamyi Mods" (entre
@@ -74,7 +92,8 @@ FM Editor
 ---------
 
 FM-Editor.html, nesta pasta, muda o jogo por toque, sem programar: prêmios,
-decks, adversários novos, fusões, nome, força e figura das cartas, regras. Dê
+decks, a foto dos personagens, adversários novos, fusões, nome, força e figura
+das cartas, regras. Dê
 dois cliques nele: abre no navegador, funciona sem internet e também no
 celular. No fim, "Levar para o jogo" faz um arquivo .zip:
 

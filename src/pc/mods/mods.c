@@ -6548,6 +6548,27 @@ void Mods_Note(const char *id, const char *format, ...)
     Menu_TextTrim(mods[i].status);
 }
 
+void Mods_NoteNoCard(const char *id, const char *where, const char *name)
+{
+    const char *colon = strchr(name, ':');
+    char other[sizeof(mods[0].id)], note[STATUS_MAX];
+    int i;
+    if (!colon || (size_t)(colon - name) >= sizeof(other)) {
+        Mods_Note(id, "%s \"%s\": no such card", where, name);
+        return;
+    }
+    snprintf(other, sizeof(other), "%.*s", (int)(colon - name), name);
+    for (i = 0; i < Mods_LoadedCount(); i++) {
+        if (!strcmp(mods[Mods_Loaded(i)].id, other)) {
+            Mods_Note(id, "%s \"%s\": no such card", where, name);
+            return;
+        }
+    }
+    snprintf(note, sizeof(note), Ui_Text("the cards of \"%s\" are left out: that mod is off or missing"), other);
+    i = by_id(id);
+    if (i >= 0 && !strstr(mods[i].status, note)) Mods_Note(id, "%s", note);
+}
+
 /* --- a script (lua_runtime.h) ----------------------------------------
  *
  * A mod's "script" is a Lua file beside its manifest. It runs when the mod is

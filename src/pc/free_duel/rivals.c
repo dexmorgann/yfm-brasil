@@ -38,6 +38,7 @@ static const struct {
 #define PAGES_MAX 1500                  /* a text's pages, as a listing */
 #define CHARACTER_MAX 0x40              /* {fx 01}-{fx 40}: the campaign's large characters */
 #define STORY_DUELIST_SHOWN 0x6E0       /* + a duelist: Free Duel shows it (Text_UnlockDuelist) */
+#define STORY_OVER (STORY_DUELIST_SHOWN + 38)   /* Nitemare, the story's last; the credits keep it */
 
 /* A rival's portrait goes over one of the 25 the scene's package puts in VRAM
  * (notes/dialog-portrait-bank.md), which is uploaded again with every scene:
@@ -217,7 +218,12 @@ void Rivals_BuildText(void)
 
 static int beaten(const Rival *rival)
 {
-    if (rival->flag) return Campaign_TestStoryFlag(rival->flag) != 0;
+    if (rival->flag) {
+        if (Campaign_TestStoryFlag(rival->flag)) return 1;
+        /* Told by the record in a story never finished: a save from before the
+         * rival had a flag has nothing else. */
+        if (Campaign_TestStoryFlag(STORY_OVER)) return 0;
+    }
     return Duelists_RecordSlot(gDuel_awPlayerDeck, rival->duelist)[0] > 0;
 }
 

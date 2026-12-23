@@ -1,0 +1,204 @@
+# A história desta edição
+
+A história do jogo está inteira e na ordem dela: o Egito, o golpe de Heishin, o
+torneio da KaibaCorp, a volta e o fim. Por cima dela há cenas novas, com 15
+encontros fora do torneio, e os 9 rivais [do torneio](torneio.md).
+
+Tudo isso é do mod **Grande Torneio e História** (`mods/grande-torneio`). Desligado
+em **Jogo > Mods** (vale depois de reiniciar), a história volta a ser só a do disco.
+
+## Por que o jogo ia direto para o torneio
+
+O jogo original tem um atalho escondido no começo. Simon manda o príncipe para o
+quarto, e quem obedece perde metade da história:
+
+- **«Continuar ouvindo»** o sermão dele até o fim, ou
+- já no palácio, **«Recusar»** o duelo dele e depois **«Ir»**.
+
+O príncipe dorme e o jogo pula para a noite do golpe. Ficam para trás a cidade,
+Teana, Jono, os aldeões, Seto e o festival, e o que vem em seguida é a primeira loja
+do torneio. Nada avisa que uma parte do jogo foi embora.
+
+As duas respostas continuam lá, mas não pulam mais nada: o príncipe se deita, ouve os
+tambores do festival e sai pela janela (a cena `janela`). O Egito vem inteiro, com
+qualquer resposta.
+
+## Os encontros
+
+Os convites são opcionais. Recusar não custa nada: a pessoa continua por ali. Perder
+um deles também não acaba o jogo, e dá para tentar de novo. São só dois os
+obrigatórios, marcados com ⚔: neles, como nos duelos do disco, perder é fim de jogo.
+
+Quem for vencido entra no **Duelo Livre** com o deck e os prêmios dele. Depois dos
+créditos, entram todos, também os que ficaram pelo caminho.
+
+### No Egito, antes do golpe
+
+| Quem | Onde e quando | Força |
+| --- | --- | --: |
+| *o seu deck* | Na fuga do palácio, uma cena para cada [tema de deck inicial](decks-iniciais.md). | |
+| *o dono da loja* | Na primeira visita à loja: as seis cartas em branco. | |
+| **Sacerdotisa Isis** | Na praça, com as cartas sobre um pano. | 740 |
+| **Mana** | Atrás de um jarro, na praça ou no santuário, até o festival. | 765 |
+| **Mahad** | À porta do santuário, na noite do festival. | 870 |
+| *Jono* | Na arena, depois de Seto: onde é que você mora, afinal? | |
+| **Bakura, o Ladrão** ⚔ | No palácio, na noite do golpe. | 935 |
+
+### No torneio
+
+| Quem | Quando | Força |
+| --- | --- | --: |
+| **Solomon Muto** | Na primeira loja, até o duelo com Mokuba. | 860 |
+| *Mokuba* | Depois de Weevil: o que Kaiba anda sonhando. | |
+| **Joey (Reino)** | Depois de Mai, com o deck do Reino dos Duelistas. | 1395 |
+| **Yugi Muto** | Depois de Shadi, do outro lado da porta. | 1655 |
+| *Bakura* | Depois do duelo com ele, sem o Anel. | |
+| *Pegasus* | Depois do duelo com ele: a pedra que inspirou as cartas. | |
+| *Téa* | Na véspera da final. | |
+
+Aqui o convite vale até o próximo adversário do disco; Solomon espera só até
+Mokuba. A força é a do deck: o ATK do monstro mais forte que ele costuma ter na mão
+([como se conta](torneio.md#os-18-adversários)).
+
+### De volta ao Egito
+
+| Quem | Onde e quando | Força |
+| --- | --- | --: |
+| **Karim** | No palácio, com o mapa das ruínas. | 1935 |
+| **Shada** | No Vale dos Reis, com o mapa dos santuários. | 1830 |
+| **Mana, a Maga** | Na loja escondida. | 1885 |
+| **Mahad, Mago Negro** | No Vale dos Reis, depois de falar com Mana. | 2290 |
+| **Kisara** | Na loja escondida, depois do labirinto (ou dos cinco Sumos Magos). | 2130 |
+| **Rei dos Ladrões** | Na loja escondida, depois de vencer a montanha. | 2230 |
+| **Yami Yugi** | No Vale dos Reis, com os cinco Sumos Magos vencidos. | 2420 |
+| **Aknadin** ⚔ | No Grande Santuário, diante da passagem secreta. | 2440 |
+
+O jogo original tem dois caminhos até o fim: salvar Teana durante a caça aos Sumos
+Magos ou só depois dela. Os dois continuam valendo. No segundo não se passa pelo
+Grande Santuário, e Aknadin aparece mais adiante, sem duelo.
+
+Depois dos créditos do último duelo vem um epílogo.
+
+<details>
+<summary><b>O fio que liga tudo (conta a história inteira)</b></summary>
+
+Seis pessoas sabem onde está selado o tesouro proibido, e juraram calar: Simon
+Muran, Isis, Mahad, Shada, Karim e um sexto, que pediu para nunca ser citado. Uma
+delas falou, e foi assim que Heishin entrou.
+
+- **Isis**, na praça, ouve que os seis agora são cinco. **Mana** repete o que o
+  mestre resmunga, sem entender. **Mahad** conta do juramento e fica no Egito para
+  guardar a porta.
+- **Bakura** viu o velho que abriu a rocha para o homem de capuz.
+- No torneio, **Pegasus** mostra a pedra com seis figuras; o rosto da sexta foi
+  apagado a martelo. **Kaiba** sonha com uma mulher de cabelo branco numa jaula. A
+  voz do Anel manda um recado ao príncipe.
+- De volta, **Shada** diz quem não foi, e **Karim** quebra o silêncio: o sexto é
+  Aknadin, da Casa das Trevas. **Mahad** está na pedra, e **Mana** o esperou.
+  **Kisara** conta quem abriu a jaula dela.
+- **Aknadin** traiu os cinco porque Heishin prometeu um trono ao filho dele: Seto,
+  que não sabe de nada e vai ser usado como chave. É por isso que, no fim, poupar
+  Seto pesa mais do que o tesouro.
+- No epílogo a pedra aparece outra vez, com os seis rostos.
+
+</details>
+
+## Mudar o roteiro
+
+As falas estão em [`tools/pc/torneio/roteiro.txt`](../tools/pc/torneio/roteiro.txt),
+em português e, na linha de baixo, em inglês. Quem usa outro idioma lê a versão em
+inglês. Uma cena é assim:
+
+```text
+== gato-da-praca
+@onde 051F
+@uma-vez B0
+@sem voltou-ao-egito
+- Um gato dorme em cima de um baralho.
+= A cat is sleeping on top of a deck.
+isis-sacerdotisa: Não o acorde. Ele já ganhou de três guardas hoje.
+= Do not wake him. He has already beaten three guards today.
+? Fazer carinho -> carinho | Deixar quieto -> quieto
+= Pet him | Let him sleep
+:carinho
+- Ele ronrona. Uma carta cai no chão: um ratinho.
+= He purrs. A card falls to the floor: a little mouse.
+:quieto
+```
+
+- `@onde` é o número do texto do jogo que ela antecede. Ache a fala em
+  `languages/pt.txt`: o número está entre colchetes, logo acima.
+- `@uma-vez` guarda no save que ela já foi contada. As marcas livres vão de `70` a
+  `11F`; as desta edição estão na [tabela abaixo](#as-marcas).
+- O resto do que se pode escrever (duelo, imagem, marcas, blocos) está no começo de
+  [`cenas.py`](../tools/pc/torneio/cenas.py).
+
+Depois:
+
+```sh
+python3 tools/pc/torneio/gerar.py                                # refaz as cenas e confere se tudo cabe na tela
+python3 tools/pc/build_game32.py                                 # leva os mods para o programa de teste
+python3 tools/pc/torneio/testes/jogar.py --so abertura           # nenhuma resposta do começo pula o Egito
+python3 tools/pc/torneio/testes/jogar.py --so historia           # do título aos créditos, por dois caminhos
+```
+
+Uma cena nova muda a ordem que o teste espera: acrescente-a a `ESPERADO`, em
+`testes/historia.py`.
+
+### As marcas
+
+| Marcas | De quem |
+| --- | --- |
+| `70` a `A7` | as cenas: quem já apareceu, quem já foi vencido, o que já foi contado |
+| `D0` a `D8` | os nove rivais do torneio |
+| `100` a `10B` | o tema do deck inicial |
+
+Os créditos apagam todas, junto com as do jogo, e uma nova partida no mesmo save
+encontra tudo outra vez.
+
+## Cenas em outro mod
+
+Qualquer mod pode ter as suas, sem Python: `story/scenes.json` diz onde cada uma
+entra, e `story/text-pt.txt` (e `text-en.txt`) o que se fala.
+
+```json
+{"scenes": [{"id": "gato-da-praca", "before": "0x051F", "once": "0xB0", "unless": "0x47"}]}
+```
+
+```text
+[gato-da-praca]
+Um gato dorme em
+cima de um baralho.{page}{f8 16}{end}
+```
+
+| Chave | O que é |
+| --- | --- |
+| `before`, `follows` | o texto do jogo que ela antecede, ou a que se segue |
+| `at_flag` | a marca da história em que ela é contada |
+| `instead` | no lugar do original, que não é contado |
+| `if`, `unless`, `any` | marcas que precisam estar postas, apagadas, ou pelo menos uma posta |
+| `beat`, `not_beat` | adversários já vencidos, ou ainda não |
+| `once`, `won` | a marca que ela põe ao começar, e a que põe quando o duelo é ganho |
+| `after` | `"shop"`: o duelo volta à loja de cartas |
+| `loss` | `"again"`: perder o duelo não acaba o jogo |
+
+Os códigos do texto são os [das traduções](translation.md), com mais três:
+`{face mana}` põe o retrato de um adversário, `{duel mana 00 7200}` começa o duelo
+com ele (o terreno e a música são opcionais) e `{:@nome}` é um rótulo. O formato
+inteiro está em [`story.h`](../src/pc/free_duel/story.h).
+
+## O que já foi visto e o que falta
+
+A história foi **jogada inteira no programa de verdade**, do título aos créditos, com
+o [disco de mentira](torneio.md#o-que-já-foi-visto-e-o-que-falta), por dois caminhos:
+
+- em português, aceitando todos os convites e salvando Teana no meio: 66 duelos;
+- em inglês, recusando cada convite, perdendo na segunda vez e ganhando na terceira,
+  e salvando Teana por último: 73 duelos.
+
+Cada cena veio na hora dela e nenhuma se repetiu fora de hora. As três maneiras de
+responder a Simon no começo levam ao mesmo Egito, perder um duelo obrigatório acaba o
+jogo, e depois dos créditos todos os personagens estão no Duelo Livre.
+
+**Falta ver com o disco**: as cenas novas entre as do disco, com os cenários, a música
+e os retratos de verdade.

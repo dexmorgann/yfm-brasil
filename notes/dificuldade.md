@@ -81,6 +81,9 @@ O nº é o que se escreve em `settings.txt`; a ordem na tela é essa mesma.
 - **Limite da fusão**: `1600 + 25 × posição do adversário` de ATK, para que uma mão
   de sorte na primeira rodada não traga um monstro da última. A posição vai de 0
   (Simon) a 100 (Nitemare); de 3500 em diante não há limite.
+- **Os personagens novos** entram na mesma escada: os rivais do torneio, logo abaixo do
+  adversário que vem depois deles; os outros, na posição do adversário do disco que têm
+  por base. Mana joga como Jono, Kisara como um Sumo Mago, Aknadin como Sebek.
 - **Distração**: chance de, naquele turno, jogar outro monstro que não o mais
   forte.
 
@@ -111,8 +114,8 @@ Não cria carta nenhuma que o adversário não dê ([os prêmios](torneio.md#os-
 ## Com outros mods e replays
 
 - **AI Hard Mode** (vem com o jogo, desligado) troca a IA dos 39 do disco e vem
-  antes desta: com ele ligado, a dificuldade só vale para os rivais novos do
-  torneio e para os pontos de vida.
+  antes desta: com ele ligado, a dificuldade só vale para os personagens novos e
+  para os pontos de vida.
 - Um andar da torre, um cheat ou um mod que dite os pontos de vida vence o nível.
 - Um **replay** guarda o nível em que foi gravado e o repete.
 
@@ -134,8 +137,9 @@ adversário), `ai_brain_test.c` (a ligação com o duelo) e `level_note_test.c`.
 
 Os testes conferem as regras em duelos montados por eles. A IA também foi vista
 jogando no programa de verdade, com o [disco de mentira](torneio.md#o-que-já-foi-visto-e-o-que-falta):
-os 18 do torneio por 12 turnos cada no nível Torneio KaibaCorp (180 jogadas, todas
-a carta mais forte ou uma das exceções daqui) e os 13 níveis por 8 turnos cada.
+os 18 do torneio por 12 turnos cada no nível Torneio KaibaCorp (180 jogadas), os
+outros 18 personagens novos por até 9 (131 jogadas) e os 13 níveis por 8 turnos cada.
+Todas as jogadas foram a carta mais forte ou uma das exceções daqui.
 O mesmo duelo dá as mesmas jogadas, carta por carta, no Windows, no Linux e no
 Android.
 
