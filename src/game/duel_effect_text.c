@@ -3384,6 +3384,13 @@ void Text_StartCampaignDuel(DuelEffectChannel *o)
     gDuel_bPostDuelMainMode = MAIN_MODE_CAMPAIGN;
     gDuel_bResumeFromAnimatedBattle = 0;
     gMain_bActiveModeState = MAIN_MODE_DUEL;
+#ifdef MEMORIES_PC
+    Story_DuelStarts();
+    /* The duel ends the box: a text that a mod's scene was told over
+       (story.h) does not start behind it. */
+    o->streams[0] = o->streams[o->stream_index];
+    o->stream_index = 0;
+#endif
 }
 
 /* Seven contiguous duel-effect command handlers from DuelEffect_PlayBgmCommand
@@ -3545,6 +3552,11 @@ u8 gText_BranchSelectorA;
 
 void Text_DisableCompletionWait(DuelEffectChannel *value)
 {
+#ifdef MEMORIES_PC
+    /* It is said of the whole box, and a scene a mod tells over its text
+       (story.h) does not end it. No text the disc calls from another says it. */
+    if (value->stream_index > 0) return;
+#endif
     value->status.f.flags &= (u16)~DUEL_EFFECT_CLEARED_CHANNEL_FLAG;
 }
 
@@ -3593,8 +3605,11 @@ void Text_JumpBySelectorB(DuelEffectChannel *object)
 static s32 Text_TellSceneAtFlag(DuelEffectChannel *object, s32 flag)
 {
     int instead;
-    const u8 *scene = Story_AtFlag(flag, &instead);
+    const u8 *scene;
 
+    /* No room left for one more text over the others. */
+    if (object->stream_index + 1 >= (s32)(sizeof(object->streams) / sizeof(object->streams[0]))) return 0;
+    scene = Story_AtFlag(flag, object->streams[object->stream_index], &instead);
     if (scene == 0) return 0;
     if (!instead) object->stream_index++;
     object->streams[object->stream_index] = (u8 *)scene;
@@ -3615,12 +3630,12 @@ void Text_UnlockDuelist(DuelEffectChannel *object)
     duelist_id = value;
     *stream = cursor;
     if (duelist_id > 0) {
+#ifdef MEMORIES_PC
+        if (Text_TellSceneAtFlag(object, duelist_id + CAMPAIGN_FLAG_DUELIST_DEFEATED_BASE)) return;
+#endif
         Library_UpdateCardUsedFlag(
             duelist_id + CAMPAIGN_FLAG_DUELIST_DEFEATED_BASE);
         Library_UpdateCardUsedFlag(duelist_id + FREE_DUEL_UNLOCK_FLAG_BASE);
-#ifdef MEMORIES_PC
-        Text_TellSceneAtFlag(object, duelist_id + CAMPAIGN_FLAG_DUELIST_DEFEATED_BASE);
-#endif
     }
 }
 
@@ -3856,6 +3871,18 @@ void Text_EndStream(DuelEffectChannel *record)
 
     record->stream_index--;
     if (record->stream_index < 0) {
+#ifdef MEMORIES_PC
+        /* The box's text is over: a scene a mod tells after it (story.h),
+           which then says itself whether the box waits for a button. */
+        const u8 *scene = Story_After((u16)record->status.f.initial_string_id, record->streams[0]);
+
+        if (scene != 0) {
+            record->streams[0] = (u8 *)scene;
+            record->stream_index = 0;
+            record->status.f.flags |= DUEL_EFFECT_CLEARED_CHANNEL_FLAG;
+            return;
+        }
+#endif
         flags = record->status.f.flags;
         gText_CommandDisposition = 1;
         flags |= 0x2000;

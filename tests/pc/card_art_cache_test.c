@@ -435,6 +435,30 @@ static void see_through_pair(int expect_made)
 static void see_through_made(void) { see_through_pair(4); }
 static void see_through_read(void) { see_through_pair(0); }
 
+/* A picture borrowed from the disc (disc_picture.h): a "thumbnail" of the entry's own goes over it, and counts
+ * when the disc has no such picture. */
+extern int disc_picture_stub_byte;
+static void borrowed(int byte)
+{
+    const unsigned char *record;
+    char thumbnail[160];
+    int parts = 0, alone, both;
+    disc_picture_stub_byte = byte;
+    put("t.png", "T");
+    snprintf(thumbnail, sizeof(thumbnail), "%s/t.png", root);
+    alone = ArtCache_Add("mod", 0, "disc:7,0,100,100", NULL, 0);
+    both = ArtCache_Add("mod", 1, "disc:7,0,100,100", thumbnail, 0);
+    assert(alone && both && alone != both);
+    record = ArtCache_Record(alone, &parts);
+    if (byte) assert(record && parts == (ART_CACHE_PICTURE | ART_CACHE_THUMBNAIL) && record[CARD_ART_RECORD - 1] == byte);
+    else assert(!record);
+    record = ArtCache_Record(both, &parts);
+    assert(record && record[CARD_ART_RECORD - 1] == 'T');
+    assert(parts == (byte ? ART_CACHE_PICTURE | ART_CACHE_THUMBNAIL : ART_CACHE_THUMBNAIL) && (!byte || record[0] == byte));
+}
+static void borrowed_there(void) { borrowed('D'); }
+static void borrowed_gone(void) { borrowed(0); }
+
 /* A good picture and a thumbnail that does not decode: never on disk, so the note
  * comes in every run, when the card is read. */
 static void bad_thumbnail(void)
@@ -808,6 +832,9 @@ int main(void)
     clear();
     run(see_through_made);
     run(see_through_read);
+    clear();
+    run(borrowed_there);
+    run(borrowed_gone);
     clear();
     run(bad_thumbnail);
     run(bad_thumbnail);

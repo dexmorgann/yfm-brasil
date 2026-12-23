@@ -1,6 +1,7 @@
 /* More rounds for the KaibaCorp tournament (rivals.h, notes/torneio.md). */
 #include "rivals.h"
 #include "duelists.h"
+#include "story.h"
 #include "game/campaign_flags.h"
 #include "pc/cards/tables.h"
 #include "pc/debug/log.h"
@@ -54,7 +55,6 @@ typedef struct {
     int flag;                          /* the story's, set by a win; 0 for the record */
     char *title, *intro, *won;         /* in this launch's language, as a listing's text; NULL none */
     const unsigned char *intro_text, *won_text;
-    size_t intro_size;
 } Rival;
 
 static Rival rivals[RIVALS_MAX];
@@ -67,7 +67,6 @@ static int rival_count;
 #define MODE_GAME_OVER 12
 extern u8 gMain_bActiveModeState, gMain_bReturnMode, gDuel_bPostDuelMainMode, gDuel_bPlayerLost;
 extern s8 gDuel_bOpponentID;
-extern u16 gScript_SavePromptSceneOperand;
 extern u16 gDuel_awPlayerDeck[];       /* the running save's start (SaveDataState) */
 
 /* --- a duelist entry's "campaign" ----------------------------------------- */
@@ -180,11 +179,13 @@ static const unsigned char *compile(const Rival *rival, int id, size_t *size, co
 
 /* The round's opening as the disc writes its own ([054E]): the shop fades
  * out, the arena in, the announcer calls the match, and the opponent talks
- * and duels. The scene after a win is written in when it is known
- * (Rivals_Text); a loss does not reach its scene (Rivals_AfterDuel). */
+ * and duels. A win leads back to the shop: the scene its menu saves and Build
+ * Deck returns to (Script_OpSavePrompt), which comes right before this text in
+ * the round's; a loss does not reach its scene (Rivals_AfterDuel). */
 static void build_intro(Rival *rival)
 {
     char shown[16] = "", hidden[16] = "";
+    size_t size;
     if (rival->character) {
         snprintf(shown, sizeof shown, "{fx %02X 00}", rival->character);
     } else if (Duelists_Portrait(rival->duelist)) {
@@ -192,13 +193,13 @@ static void build_intro(Rival *rival)
         snprintf(hidden, sizeof hidden, "{fx %02X 80}", PORTRAIT_CODE);
     }
     rival->intro_text = compile(
-        rival, TEXT_OWN_RIVAL_INTRO, &rival->intro_size,
+        rival, TEXT_OWN_RIVAL_INTRO, &size,
         "@bank dialog\n\n[%04X]\n"
         "{f8 15 A1}{f8 11 83}{fx 16 82}{f8 0E %02X 70}{state 05 09 00}{fx 54 00}%s\nYugi vs %s!{page}{fx 54 80}"
-        "%s%s{page}%s{f8 11 00}{f8 0D %02X 00 00 00 %02X 71}{end}\n",
+        "%s%s{page}%s{f8 11 00}{f8 0D %02X %02X 00 00 %02X 71}{end}\n",
         TEXT_OWN_RIVAL_INTRO, rounds[rival->round].arena_song, rival->title ? rival->title : "Extra Match!",
         Duelists_Name(rival->duelist), shown, rival->intro ? rival->intro : "...", hidden, (unsigned)rival->duelist,
-        rounds[rival->round].duel_song);
+        STORY_BACK_TO_SHOP, rounds[rival->round].duel_song);
 }
 
 void Rivals_BuildText(void)
@@ -246,21 +247,6 @@ static const Rival *last_of(int round)
     return NULL;
 }
 
-/* {f8 0D}'s operands end the text, before {end}: the opponent, the scene
- * after a win, the one after a loss, the field and the song. */
-static void set_scene(Rival *rival, int scene)
-{
-    unsigned char *end = (unsigned char *)rival->intro_text + rival->intro_size;
-    size_t back;
-    for (back = 9; back <= rival->intro_size && back < 24; back++) {
-        unsigned char *at = end - back;
-        if (at[0] == 0xF8 && at[1] == 0x0D && at[2] == rival->duelist) {
-            at[3] = (unsigned char)scene;
-            return;
-        }
-    }
-}
-
 static void upload_portrait(const Rival *rival)
 {
     const unsigned char *record = rival->character ? NULL : Duelists_Portrait(rival->duelist);
@@ -284,12 +270,8 @@ const unsigned char *Rivals_Text(int id, const unsigned char *text)
     if (!rival_count) return text;
     for (round = 0; round < ROUND_COUNT; round++) {
         if (id == rounds[round].intro) {
-            Rival *rival = next_of(round);
+            const Rival *rival = next_of(round);
             if (!rival) return text;
-            /* Back to the shop after a win: the scene its menu saves and
-             * Build Deck returns to (Script_OpSavePrompt), which comes
-             * right before this text in the scene. */
-            set_scene(rival, (u8)gScript_SavePromptSceneOperand);
             upload_portrait(rival);
             return rival->intro_text;
         }
@@ -322,7 +304,7 @@ void Rivals_AfterDuel(void)
 {
     const Rival *rival = rival_at(gDuel_bOpponentID);
     unsigned short *record;
-    if (!rival || gDuel_bPostDuelMainMode != MODE_CAMPAIGN) return;
+    if (!rival || gDuel_bPostDuelMainMode != MODE_CAMPAIGN || Story_HadDuel()) return;   /* a scene's duel is its own to count */
     record = Duelists_RecordSlot(gDuel_awPlayerDeck, rival->duelist);
     /* The Free Duel screen counts its own duels; the campaign counts none,
      * and this one is what says the round is over. */

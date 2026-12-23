@@ -2185,11 +2185,13 @@ static void add_entry(const char *mod, const char *directory, int index, const J
         static const char *const keys[] = {"art", "thumbnail", "title"};
         char full[2][1200] = {"", ""}; /* the art's and the thumbnail's PNGs, as used */
         int k, known = 0, see_through = Json_Bool(Json_Member(entry, "art_transparent"), 0);
+        /* A replace of a card a mod added that gives only a thumbnail leaves it the picture it had. */
+        const int keeps_picture = replace && of_mod_card && art_parts[base] & ART_PICTURE;
         if (cards_refreshing && count) {
             /* The pictures it has already, looked at when they came: as they are, and not read again. */
             const int art = entry_file(entry, keys[0], directory, full[0], sizeof(full[0]));
             const int thumbnail = entry_file(entry, keys[1], directory, full[1], sizeof(full[1]));
-            if (art || thumbnail) known = ArtCache_Find(art ? full[0] : NULL, thumbnail ? full[1] : NULL, see_through);
+            if (art || (thumbnail && !keeps_picture)) known = ArtCache_Find(art ? full[0] : NULL, thumbnail ? full[1] : NULL, see_through);
             if (known) parts = art ? ART_PICTURE | ART_THUMBNAIL : ART_THUMBNAIL;
             full[0][0] = full[1][0] = 0;
         }
@@ -2234,6 +2236,16 @@ static void add_entry(const char *mod, const char *directory, int index, const J
                 parts |= ART_PICTURE | ART_THUMBNAIL;
             } else {
                 NOTE(mod, "cards[%d]: \"picture\" is {\"card\": a card of the disc}", index);
+            }
+        }
+        if (!known && keeps_picture && parts == ART_THUMBNAIL) {
+            const char *art, *thumbnail;
+            ArtCache_Paths(art_handles[base], &art, &thumbnail);
+            if (art && snprintf(full[0], sizeof(full[0]), "%s", art) < (int)sizeof(full[0])) {
+                if (!Json_Member(entry, "art_transparent")) see_through = ArtCache_SeeThrough(art_handles[base]);
+                parts |= ART_PICTURE;
+            } else {
+                full[0][0] = 0;
             }
         }
         if (known) {

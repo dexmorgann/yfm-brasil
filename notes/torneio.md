@@ -263,31 +263,37 @@ resto de cada deck, os prêmios, as falas e as cenas foram feitos para esta edi�
 
 ## O que já foi visto e o que falta
 
-As somas, as chances e a curva foram conferidas por programa. O torneio também foi
-**jogado inteiro no programa de verdade**, com um disco de mentira
+As somas, as chances e a curva são conferidas por programa. O resto foi **jogado no
+programa de verdade**, com um disco de mentira
 (`tools/pc/torneio/testes/disco_de_mentira.py`): os dados que o projeto publica, sem
-as figuras, os sons e as cenas da história. Nele:
+as figuras, os sons e as cenas do disco.
 
-- os 18 duelos vieram na ordem certa, e perder um encerra o jogo;
-- salvar na loja, fechar, abrir e carregar cai no adversário certo (visto depois
-  de 1, 2, 5 e 12 vitórias), e um jogo novo começa do primeiro;
-- os rivais novos aparecem na segunda página do Duelo Livre (R1) depois de
-  enfrentados, e antes disso ficam trancados;
-- em 863 vitórias seguidas, com 1, 3 ou 5 cartas cada, não veio nenhuma carta fora
-  da lista do adversário.
+- **O torneio:** os 18 duelos vêm na ordem, com as visitas das cenas novas entre eles,
+  e perder um encerra o jogo.
+- **Os saves:** quem salva na loja, fecha, abre e carrega cai no adversário certo
+  (depois de 1, 2, 5 e 12 vitórias). Um save da versão 1.0.0, com 1, 4 ou 7 vitórias,
+  continua de onde parou, com o mesmo deck, as mesmas cartas e o mesmo placar.
+- **O Duelo Livre:** os rivais e os personagens da história aparecem na segunda página
+  (R1) depois de vencidos, e os da história entram todos depois dos créditos. Os três
+  da Batalha da Cidade aparecem com as vitórias que pedem, nem uma antes.
+- **Os prêmios:** em 160 vitórias sobre oito adversários, com 1, 3 ou 5 cartas cada,
+  vieram 592 cartas: nenhuma fora da lista de quem as deu, e 21 das novas.
+- **Os mods:** cada um dos quatro pode ser desligado sozinho, e um jogo novo começa do
+  mesmo jeito.
+- **A história**, do título aos créditos: [o que foi visto
+  dela](historia.md#o-que-já-foi-visto-e-o-que-falta).
 
-As três primeiras foram repetidas com os programas de dentro dos quatro pacotes de
-computador, e o aplicativo do Android jogou os 18 duelos num celular virtual, com os
-mesmos 34.642 quadros do computador. Salvar o estado no meio de um duelo e tocar um
-replay dão a mesma partida, quadro a quadro.
+Menos os prêmios e o save da 1.0.0, tudo é repetido com os programas de dentro dos
+quatro pacotes de computador. O aplicativo do Android foi instalado por cima da 1.0.0
+num celular virtual e continuou o save dela.
 
-Para repetir, depois de mexer no torneio (uns 20 segundos; é o teste
-`pc_torneio_jogado` do ctest):
+Para repetir, depois de mexer no torneio ou na história (de um a três minutos; é o
+teste `pc_torneio_jogado` do ctest):
 
 ```sh
 python3 tools/pc/build_game32.py
 python3 tools/pc/torneio/testes/jogar.py
 ```
 
-**Falta jogar com o disco**: as cenas da história entre um duelo e outro, o tamanho
-das falas na caixa de texto e os retratos na tela.
+**Falta jogar com o disco**: as cenas do disco entre um duelo e outro, os retratos, as
+figuras das cartas novas, a música e o tamanho das falas na tela.

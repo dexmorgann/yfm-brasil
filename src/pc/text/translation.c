@@ -152,7 +152,7 @@ static unsigned crc32_update(unsigned crc, const unsigned char *data, size_t len
     return ~crc;
 }
 
-static void measure_layout(void)
+void Text_Measure(void)
 {
     size_t bytes = 0;
     int i;
@@ -309,7 +309,7 @@ void Text_Build(void)
             if (path[0]) add_unit(mod, path, name);
         }
     }
-    measure_layout();
+    Text_Measure();
 }
 
 TextLayout Text_Layout(void) { return layout; }
@@ -323,6 +323,11 @@ static uintptr_t text_address(const unsigned char *pointer)
 #else
     return (uintptr_t)pointer;
 #endif
+}
+
+int Text_Within(const unsigned char *cursor, const unsigned char *text, size_t size)
+{
+    return text_address(cursor) - text_address(text) <= size;
 }
 
 /* View > Opponent's name for COM (hd_text.h) names the sides after the

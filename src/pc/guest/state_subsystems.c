@@ -19,6 +19,7 @@
 #include "pc/rng.h"
 #include "pc/render/soft_gpu.h"
 #include "pc/render/texture_dump.h"
+#include "pc/free_duel/story.h"
 #include "pc/saves/deck_menu.h"
 #include "pc/cards/pack_shop.h"
 #include "pc/cards/cards.h"
@@ -260,6 +261,7 @@ void Memories_StateSubsystems(MemoriesState *state)
     card_art_shown(state);   /* after the tags: the made pictures are found again among the rest */
     Cards_RowScrollState(state); /* the Build Deck row's scroll, so a load shows the same letter */
     BuildDeckFold_State(state);  /* and which variant each of its rows shows */
+    Story_State(state);          /* whose turn it is among the mods' scenes */
     TextState_Streams(state);    /* and the letters a text box has still to type */
     Memories_StateChunk(state, "gte", gte, 1);
     {

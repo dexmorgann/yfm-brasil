@@ -47,7 +47,7 @@ créditos, entram todos, também os que ficaram pelo caminho.
 | **Sacerdotisa Isis** | Na praça, com as cartas sobre um pano. | 740 |
 | **Mana** | Atrás de um jarro, na praça ou no santuário, até o festival. | 765 |
 | **Mahad** | À porta do santuário, na noite do festival. | 870 |
-| *Jono* | Na arena, depois de Seto: onde é que você mora, afinal? | |
+| *Jono e Teana* | Na arena, depois de Seto: o que os dois dizem quando não o veem. | |
 | **Bakura, o Ladrão** ⚔ | No palácio, na noite do golpe. | 935 |
 
 ### No torneio
@@ -193,9 +193,25 @@ cima de um baralho.{page}{f8 16}{end}
 | `setting` | um ajuste do mod: desligado, a cena não é contada |
 
 Os códigos do texto são os [das traduções](translation.md), com mais três:
-`{face mana}` põe o retrato de um adversário, `{duel mana 00 7200}` começa o duelo
-com ele (o terreno e a música são opcionais) e `{:@nome}` é um rótulo. O formato
-inteiro está em [`story.h`](../src/pc/free_duel/story.h).
+`{face mana}` põe o retrato de um adversário (`{face mana off}` tira), `{duel mana 00
+7200}` começa o duelo com ele (o terreno e a música são opcionais) e `{:@nome}` é um
+rótulo. O formato inteiro está em [`story.h`](../src/pc/free_duel/story.h).
+
+Como o jogo as conta:
+
+- **Uma de cada vez.** Cada fala que se abre tem no máximo uma cena antes dela e uma
+  depois. As que têm `once` vêm primeiro, na ordem do arquivo; as outras se revezam.
+- **`follows` é o fim de verdade do texto.** Um texto que acaba num duelo ou no mapa
+  não tem cena depois.
+- **A tela fica como o texto a deixou.** Depois de um que acaba no escuro, a cena
+  acende a tela (`{f8 15 A0}`) e a apaga no fim (`{f8 15 A1}`). No roteiro são
+  `!acende` e `!apaga`, e o `gerar.py` avisa quando faltam.
+- **Os saltos ficam na própria cena.** Um lugar do texto do disco tem outro número em
+  cada idioma. A exceção é `{call L125A}`, o nome do jogador.
+- **Dentro de um código, um adversário é uma palavra só:** a chave dele, um nome sem
+  espaço ou o número.
+
+Uma cena com erro fica de fora, e **Mods** diz qual é o erro.
 
 ## O que já foi visto e o que falta
 
@@ -208,9 +224,14 @@ o [disco de mentira](torneio.md#o-que-já-foi-visto-e-o-que-falta), de três man
 - com *Cenas novas na história* desligada, voltando para o quarto na primeira noite:
   51 duelos, os do disco e os 18 do torneio.
 
-Cada cena veio na hora dela e nenhuma se repetiu fora de hora. As três maneiras de
-responder a Simon no começo levam ao mesmo Egito, perder um duelo obrigatório acaba o
-jogo, e depois dos créditos todos os personagens estão no Duelo Livre.
+Cada cena veio na hora dela, nenhuma se repetiu fora de hora e nenhuma fala esperou o
+jogador com a tela apagada. As três maneiras de responder a Simon no começo levam ao
+mesmo Egito, perder um duelo obrigatório acaba o jogo, e depois dos créditos todos os
+personagens estão no Duelo Livre.
+
+Também foram vistos um estado salvo no meio de um convite, e no duelo dele, aberto
+depois de fechar o programa; e, em francês, alemão, italiano e espanhol, uma cena nova
+em inglês seguida pelo texto do disco no idioma escolhido.
 
 **Falta ver com o disco**: as cenas novas entre as do disco, com os cenários, a música
 e os retratos de verdade.

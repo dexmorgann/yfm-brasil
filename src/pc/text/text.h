@@ -124,16 +124,21 @@ const unsigned char *Text_CompileOwn(const char *listing, int id, size_t *size);
  * translation `cursor` is in, by the translation's own targets, or, for the
  * game's own text, `target` in the cursor's 64 KB bank. */
 unsigned char *Text_Retarget(unsigned char *cursor, unsigned target);
+/* Whether `cursor`, a box's stream, is in the `size` bytes at `text`, or right
+ * past them, where a text's {end} leaves it. */
+int Text_Within(const unsigned char *cursor, const unsigned char *text, size_t size);
 
 /* Where the text compiled at startup lies, which the game's text boxes
  * point into and a save state keeps (state.c): the fixed region's address
  * (0 when the text had to stay on the heap), how many of its bytes the
  * startup text takes (on the heap, how many it has), and a CRC-32 of that
- * text unit by unit. All 0 with no text compiled. Text_Build fixes it; the
- * shop's menu, compiled later from that text, is not in it. */
+ * text unit by unit. All 0 with no text compiled. Text_Build fixes it, and
+ * Text_Measure again once the duelists' own texts are compiled (rivals.h,
+ * story.h); the shop's menu, compiled later from that text, is not in it. */
 typedef struct {
     unsigned base, used, crc;
 } TextLayout;
 TextLayout Text_Layout(void);
+void Text_Measure(void);
 
 #endif

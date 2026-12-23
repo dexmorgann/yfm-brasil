@@ -5,6 +5,7 @@
 #include "pc/cards/tables.h"
 #include "pc/compat/fs.h"
 #include "pc/debug/log.h"
+#include "pc/guest/state.h"
 #include "pc/mods/json.h"
 #include "pc/mods/mods.h"
 #include "pc/platform/paths.h"
@@ -22,18 +23,16 @@
 #define TEXT_MAX 0x4000                /* a scene's text, as a listing */
 #define LIST_MAX 6                     /* strings, flags or duelists in one list */
 #define LABELS_MAX 48
-#define DUELS_MAX 2
+#define DUELS_MAX 4                    /* the duelists one scene has duels with */
 
 /* The six portraits of the scene's package a scene may cover: the palace's
  * mages, who are all in one text of the disc's ([053D]), and its guard
- * ([0541]). Their pictures go up again with every scene of the script's. */
-#define FACE_FIRST 0x4E
+ * ([0541]). Their pictures go up again with every scene of the script's.
+ * Given out from the last: the first is a tournament rival's (rivals.c), whose
+ * own words may come right after a scene. */
+#define FACE_LAST 0x53
 #define FACES_MAX 6
 #define FACE_IMAGE_BYTES (48 * 48)
-
-/* What {duel} leaves in {f8 0D} for the scenes after it, until they are
- * known: no scene of the script's 199. */
-#define SCENE_UNSET 0xEE
 
 typedef struct {
     char id[WORD_MAX];
@@ -43,16 +42,20 @@ typedef struct {
     int once, won;                     /* flags, 0 none */
     int to_shop, again;
     int off;                           /* its setting is: never told, but its duelist is still the story's */
-    int duelist;                       /* its duel's, 0 none */
+    int duels[DUELS_MAX], duel_count;  /* the duelists it has one with */
     int faces[FACES_MAX], face_count;
     const unsigned char *text;
-    unsigned char *duels[DUELS_MAX];   /* their {f8 0D}'s first operand, the opponent */
-    int duel_count;
+    size_t size;
 } Scene;
 
 static Scene scenes[SCENES_MAX];
 static int scene_count;
-static int last_again = -1;            /* the last one told of those with no "once" */
+
+/* Whose turn it is among the scenes with no "once" that share a place: when
+ * each was last told, counted in tellings, 0 for never. */
+static struct {
+    unsigned tellings, told[SCENES_MAX];
+} turns;
 
 /* The game's own, by the types and numbers its headers give them
  * (script_scene.h, main_modes.h, main_mode_state.h, duel_session_controls.h,
@@ -64,6 +67,7 @@ extern u8 gMain_bActiveModeState, gMain_bReturnMode, gDuel_bPostDuelMainMode, gD
 extern u8 gCampaignSceneIndex;
 extern s8 gDuel_bOpponentID;
 extern u16 gScript_SavePromptSceneOperand;
+extern u16 gDuel_awCampaignSceneByOutcome[];   /* after a win, after a loss; the game reads their low byte */
 extern u16 gDuel_awPlayerDeck[];       /* the running save's start (SaveDataState) */
 
 /* --- scenes.json ----------------------------------------------------------- */
@@ -167,6 +171,7 @@ static char *read_texts(const char *directory)
         text = read_file(path);
     if (!text && snprintf(path, sizeof path, "%s/story/text-en.txt", directory) < (int)sizeof path)
         text = read_file(path);
+    if (text && !strncmp(text, "\xEF\xBB\xBF", 3)) memmove(text, text + 3, strlen(text + 3) + 1);   /* a byte-order mark */
     return text;
 }
 
@@ -194,8 +199,9 @@ typedef struct {
     Scene *scene;
     char out[TEXT_MAX];
     size_t used;
-    int full;
+    int full, wrong;                   /* no room for it; or a mistake that leaves it out */
     char labels[LABELS_MAX][WORD_MAX];
+    unsigned char defined[LABELS_MAX];
     int label_count;
 } Writer;
 
@@ -212,18 +218,23 @@ static void put(Writer *writer, const char *text, size_t length)
 
 static void put_words(Writer *writer, const char *text) { put(writer, text, strlen(text)); }
 
-/* {face mana dim}: the code of the portrait's place, given out as they come. */
+/* {face mana off}: the code of the portrait's place, given out as they come.
+ * The game dims and lights only the large characters, so there is no more to
+ * say of one. */
 static void put_face(Writer *writer, const char *key, const char *how)
 {
-    static const struct { const char *name; int code; } ways[] = {{"", 0x00}, {"off", 0x80}, {"dim", 0x21}, {"lit", 0x20}};
     const int duelist = duelist_named(writer->mod, key);
     Scene *scene = writer->scene;
     char code[24];
-    int face, way;
-    for (way = 0; way < 4 && strcmp(ways[way].name, how); way++) {
+    int face;
+    if (duelist < 0 || (how[0] && strcmp(how, "off"))) {
+        Mods_Note(writer->mod, "%s: {face %s%s%s} is {face duelist} or {face duelist off}", writer->where, key,
+                  how[0] ? " " : "", how);
+        return;
     }
-    if (duelist < 0 || way == 4) {
-        Mods_Note(writer->mod, "%s: {face %s %s} is not a duelist's, or not off, dim or lit", writer->where, key, how);
+    if (!Duelists_Portrait(duelist)) {
+        Mods_Note(writer->mod, "%s: {face %s}: that duelist has no portrait of its own; the disc's are {fx 41 00} to "
+                               "{fx 59 00}", writer->where, key);
         return;
     }
     for (face = 0; face < scene->face_count && scene->faces[face] != duelist; face++) {
@@ -233,28 +244,40 @@ static void put_face(Writer *writer, const char *key, const char *how)
         return;
     }
     if (face == scene->face_count) scene->faces[scene->face_count++] = duelist;
-    snprintf(code, sizeof code, "{fx %02X %02X}", FACE_FIRST + face, ways[way].code);
+    snprintf(code, sizeof code, "{fx %02X %02X}", FACE_LAST - face, how[0] ? 0x80 : 0x00);
     put_words(writer, code);
 }
 
+/* {duel mana 00 7200}: the disc's own code for a duel, where the scene to go
+ * back to is one of story.h's two marks and, in place of the one after a loss,
+ * the number of this scene, 1 up (Story_DuelStarts). */
 static void put_duel(Writer *writer, const char *key, const char *field, const char *song)
 {
     const int duelist = duelist_named(writer->mod, key);
     const unsigned music = song[0] ? (unsigned)strtoul(song, NULL, 16) : 0x7200;
+    Scene *scene = writer->scene;
     char code[64];
+    int i;
     if (duelist <= 0 || duelist > 0x7F) {
         Mods_Note(writer->mod, "%s: {duel %s} is against no duelist", writer->where, key);
         return;
     }
-    writer->scene->duelist = duelist;
-    snprintf(code, sizeof code, "{f8 11 00}{f8 0D %02X %02X %02X %02X %02X %02X}", (unsigned)duelist, SCENE_UNSET,
-             SCENE_UNSET, (unsigned)strtoul(field, NULL, 16) & 0xFF, music & 0xFF, music >> 8 & 0xFF);
+    for (i = 0; i < scene->duel_count && scene->duels[i] != duelist; i++) {
+    }
+    if (i == DUELS_MAX) {
+        Mods_Note(writer->mod, "%s: a scene has duels with up to %d duelists", writer->where, DUELS_MAX);
+        return;
+    }
+    if (i == scene->duel_count) scene->duels[scene->duel_count++] = duelist;
+    snprintf(code, sizeof code, "{f8 11 00}{f8 0D %02X %02X %02X %02X %02X %02X}", (unsigned)duelist,
+             scene->to_shop ? STORY_BACK_TO_SHOP : STORY_BACK_HERE, (unsigned)(scene - scenes) + 1,
+             (unsigned)strtoul(field, NULL, 16) & 0xFF, music & 0xFF, music >> 8 & 0xFF);
     put_words(writer, code);
 }
 
 /* A label by name, "@name", is one by number to the listing: past every
  * offset of the disc's bank a text there jumps to. */
-static void put_label(Writer *writer, const char *name)
+static void put_label(Writer *writer, const char *name, int defines)
 {
     char number[8];
     int i;
@@ -262,11 +285,27 @@ static void put_label(Writer *writer, const char *name)
     }
     if (i == LABELS_MAX) {
         Mods_Note(writer->mod, "%s: more than %d labels", writer->where, LABELS_MAX);
+        writer->wrong = 1;
         return;
     }
     if (i == writer->label_count) snprintf(writer->labels[writer->label_count++], WORD_MAX, "%s", name);
+    if (defines) writer->defined[i] = 1;
     snprintf(number, sizeof number, "LF%03X", (unsigned)i & 0xFFF);
     put_words(writer, number);
+}
+
+/* Whether a word of a code is a label of the disc's by its number, {jump L1DE5}:
+ * a place in one language's text and in the middle of something else in the
+ * others. The player's name alone is where every one of them looks for it. */
+static int disc_label(const char *word)
+{
+    int i;
+    if (*word == ':') word++;
+    if (*word != 'L' || !strncmp(word, "L125A", 5)) return 0;
+    for (i = 1; i <= 4; i++) {
+        if (!strchr("0123456789ABCDEFabcdef", word[i]) || !word[i]) return 0;
+    }
+    return !word[i] || word[i] == ' ';
 }
 
 static void write_code(Writer *writer, const char *inside, size_t length)
@@ -290,8 +329,14 @@ static void write_code(Writer *writer, const char *inside, size_t length)
     }
     put(writer, "{", 1);
     for (i = 0; i < length;) {
+        const int defines = i == 1 && code[0] == ':';
         char name[WORD_MAX];
         size_t size = 0;
+        if ((!i || code[i - 1] == ' ') && disc_label(code + i)) {
+            Mods_Note(writer->mod, "%s: {%s}: a scene goes to labels of its own, by name: {:@name} and {jump @name}",
+                      writer->where, code);
+            writer->wrong = 1;
+        }
         if (code[i] != '@') {
             put(writer, code + i++, 1);
             continue;
@@ -300,7 +345,7 @@ static void write_code(Writer *writer, const char *inside, size_t length)
             if (size + 1 < sizeof name) name[size++] = code[i];
         }
         name[size] = '\0';
-        put_label(writer, name);
+        put_label(writer, name, defines);
     }
     put(writer, "}", 1);
 }
@@ -309,6 +354,7 @@ static int write_scene(Writer *writer, const char *text, size_t length)
 {
     const char *end = text + length;
     char header[40];
+    int i;
     snprintf(header, sizeof header, "@bank dialog\n\n[%04X]\n", TEXT_OWN_STORY);
     put_words(writer, header);
     while (text < end) {
@@ -321,17 +367,14 @@ static int write_scene(Writer *writer, const char *text, size_t length)
     }
     put(writer, text, (size_t)(end - text));
     put(writer, "\n", 1);
-    return !writer->full;
-}
-
-static void find_duels(Scene *scene, unsigned char *text, size_t size)
-{
-    size_t i;
-    for (i = 0; scene->duelist && i + 8 <= size && scene->duel_count < DUELS_MAX; i++) {
-        if (text[i] == 0xF8 && text[i + 1] == 0x0D && text[i + 2] == scene->duelist && text[i + 3] == SCENE_UNSET &&
-            text[i + 4] == SCENE_UNSET)
-            scene->duels[scene->duel_count++] = text + i + 2;
+    if (writer->full) Mods_Note(writer->mod, "%s is too long", writer->where);
+    for (i = 0; i < writer->label_count && !writer->full; i++) {
+        if (writer->defined[i]) continue;
+        Mods_Note(writer->mod, "%s: it goes to @%s, and there is no {:@%s} in it", writer->where, writer->labels[i],
+                  writer->labels[i]);
+        writer->wrong = 1;
     }
+    return !writer->full && !writer->wrong;
 }
 
 static int compile_scene(const char *mod, const char *texts, Scene *scene)
@@ -339,7 +382,7 @@ static int compile_scene(const char *mod, const char *texts, Scene *scene)
     static Writer writer;
     char where[WORD_MAX + 24];
     const char *text;
-    size_t length = 0, size = 0;
+    size_t length = 0;
     snprintf(where, sizeof where, "story: scene %s", scene->id);
     text = texts ? item_of(texts, scene->id, &length) : NULL;
     if (!text) {
@@ -350,17 +393,10 @@ static int compile_scene(const char *mod, const char *texts, Scene *scene)
     writer.mod = mod;
     writer.where = where;
     writer.scene = scene;
-    if (!write_scene(&writer, text, length)) {
-        Mods_Note(mod, "%s is too long", where);
-        return 0;
-    }
-    scene->text = Text_CompileOwn(writer.out, TEXT_OWN_STORY, &size);
-    if (!scene->text) {
-        Mods_Note(mod, "%s did not compile", where);
-        return 0;
-    }
-    find_duels(scene, (unsigned char *)scene->text, size);
-    return 1;
+    if (!write_scene(&writer, text, length)) return 0;
+    scene->text = Text_CompileOwn(writer.out, TEXT_OWN_STORY, &scene->size);
+    if (!scene->text) Mods_Note(mod, "%s did not compile", where);
+    return scene->text != NULL;
 }
 
 static void read_folder(const char *mod, const char *directory)
@@ -396,7 +432,7 @@ void Story_Clear(void)
 {
     memset(scenes, 0, sizeof scenes);
     scene_count = 0;
-    last_again = -1;
+    memset(&turns, 0, sizeof turns);
 }
 
 void Story_Build(void)
@@ -410,7 +446,19 @@ void Story_Build(void)
     if (scene_count) LOG(LOG_MODS, "story: %d scenes more in the campaign", scene_count);
 }
 
+/* A state made while the player walks, and a replay from there, go on with the
+ * same scene the game would have. Without the chunk (an older state) nobody
+ * has had a turn. */
+void Story_State(MemoriesState *state)
+{
+    const MemoriesStateField field = {&turns, sizeof turns};
+    if (!Memories_StateChunk(state, "story-turns", &field, 1) && Memories_StateLoading(state))
+        memset(&turns, 0, sizeof turns);
+}
+
 /* --- telling them ----------------------------------------------------------- */
+
+static int in_campaign(void) { return scene_count && (gMain_bActiveModeState & MODE_NUMBER) == MODE_CAMPAIGN; }
 
 static int holds(const Scene *scene)
 {
@@ -441,7 +489,7 @@ static void upload_faces(const Scene *scene)
     int i;
     for (i = 0; i < scene->face_count; i++) {
         const unsigned char *record = Duelists_Portrait(scene->faces[i]);
-        const int place = FACE_FIRST - 0x41 + i;
+        const int place = FACE_LAST - 0x41 - i;
         RECT rect;
         if (!record) continue;
         rect.x = (short)(0x380 + place % 5 * 24);
@@ -459,48 +507,63 @@ static void upload_faces(const Scene *scene)
 
 static const unsigned char *start(const Scene *scene)
 {
-    const u8 after = scene->to_shop ? (u8)gScript_SavePromptSceneOperand : gCampaignSceneIndex;
-    int i;
-    for (i = 0; i < scene->duel_count; i++) scene->duels[i][1] = scene->duels[i][2] = after;
     if (scene->once) Library_UpdateCardUsedFlag(scene->once);
+    else turns.told[scene - scenes] = ++turns.tellings;
     upload_faces(scene);
     LOG(LOG_MODS, "story: %s", scene->id);
     return scene->text;
 }
 
-/* The scene to tell with string `id`: the first of those told once, or else
- * the next after `last_again` of those that can be told again. */
-static const Scene *scene_for(int id)
+/* The scene to tell with string `id`, before it or after: the first of those
+ * told once, or else, of those that can be told again, the one told longest
+ * ago. */
+static const Scene *scene_for(int id, int follows)
 {
-    int i, j, again = -1;
+    const Scene *again = NULL;
+    int i, j;
     for (i = 0; i < scene_count; i++) {
         const Scene *scene = &scenes[i];
         for (j = 0; j < scene->string_count && scene->strings[j] != id; j++) {
         }
-        if (j == scene->string_count || !holds(scene)) continue;
+        if (scene->follows != follows || j == scene->string_count || !holds(scene)) continue;
         if (scene->once) return scene;
-        if (again < 0 || (again <= last_again && i > last_again)) again = i;
+        if (!again || turns.told[i] < turns.told[again - scenes]) again = scene;
     }
-    if (again < 0) return NULL;
-    last_again = again;
-    return &scenes[again];
+    return again;
 }
 
 const unsigned char *Story_Text(int id, const unsigned char *text, const unsigned char **first)
 {
-    const Scene *scene;
+    const Scene *scene = in_campaign() ? scene_for(id, 0) : NULL;
     *first = NULL;
-    if (!scene_count || (gMain_bActiveModeState & MODE_NUMBER) != MODE_CAMPAIGN || !(scene = scene_for(id))) return text;
+    if (!scene) return text;
     if (scene->instead) return start(scene);
-    *first = scene->follows ? text : start(scene);
-    return scene->follows ? start(scene) : text;
+    *first = start(scene);
+    return text;
 }
 
-const unsigned char *Story_AtFlag(int flag, int *instead)
+const unsigned char *Story_After(int id, const unsigned char *ended)
+{
+    const Scene *scene;
+    int i;
+    if (!in_campaign()) return NULL;
+    /* One after each text: not another after that one. */
+    for (i = 0; i < scene_count; i++) {
+        if (scenes[i].follows && Text_Within(ended, scenes[i].text, scenes[i].size)) return NULL;
+    }
+    scene = scene_for(id, 1);
+    return scene ? start(scene) : NULL;
+}
+
+const unsigned char *Story_AtFlag(int flag, const unsigned char *setting, int *instead)
 {
     int i;
     *instead = 0;
-    if (!scene_count || (gMain_bActiveModeState & MODE_NUMBER) != MODE_CAMPAIGN) return NULL;
+    if (!in_campaign()) return NULL;
+    /* The scene that stands there sets the flag itself, if it is to be set. */
+    for (i = 0; i < scene_count; i++) {
+        if (scenes[i].at_flag == flag && Text_Within(setting, scenes[i].text, scenes[i].size)) return NULL;
+    }
     for (i = 0; i < scene_count; i++) {
         if (scenes[i].at_flag != flag || !holds(&scenes[i])) continue;
         *instead = scenes[i].instead;
@@ -511,28 +574,41 @@ const unsigned char *Story_AtFlag(int flag, int *instead)
 
 int Story_HasDuel(int duelist)
 {
-    int i;
+    int i, j;
     for (i = 0; i < scene_count; i++) {
-        if (scenes[i].duel_count && scenes[i].duelist == duelist) return 1;
+        for (j = 0; j < scenes[i].duel_count; j++) {
+            if (scenes[i].duels[j] == duelist) return 1;
+        }
     }
     return 0;
 }
 
+/* The number of the mod's scene goes in the high byte of the scenes after the
+ * duel: the game's memory, so a state made during the duel has it. */
+void Story_DuelStarts(void)
+{
+    const unsigned back = gDuel_awCampaignSceneByOutcome[0], told = gDuel_awCampaignSceneByOutcome[1];
+    unsigned scene;
+    if (back != STORY_BACK_HERE && back != STORY_BACK_TO_SHOP) return;
+    scene = back == STORY_BACK_TO_SHOP ? gScript_SavePromptSceneOperand & 0xFFu : gCampaignSceneIndex;
+    gDuel_awCampaignSceneByOutcome[0] = gDuel_awCampaignSceneByOutcome[1] = (u16)(told << 8 | scene);
+}
+
+static const Scene *scene_of_duel(void)
+{
+    const int told = gDuel_awCampaignSceneByOutcome[0] >> 8;
+    return gDuel_bPostDuelMainMode == MODE_CAMPAIGN && told >= 1 && told <= scene_count ? &scenes[told - 1] : NULL;
+}
+
+int Story_HadDuel(void) { return scene_of_duel() != NULL; }
+
 void Story_AfterDuel(void)
 {
-    const Scene *scene = NULL;
+    const Scene *scene = scene_of_duel();
     unsigned short *record;
-    int i;
-    if (gDuel_bPostDuelMainMode != MODE_CAMPAIGN || gDuel_bOpponentID < DUELISTS_RETAIL_COUNT) return;
-    /* The scene the duel was in: of two against the same duelist, the one
-     * still to be won. */
-    for (i = 0; i < scene_count && !scene; i++) {
-        if (scenes[i].duelist == gDuel_bOpponentID && !(scenes[i].won && Campaign_TestStoryFlag(scenes[i].won)))
-            scene = &scenes[i];
-    }
     if (!scene) return;
     /* The Free Duel screen counts its own duels; the campaign counts none. */
-    record = Duelists_RecordSlot(gDuel_awPlayerDeck, scene->duelist) + (gDuel_bPlayerLost != 0);
+    record = Duelists_RecordSlot(gDuel_awPlayerDeck, gDuel_bOpponentID) + (gDuel_bPlayerLost != 0);
     if (*record < Tables_FreeDuelRecordCap()) ++*record;
     if (!gDuel_bPlayerLost) {
         if (scene->won) Library_UpdateCardUsedFlag(scene->won);

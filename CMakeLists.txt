@@ -1916,7 +1916,7 @@ if(BUILD_TESTING)
     if(MEMORIES_FREETYPE_INCLUDE AND MEMORIES_FREETYPE_LIBRARY AND (WIN32 OR MEMORIES_FONTCONFIG_LIBRARY))
         add_executable(memories_card_plate_test tests/pc/card_plate_test.c src/pc/cards/art.c)
         target_include_directories(memories_card_plate_test PRIVATE src ${MEMORIES_FREETYPE_INCLUDE})
-        target_link_libraries(memories_card_plate_test PRIVATE ${MEMORIES_FREETYPE_LIBRARY} ${memories_plate_fonts}
+        target_link_libraries(memories_card_plate_test PRIVATE m ${MEMORIES_FREETYPE_LIBRARY} ${memories_plate_fonts}
             PNG::PNG)
         if(WIN32)
             target_link_libraries(memories_card_plate_test PRIVATE memories_pc_fs)
@@ -1930,7 +1930,7 @@ if(BUILD_TESTING)
         # thumbnail, field cutout, portrait) against hashes held.
         add_executable(memories_card_art_test tests/pc/card_art_test.c src/pc/cards/art.c)
         target_include_directories(memories_card_art_test PRIVATE src ${MEMORIES_FREETYPE_INCLUDE})
-        target_link_libraries(memories_card_art_test PRIVATE ${MEMORIES_FREETYPE_LIBRARY} ${memories_plate_fonts}
+        target_link_libraries(memories_card_art_test PRIVATE m ${MEMORIES_FREETYPE_LIBRARY} ${memories_plate_fonts}
             PNG::PNG)
         if(WIN32)
             target_link_libraries(memories_card_art_test PRIVATE memories_pc_fs)
@@ -1945,7 +1945,7 @@ if(BUILD_TESTING)
             src/pc/cards/art.c src/pc/platform/paths.c)
         target_include_directories(memories_picture_import_test PRIVATE src ${MEMORIES_FREETYPE_INCLUDE})
         target_compile_definitions(memories_picture_import_test PRIVATE _POSIX_C_SOURCE=200809L)
-        target_link_libraries(memories_picture_import_test PRIVATE ${MEMORIES_FREETYPE_LIBRARY} ${memories_plate_fonts}
+        target_link_libraries(memories_picture_import_test PRIVATE m ${MEMORIES_FREETYPE_LIBRARY} ${memories_plate_fonts}
             PNG::PNG)
         if(WIN32)
             target_link_libraries(memories_picture_import_test PRIVATE memories_pc_fs)
@@ -1960,7 +1960,7 @@ if(BUILD_TESTING)
         add_executable(memories_busts_make_test tests/pc/busts_make_test.c src/pc/platform/loading.c src/pc/cards/art.c src/pc/mods/json.c)
         target_include_directories(memories_busts_make_test PRIVATE src ${MEMORIES_FREETYPE_INCLUDE})
         target_compile_definitions(memories_busts_make_test PRIVATE MEMORIES_PC)
-        target_link_libraries(memories_busts_make_test PRIVATE ${MEMORIES_FREETYPE_LIBRARY} ${memories_plate_fonts}
+        target_link_libraries(memories_busts_make_test PRIVATE m ${MEMORIES_FREETYPE_LIBRARY} ${memories_plate_fonts}
             PNG::PNG)
         if(WIN32)
             target_link_libraries(memories_busts_make_test PRIVATE memories_pc_fs)

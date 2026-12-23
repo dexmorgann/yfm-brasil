@@ -351,11 +351,9 @@ static int make(const Entry *entry, unsigned char *record, int note, int *failed
         /* One of the disc's own in other colors (disc_picture.h): no file, so
          * never kept on disk nor made by the thread, which leaves the drive
          * to the game's. */
-        if (DiscPicture_Record(entry->art, record)) return ART_CACHE_PICTURE | ART_CACHE_THUMBNAIL;
-        *failed |= ART_CACHE_PICTURE;
-        return 0;
-    }
-    if (entry->art) {
+        if (DiscPicture_Record(entry->art, record)) parts |= ART_CACHE_PICTURE | ART_CACHE_THUMBNAIL;
+        else *failed |= ART_CACHE_PICTURE;
+    } else if (entry->art) {
         if ((entry->see_through ? CardArt_FromImageSeeThrough : CardArt_FromImage)(entry->art, record, why, sizeof(why))) {
             parts |= ART_CACHE_PICTURE | ART_CACHE_THUMBNAIL;
         } else {

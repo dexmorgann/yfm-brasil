@@ -33,6 +33,7 @@
 #include <ft2build.h>
 #include FT_FREETYPE_H
 #include "pc/compat/font.h"
+#include <math.h>
 #include <png.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -1266,7 +1267,9 @@ static int set_name(FT_Face own, int size, const char *name, int factor, unsigne
                 int i0, i1;
                 if (at < 0) at = 0;
                 i0 = (int)at;
-                t = at - i0;
+                /* Not "at - i0": clang makes of that an instruction of ARM's (scalar fcvtzs) that the ARM
+                 * translation of an x86 Android, an emulator's, does not know, and the app stops there. */
+                t = at - floorf(at);
                 i1 = i0 + 1 < wide ? i0 + 1 : i0;
                 squeezed[y * room + x] = line[y * wide + i0] * (1.0f - t) + line[y * wide + i1] * t;
                 if (squeezed[y * room + x] > peak) peak = squeezed[y * room + x];

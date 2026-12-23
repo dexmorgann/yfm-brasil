@@ -335,27 +335,17 @@ stay with the door.{page}{face mahad off}Footsteps on the stairs.
 Mahad fades into the shadows.{page}{f8 16}{end}
 
 [de-onde-voce-e]
-{fx 42 00}{call L125A}! I was just
-talking about you!{page}Man, we've been playing
-together for ages, and I don't
-even know where you live!{page}{choice 02}«At the palace»
-«Far from here»
-{choose 80 @palacio @longe}
-
-{:@palacio}
-Hah! Good one! And
-I'm the Pharaoh!{page}Teana! Come and bow
-to the prince here!{page}{fx 42 80}{fx 43 00}Jono... Leave him alone.{page}{fx 43 80}{jump @mesa}
-
-{:@longe}
-Far, huh? Fine, you
-don't have to tell me.{page}Everybody's got
-their own troubles.{page}{fx 42 80}{jump @mesa}
-
-{:@mesa}
-{fx 42 00}Listen. If you ever have
-nowhere to go, there's a
-seat for you at our table.{page}Always. Got it?{page}{fx 42 80}{jump L1DE5}
+The festival night goes on.
+From the arena door, two
+familiar voices can be heard.{page}{fx 42 00}We've been playing together
+for ages, and I don't
+even know where he lives!{page}{fx 42 80}{fx 43 00}He never talks about it. And
+he's always gone before sunrise.{page}{fx 43 80}{fx 42 00}Maybe he's got nowhere to go.{page}You know what? There's a seat
+for him at our table. Always.{page}{fx 42 80}{fx 43 00}What if he's the prince?
+They say he sneaks out
+of the palace at night...{page}{fx 43 80}{fx 42 00}Hah! Good one! And
+I'm the Pharaoh!{page}{fx 42 80}A board creaks under your foot.
+The two of them turn around.{page}{f8 16}{end}
 
 [ladrao]
 The palace corridor is dark.{page}There are no guards. On the
@@ -681,7 +671,7 @@ stone with care, like
 someone setting a table.{page}{duel aknadin 06 7220}{end}
 
 [aknadin-na-escada]
-In the gloom of the Dark Shrine,
+{f8 15 A0}In the gloom of the Dark Shrine,
 an old man stands on the stairs.{page}Half his face lives in shadow.{page}{face aknadin}So it is you.{page}I expected Simon's
 boy to be taller.{page}I am Aknadin, of the House
 of Darkness. The sixth.{page}Go ahead and spit. The
@@ -699,7 +689,7 @@ it again, he smiled.{page}I understood too late:
 he already had another.{page}He means to use my boy as a key.{page}And Seto believes that he
 is the one using Heishin.{page}Once, I had to choose between
 my son and a throne for my son.{page}I chose wrong.{page}When your turn comes...{page}...choose better than I did.{page}{face aknadin off}The old man steps
-out of the way.{page}He looks lighter.{page}{f8 16}{end}
+out of the way.{page}He looks lighter.{page}{f8 15 A1}{f8 16}{end}
 
 [epilogo]
 {f8 15 A1}{state 05 08 00}{f8 15 A0}Five thousand years

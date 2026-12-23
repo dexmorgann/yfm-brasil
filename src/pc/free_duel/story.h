@@ -15,13 +15,15 @@
  *   ]}
  *
  *   before     the string id, or a list of them, whose box it opens
- *   follows    the same, but told after that text, where it ends
+ *   follows    the same, but told after that text, where it ends; not when it
+ *              ends in a duel or the map
  *   at_flag    a story flag: the scene is told where a text sets it
  *   instead    the scene stands in the disc's place: the string is not told,
  *              or the flag is not set and the text that set it ends
  *   if, unless story flags that must be set, or clear
  *   any        story flags of which one is enough
  *   beat, not_beat   duelists the save must have, or not have, a win against
+ *              (each of the conditions is looked at where the scene would be told)
  *   once       a flag that must be clear, set when the scene starts
  *   won        a flag set when the scene's duel is won
  *   after      "shop": a duel goes back to the card shop the player came
@@ -32,10 +34,12 @@
  *   setting    one of the mod's settings, with "value" as in any entry
  *              (Mods_EntryUsed): the scene is told only while it is on
  *
- * One scene is told each time a box opens: the first of those told once, in
- * the order they are given, and with none of them left, those with no "once"
- * in turn, so that somebody the player will not duel yet does not stand in
- * the others' way.
+ * One scene is told each time a box opens, and one where its text ends: the
+ * first of those told once, in the order they are given, and with none of them
+ * left, those with no "once" in turn, the one told longest ago first, so that
+ * somebody the player will not duel yet does not stand in the others' way. The
+ * text a scene is told over goes on as it was: the scene's own {f8 16}, a box
+ * that closes with no button, is not that text's.
  *
  * A duelist one of them has a duel with is in Free Duel once it is beaten, or
  * the story is over, unless its entry has an "unlock" of its own (duelists.h).
@@ -48,14 +52,29 @@
  * stands for a language without a file), one item a scene, "[id]" and then a
  * listing's text (notes/translation.md) with three things more:
  *
- *   {:@name}, {jump @name}...   labels by name, each scene's its own
- *   {face mana}      a duelist's own portrait beside the box; "off" after it
- *                    takes it away, "dim" and "lit" are {fx}'s 21 and 20
+ *   {:@name}, {jump @name}...   labels by name, each scene's its own; the
+ *                    disc's, by number, are in other places in other languages,
+ *                    but for {call L125A}, the player's name
+ *   {face mana}      a duelist's own portrait beside the box; {face mana off}
+ *                    takes it away
  *   {duel mana 00 7200}   the duel against it: the field and the song, both
- *                    optional; it ends the scene
+ *                    optional; it ends the scene, and the text under it
  *
+ * A duelist in a code is one word: its id, a name of one word, or its number.
  * Up to six portraits a scene stand where the package has the six of the
- * palace's mages and guard ({fx 4E} to {fx 53}). */
+ * palace's mages and guard ({fx 4E} to {fx 53}), whose own two texts, [053D]
+ * and [0541], a scene with portraits must not come before. */
+
+/* {f8 0D}'s scene after a win, for a duel one of the port's own texts starts:
+ * not one of the script's 199 but where to go back to, the scene the campaign
+ * is in or the card shop the player came from. Story_DuelStarts looks up which
+ * that is; written into the text as it opens, it would be missing from a save
+ * state, which has the place of such a text and not what it says. The one after
+ * a loss is then the number of the mod's scene the duel is in, 0 for none. */
+#define STORY_BACK_HERE 0xEE
+#define STORY_BACK_TO_SHOP 0xEF
+
+struct MemoriesState;
 
 void Story_Clear(void);
 /* Every applied mod's scenes, once the duelists they name are placed: read
@@ -64,17 +83,25 @@ void Story_Clear(void);
 void Story_Build(void);
 
 /* What a campaign's text box opens with, for string `id`, whose text is
- * `text`: that, or a scene's in its place; and *first what to tell before it,
- * a scene or, when what is returned is one that follows it, `text`. NULL for
- * nothing. */
+ * `text`: that, or a scene's in its place; and *first the scene to tell before
+ * it, or NULL. */
 const unsigned char *Story_Text(int id, const unsigned char *text, const unsigned char **first);
-/* A text sets a story flag: the scene to tell there, or NULL. *instead says
- * that it stands in place of the flag and of the rest of the text. */
-const unsigned char *Story_AtFlag(int flag, int *instead);
+/* That box's text is over, at `ended`: the scene that follows, or NULL. */
+const unsigned char *Story_After(int id, const unsigned char *ended);
+/* The text at `setting` sets a story flag: the scene to tell there, or NULL.
+ * *instead says that it stands in place of the flag and of the rest of the
+ * text. */
+const unsigned char *Story_AtFlag(int flag, const unsigned char *setting, int *instead);
+/* Text_StartCampaignDuel, its operands read: the scene to go back to. */
+void Story_DuelStarts(void);
 /* Main_RunDuel, once the campaign's next scene is chosen: a scene's duel is
  * counted on its duelist's record, and is a game over if it was lost. */
 void Story_AfterDuel(void);
+/* Whether the duel just over was a scene's. */
+int Story_HadDuel(void);
 /* Whether a scene has a duel with `duelist`. */
 int Story_HasDuel(int duelist);
+/* Whose turn it is, in a save state (chunk "story-turns"). */
+void Story_State(struct MemoriesState *state);
 
 #endif

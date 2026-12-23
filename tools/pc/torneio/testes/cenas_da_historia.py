@@ -8,6 +8,7 @@ roteiro de verdade está no disco. Um comando por linha:
     loja T C      a loja (texto T, volta na cena C)   vai rótulo      vai para o rótulo (ou para o começo da cena, com cena:N)
     mapa L        abre o mapa no lugar L              fim             fim de jogo
     nada          a cena para aqui                    creditos        o fim da história
+    imagem        troca a imagem do fundo, o que acende a tela; toda cena começa com uma
 
 Os lugares do mapa são 0 a 15, e entrar no lugar L começa a cena 20 + L (em hexadecimal). A marca 20 é "venceu o adversário 1",
 a 21 "o adversário 2" e assim por diante; a 47, "voltou ao Egito"; a 6F, "o Seto marcou o duelo"."""
@@ -66,7 +67,7 @@ HISTORIA = """
 75: fala 0544 | fala 0547 | vai cena:31
 
 # Depois do torneio: a volta ao Egito
-86: fala 0567 | fala 056A | fala 057B | mapa 5
+86: fala 0567 | imagem | fala 056A | imagem | fala 057B | mapa 5
 25: fala 057C | mapa 5
 23: fala 0575 | mapa 3
 2F: fala 05D8 | loja 05F9 2F | mapa 15
@@ -93,8 +94,8 @@ HISTORIA = """
 9A: fala 05B8 | mapa 8
 9C: fala 05BD | mapa 8
 9E: fala 05C5 | nada
-A0: fala 05C7 | fala 05C8 | nada
-A2: fala 05CA | fala 05CB | nada
+A0: fala 05C7 | imagem | fala 05C8 | nada
+A2: fala 05CA | imagem | fala 05CB | nada
 A4: fala 05CD | fala 05CE | nada
 A6: fala 05D4 | nada
 A8: fala 05D6 | creditos
@@ -143,7 +144,7 @@ def _do_torneio():
 
 def montar():
     """O banco: o lugar de cada cena, em dois bytes, e os comandos delas (Script_RunTick, src/game/script_scene.c)."""
-    simples = {"nada": 0x00, "fim": 0x12, "creditos": 0x13}
+    simples, imagem = {"nada": 0x00, "fim": 0x12, "creditos": 0x13}, b"\x01\0\0"
     codigo, onde, faltam, cena = bytearray(), {}, [], None
     for linha in (HISTORIA + _do_torneio()).splitlines():
         for comando in linha.split("#")[0].split("|"):
@@ -153,11 +154,15 @@ def montar():
                     cena, nome = nome, "cena:" + nome
                 assert (cena, nome) not in onde, f"{cena}: {nome} está duas vezes"
                 onde[None if nome.startswith("cena:") else cena, nome] = len(codigo)
+                if nome.startswith("cena:"):
+                    codigo += imagem
             if not palavras:
                 continue
             o_que, *valores = palavras
             if o_que in simples:
                 codigo.append(simples[o_que])
+            elif o_que == "imagem":
+                codigo += imagem
             elif o_que == "fala":
                 codigo += struct.pack("<BH", 0x02, int(valores[0], 16))
             elif o_que == "mapa":

@@ -4,6 +4,7 @@
  * walked round by round, winning and losing. */
 #include "pc/free_duel/duelists.h"
 #include "pc/free_duel/rivals.h"
+#include "pc/free_duel/story.h"
 #include "pc/debug/log.h"
 #include "pc/mods/json.h"
 #include "pc/text/listing.h"
@@ -23,7 +24,6 @@
 
 u8 gMain_bActiveModeState, gMain_bReturnMode, gDuel_bPostDuelMainMode, gDuel_bPlayerLost;
 s8 gDuel_bOpponentID;
-u16 gScript_SavePromptSceneOperand;
 u16 gDuel_awPlayerDeck[0x600];
 
 /* --- what the module leans on --- */
@@ -41,6 +41,8 @@ void Mods_Note(const char *mod, const char *format, ...)
 int Log_Wanted(LogChannel channel) { (void)channel; return 0; }
 void Log_Printf(LogChannel channel, const char *format, ...) { (void)channel; (void)format; }
 int Tables_FreeDuelRecordCap(void) { return 999; }
+static int scene_had_it;
+int Story_HadDuel(void) { return scene_had_it; }
 static int story;
 static unsigned char flags[0x800];
 #define STORY_OVER 0x706                /* Nitemare is in Free Duel */
@@ -148,16 +150,15 @@ static void walk(void)
     memset(flags, 0, sizeof flags);
     for (i = 0; i < ROUNDS; i++) {
         const unsigned char *text, *at;
-        const int scene = 0x70 + i;
         /* The shop, before the rival: the disc's own words. */
         assert(Rivals_Text(shops[i], disc) == disc);
-        gScript_SavePromptSceneOperand = (u16)scene;
         /* The round opens with the rival. */
         upload_count = 0;
         text = Rivals_Text(intros[i], disc);
         assert(text && text != disc);
         for (at = text; !(at[0] == 0xF8 && at[1] == 0x0D); at++) assert(at < text + 1000);
-        assert(at[2] == 40 + i && at[3] == scene && at[5] == 0);
+        /* Back to the shop it came from, in no scene of a mod's (story.h). */
+        assert(at[2] == 40 + i && at[3] == STORY_BACK_TO_SHOP && at[4] == 0 && at[5] == 0);
         assert(at[6] == (i < 4 ? 0xD0 : 0xE0) && at[7] == 0x71 && at[8] == 0xFF);
         if (i == 1 || i == 8) {
             assert(!upload_count);         /* Téa and Joey are the campaign's own characters */
@@ -169,11 +170,16 @@ static void walk(void)
         }
         assert(Rivals_StandsFor(40 + i) == 9 + i);
         assert(!Rivals_Met(i, records[40 + i][0]));
-        /* Lost: a game over, and the round still opens with the rival. */
         gDuel_bOpponentID = (s8)(40 + i);
         gDuel_bPostDuelMainMode = MODE_CAMPAIGN;
         gMain_bActiveModeState = MODE_CAMPAIGN;
         gDuel_bPlayerLost = 1;
+        /* A duel against it in a mod's scene is that scene's to count. */
+        scene_had_it = 1;
+        Rivals_AfterDuel();
+        assert(gMain_bActiveModeState == MODE_CAMPAIGN && !records[40 + i][1]);
+        scene_had_it = 0;
+        /* Lost: a game over, and the round still opens with the rival. */
         Rivals_AfterDuel();
         assert(gMain_bActiveModeState == MODE_GAME_OVER && gMain_bReturnMode == MODE_GAME_OVER);
         assert(records[40 + i][0] == 0 && records[40 + i][1] == 1);

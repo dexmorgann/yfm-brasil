@@ -30,6 +30,7 @@
 #include "pc/render/texture_pack.h"
 #include "pc/text/by_language.h"
 #include "pc/text/glyphs.h"
+#include "pc/text/text.h"
 #include "pc/guest/low_memory.h"
 #include <ctype.h>
 #include <dirent.h>
@@ -61,11 +62,10 @@ typedef struct {
     int rival;                     /* "campaign": its round in the tournament (rivals.h), -1 none */
     char *art;                     /* the PNG it was made from, for the scaled picture */
     /* "face": one of the disc's pictures instead of a PNG (disc_picture.h),
-     * read when it is first shown. A name is looked up only then, as an
-     * unlock's are: the card list is not built yet when an entry is read. */
+     * read once every entry is. A name is looked up only then: the duelist
+     * may be one a later entry gives the name to. */
     DiscFace face;
     char face_of[REFERENCE_MAX];   /* the duelist or the card, or "" when `face` has the number */
-    unsigned char face_failed;
     /* "ranks": how a duel against it is scored, five threshold/change pairs
      * per rule over what its block holds. Given to the tables once the
      * duelist has an id (tables.h). */
@@ -238,12 +238,13 @@ const signed char *Duelists_AiRow(int duelist)
     return gDuel_aOpponentData[Duelists_BaseId(duelist)];
 }
 
-/* The "face" of an entry with no PNG, off the disc: once, when it is first
- * asked for. Its base's stands if it cannot be read. */
+/* The "face" of an entry with no PNG, off the disc. Its base's stands if it
+ * cannot be read. */
 static void make_face(Duelist *one)
 {
     unsigned char *record;
 
+    if (one->portrait || one->face.from == DISC_FACE_NONE) return;
     if (one->face_of[0])
         one->face.number = one->face.from == DISC_FACE_CARD ? Cards_Named(one->face_of) : Duelists_Named(one->face_of);
     record = malloc(PORTRAIT_RECORD);
@@ -252,16 +253,13 @@ static void make_face(Duelist *one)
         return;
     }
     free(record);
-    one->face_failed = 1;
     Mods_Note(one->mod, "duelists[%d]: its \"face\" is no picture of the disc's; its base's stands", one->index);
 }
 
 const unsigned char *Duelists_Portrait(int duelist)
 {
-    Duelist *one = entry_at(duelist);
-    if (!one) return NULL;
-    if (!one->portrait && one->face.from != DISC_FACE_NONE && !one->face_failed) make_face(one);
-    return one->portrait;
+    const Duelist *one = entry_at(duelist);
+    return one ? one->portrait : NULL;
 }
 
 int Duelists_Bust(int duelist)
@@ -1486,11 +1484,21 @@ void Duelists_Build(void)
      * no mod, so its duelists are identified by "user:". */
     if (Paths_UserDir()) read_duelist_folder("user", Paths_UserDir());
     place_pending();
+    /* All of them now, in the same order every time: where a state has the
+     * port's blocks (notes/macos-arm64.md), one made when it is first seen
+     * would be another duelist's in the next run. */
+    for (i = 0; i < DUELISTS_RETAIL_COUNT; i++) {
+        if (replaced[i].used) make_face(&replaced[i]);
+    }
+    for (i = 0; i < added_top; i++) {
+        if (added[i].used) make_face(&added[i]);
+    }
     /* Their busts made, now each has its id (busts.h), and what the
      * tournament's new rounds say (rivals.h). */
     Busts_Make();
     Rivals_BuildText();
     Story_Build();   /* and the scenes that name them (story.h) */
+    Text_Measure();  /* a state points into those texts too */
     /* A code mod resolves an identity to the id it has this run through the
        host's duelist_id, as it does a card's (modapi.h). */
     Mods_SetDuelistResolver(Duelists_Find);

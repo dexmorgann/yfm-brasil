@@ -76,10 +76,13 @@ const unsigned Memories_ModExportCount = 1;
 /* --- what cards.c reaches that these checks never get to -------------- */
 
 int Campaign_TestStoryFlag(int flag) { (void)flag; return 0; }
+/* A picture is any file that is there. */
 int CardArt_Crop(const char *path, int w, int h, int *x, int *y, int *cw, int *ch, int *width, int *height)
 {
-    (void)path; (void)w; (void)h; (void)x; (void)y; (void)cw; (void)ch; (void)width; (void)height;
-    return 0;
+    (void)w; (void)h;
+    *x = *y = 0;
+    *cw = *ch = *width = *height = 10;
+    return !access(path, F_OK);
 }
 int CardArt_FromImage(const char *path, unsigned char *record, char *why, size_t why_size)
 {
@@ -235,6 +238,22 @@ static void rolls(int count, int first, int second)
 
 static unsigned char quantities[CARD_TABLE_ID_END];
 
+/* The PNGs, or the disc's picture, that a card's record is made from, by their names. */
+static int drawn_from(int id, const char *art, const char *thumbnail)
+{
+    const char *from[2] = {NULL, NULL}, *want[2];
+    int k;
+    want[0] = art;
+    want[1] = thumbnail;
+    if (!art_handles[id] || art_parts[id] != ((art ? ART_PICTURE : 0) | ART_THUMBNAIL)) return 0;
+    ArtCache_Paths(art_handles[id], &from[0], &from[1]);
+    for (k = 0; k < 2; k++) {
+        const char *name = from[k] && strrchr(from[k], '/') ? strrchr(from[k], '/') + 1 : from[k];
+        if (!name != !want[k] || (name && strcmp(name, want[k]))) return 0;
+    }
+    return 1;
+}
+
 int main(void)
 {
     char path[2048];
@@ -257,26 +276,32 @@ int main(void)
                "{\"id\":\"cardvariants\",\"cards\":["
                "{\"copy\":1,\"id\":\"alt1\",\"variant_permille\":50,\"variant_label\":\"Rainbow foil\"},"
                "{\"copy\":1,\"id\":\"alt2\",\"variant_permille\":200},"
-               "{\"copy\":2,\"id\":\"share\"},"
+               "{\"copy\":2,\"id\":\"share\",\"picture\":{\"card\":5}},"
                "{\"copy\":17,\"id\":\"exodia\",\"variant_permille\":100},"
                "{\"copy\":3,\"id\":\"zero\",\"variant_permille\":0},"
                "{\"copy\":3,\"id\":\"huge\",\"variant_permille\":1001},"
                "{\"copy\":5,\"id\":\"cpu\",\"variant_permille\":1000,\"opponents\":true},"
-               "{\"copy\":6,\"id\":\"label\",\"variant_label\":\"Alone\"},"
+               "{\"copy\":6,\"id\":\"label\",\"variant_label\":\"Alone\",\"thumbnail\":\"small.png\"},"
                "{\"copy\":7,\"id\":\"long\",\"variant_permille\":10,\"variant_label\":\"0123456789012345678901234567890\"},"
                "{\"replace\":4,\"variant_permille\":10},"
-               "{\"copy\":9,\"id\":\"own\",\"name\":\"Own\",\"description\":\"Its own words.\"},"
+               "{\"copy\":9,\"id\":\"own\",\"name\":\"Own\",\"description\":\"Its own words.\","
+               "\"art\":\"own.png\"},"
                "{\"copy\":\"cardvariants:own\",\"id\":\"ownalt\",\"variant_permille\":300,\"variant_label\":\"Own alt\"},"
                "{\"copy\":\"cardvariants:alt1\",\"id\":\"nested\",\"variant_permille\":100},"
                "{\"copy\":\"cardvariants:nothing\",\"id\":\"lost\",\"variant_permille\":100}]}");
+    write_text("mods/cardvariants/own.png", "a picture");
+    write_text("mods/cardvariants/small.png", "a picture");
     /* A mod after it changes what it added: "own" twice, "share" once, and
-     * one that is no card. */
+     * one that is no card. A thumbnail alone leaves a card the picture it had, a picture alone takes both. */
     make_dir("mods/restyle");
+    write_text("mods/restyle/thumbnail.png", "a picture");
+    write_text("mods/restyle/whole.png", "a picture");
     write_text("mods/restyle/mod.json",
                "{\"id\":\"restyle\",\"after\":[\"cardvariants\"],\"cards\":["
                "{\"replace\":\"cardvariants:own\",\"name\":\"Renamed\",\"attack\":2500,\"level\":7,\"password\":\"12345678\"},"
-               "{\"replace\":\"cardvariants:own:1\",\"defense\":700},"
-               "{\"replace\":\"cardvariants:share\",\"description\":\"Not shared.\"},"
+               "{\"replace\":\"cardvariants:own:1\",\"defense\":700,\"thumbnail\":\"thumbnail.png\"},"
+               "{\"replace\":\"cardvariants:share\",\"description\":\"Not shared.\",\"thumbnail\":\"thumbnail.png\"},"
+               "{\"replace\":\"cardvariants:label\",\"art\":\"whole.png\"},"
                "{\"replace\":\"cardvariants:nothing\",\"name\":\"Lost\"}]}");
     write_text("settings.txt", "mod.cardvariants=1\nmod.restyle=1\n");
     snprintf(path, sizeof(path), "%s/mods", root);
@@ -330,9 +355,11 @@ int main(void)
     assert((gDuel_adwCardStats[732] & 0x1FF) == 250);   /* its variant is of the card as it is now */
     assert(!Cards_NameText(723) && !memcmp(Cards_DescriptionText(723), "Not\0shared.\xFF", 12));
     assert((gDuel_adwCardStats[722] & 0x1FF) == 100 && !own_password[723]);
+    assert(drawn_from(725, "own.png", "thumbnail.png") && drawn_from(723, "disc:5,0,100,100", "thumbnail.png"));
+    assert(drawn_from(724, "whole.png", NULL));
     notes = Mods_Status(Mods_Loaded(1));
     assert(strstr(notes, "cards[1]: 725 cardvariants:own:1 is replaced by restyle too"));
-    assert(strstr(notes, "cards[3]: \"replace\" must name a card of the disc, 1 to 722, or a card a mod added"));
+    assert(strstr(notes, "cards[4]: \"replace\" must name a card of the disc, 1 to 722, or a card a mod added"));
 
     /* What the mod's author is told. */
     notes = Mods_Status(Mods_Loaded(0));

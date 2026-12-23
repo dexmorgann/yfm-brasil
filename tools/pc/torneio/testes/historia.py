@@ -24,6 +24,7 @@ VALE, GRANDE_SANTUARIO, MAR, FLORESTA, MONTANHA, DESERTO, CAMPINA = 3, 9, 4, 1, 
 HEISHIN = 8                                  # o duelo do golpe, que a história perde
 ZERADA = 0x706                               # venceu o último do disco: a marca que os créditos deixam (duelists.c)
 PRIMEIRO_NOVO = 40
+CENA_DA_PRACA, CENA_DA_ARENA = 0x2A, 0x2C     # cenas_da_historia.py
 BOTOES = {0x1000: "up", 0x2000: "right", 0x4000: "down", 0x8000: "left"}
 
 
@@ -183,7 +184,7 @@ def seguir(g, passeio, respostas=None, escolher=primeira_e_sair, ate=lambda g: F
                 g.press("cross", hold=3, after=8)
                 continue
             na_mesma = False
-            if g.u8("gText_aChannels", 0x51) & 0x1F == 1:            # a fala espera uma resposta
+            if g.espera() == g.RESPOSTA:
                 quantas = g.u8("gDialog_bChoiceCount")
                 if esperando:
                     nome = esperando.popleft()
@@ -315,6 +316,11 @@ def comparar(veio, esperado):
     return []
 
 
+def no_escuro(g):
+    """Uma fala, do disco ou nova, nunca espera o jogador com a tela apagada."""
+    return [f"a tela estava apagada na fala {fala}" for fala in g.no_escuro]
+
+
 def historia(abrir, pasta, rota):
     """A história inteira, do título aos créditos."""
     recusas = rota == "recusa"
@@ -322,7 +328,7 @@ def historia(abrir, pasta, rota):
         novo_jogo(g)
         veio = seguir(g, RECUSA if recusas else ACEITA, {nome: [1] for nome in OPCIONAIS} if recusas else None,
                       perder={HEISHIN: 1, **{nome: 1 for nome in OPCIONAIS if recusas}})
-        erros = comparar(sem_respostas(veio), ESPERADO[rota].split())
+        erros = comparar(sem_respostas(veio), ESPERADO[rota].split()) + no_escuro(g)
         if not marca(g, ZERADA):
             erros.append("o fim da história não ficou marcado")
     return erros, f"{sum(isinstance(p, str) and p.startswith(('duelo:', 'perde:')) for p in veio)} duelos até os créditos"
@@ -338,7 +344,7 @@ def do_disco(abrir, pasta):
     with abrir(pasta, opcoes={"grande-torneio": {"cenas": 0}}) as g:
         novo_jogo(g)
         veio = seguir(g, passeio + ACEITA[2:], respostas, perder={HEISHIN: 1})
-        erros = comparar(sem_respostas(veio), "@14 janela @14 duelo:1".split() + so_deles)
+        erros = comparar(sem_respostas(veio), "@14 janela @14 duelo:1".split() + so_deles) + no_escuro(g)
         if not marca(g, ZERADA):
             erros.append("o fim da história não ficou marcado")
     return erros, f"{sum(isinstance(p, str) and p.startswith(('duelo:', 'perde:')) for p in veio)} duelos até os créditos"
@@ -388,6 +394,39 @@ def desfecho(abrir, pasta, quem):
     fim = sem_respostas(veio)[-2:]
     esperado = [f"perde:{'bakura-ladrao' if egito else 'aknadin'}", "fim de jogo"]
     return [] if fim == esperado else [f"veio {fim}, e não {esperado}"], " ".join(fim)
+
+
+def estado(abrir, pasta):
+    """Um estado salvo no meio de um convite, e outro quando o duelo dele se abre, abertos em outra execução do programa: o duelo é
+    com quem convidou, e o que ele diz depois é o do resultado."""
+    erros, estados = [], {"convite": pasta / "convite.sav", "duelo": pasta / "duelo.sav"}
+    with abrir(pasta, idioma=2) as g:
+        g.comecar(cena=CENA_DA_PRACA, marcas=[0x20])
+        seguir(g, [], ate=lambda g: g.espera() == g.RESPOSTA)
+        g.save(estados["convite"])
+        seguir(g, [], ate=lambda g: g.mode() == DUELO)
+        g.step(120)
+        g.save(estados["duelo"])
+    for onde, perde in (("convite", 0), ("duelo", 0), ("duelo", 1)):
+        with abrir(pasta / f"{onde}-{perde}", idioma=2) as g:
+            g.menu()
+            g.load(estados[onde])
+            veio = sem_respostas(seguir(g, [], perder={"isis-sacerdotisa": perde}))
+        # Quem perde volta à praça, onde a Mana é a próxima a chamar.
+        fim = "perde:isis-sacerdotisa mana duelo:mana mana-venceu" if perde else "duelo:isis-sacerdotisa isis-sacerdotisa-venceu"
+        if veio != fim.split():
+            erros.append(f"do estado do {onde}, {'perdendo' if perde else 'vencendo'}, veio {veio}, e não {fim}")
+    return erros, "o convite e o duelo seguem de onde estavam"
+
+
+def idiomas(abrir, pasta, idioma):
+    """Nos idiomas em que as cenas novas estão em inglês, a conversa da arena entra e o texto do disco segue dela, no idioma dele."""
+    with abrir(pasta, idioma=idioma) as g:
+        g.comecar(cena=CENA_DA_ARENA, marcas=[0x20, 0x26])
+        veio = seguir(g, [])
+        erros = no_escuro(g)
+    esperado = ["de-onde-voce-e", ("052C", 0, 0), "duelo:3"]
+    return erros + ([] if veio[:3] == esperado else [f"veio {veio[:3]}, e não {esperado}"]), " ".join(sem_respostas(veio))
 
 
 def decks(abrir, pasta, partidas):

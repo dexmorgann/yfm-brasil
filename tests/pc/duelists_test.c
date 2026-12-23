@@ -96,7 +96,7 @@ int CardArt_PortraitFromImage(const char *path, unsigned char *record, char *why
 }
 /* Nor is a picture of the disc's (disc_picture.c has its own cases): what it
  * was asked for is kept, and a face of the dialogues past the last fails. */
-static DiscFace face_asked;
+static DiscFace faces_asked[8];         /* since the last build */
 static int faces_made;
 void DiscPicture_ReadColors(const JsonValue *value, DiscColors *colors)
 {
@@ -105,14 +105,16 @@ void DiscPicture_ReadColors(const JsonValue *value, DiscColors *colors)
 }
 int DiscPicture_Face(const DiscFace *face, unsigned char *record)
 {
-    face_asked = *face;
-    faces_made++;
+    assert(faces_made < 8);
+    faces_asked[faces_made++] = *face;
     record[0] = 0x5A;
     return face->number > 0 && face->number < 0x5A;
 }
 /* The scenes of the story (story.c has its own cases) come after the rivals. */
-void Story_Clear(void) {}
-void Story_Build(void) {}
+static int measured;            /* the texts compiled by then are in the state's check (text.h) */
+void Story_Clear(void) { measured = 0; }
+void Story_Build(void) { measured = -1; }
+void Text_Measure(void) { measured = measured < 0; }
 static int in_story;            /* the duelist a scene has a duel with, 0 none */
 int Story_HasDuel(int duelist) { return duelist == in_story; }
 /* The language this launch's names are in. */
@@ -255,6 +257,7 @@ static void build(const char *a, const char *b)
     for (i = 0; i < mod_count; i++) Json_Free(manifests[i]);
     mod_count = 0;
     notes = 0;
+    faces_made = 0;
     Duelists_Clear();
     memset(gFreeDuel_abGridAvailable, 1, sizeof gFreeDuel_abGridAvailable);
     if (a) {
@@ -331,8 +334,9 @@ int main(void)
           "{\"duelists\":[{\"id\":\"late\",\"copy\":\"Nitemare\",\"name\":\"Late\"}]}");
     assert(Duelists_AiRow(40)[0] == 20);
 
-    /* A face of the disc's (disc_picture.h), read when it is first shown and
-     * once; the name of a card or a duelist is looked up only then. */
+    /* A face of the disc's (disc_picture.h): all of them read once every
+     * entry is, in the same order each time, and looking at one makes none;
+     * the name of a card or a duelist may be one a later entry gives. */
     cards_named = 35;
     build("{\"duelists\":[{\"id\":\"d\",\"copy\":\"Teana\",\"face\":{\"dialog\":\"0x4B\",\"hue\":30}},"
           "{\"id\":\"s\",\"copy\":\"Teana\",\"face\":{\"duelist\":\"Late\"}},"
@@ -341,16 +345,16 @@ int main(void)
           "{\"id\":\"bad\",\"copy\":\"Teana\",\"face\":{\"dialog\":\"0x99\"}},"
           "{\"id\":\"none\",\"copy\":\"Teana\",\"face\":{}}]}",
           "{\"duelists\":[{\"id\":\"late\",\"replace\":\"Nitemare\",\"name\":\"Late\"}]}");
-    assert(notes == 1 && !faces_made);        /* the last says nothing of whose */
-    assert(Duelists_Portrait(40)[0] == 0x5A && faces_made == 1);
-    assert(face_asked.from == DISC_FACE_DIALOG && face_asked.number == 0x4B && face_asked.colors.hue == 30);
-    assert(Duelists_Portrait(40) == Duelists_Portrait(40) && faces_made == 1);
-    assert(Duelists_Portrait(41) && face_asked.from == DISC_FACE_DUELIST && face_asked.number == 38);
-    assert(Duelists_Portrait(42) && face_asked.from == DISC_FACE_CARD && face_asked.number == 35);
-    assert(face_asked.x == 20 && face_asked.y == 8 && face_asked.side == 64);
-    assert(Duelists_Portrait(43) && face_asked.number == 7 && face_asked.x == 11 && face_asked.side == 80);
-    assert(!Duelists_Portrait(44) && notes == 2 && !Duelists_Portrait(44) && notes == 2 && faces_made == 5);
-    assert(!Duelists_Portrait(45) && !Duelists_Portrait(38) && faces_made == 5);
+    /* Notes: the last says nothing of whose, and the one before is no picture. */
+    assert(notes == 2 && faces_made == 5 && measured == 1);
+    assert(faces_asked[0].from == DISC_FACE_DIALOG && faces_asked[0].number == 0x4B && faces_asked[0].colors.hue == 30);
+    assert(faces_asked[1].from == DISC_FACE_DUELIST && faces_asked[1].number == 38);
+    assert(faces_asked[2].from == DISC_FACE_CARD && faces_asked[2].number == 35);
+    assert(faces_asked[2].x == 20 && faces_asked[2].y == 8 && faces_asked[2].side == 64);
+    assert(faces_asked[3].number == 7 && faces_asked[3].x == 11 && faces_asked[3].side == 80);
+    assert(faces_asked[4].number == 0x99);
+    for (i = 40; i < 44; i++) assert(Duelists_Portrait(i)[0] == 0x5A && Duelists_Portrait(i) == Duelists_Portrait(i));
+    assert(!Duelists_Portrait(44) && !Duelists_Portrait(45) && !Duelists_Portrait(38) && notes == 2 && faces_made == 5);
     /* The player's own picture for it is before that, by its id. */
     {
         FILE *file;
@@ -363,7 +367,7 @@ int main(void)
         portraits_read = 1;
         build("{\"duelists\":[{\"id\":\"d\",\"copy\":\"Teana\",\"face\":{\"dialog\":\"0x4B\"}},"
               "{\"id\":\"e\",\"copy\":\"Teana\",\"face\":{\"dialog\":\"0x4B\"}}]}", NULL);
-        assert(!strcmp(portrait_path, ROSTER "/portraits/d.png"));
+        assert(!strcmp(portrait_path, ROSTER "/portraits/d.png") && faces_made == 1);
         assert(Duelists_Portrait(40)[0] == 0xA5 && Duelists_Portrait(41)[0] == 0x5A);
         portraits_read = 0;
         user_dir = NULL;
@@ -386,9 +390,10 @@ int main(void)
     assert(!strcmp(Duelists_Identity(44), "a:d") && Duelists_Find("a:d") == 44 && Duelists_Named("Dee") < 0);
     assert(Duelists_Find("b:mine") == 44);    /* as its own "decks" and "drops" files name it */
     assert(rivals_placed[0] == 44 && rivals_read == 1);
-    assert(Duelists_Portrait(44)[0] == 0x5A && face_asked.from == DISC_FACE_DIALOG);
+    /* In the order of their places: 40's card, then 44's. */
+    assert(faces_made == 2 && Duelists_Portrait(44)[0] == 0x5A && faces_asked[1].from == DISC_FACE_DIALOG);
     assert(!strcmp(Duelists_Name(40), "Eee") && Duelists_BaseId(40) == 8);
-    assert(Duelists_Portrait(40)[0] == 0x5A && face_asked.from == DISC_FACE_CARD && face_asked.number == 35);
+    assert(Duelists_Portrait(40)[0] == 0x5A && faces_asked[0].from == DISC_FACE_CARD && faces_asked[0].number == 35);
     memset(save, 0, sizeof save);
     wins(1, 2);
     assert(!Duelists_Unlocked(save, 44) && Duelists_Unlocked(save, 40));
@@ -406,7 +411,8 @@ int main(void)
               "{\"id\":\"y\",\"replace\":\"a:e\",\"face\":{\"card\":7}},"
               "{\"id\":\"z\",\"replace\":\"a:d\",\"name\":\"Dora\"}]}");
         assert(notes == 1 && !strcmp(portrait_path, "./x.png") && !strcmp(Duelists_Name(40), "Dora"));
-        assert(Duelists_Portrait(40)[0] == 0xA5 && Duelists_Portrait(41)[0] == 0x5A && face_asked.number == 7);
+        assert(Duelists_Portrait(40)[0] == 0xA5 && Duelists_Portrait(41)[0] == 0x5A);
+        assert(faces_made == 1 && faces_asked[0].number == 7);
         mkdir(ROSTER, 0777);
         mkdir(ROSTER "/portraits", 0777);
         file = fopen(ROSTER "/portraits/d.png", "wb");

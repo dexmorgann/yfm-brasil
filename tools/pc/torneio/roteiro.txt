@@ -323,33 +323,27 @@ mahad: Se o pior vier, eu não fugirei do Egito. / Minha alma ficará no vale, c
 - Passos na escada. Quando NOME se vira de volta, não há mais ninguém.
 = Footsteps on the stairs. When NOME turns back, there is no one there.
 
-# Jono, na arena, depois do duelo com o Seto.
+# Jono e Teana, na arena, depois do duelo com o Seto. Daqui o texto do jogo segue:
+# "E aí, NOME! Voltou! Quer jogar?"
 == de-onde-voce-e
 @onde 052C
-@em-vez-do-original
 @se seto-vencido
 @sem voltou-ao-egito
 @uma-vez de-onde-voce-e
-jono: NOME! Tava falando de você agora mesmo!
-= NOME! I was just talking about you!
-jono: Cara, a gente joga junto faz um tempão, e eu nem sei onde você mora!
-= Man, we've been playing together for ages, and I don't even know where you live!
-? No palácio -> palacio | Longe daqui -> longe
-= At the palace | Far from here
-:palacio
-jono: Hah! Boa! E eu sou o Faraó! / Teana! Vem fazer uma reverência aqui pro príncipe!
-= Hah! Good one! And I'm the Pharaoh! / Teana! Come and bow to the prince here!
-teana: Jono... Deixa ele em paz.
-= Jono... Leave him alone.
--> mesa
-:longe
-jono: Longe, é? Tá bom, não precisa contar. / Todo mundo tem os seus rolos.
-= Far, huh? Fine, you don't have to tell me. / Everybody's got their own troubles.
-:mesa
-jono: Escuta. Se um dia você não tiver pra onde ir, tem um lugar pra você na nossa mesa. / Sempre. Falou?
-= Listen. If you ever have nowhere to go, there's a seat for you at our table. / Always. Got it?
-# Daqui o texto do jogo segue: "Já tá ficando tarde... Quer jogar mais uma?"
--> L1DE5
+- Ainda é noite de festival. Da porta da arena, dá para ouvir duas vozes conhecidas.
+= The festival night goes on. From the arena door, two familiar voices can be heard.
+jono: A gente joga junto faz um tempão, e eu nem sei onde ele mora!
+= We've been playing together for ages, and I don't even know where he lives!
+teana: Ele nunca fala disso. E sempre some antes do sol nascer.
+= He never talks about it. And he's always gone before sunrise.
+jono: Vai ver ele não tem pra onde ir. / Quer saber? Tem um lugar pra ele na nossa mesa. Sempre.
+= Maybe he's got nowhere to go. / You know what? There's a seat for him at our table. Always.
+teana: E se ele for o príncipe? Dizem que ele foge do palácio de noite...
+= What if he's the prince? They say he sneaks out of the palace at night...
+jono: Hah! Boa! E eu sou o Faraó!
+= Hah! Good one! And I'm the Pharaoh!
+- Uma tábua range debaixo do seu pé. Os dois se viram.
+= A board creaks under your foot. The two of them turn around.
 
 # O ladrão, no palácio, na noite do golpe: é preciso passar por ele.
 == ladrao
@@ -1034,12 +1028,14 @@ aknadin: Basta... / Simon teria orgulho. Ele sempre foi o melhor de nós. E o ma
 @se magos-vencidos-cedo
 @sem aknadin-vencido
 @uma-vez aknadin-contou
+!acende
 - No escuro do Santuário das Trevas, um velho está parado na escada. / Metade do rosto dele vive na sombra.
 = In the gloom of the Dark Shrine, an old man stands on the stairs. / Half his face lives in shadow.
 + aknadin-confessa
 aknadin: Eu vim impedir você de subir. Mas ouvi Sebek cair, e depois Neku. / Simon teria orgulho. Ele sempre foi o melhor de nós. E o mais teimoso.
 = I came to stop you from going up. But I heard Sebek fall, and then Neku. / Simon would be proud. He was always the best of us. And the most stubborn.
 + aknadin-avisa
+!apaga
 
 
 # ===== Depois do fim ==========================================================

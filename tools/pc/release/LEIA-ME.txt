@@ -16,7 +16,8 @@ Para começar
 1. Faça a imagem do seu disco americano (USA, SLUS-01411): é o arquivo .bin
    de um par .bin/.cue. Imagens .iso, .chd e de outras regiões não servem.
 
-2. Extraia este pacote inteiro numa pasta.
+2. Extraia este pacote inteiro numa pasta nova, não por cima de uma versão
+   anterior.
 
 3. Abra memories-pc.exe (Windows) ou ./memories-pc (Linux). O programa não tem
    assinatura paga, então o Windows pode avisar "O Windows protegeu o
@@ -94,9 +95,8 @@ FM Editor
 
 FM-Editor.html, nesta pasta, muda o jogo por toque, sem programar: prêmios,
 decks, a foto dos personagens, adversários novos, fusões, nome, força e figura
-das cartas, regras. Dê
-dois cliques nele: abre no navegador, funciona sem internet e também no
-celular. No fim, "Levar para o jogo" faz um arquivo .zip:
+das cartas, regras. Dê dois cliques nele: abre no navegador, funciona sem
+internet e também no celular. No fim, "Levar para o jogo" faz um arquivo .zip:
 
   No computador  extraia o .zip na pasta de mods (Mods > Abrir pasta de mods)
                  e abra o jogo de novo.
@@ -120,8 +120,8 @@ botões: Controles, no launcher ou no menu Jogo.
 Os seus arquivos
 ----------------
 
-Saves, opções e os seus mods ficam fora desta pasta. Para atualizar, extraia a
-versão nova em outra pasta: nada se perde.
+Saves, opções, o lugar do disco e os seus mods ficam fora desta pasta. Para
+atualizar, extraia a versão nova em outra pasta: ela acha tudo sozinha.
 
   Windows  Documentos\My Games\YFM Re-Decomp
   Linux    ~/.local/share/YFM Re-Decomp
@@ -136,7 +136,8 @@ No celular
 O jogo para Android é um .apk à parte: Android 7 ou mais novo, de 64 bits, com
 uns 600 MB livres. Copie o .bin para o celular, instale o .apk (o app se chama
 YFM Brasil) e escolha o .bin na primeira tela. O jogo guarda uma cópia dele.
-Os botões aparecem na tela, e um controle Bluetooth também serve.
+Os botões aparecem na tela, e um controle Bluetooth também serve. Para
+atualizar, instale o .apk novo por cima do antigo: o save e o disco ficam.
 
 
 Se algo der errado

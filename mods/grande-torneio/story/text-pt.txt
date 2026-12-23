@@ -333,25 +333,16 @@ Eu fico com a porta.{page}{face mahad off}Passos na escada.
 Mahad some na sombra.{page}{f8 16}{end}
 
 [de-onde-voce-e]
-{fx 42 00}{call L125A}! Tava falando
-de você agora mesmo!{page}Cara, a gente joga junto
+Ainda é noite de festival.
+Da porta da arena, dá para
+ouvir duas vozes conhecidas.{page}{fx 42 00}A gente joga junto
 faz um tempão, e eu
-nem sei onde você mora!{page}{choice 02}«No palácio»
-«Longe daqui»
-{choose 80 @palacio @longe}
-
-{:@palacio}
-Hah! Boa! E eu sou o Faraó!{page}Teana! Vem fazer uma
-reverência aqui pro príncipe!{page}{fx 42 80}{fx 43 00}Jono... Deixa ele em paz.{page}{fx 43 80}{jump @mesa}
-
-{:@longe}
-Longe, é? Tá bom,
-não precisa contar.{page}Todo mundo tem os seus rolos.{page}{fx 42 80}{jump @mesa}
-
-{:@mesa}
-{fx 42 00}Escuta. Se um dia você não
-tiver pra onde ir, tem um
-lugar pra você na nossa mesa.{page}Sempre. Falou?{page}{fx 42 80}{jump L1DE5}
+nem sei onde ele mora!{page}{fx 42 80}{fx 43 00}Ele nunca fala disso. E sempre
+some antes do sol nascer.{page}{fx 43 80}{fx 42 00}Vai ver ele não tem pra onde ir.{page}Quer saber? Tem um lugar pra
+ele na nossa mesa. Sempre.{page}{fx 42 80}{fx 43 00}E se ele for o príncipe?
+Dizem que ele foge do
+palácio de noite...{page}{fx 43 80}{fx 42 00}Hah! Boa! E eu sou o Faraó!{page}{fx 42 80}Uma tábua range debaixo do
+seu pé. Os dois se viram.{page}{f8 16}{end}
 
 [ladrao]
 O corredor do
@@ -659,7 +650,7 @@ de ter um filho.{page}Não vou perder o filho.{page}{face aknadin off}Ele põe a
 cuidado, como quem põe a mesa.{page}{duel aknadin 06 7220}{end}
 
 [aknadin-na-escada]
-No escuro do Santuário
+{f8 15 A0}No escuro do Santuário
 das Trevas, um velho
 está parado na escada.{page}Metade do rosto
 dele vive na sombra.{page}{face aknadin}Então é você.{page}Eu esperava que o menino
@@ -680,7 +671,7 @@ ele já tinha outro.{page}Ele vai usar o meu
 menino como chave.{page}E Seto acha que é ele
 quem está usando Heishin.{page}Uma vez, tive de escolher
 entre o meu filho e um
-trono para o meu filho.{page}Escolhi errado.{page}Quando chegar a sua vez...{page}...escolha melhor do que eu.{page}{face aknadin off}O velho sai do caminho.{page}Ele parece mais leve.{page}{f8 16}{end}
+trono para o meu filho.{page}Escolhi errado.{page}Quando chegar a sua vez...{page}...escolha melhor do que eu.{page}{face aknadin off}O velho sai do caminho.{page}Ele parece mais leve.{page}{f8 15 A1}{f8 16}{end}
 
 [epilogo]
 {f8 15 A1}{state 05 08 00}{f8 15 A0}Cinco mil anos depois,

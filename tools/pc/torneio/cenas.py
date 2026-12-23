@@ -24,6 +24,7 @@ O roteiro, linha por linha:
     !se marca a             vai para ele com a marca posta; !sem, sem ela
     !duelo quem campo musica          o duelo, que fecha a cena
     !imagem 05 00           troca o fundo; !escurece 1E  apaga e acende a tela
+    !acende                 acende a tela, que o texto original deixou apagada; !apaga
     !pagina                 fecha a página que o texto original deixou aberta
     + bloco                 o que está em "== *bloco"
 
@@ -243,11 +244,6 @@ def _troca(de, para):
     return (_retrato(de, "off") if de else "") + (_retrato(para) if para else "")
 
 
-def _alvo(rotulo):
-    """Um rótulo da cena, ou um do texto do disco (L1DE5)."""
-    return rotulo if re.fullmatch(r"L[0-9A-F]{4}", rotulo) else "@" + rotulo
-
-
 def escrever(passos, idioma):
     """O texto de uma cena, como text-<idioma>.txt o tem."""
     com = {}                        # o retrato que está na tela em cada rótulo
@@ -281,21 +277,19 @@ def escrever(passos, idioma):
                 for rotulo in valores[0]:
                     chega(rotulo, False)
                 saida.append(f"{{choice {len(respostas):02}}}" + "\n".join(f"«{r}»" for r in respostas) +
-                             f"\n{{choose 80 {' '.join(_alvo(r) for r in valores[0])}}}\n\n")
+                             f"\n{{choose 80 {' '.join('@' + r for r in valores[0])}}}\n\n")
                 aberto = False
             elif tipo == "rotulo":
                 if aberto:
-                    saida.append(chega(valores[0], True) + f"{{jump {_alvo(valores[0])}}}\n\n")
-                saida.append(f"{{:{_alvo(valores[0])}}}\n")
+                    saida.append(chega(valores[0], True) + f"{{jump @{valores[0]}}}\n\n")
+                saida.append(f"{{:@{valores[0]}}}\n")
                 na_tela, aberto = com.get(valores[0]), True
             elif tipo == "vai":
-                if valores[0].startswith("L"):
-                    saida.append(_troca(na_tela, None))
-                saida.append(chega(valores[0], True) + f"{{jump {_alvo(valores[0])}}}\n\n")
+                saida.append(chega(valores[0], True) + f"{{jump @{valores[0]}}}\n\n")
                 aberto = False
             elif tipo in ("se", "sem"):
                 chega(valores[1], False)
-                saida.append(f"{{if {marca(valores[0]) | (0x8000 if tipo == 'sem' else 0):04X} {_alvo(valores[1])}}}")
+                saida.append(f"{{if {marca(valores[0]) | (0x8000 if tipo == 'sem' else 0):04X} @{valores[1]}}}")
             elif tipo == "duelo":
                 campo, musica = (valores[1:] + ["00", "7200"][len(valores) - 1:])[:2]
                 saida.append(f"{{duel {valores[0]} {campo} {musica}}}{{end}}\n\n")
@@ -304,6 +298,8 @@ def escrever(passos, idioma):
                 saida.append("{f8 15 A1}{state 05 %s}{f8 15 A0}" % " ".join(valores))
             elif tipo == "escurece":
                 saida.append("{f8 15 A1}{state 0F %s 00}{f8 15 A0}" % valores[0])
+            elif tipo in ("acende", "apaga"):
+                saida.append("{f8 15 A0}" if tipo == "acende" else "{f8 15 A1}")
             elif tipo == "pagina":
                 saida.append("{page}")
             else:
@@ -403,6 +399,71 @@ def texto(idioma):
     return "\n".join(f"[{cena['id']}]\n{escrever(passos, idioma)}" for cena, passos in _cenas())
 
 
+# --- a tela, acesa ou apagada ---------------------------------------------------------
+
+CODIGO = re.compile(r"\{(?:f8 15 (?P<tela>[0-9A-F]{2})|:(?P<rotulo>[^}]+)|(?:jump|if \w+|choose \w+) (?P<para>[^}]+)|"
+                    r"(?P<pagina>page)|(?P<fim>end)|(?P<duelo>f8 0D|duel)[^}]*)\}")
+
+
+@functools.lru_cache(maxsize=None)
+def _tela(texto_, inicio=0):
+    """Por onde um texto passa a partir de `inicio`, seguindo os saltos: o que cada caminho faz primeiro com a tela (True
+    acende, False apaga, None nada), se já havia uma página antes disso, e como ela está quando ele acaba."""
+    rotulos = {m["rotulo"]: m.end() for m in CODIGO.finditer(texto_) if m["rotulo"]}
+    fila, vistos, comecos, fins = [(inicio, None, False)], set(), set(), set()
+    while fila:
+        lugar, acesa, falou = fila.pop()
+        while (lugar, acesa, falou) not in vistos:
+            vistos.add((lugar, acesa, falou))
+            codigo = CODIGO.search(texto_, lugar)
+            if not codigo:
+                break
+            lugar = codigo.end()
+            if codigo["tela"]:
+                if acesa is None:
+                    comecos.add((not int(codigo["tela"], 16) & 1, falou))
+                acesa = not int(codigo["tela"], 16) & 1
+            elif codigo["pagina"]:
+                falou = True
+            elif codigo["para"]:
+                fila += [(rotulos[p], acesa, falou) for p in codigo["para"].split() if p in rotulos]
+                if not codigo[0].startswith("{if"):
+                    break
+            elif codigo["fim"]:
+                fins.add(acesa)
+                break
+            elif codigo["duelo"]:
+                break
+    return comecos, fins
+
+
+def _tela_errada(cena, texto_dela, disco):
+    """Se a cena é contada com a tela apagada, ou devolve ao texto original uma tela que ele não espera."""
+    numeros = [cena.get("follows") or cena.get("before", [])]
+    numeros = numeros[0] if isinstance(numeros[0], list) else numeros
+    comecos, fins = _tela(texto_dela)
+    for numero in numeros:
+        acha = re.search(rf"^\[[0-9A-F ]*\b{int(numero, 16):04X}\b[0-9A-F ]*\]", disco, re.M)
+        if not acha:
+            yield f"não há um texto {numero} no jogo"
+            continue
+        dele, fim_dele = _tela(disco, acha.end())
+        if "follows" not in cena:
+            if any(acende for acende, _ in dele):
+                yield f"o texto {numero} começa com a tela apagada"
+            if False in fins:
+                yield "ela acaba com a tela apagada"
+            continue
+        # Um caminho que não mexe na tela a deixa como a cena do disco a pôs: acesa.
+        apagada = {acesa is False for acesa in fim_dele}
+        if len(apagada) != 1:
+            yield f"o texto {numero} acaba às vezes com a tela apagada, às vezes não"
+        elif apagada == {True} and (not comecos or any(falou or not acende for acende, falou in comecos) or fins != {False}):
+            yield f"o texto {numero} acaba com a tela apagada: a cena começa com !acende e acaba com !apaga"
+        elif apagada == {False} and False in fins:
+            yield "ela acaba com a tela apagada"
+
+
 def conferir():
     """O que o roteiro tem de errado."""
     import iniciais
@@ -420,9 +481,9 @@ def conferir():
         usadas[numero] = nome
     if len(cenas) > MAXIMO_DE_CENAS:
         erros.append(f"roteiro.txt: {len(cenas)} cenas; cabem {MAXIMO_DE_CENAS}")
-    letras = set()
-    for idioma in ("pt", "en-eu"):
-        letras |= set((ROTEIRO.parents[3] / "languages" / f"{idioma}.txt").read_text(encoding="utf-8"))
+    do_jogo = {idioma: (ROTEIRO.parents[3] / "languages" / f"{arquivo}.txt").read_text(encoding="utf-8")
+               for idioma, arquivo in (("pt", "pt"), ("en", "en-eu"))}
+    letras = set("".join(do_jogo.values()))
     com_duelo = set()
     for cena, passos in cenas:
         nome = cena["id"]
@@ -432,7 +493,6 @@ def conferir():
         for passo in passos:
             pedidos |= set(passo[2]) if passo[1] == "pergunta" else {passo[2]} if passo[1] == "vai" else \
                 {passo[3]} if passo[1] in ("se", "sem") else set()
-        pedidos = {r for r in pedidos if not re.fullmatch(r"L[0-9A-F]{4}", r)}
         if rotulos != pedidos:
             erros.append(f"cena {nome}: rótulos sem par: {', '.join(sorted(rotulos ^ pedidos))}")
         for idioma in ("pt", "en"):
@@ -445,6 +505,10 @@ def conferir():
             if len(rostos) > MAXIMO_DE_RETRATOS or len(rotulos) > MAXIMO_DE_ROTULOS or \
                     len(texto_dela.encode()) > MAXIMO_DE_TEXTO // 2:
                 erros.append(f"cena {nome}: retratos, rótulos ou texto demais")
+            # Um lugar do texto do disco pelo número só existe no idioma de onde ele foi tirado; o nome do jogador, em todos.
+            if set(re.findall(r"\bL[0-9A-F]{4}\b", texto_dela)) - {"L125A"}:
+                erros.append(f"cena {nome}: um salto para dentro do texto original")
+            erros += [f"cena {nome}, {idioma}: {erro}" for erro in _tela_errada(cena, texto_dela, do_jogo[idioma])]
             faltam = set(re.sub(r"\{[^}]*\}", "", texto_dela)) - letras
             if faltam:
                 erros.append(f"cena {nome}, {idioma}: letras que o jogo não tem: {''.join(sorted(faltam))}")

@@ -55,6 +55,7 @@
 #include <sys/stat.h>
 #include <time.h>
 #include <limits.h>
+#include <math.h>
 #include <png.h>
 #include <pthread.h>
 #include <signal.h>
@@ -2138,12 +2139,12 @@ static Stretch *stretch_make(const uint32_t *pixels, int w, int h, int dw, int d
         float fx = (column + 0.5f) * w / dw - 0.5f;
         x0s[column] = fx < 0 ? 0 : (int)fx;
         x1s[column] = x0s[column] + 1 < w ? x0s[column] + 1 : w - 1;
-        txs[column] = fx < 0 ? 0 : fx - x0s[column];
+        txs[column] = fx < 0 ? 0 : fx - floorf(fx);   /* not x0s: see set_name in pc/cards/art.c */
     }
     for (int row = 0; row < dh; row++) {
         float fy = (row + 0.5f) * h / dh - 0.5f;
         int y0 = fy < 0 ? 0 : (int)fy, y1 = y0 + 1 < h ? y0 + 1 : h - 1;
-        float ty = fy < 0 ? 0 : fy - y0;
+        float ty = fy < 0 ? 0 : fy - floorf(fy);
         const uint32_t *top = pixels + (size_t)y0 * w, *bottom = pixels + (size_t)y1 * w;
         uint32_t *out = color + (size_t)row * dw;
         float *cover = coverage + (size_t)row * dw;
@@ -2382,12 +2383,12 @@ static void raster_image(const uint32_t *pixels, int w, int h, int x, int y, int
     for (int row = row0; row < row1; row++) {
         float fy = ((row - y) + 0.5f) * h / dh - 0.5f;
         int y0 = fy < 0 ? 0 : (int)fy, y1 = y0 + 1 < h ? y0 + 1 : h - 1;
-        float ty = fy < 0 ? 0 : fy - y0;
+        float ty = fy < 0 ? 0 : fy - floorf(fy);
         uint32_t *line = canvas->pixels + (size_t)row * (size_t)canvas->stride;
         for (int column = col0; column < col1; column++) {
             float fx = ((column - x) + 0.5f) * w / dw - 0.5f;
             int x0 = fx < 0 ? 0 : (int)fx, x1 = x0 + 1 < w ? x0 + 1 : w - 1;
-            float tx = fx < 0 ? 0 : fx - x0;
+            float tx = fx < 0 ? 0 : fx - floorf(fx);
             const uint32_t q[4] = {pixels[(size_t)y0 * w + x0], pixels[(size_t)y0 * w + x1],
                                    pixels[(size_t)y1 * w + x0], pixels[(size_t)y1 * w + x1]};
             const float k[4] = {(1 - tx) * (1 - ty), tx * (1 - ty), (1 - tx) * ty, tx * ty};

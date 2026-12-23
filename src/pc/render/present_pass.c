@@ -35,6 +35,7 @@
 #include "pc/platform/settings.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_opengl.h>
+#include <math.h>
 #include <stdio.h>
 
 #define PASS_FUNCTIONS(X) \
@@ -570,8 +571,8 @@ int PresentPass_Begin(unsigned texture, int source_h, float s0, float t0, float 
         }
 #endif
         pp_Uniform2f(u_size, (float)w, (float)h);
-        pp_Uniform4f(u_rect, (float)(int)(s0 * w + 0.5f), (float)(int)(t0 * h + 0.5f), (float)(int)(s1 * w + 0.5f),
-                     (float)(int)(t1 * h + 0.5f));
+        /* floorf, not a cast to int and back: see set_name in pc/cards/art.c. */
+        pp_Uniform4f(u_rect, floorf(s0 * w + 0.5f), floorf(t0 * h + 0.5f), floorf(s1 * w + 0.5f), floorf(t1 * h + 0.5f));
     }
     pp_Uniform1f(u_lines, (float)source_h / (float)(multiple > 0 ? multiple : 1));
     pp_Uniform1f(u_t0, t0);

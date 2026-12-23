@@ -9,6 +9,8 @@
 - abertura: nenhuma resposta do começo pula o Egito e vai direto ao torneio;
 - decks: jogos novos começam com decks iniciais de temas diferentes, cada um com uma carta nova;
 - desfecho: perder um duelo obrigatório dos novos na história acaba o jogo, como os do disco;
+- estado: um estado salvo no meio de um convite, ou no duelo dele, continua em outra execução do programa;
+- idiomas: nos idiomas sem tradução das cenas novas, elas vêm em inglês e o texto do disco segue delas;
 - tudo: do primeiro ao último duelo do torneio, cada adversário na sua vez (a ordem de mods/grande-torneio), com 8000 de
   vida, até a cena de depois do Kaiba;
 - perder: perder para um adversário novo acaba o jogo, como para os do disco (a cena em que se perde deles é do disco);
@@ -85,6 +87,7 @@ def com_visitas():
 
 class Partida(yfm_control.Game):
     originais = False       # as variáveis nos endereços originais: o aplicativo do celular não traz a tabela delas
+    RESPOSTA, PAGINA = 1, 4  # o que uma fala espera (gTextBox_apfnStateCallbacks, src/game/duel_effect_text.c)
 
     def __init__(self, programa, pasta, paciencia, idioma=6, desligado=None, opcoes=None):
         """`desligado` é um mod que fica de fora; `opcoes`, os ajustes de cada mod: {mod: {ajuste: valor}}."""
@@ -94,6 +97,7 @@ class Partida(yfm_control.Game):
             ambiente[desligado] = 0
         ambiente = {chave if chave.startswith("MEMORIES_") else "MEMORIES_MOD_" + chave.upper().replace("-", "_"): str(valor)
                     for chave, valor in ambiente.items()}
+        self.no_escuro = []                                  # as falas que esperaram o jogador com a tela apagada
         super().__init__(executable=programa, out=pasta, env=ambiente,
                          settings={"language": idioma, "card_drops": CARTAS, "skip_intro": 1}, command_timeout=paciencia,
                          timeout=paciencia)
@@ -124,7 +128,16 @@ class Partida(yfm_control.Game):
         palavra = self.u16("gScript_wCommandWord")
         return self.mode() == CAMPANHA and palavra & 0x1F == ESPERA_ESCOLHA and palavra & 0x6080 == 0x4000
 
+    def espera(self):
+        """O que a fala aberta espera do jogador: RESPOSTA, PAGINA ou outra coisa."""
+        return self.u8("gText_aChannels", 0x51) & 0x1F
+
     def passar_fala(self):
+        if not self.originais and self.espera() in (self.RESPOSTA, self.PAGINA):
+            nivel, vai_a, como = self.peek("gFade_State", 3, 4)              # FadeTransitionState (src/ygo_types.h)
+            fala = f"{self.u16('gText_aChannels', 0x36):04X} (cena {self.u8('gCampaignSceneIndex'):02X})"
+            if nivel != 0xFF and not (como & 0x80 and vai_a == 0xFF) and fala not in self.no_escuro:
+                self.no_escuro.append(fala)
         palavra = self.u16("gScript_wCommandWord")
         if palavra & 0x1F == ESPERA_ESCOLHA and palavra != 0x800D:
             self.step(4)                                     # a loja se abrindo ou se fechando
@@ -158,6 +171,11 @@ class Partida(yfm_control.Game):
         while (quem := self.ate_o_duelo()) is not None and quem not in ordem():
             self.duelar()
         return quem
+
+    def no_bau(self):
+        """Quantas cartas o jogador tem fora do deck: as do disco e as que os mods trazem, que ficam noutra tabela."""
+        novas = self.u32("gCard_nCount") - yfm_control.CARDS
+        return sum(self.state()["chest"].values()) + sum(self.peek("gCard_abExtraChest", novas, yfm_control.CARDS + 1))
 
     def acabou(self):
         return self.mode() == CAMPANHA and self.u8("gCampaignSceneIndex") == cenas.VENCEU_O_KAIBA
@@ -268,10 +286,10 @@ def livre(abrir, pasta):
             if g.mode() == DUELO:
                 break
         confere(erros, "o adversário do Duelo Livre", g.u8("gDuel_bOpponentID"), novos[1])
-        antes = sum(g.state()["chest"].values())
+        antes = g.no_bau()
         g.duelar()
         g.step(200)
-        ganhou = sum(g.state()["chest"].values()) - antes
+        ganhou = g.no_bau() - antes
         confere(erros, "as cartas ganhas", ganhou, CARTAS)
         confere(erros, "depois do Duelo Livre, o modo", g.mode(), DUELO_LIVRE)
     return erros, f"venceu o {novos[1]} de novo e ganhou {ganhou} cartas"
@@ -321,10 +339,11 @@ def desligar(abrir, pasta, mod):
 PROVAS = {
     "historia": [(historia.historia, rota) for rota in historia.ESPERADO], "do_disco": [(historia.do_disco,)],
     "tudo": [(tudo,)], "desfecho": [(historia.desfecho, quem) for quem in ("aknadin", "ladrao")],
+    "estado": [(historia.estado,)], "idiomas": [(historia.idiomas, idioma) for idioma in (2, 3, 4, 5)],
     "salvar": [(salvar, v) for v in (12, 5, 2, 1)], "abertura": [(historia.abertura, qual) for qual in historia.ABERTURAS],
     "decks": [(historia.decks, 9)], "livre": [(livre,)], "zerada": [(historia.zerada,)],
     "versoes": [(versoes,)], "perder": [(perder, 3), (perder, 1)], "desligar": [(desligar, mod) for mod in DA_EDICAO]}
-NO_PC = ("historia", "do_disco", "desfecho", "abertura", "decks", "livre", "zerada", "versoes", "desligar")
+NO_PC = ("historia", "do_disco", "desfecho", "estado", "idiomas", "abertura", "decks", "livre", "zerada", "versoes", "desligar")
 
 
 def queixas(pasta):

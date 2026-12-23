@@ -8,6 +8,7 @@
 #include "pc/free_duel/duelists.h"
 #include "pc/free_duel/story.h"
 #include "pc/debug/log.h"
+#include "pc/guest/state.h"
 #include "pc/mods/json.h"
 #include "pc/mods/mods.h"
 #include "pc/text/listing.h"
@@ -35,6 +36,7 @@
 u8 gMain_bActiveModeState, gMain_bReturnMode, gDuel_bPostDuelMainMode, gDuel_bPlayerLost, gCampaignSceneIndex;
 s8 gDuel_bOpponentID;
 u16 gScript_SavePromptSceneOperand;
+u16 gDuel_awCampaignSceneByOutcome[2];
 u16 gDuel_awPlayerDeck[0x600];
 
 /* --- what the module leans on --- */
@@ -100,6 +102,7 @@ int Duelists_Find(const char *identity)
 }
 int Duelists_Named(const char *text)
 {
+    if (text[0] >= '0' && text[0] <= '9') return atoi(text);
     return !strcmp(text, "Simon Muran") ? 1 : !strcmp(text, "Kaiba") ? 17 : -1;
 }
 unsigned short *Duelists_RecordSlot(void *state, int duelist)
@@ -108,7 +111,30 @@ unsigned short *Duelists_RecordSlot(void *state, int duelist)
     return records[duelist];
 }
 static unsigned char portraits[128][48 * 48 + 128];
-const unsigned char *Duelists_Portrait(int duelist) { return portraits[duelist]; }
+/* The disc's have none of their own, but the ones a mod gives one to. */
+static int own_portrait = -1;
+const unsigned char *Duelists_Portrait(int duelist)
+{
+    return duelist >= FIRST_ADDED || duelist == own_portrait ? portraits[duelist] : NULL;
+}
+
+/* A state of one chunk. */
+static struct { char tag[32]; unsigned char data[1024]; size_t size; } kept;
+static int loading;
+int Memories_StateLoading(const MemoriesState *state) { (void)state; return loading; }
+int Memories_StateChunk(MemoriesState *state, const char *tag, const MemoriesStateField *fields, size_t count)
+{
+    (void)state;
+    assert(count == 1 && fields->size <= sizeof kept.data);
+    if (loading) {
+        if (strcmp(tag, kept.tag) || fields->size != kept.size) return 0;
+        memcpy(fields->data, kept.data, kept.size);
+        return 1;
+    }
+    snprintf(kept.tag, sizeof kept.tag, "%s", tag);
+    memcpy(kept.data, fields->data, kept.size = fields->size);
+    return 0;
+}
 
 static RECT uploads[16];
 static const void *uploaded[16];
@@ -148,6 +174,11 @@ const unsigned char *Text_CompileOwn(const char *listing, int id, size_t *size)
         }
     }
     return NULL;
+}
+
+int Text_Within(const unsigned char *cursor, const unsigned char *text, size_t size)
+{
+    return (uintptr_t)cursor - (uintptr_t)text <= size;
 }
 
 /* --- a mod of the test's own --- */
@@ -203,6 +234,13 @@ static const unsigned char *find(const unsigned char *text, int a, int b)
 
 static const unsigned char disc[] = {0xFF};
 
+/* Where the {end} of `text` leaves the box's stream. */
+static const unsigned char *ended(const unsigned char *text)
+{
+    while (*text != 0xFF) text++;
+    return text + 1;
+}
+
 static void when_they_are_told(void)
 {
     const unsigned char *first, *text;
@@ -250,21 +288,51 @@ static void when_they_are_told(void)
         flags[instead] = 0;
     }
     assert(Story_Text(0x602, disc, &first) == disc && !first);
-    /* After it: the disc's first, over the scene, which goes on at its end. */
-    text = Story_Text(0x5D6, disc, &first);
-    assert(text != disc && first == disc && flags[0x74]);
-    assert(Story_Text(0x5D6, disc, &first) == disc && !first);
-    /* Where a text sets a flag. */
-    text = Story_AtFlag(0x6E, &instead);
+    /* After it: nothing when the box opens, and the scene where its text ends. */
+    assert(Story_Text(0x5D6, disc, &first) == disc && !first && !flags[0x74]);
+    assert(!Story_After(0x5D7, ended(disc)) && !Story_After(0x51F, ended(disc)));
+    gMain_bActiveModeState = MODE_FREE_DUEL;            /* it started a duel, say */
+    assert(!Story_After(0x5D6, ended(disc)) && !flags[0x74]);
+    gMain_bActiveModeState = MODE_CAMPAIGN;
+    text = Story_After(0x5D6, ended(disc));
+    assert(text && flags[0x74] && !Story_After(0x5D6, ended(disc)));
+    /* Where a text sets a flag; the scene that stands there sets it itself. */
+    text = Story_AtFlag(0x6E, disc, &instead);
     assert(text && instead);
-    text = Story_AtFlag(0x49, &instead);
+    assert(!Story_AtFlag(0x6E, text + 3, &instead) && !instead);
+    assert(!Story_AtFlag(0x6E, ended(text), &instead) && !instead);
+    text = Story_AtFlag(0x49, disc, &instead);
     assert(text && !instead && flags[0x71]);
-    assert(!Story_AtFlag(0x49, &instead) && !instead && !Story_AtFlag(0x4A, &instead));
+    assert(!Story_AtFlag(0x49, disc, &instead) && !instead && !Story_AtFlag(0x4A, disc, &instead));
     gMain_bActiveModeState = MODE_FREE_DUEL;
-    assert(!Story_AtFlag(0x6E, &instead));
+    assert(!Story_AtFlag(0x6E, disc, &instead));
     Story_Clear();
     gMain_bActiveModeState = MODE_CAMPAIGN;
-    assert(!Story_AtFlag(0x6E, &instead) && Story_Text(0x601, disc, &first) == disc);
+    assert(!Story_AtFlag(0x6E, disc, &instead) && Story_Text(0x601, disc, &first) == disc);
+    assert(!Story_After(0x5D6, ended(disc)));
+}
+
+/* One before a text and one after it, both told; the one after has none after
+ * itself, and is looked for with the flags as the text leaves them. */
+static void around_a_text(void)
+{
+    const unsigned char *first, *text;
+    build("{\"scenes\": [{\"id\": \"opens\", \"before\": 5, \"once\": \"0x70\"},"
+          "{\"id\": \"closes\", \"follows\": 5, \"if\": \"0x80\"}, {\"id\": \"never\", \"follows\": 5},"
+          "{\"id\": \"place\", \"before\": 6, \"instead\": true}, {\"id\": \"then\", \"follows\": 6}]}",
+          "[opens]\nA.{end}\n[closes]\nB.{end}\n[never]\nC.{end}\n[place]\nD.{end}\n[then]\nE.{end}\n");
+    assert(!notes);
+    assert(Story_Text(5, disc, &first) == disc && first && !strcmp(told_last, "opens"));
+    flags[0x80] = 1;                                    /* the disc's own text sets it */
+    text = Story_After(5, ended(disc));
+    assert(text && !strcmp(told_last, "closes") && !Story_After(5, ended(text)));
+    flags[0x80] = 0;
+    assert(Story_Text(5, disc, &first) == disc && !first);
+    text = Story_After(5, ended(disc));
+    assert(text && !strcmp(told_last, "never") && !Story_After(5, ended(text)));
+    /* After one that stood in the text's place too. */
+    text = Story_Text(6, disc, &first);
+    assert(text != disc && !first && Story_After(6, ended(text)) && !strcmp(told_last, "then"));
 }
 
 /* Two that can be told again, and one told once between them. */
@@ -287,6 +355,52 @@ static void in_turn(void)
     flags[0x80] = 1;                                    /* the only one left */
     Story_Text(7, disc, &first);
     assert(first && !strcmp(told_last, "a"));
+    /* Two places: a visit to one takes nobody's turn at the other, however they alternate. */
+    build("{\"scenes\": [{\"id\": \"a\", \"before\": 7}, {\"id\": \"b\", \"before\": 7},"
+          "{\"id\": \"c\", \"before\": 8}, {\"id\": \"d\", \"before\": 8}]}",
+          "[a]\nA.{end}\n[b]\nB.{end}\n[c]\nC.{end}\n[d]\nD.{end}\n");
+    for (i = 0; i < 6; i++) {
+        Story_Text(7, disc, &first);
+        assert(!strcmp(told_last, i % 2 ? "b" : "a"));
+        Story_Text(8, disc, &first);
+        assert(!strcmp(told_last, i % 2 ? "d" : "c"));
+    }
+    /* A state has whose turn it is, in another run of the program too. */
+    Story_Text(7, disc, &first);
+    assert(!strcmp(told_last, "a"));
+    loading = 0;
+    Story_State(NULL);
+    Story_Text(7, disc, &first);
+    assert(!strcmp(told_last, "b"));
+    loading = 1;
+    Story_Clear();
+    Story_Build();
+    Story_State(NULL);
+    Story_Text(7, disc, &first);
+    assert(!strcmp(told_last, "b"));
+    /* One from before there was any: back to the first. */
+    kept.tag[0] = '\0';
+    Story_State(NULL);
+    Story_Text(7, disc, &first);
+    assert(!strcmp(told_last, "a"));
+}
+
+/* The text starts the duel at `at`, and the game reads it (Text_StartCampaignDuel). */
+static void duel_starts(const unsigned char *at)
+{
+    gDuel_bOpponentID = (s8)at[2];
+    gDuel_awCampaignSceneByOutcome[0] = at[3];
+    gDuel_awCampaignSceneByOutcome[1] = at[4];
+    gDuel_bPostDuelMainMode = MODE_CAMPAIGN;
+    Story_DuelStarts();
+}
+
+static void duel_ends(int lost)
+{
+    gMain_bActiveModeState = MODE_CAMPAIGN;
+    gMain_bReturnMode = 0;
+    gDuel_bPlayerLost = (u8)lost;
+    Story_AfterDuel();
 }
 
 static void portraits_and_duels(void)
@@ -296,86 +410,118 @@ static void portraits_and_duels(void)
     build("{\"scenes\": ["
           "{\"id\": \"mage\", \"before\": \"0x0507\", \"once\": \"0x70\", \"won\": \"0x71\"},"
           "{\"id\": \"again\", \"before\": \"0x0507\", \"if\": \"0x71\", \"once\": \"0x72\", \"won\": \"0x73\","
-          " \"after\": \"shop\", \"loss\": \"again\"}]}",
-          "[mage]\n{face mahad}{face mana dim}Hello.{page}\n{choice 02}Yes{jump @no}\n"
-          "{:@no}{face mana lit}{face mahad off}No.{duel mana}{end}\n"
-          "[again]\n{duel mana 06 71E0}{end}\n");
+          " \"after\": \"shop\", \"loss\": \"again\"},"
+          "{\"id\": \"many\", \"before\": 9, \"won\": \"0x74\"}]}",
+          "[mage]\n{face mahad}{face mana}Hello, {call L125A}.{page}\n{choice 02}Yes{jump @no}\n"
+          "{:@no}{face mana}{face mahad off}No.{duel mana}{end}\n"
+          "[again]\n{duel mana 06 71E0}{end}\n"
+          "[many]\n{duel mana}{duel Kaiba 01}{duel mana 02}{duel mahad}{duel 1}{end}\n");
     assert(!notes);
     gCampaignSceneIndex = 0x2C;
     gScript_SavePromptSceneOperand = 0x133;
     Story_Text(0x507, disc, &first);
     assert(first);
-    /* Two portraits, over {fx 4E} and {fx 4F}: 14th and 15th of the bank, in the order they came. */
+    /* Two portraits, over {fx 53} and {fx 52}: 19th and 18th of the bank, in the order they came. */
     assert(upload_count == 4);
-    assert(uploads[0].x == 0x380 + 3 * 24 && uploads[0].y == 2 * 48 && uploads[0].w == 24 && uploads[0].h == 48);
-    assert(uploads[1].x == 0x380 && uploads[1].y == 0xF0 + 13 && uploads[1].w == 64 && uploads[1].h == 1);
-    assert(uploads[2].x == 0x380 + 4 * 24 && uploads[3].y == 0xF0 + 14);
+    assert(uploads[0].x == 0x380 + 3 * 24 && uploads[0].y == 3 * 48 && uploads[0].w == 24 && uploads[0].h == 48);
+    assert(uploads[1].x == 0x380 + 64 && uploads[1].y == 0xF0 + 2 && uploads[1].w == 64 && uploads[1].h == 1);
+    assert(uploads[2].x == 0x380 + 2 * 24 && uploads[3].y == 0xF0 + 1);
     assert(uploaded[0] == portraits[FIRST_ADDED + 1] && uploaded[3] == portraits[FIRST_ADDED] + 48 * 48);
-    /* The duel, back to the scene it came from, win or lose. */
+    assert(find(first, 0x53, 0x00) < find(first, 0x52, 0x00) && find(first, 0x53, 0x80));
+    /* The duel, back to the scene it came from, win or lose. The text says so
+     * without its number, and has not changed by the time the duel starts. */
     at = find(first, 0xF8, 0x0D);
-    assert(at[2] == FIRST_ADDED && at[3] == 0x2C && at[4] == 0x2C && at[5] == 0 && at[6] == 0 && at[7] == 0x72);
-    gDuel_bPostDuelMainMode = MODE_CAMPAIGN;
-    gDuel_bOpponentID = FIRST_ADDED;
-    gDuel_bPlayerLost = 1;
-    Story_AfterDuel();
+    assert(at[2] == FIRST_ADDED && at[3] == STORY_BACK_HERE && at[4] == 1 && at[5] == 0 && at[6] == 0 && at[7] == 0x72);
+    duel_starts(at);
+    assert(gDuel_awCampaignSceneByOutcome[0] == 0x012C && gDuel_awCampaignSceneByOutcome[1] == 0x012C);
+    assert(Story_HadDuel());
+    duel_ends(1);
     assert(gMain_bActiveModeState == MODE_GAME_OVER && gMain_bReturnMode == MODE_GAME_OVER && !flags[0x71]);
-    gMain_bActiveModeState = MODE_CAMPAIGN;
-    gDuel_bPlayerLost = 0;
-    Story_AfterDuel();
+    duel_ends(0);
     assert(gMain_bActiveModeState == MODE_CAMPAIGN && flags[0x71] && !flags[0x73]);
     /* Each is on the duelist's record, up to its cap. */
     assert(records[FIRST_ADDED][0] == 1 && records[FIRST_ADDED][1] == 1);
-    assert(Story_HasDuel(FIRST_ADDED) && !Story_HasDuel(FIRST_ADDED + 1) && !Story_HasDuel(1));
     /* The second, back to the shop, and lost for free. */
     Story_Text(0x507, disc, &first);
     assert(first);
     at = find(first, 0xF8, 0x0D);
-    assert(at[2] == FIRST_ADDED && at[3] == 0x33 && at[4] == 0x33 && at[5] == 6 && at[6] == 0xE0 && at[7] == 0x71);
-    gDuel_bPlayerLost = 1;
-    Story_AfterDuel();
+    assert(at[2] == FIRST_ADDED && at[3] == STORY_BACK_TO_SHOP && at[4] == 2 && at[5] == 6 && at[6] == 0xE0 && at[7] == 0x71);
+    duel_starts(at);
+    assert(gDuel_awCampaignSceneByOutcome[0] == 0x0233 && gDuel_awCampaignSceneByOutcome[1] == 0x0233);
+    duel_ends(1);
     assert(gMain_bActiveModeState == MODE_CAMPAIGN && !flags[0x73]);
-    /* A Free Duel, a duelist of the disc's and one of no scene are not its business. */
-    gDuel_bPlayerLost = 0;
-    gDuel_bPostDuelMainMode = MODE_FREE_DUEL;
-    Story_AfterDuel();
-    assert(!flags[0x73]);
-    gDuel_bPostDuelMainMode = MODE_CAMPAIGN;
-    for (i = 0; i < 2; i++) {
-        gDuel_bOpponentID = (s8)(i ? 1 : FIRST_ADDED + 1);
-        gDuel_bPlayerLost = 1;
-        Story_AfterDuel();
-        assert(gMain_bActiveModeState == MODE_CAMPAIGN);
-    }
-    gDuel_bOpponentID = FIRST_ADDED;
-    gDuel_bPlayerLost = 0;
-    Story_AfterDuel();
-    assert(flags[0x73] && records[FIRST_ADDED][0] == 2 && records[FIRST_ADDED][1] == 2);
+    /* It is the scene's duel in a state too, whatever was told since, and once: not the first's again. */
+    flags[0x71] = 0;
+    duel_ends(0);
+    assert(!flags[0x71] && flags[0x73] && records[FIRST_ADDED][0] == 2 && records[FIRST_ADDED][1] == 2);
     flags[0x73] = 0;
-    Story_AfterDuel();
-    assert(records[FIRST_ADDED][0] == 2);
+    /* A Free Duel, one of the disc's own and one of a tournament's rival are not its business. */
+    gDuel_bPostDuelMainMode = MODE_FREE_DUEL;
+    assert(!Story_HadDuel());
+    duel_ends(0);
+    assert(!flags[0x73]);
+    for (i = 0; i < 2; i++) {
+        static const unsigned char other[2][5] = {{0xF8, 0x0D, 17, 0x21, 0x22},
+                                                  {0xF8, 0x0D, FIRST_ADDED, STORY_BACK_TO_SHOP, 0}};
+        duel_starts(other[i]);
+        assert(gDuel_awCampaignSceneByOutcome[0] == (i ? 0x33 : 0x21) && gDuel_awCampaignSceneByOutcome[1] == (i ? 0x33 : 0x22));
+        assert(!Story_HadDuel());
+        duel_ends(1);
+        assert(gMain_bActiveModeState == MODE_CAMPAIGN);
+        duel_ends(0);
+        assert(!flags[0x73]);
+    }
+    /* A scene with several, one of them against a duelist of the disc's: each on its own record. */
+    memset(records, 0, sizeof records);
+    Story_Text(9, disc, &first);
+    assert(first);
+    for (at = first, i = 0; i < 5; i++, at += 9) {
+        static const int against[] = {FIRST_ADDED, 17, FIRST_ADDED, FIRST_ADDED + 1, 1};
+        at = find(at, 0xF8, 0x0D);
+        assert(at[2] == against[i] && at[3] == STORY_BACK_HERE && at[4] == 3);
+        duel_starts(at);
+        flags[0x74] = 0;
+        duel_ends(0);
+        assert(flags[0x74] && records[against[i]][0] == (i == 2 ? 2 : 1));
+    }
+    assert(Story_HasDuel(FIRST_ADDED) && Story_HasDuel(FIRST_ADDED + 1) && Story_HasDuel(17) && Story_HasDuel(1) &&
+           !Story_HasDuel(2));
 }
 
 static void mistakes(void)
 {
-    static const struct { const char *scenes, *texts; int notes; } cases[] = {
-        {"{\"scenes\": [{\"before\": 1}]}", "[a]\nA.{end}\n", 1},                       /* no id */
-        {"{\"scenes\": [{\"id\": \"a\"}]}", "[a]\nA.{end}\n", 1},                       /* told nowhere */
-        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "[b]\nB.{end}\n", 1},        /* no text */
-        {"{\"scenes\": [{\"id\": \"a\", \"before\": \"x\"}]}", "[a]\nA.{end}\n", 1},    /* no number */
-        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1, \"beat\": \"Nobody\"}]}", "[a]\nA.{end}\n", 1},
-        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1, \"if\": [1, 2, 3, 4, 5, 6, 7]}]}", "[a]\nA.{end}\n", 1},
-        {"{\"scenes\": [", "[a]\nA.{end}\n", 1},                                        /* no JSON */
-        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "[a]\n{face nobody}{duel nobody}A.{end}\n", 2},
-        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1, \"once\": \"0x900\"}]}", "[a]\nA.{end}\n", 1},
+    static const struct { const char *scenes, *texts; int notes, refused; } cases[] = {
+        {"{\"scenes\": [{\"before\": 1}]}", "[a]\nA.{end}\n", 1, 1},                       /* no id */
+        {"{\"scenes\": [{\"id\": \"a\"}]}", "[a]\nA.{end}\n", 1, 1},                       /* told nowhere */
+        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "[b]\nB.{end}\n", 1, 1},        /* no text */
+        {"{\"scenes\": [{\"id\": \"a\", \"before\": \"x\"}]}", "[a]\nA.{end}\n", 1, 1},    /* no number */
+        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1, \"beat\": \"Nobody\"}]}", "[a]\nA.{end}\n", 1, 1},
+        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1, \"if\": [1, 2, 3, 4, 5, 6, 7]}]}", "[a]\nA.{end}\n", 1, 1},
+        {"{\"scenes\": [", "[a]\nA.{end}\n", 1, 1},                                        /* no JSON */
+        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "[a]\n{face nobody}{duel nobody}A.{end}\n", 2, 0},
+        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1, \"once\": \"0x900\"}]}", "[a]\nA.{end}\n", 1, 0},
+        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "[a]\n{face Kaiba}{face mana dim}A.{end}\n", 2, 0},
+        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "[a]\n{duel 1}{duel 2}{duel 3}{duel 1}{duel 4}{duel 5}{end}\n", 1, 0},
+        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "[a]\nA.{jump L1DE5}{end}\n", 1, 1},          /* the disc's label */
+        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "[a]\n{:L1DE5}A.{jump @a}{:@a}{end}\n", 1, 1},
+        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "[a]\n{:@b}A.{jump @c}{:@d}{end}\n", 1, 1},    /* mistyped */
     };
+    const unsigned char *first;
     size_t i;
     quiet = 1;
     for (i = 0; i < sizeof cases / sizeof cases[0]; i++) {
         build(cases[i].scenes, cases[i].texts);
         if (notes != cases[i].notes) fprintf(stderr, "mistake %d: %d notes\n", (int)i, notes);
         assert(notes == cases[i].notes);
+        assert(Story_Text(1, disc, &first) == disc && (first == NULL) == cases[i].refused);
     }
     quiet = 0;
+    /* One of the disc's that a mod gave a portrait to has it. */
+    own_portrait = 17;
+    build("{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "\xEF\xBB\xBF[a]\n{face Kaiba}A.{end}\n");
+    Story_Text(1, disc, &first);
+    assert(!notes && first && upload_count == 2);       /* and a byte-order mark is no text */
+    own_portrait = -1;
     /* A language without a file has English, and the player's own folder is read too. */
     build("{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "[a]\nA.{end}\n");
     put_file("text-en.txt", "[a]\nAn English one.{end}\n");
@@ -451,13 +597,14 @@ static void shipped(const char *folder)
             upload_count = 0;
             told_last[0] = '\0';
             if (flag) {
-                found = Story_AtFlag((int)Json_Number(flag, 0), &instead) != NULL;
+                found = Story_AtFlag((int)Json_Number(flag, 0), disc, &instead) != NULL;
             } else {
                 /* Others may stand at the same place, one a visit. */
                 one = Json_TypeOf(before) == JSON_ARRAY ? Json_At(before, 0) : before;
                 for (visits = 0; visits < 8 && strcmp(told_last, id); visits++) {
-                    text = Story_Text((int)Json_Number(one, 0), disc, &first);
-                    found = first || text != disc;
+                    text = follows ? Story_After((int)Json_Number(one, 0), ended(disc))
+                                   : Story_Text((int)Json_Number(one, 0), disc, &first);
+                    found = first || (text && text != disc);
                 }
             }
             if (!kept) {
@@ -478,6 +625,7 @@ static void shipped(const char *folder)
 int main(int argc, char **argv)
 {
     when_they_are_told();
+    around_a_text();
     in_turn();
     portraits_and_duels();
     mistakes();
