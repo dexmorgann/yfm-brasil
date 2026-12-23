@@ -1,0 +1,17 @@
+{
+ "pow": {
+  "cartas-novas:shinato:1": 14,
+  "cartas-novas:shinatos-ark:1": 11,
+  "cartas-novas:enemy-controller:1": 14,
+  "cartas-novas:magic-cylinder:1": 8
+ },
+ "tec": {
+  "cartas-novas:shinato:1": 8,
+  "cartas-novas:shinatos-ark:1": 22,
+  "cartas-novas:enemy-controller:1": 29,
+  "cartas-novas:magic-cylinder:1": 17
+ },
+ "bcd": {
+  "cartas-novas:enemy-controller:1": 6
+ }
+}

@@ -1,11 +1,14 @@
 {
  "pow": {
-  "cartas-novas:marauding-captain:1": 48
+  "cartas-novas:marauding-captain:1": 48,
+  "cartas-novas:silent-swordsman:1": 48
  },
  "tec": {
-  "cartas-novas:marauding-captain:1": 48
+  "cartas-novas:marauding-captain:1": 48,
+  "cartas-novas:silent-swordsman:1": 48
  },
  "bcd": {
-  "cartas-novas:marauding-captain:1": 48
+  "cartas-novas:marauding-captain:1": 48,
+  "cartas-novas:silent-swordsman:1": 48
  }
 }

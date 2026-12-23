@@ -43,12 +43,11 @@ async function comecarOutro() {
 
 /* --- equipamentos ------------------------------------------------------------------ */
 
-const bonusDoEquip = id => P.equips[id]?.bonus ?? (id === MEGAMORPH ? 1000 : P.regras.equip ?? 500);
 TELAS.equipamentos = () => [
   cabeca({pai: 'mais', textoDoPai: 'Mais', titulo: 'Equipamentos', texto: 'Quanto cada um aumenta e em quantos monstros serve.'}),
   h('ul.lista', Object.keys(EQUIPA).map(Number).sort((a, b) => nomeDaCarta(a).localeCompare(nomeDaCarta(b))).map(id => h('li.linha', h('a.linha-corpo', {href: endereco('equipamento', id)}, mini(id),
     h('span.linha-texto', h('b', nomeDaCarta(id)), h('span.linha-sub', plural(IDS.filter(m => !CARTAS[m].magia && equipaEm(id, m)).length, 'monstro', 'monstros'), P.equips[id] && h('span.nota', 'mudado')))),
-  h('div.linha-lado', h('span.chance', `+${num(bonusDoEquip(id))}`)))))];
+  h('div.linha-lado', h('span.chance', emBonus(bonusDoEquip(id)))))))];
 
 TELAS.equipamento = ([texto], mem) => {
   const id = Number(texto);
@@ -59,13 +58,14 @@ TELAS.equipamento = ([texto], mem) => {
     return [n === lista.length ? 'true' : n ? 'mixed' : 'false', n, lista.length];
   };
   const trocarCarta = (m, serve) => muda(e => { (e.cartas ||= {})[m] = serve; });
-  const servem = IDS.filter(m => !CARTAS[m].magia && equipaEm(id, m));
+  const servem = IDS.filter(m => !CARTAS[m].magia && equipaEm(id, m)), [atk, def] = bonusDoEquip(id);
   const busca = buscaDeCartas(mem.busca ||= {}, {ids: IDS.filter(m => !CARTAS[m].magia), outros: [['servem', 'Só os que ele equipa', ids => ids.filter(m => equipaEm(id, m))], ['nao', 'Só os que ele não equipa', ids => ids.filter(m => !equipaEm(id, m))]],
     fazer: m => linhaDeCarta(m, {marcada: equipaEm(id, m), antes: h('span.caixinha', ico('certo')), ao: () => trocarCarta(m, !equipaEm(id, m))})});
   return [
-    cabeca({pai: 'equipamentos', textoDoPai: 'Equipamentos', titulo: nome, figura: mini(id, 'grande'), texto: `Serve em ${plural(servem.length, 'monstro', 'monstros')} e dá +${num(bonusDoEquip(id))}.`,
+    cabeca({pai: 'equipamentos', textoDoPai: 'Equipamentos', titulo: nome, figura: mini(id, 'grande'), texto: `Serve em ${plural(servem.length, 'monstro', 'monstros')} e dá ${emBonus([atk, def])}.`,
       acoes: P.equips[id] && botao('Voltar ao do jogo', () => aplicar(`${nome} voltou a ser como no jogo.`, p => { delete p.equips[id]; }), {icone: 'recomecar'})}),
-    h('div.par', campoDeNumero('Quanto aumenta', bonusDoEquip(id), n => muda(e => { e.bonus = n; }), {id: 'equip-bonus', maior: 9999, passo: 100, dica: 'Ataque e defesa.'})),
+    h('div.par', campoDeNumero('Quanto aumenta o ataque', atk, n => muda(e => { e.atk = n; }), {id: 'equip-atk', maior: 9999, passo: 100}),
+      campoDeNumero('Quanto aumenta a defesa', def, n => muda(e => { e.def = n; }), {id: 'equip-def', maior: 9999, passo: 100})),
     h('fieldset.fichas', h('legend', 'Serve em'), TIPOS.slice(0, MAGIA).map((tipoNome, tipo) => {
       const [tem, n, todos] = situacao(tipo);
       return h('button.ficha', {type: 'button', id: `serve-${tipo}`, 'aria-pressed': tem, onclick: () => muda(e => {
@@ -79,33 +79,30 @@ TELAS.equipamento = ([texto], mem) => {
 /* --- rituais ------------------------------------------------------------------------- */
 
 const RITUAIS = IDS.filter(id => CARTAS[id].tipo === RITUAL);
-/* A receita que vale: a da pessoa ou a do disco dela, se já foi aberto. */
-const receitaDe = id => P.rituais[id] || Figuras.rituais?.[id] || null;
-const fraseDaReceita = r => `${juntar(r.tributos.map(nomeDaCarta))} invocam ${nomeDaCarta(r.resultado)}.`;
-/* Sem o disco, vale o que a própria carta diz. */
-const fraseDoRitual = id => receitaDe(id)?.resultado ? fraseDaReceita(receitaDe(id)) : carta(id).texto;
-const pedirReceitas = () => !Figuras.rituais && h('p.dica', 'As receitas exatas do jogo estão no seu disco. ', h('button.solto', {type: 'button', onclick: () => abrirDisco()}, 'Abrir o disco'), ' mostra quais são.');
+const miniDoTributo = t => typeof t === 'object' ? h('span.mini.q-monstro', {'aria-hidden': 'true'}, ico(`t${t.tipo}`)) : mini(t);
 
 TELAS.rituais = () => [
-  cabeca({pai: 'mais', textoDoPai: 'Mais', titulo: 'Rituais', texto: 'O que cada carta de ritual pede em campo e o que ela invoca.'}), pedirReceitas(),
+  cabeca({pai: 'mais', textoDoPai: 'Mais', titulo: 'Rituais', texto: 'O que cada carta de ritual pede e o que ela invoca. Vale o que está em campo e o que está na mão; sem os monstros certos, a carta se perde.'}),
   h('ul.lista', RITUAIS.map(id => h('li.linha', h('a.linha-corpo', {href: endereco('ritual', id)}, mini(id), h('span.linha-texto', h('b', nomeDaCarta(id)),
-    h('span.linha-sub.solta', fraseDoRitual(id), P.rituais[id] && h('span.nota', ' mudado')))))))];
+    h('span.linha-sub.solta', fraseDaReceita(receitaDe(id)), P.rituais[id] && h('span.nota', ' mudado')))))))];
 
 TELAS.ritual = ([texto]) => {
   const id = Number(texto);
   if (!RITUAIS.includes(id)) return [cabeca({pai: 'rituais', textoDoPai: 'Rituais', titulo: 'Este ritual não existe'})];
-  const nome = nomeDaCarta(id), r = receitaDe(id) || {tributos: [], resultado: 0};
+  const nome = nomeDaCarta(id), r = receitaDe(id);
   const muda = fazer => mudar(`${nome}: outra receita`, p => fazer(p.rituais[id] ||= JSON.parse(JSON.stringify(r))));
   return [
-    cabeca({pai: 'rituais', textoDoPai: 'Rituais', titulo: nome, figura: mini(id, 'grande'), texto: fraseDoRitual(id),
+    cabeca({pai: 'rituais', textoDoPai: 'Rituais', titulo: nome, figura: mini(id, 'grande'), texto: fraseDaReceita(r),
       acoes: P.rituais[id] && botao('Voltar ao do jogo', () => aplicar(`${nome} voltou à receita do jogo.`, p => { delete p.rituais[id]; }), {icone: 'recomecar'})}),
-    !r.resultado && h('p.dica', 'Para mudar, monte a sua receita: até cinco monstros oferecidos e o que nasce deles.'), !P.rituais[id] && pedirReceitas(),
     h('section.fusao', h('div.casa.larga', h('span.rotulo', 'Monstros oferecidos'),
-      h('ul.escolhidas', r.tributos.map((t, i) => h('li', mini(t), h('b', nomeDaCarta(t)), botaoIcone('fechar', `Tirar ${nomeDaCarta(t)}`, () => muda(x => { x.tributos.splice(i, 1); }))))),
-      r.tributos.length < 5 && botao('Pôr um monstro', async () => {
+      h('ul.escolhidas', r.tributos.map((t, i) => h('li', miniDoTributo(t), h('b', nomeDoTributo(t)), botaoIcone('fechar', `Tirar ${nomeDoTributo(t)}`, () => muda(x => { x.tributos.splice(i, 1); }))))),
+      r.tributos.length < 5 && h('div.botoes', botao('Pôr um monstro', async () => {
         const novo = await escolherUma('Que monstro o ritual pede', {ids: IDS.filter(x => !CARTAS[x].magia)});
         if (novo) muda(x => { x.tributos.push(novo); });
-      }, {icone: 'somar'})), h('span.sinal', '='),
+      }, {icone: 'somar'}), botao('Qualquer um de um tipo', async () => {
+        const tipo = await escolherTipo('Que tipo o ritual pede');
+        if (tipo >= 0) muda(x => { x.tributos.push({tipo}); });
+      }, {icone: 'somar'}))), h('span.sinal', '='),
     h('div.casa.resultado', h('span.rotulo', 'O que ele invoca'), r.resultado ? h('ul.escolhidas', h('li', mini(r.resultado), h('b', nomeDaCarta(r.resultado)))) : null,
       botao(r.resultado ? 'Trocar' : 'Escolher', async () => {
         const novo = await escolherUma('O que o ritual invoca', {ids: IDS.filter(x => !CARTAS[x].magia)});
@@ -113,6 +110,14 @@ TELAS.ritual = ([texto]) => {
       }, {icone: 'somar'}))),
     segmentos('Onde os monstros precisam estar', [['field', 'No campo'], ['hand', 'Na mão'], ['both', 'Em qualquer um']], r.de || 'field', v => muda(x => { x.de = v; }))];
 };
+/* Um dos tipos de monstro, numa janela; -1 se a pessoa desiste. */
+function escolherTipo(titulo) {
+  return new Promise(pronto => {
+    let resposta = -1;
+    const caixa = abrirJanela(titulo, h('div.fichas', TIPOS.slice(0, MAGIA).map((nome, tipo) =>
+      h('button.ficha', {type: 'button', onclick: () => { resposta = tipo; caixa.close(); }}, ico(`t${tipo}`), nome))), {aoFechar: () => pronto(resposta)});
+  });
+}
 
 /* --- deck inicial ----------------------------------------------------------------------- */
 

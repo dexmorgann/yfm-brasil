@@ -1,0 +1,13 @@
+{
+ "pow": {
+  "cartas-novas:levia-dragon:1": 8,
+  "cartas-novas:draining-shield:1": 8
+ },
+ "tec": {
+  "cartas-novas:levia-dragon:1": 5,
+  "cartas-novas:draining-shield:1": 17
+ },
+ "bcd": {
+  "cartas-novas:draining-shield:1": 4
+ }
+}

@@ -19,7 +19,7 @@
   "Ancient Brain": 43,
   "Claw Reacher": 43,
   "Dark Shade": 43,
-  "Gate Deeg": 45,
+  "Gate Deeg": 46,
   "Meotoko": 45,
   "Midnight Fiend": 45,
   "Madjinn Gunn": 45,
@@ -31,7 +31,6 @@
   "Wicked Mirror": 45,
   "Megirus Light": 45,
   "Gorgon Egg": 45,
-  "King Fog": 43,
   "Dark Artist": 46,
   "Bio Plant": 46,
   "Stop Defense": 26,
@@ -41,7 +40,6 @@
   "La Jinn the Mystical Genie": 8,
   "Monster Eye": 45,
   "Cyber-Stein": 46,
-  "Cyber Commander": 46,
   "Jinzo #7": 45,
   "Kaiser Dragon": 2,
   "Needle Ball": 45,
@@ -51,7 +49,9 @@
   "Little Chimera": 45,
   "Hiro's Shadow Scout": 45,
   "Crush Card": 1,
-  "cartas-novas:giant-rat:1": 43
+  "cartas-novas:giant-rat:1": 43,
+  "cartas-novas:nimble-momonga:1": 43,
+  "cartas-novas:kaibaman:1": 45
  },
  "tec": {
   "replace": true,
@@ -85,7 +85,6 @@
   "Wicked Mirror": 40,
   "Megirus Light": 40,
   "Gorgon Egg": 41,
-  "King Fog": 38,
   "Dark Artist": 41,
   "Bio Plant": 41,
   "Stop Defense": 77,
@@ -95,7 +94,6 @@
   "La Jinn the Mystical Genie": 5,
   "Monster Eye": 40,
   "Cyber-Stein": 41,
-  "Cyber Commander": 41,
   "Jinzo #7": 41,
   "Kaiser Dragon": 1,
   "Needle Ball": 40,
@@ -105,7 +103,9 @@
   "Little Chimera": 41,
   "Hiro's Shadow Scout": 41,
   "Crush Card": 1,
-  "cartas-novas:giant-rat:1": 38
+  "cartas-novas:giant-rat:1": 38,
+  "cartas-novas:nimble-momonga:1": 38,
+  "cartas-novas:kaibaman:1": 41
  },
  "bcd": {
   "replace": true,
@@ -139,7 +139,6 @@
   "Wicked Mirror": 45,
   "Megirus Light": 45,
   "Gorgon Egg": 45,
-  "King Fog": 43,
   "Dark Artist": 45,
   "Bio Plant": 45,
   "Stop Defense": 31,
@@ -149,7 +148,6 @@
   "La Jinn the Mystical Genie": 3,
   "Monster Eye": 45,
   "Cyber-Stein": 45,
-  "Cyber Commander": 45,
   "Jinzo #7": 45,
   "Kaiser Dragon": 1,
   "Needle Ball": 45,
@@ -158,6 +156,8 @@
   "Wretched Ghost of the Attic": 45,
   "Little Chimera": 45,
   "Hiro's Shadow Scout": 45,
-  "cartas-novas:giant-rat:1": 43
+  "cartas-novas:giant-rat:1": 43,
+  "cartas-novas:nimble-momonga:1": 43,
+  "cartas-novas:kaibaman:1": 45
  }
 }

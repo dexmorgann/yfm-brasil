@@ -32,12 +32,17 @@ RAIZ = AQUI.parents[3]
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(AQUI), str(AQUI.parent), str(RAIZ / "tools/pc/torneio"), str(RAIZ / "tools/pc")]
 
+import cartas_novas                          # noqa: E402
 import gerar                                 # noqa: E402
 import jogo_falso                            # noqa: E402
 import montar                                # noqa: E402
 
 PULADO = 77
 DA_EDICAO = ("equilibrio", "cartas-novas", "grande-torneio", "decks-iniciais")
+
+
+def fusoes_so_das_novas():
+    return sorted(" + ".join([*sorted(nomes[:2]), nomes[2]]) for nomes in cartas_novas.FUSOES)
 
 
 def casos():
@@ -87,7 +92,7 @@ def no_jogo(programa, jogo, mod, pasta):
     esperado = [f"{len(todos)} mods found", f"rivals: {sum('campaign' in d for d in quem)} more rounds in the tournament",
                 f"duelists: {novos} added, {trocados} replaced",
                 f"tables: {sum(len(m.get('fusions', [])) for m in todos)} fusion rules, "
-                f"{sum(len(e.get(k, [])) for m in todos for e in m.get('equips', []) for k in ('add', 'remove'))} equip rules",
+                f"{sum(len(e.get('add', [])) + len(e.get('remove', [])) + e.get('replace', False) for m in todos for e in m.get('equips', []))} equip rules",
                 f"{sum(len(m.get('rituals', [])) for m in todos)} rituals", *(f" {c['replace']} " for c in manifesto["cards"])]
     with test_launcher.Screen() as tela:
         ambiente = {nome: valor for nome, valor in os.environ.items() if not nome.startswith("MEMORIES_")}
@@ -132,7 +137,8 @@ def main():
         mods = sorted(str(m.parent) for m in (RAIZ / "mods").glob("*/mod.json"))
         lista = casos()
         # A lista leva junto as pastas dos mods do projeto.
-        (pasta / "casos.json").write_text(json.dumps({"casos": lista, "mods": mods}, ensure_ascii=False), encoding="utf-8")
+        (pasta / "casos.json").write_text(json.dumps({"casos": lista, "mods": mods, "fusoes": fusoes_so_das_novas()},
+                                                      ensure_ascii=False), encoding="utf-8")
         erros = subprocess.run([node, str(AQUI / "logica.js"), str(pasta / "dados.json"), str(pasta / "casos.json"), str(pasta)]).returncode
         with zipfile.ZipFile(pasta / "mod-cheio.zip") as z:
             if z.testzip():

@@ -7,8 +7,7 @@
  * grande nos sete setores a partir de 722 + 7(n-1) (102x96, paleta de 256 em
  * +0x2640), os retratos em 0xF55000, de 0x980 em 0x980 (48x48, 64 cores), os
  * dos diálogos do mesmo jeito em 0xF35000, a partir do código 0x41
- * (notes/dialog-portrait-bank.md), e as receitas dos rituais em 0xB63000 +
- * 0x34800 (ritual, três tributos e o que nasce, em 16 bits, até um zero).
+ * (notes/dialog-portrait-bank.md).
  *
  * As cartas novas e os personagens desta edição não têm figura própria: usam
  * uma do disco, em outras cores, como no jogo (src/pc/cards/disc_picture.c). */
@@ -110,14 +109,14 @@ function figuraInteira(dados, cores) {
 }
 
 const Figuras = {
-  folha: '', retratos: '', grandes: null, rituais: null, urls: new Map(),
+  folha: '', retratos: '', grandes: null, urls: new Map(),
   get tem() { return !!this.folha; },
 
   async carregar() {
     const [folha, retratos, feitio] = await Promise.all(['miniaturas', 'retratos', 'feitio'].map(nome => Cofre.pegar(`disco.${nome}`)));
     if (!folha || !retratos || feitio !== FEITIO) return false;
     this.folha = URL.createObjectURL(folha), this.retratos = URL.createObjectURL(retratos);
-    this.grandes = await Cofre.pegar('disco.figuras'), this.rituais = await Cofre.pegar('disco.rituais');
+    this.grandes = await Cofre.pegar('disco.figuras');
     this.aplicar();
     return true;
   },
@@ -170,24 +169,17 @@ const Figuras = {
         quadroDeCaras.drawImage(pedaco, onde * 48, 0, 48, 48);
       }
     }
-    const tabela = 0xB63000 + 0x34800, receitas = await disco.ler(wa.lba + Math.floor(tabela / SETOR), SETOR), vista = new DataView(receitas.buffer, receitas.byteOffset);
-    this.rituais = {};
-    for (let em = tabela % SETOR; em + 10 <= SETOR; em += 10) {
-      const [ritual, a, b, c, resultado] = [0, 2, 4, 6, 8].map(mais => vista.getUint16(em + mais, true));
-      if (!ritual) break;
-      if (CARTAS[ritual]?.tipo === RITUAL && CARTAS[resultado]) this.rituais[ritual] = {tributos: [a, b, c].filter(t => CARTAS[t]), resultado};
-    }
     const [a, b] = await Promise.all([emImagem(folha), emImagem(caras)]);
     this.grandes = new Blob([grandes]);
     this.urls.clear();
-    await Promise.all(Object.entries({miniaturas: a, retratos: b, figuras: this.grandes, rituais: this.rituais, feitio: FEITIO}).map(([nome, valor]) => Cofre.por(`disco.${nome}`, valor)));
+    await Promise.all(Object.entries({miniaturas: a, retratos: b, figuras: this.grandes, feitio: FEITIO}).map(([nome, valor]) => Cofre.por(`disco.${nome}`, valor)));
     this.folha = URL.createObjectURL(a), this.retratos = URL.createObjectURL(b);
     this.aplicar();
     passo(1);
   },
   async esquecer() {
     await Promise.all(['miniaturas', 'retratos', 'figuras', 'rituais', 'feitio'].map(nome => Cofre.tirar(`disco.${nome}`)));
-    this.folha = this.retratos = '', this.grandes = this.rituais = null;
+    this.folha = this.retratos = '', this.grandes = null;
     this.urls.clear();
     this.aplicar();
   },

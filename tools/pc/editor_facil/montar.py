@@ -36,12 +36,7 @@ SCRIPTS = ("base", "dados", "contas", "projeto", "pacote", "revisao", "disco", "
            "tela_cartas", "tela_fusoes", "tela_mais", "tela_levar", "partida")
 
 # Como o jogo numera, e como a página mostra.
-TIPOS = [("Dragon", "Dragão"), ("Spellcaster", "Mago"), ("Zombie", "Zumbi"), ("Warrior", "Guerreiro"),
-         ("Beast-Warrior", "Besta-Guerreira"), ("Beast", "Besta"), ("Winged Beast", "Besta Alada"),
-         ("Fiend", "Demônio"), ("Fairy", "Fada"), ("Insect", "Inseto"), ("Dinosaur", "Dinossauro"),
-         ("Reptile", "Réptil"), ("Fish", "Peixe"), ("Sea Serpent", "Serpente Marinha"), ("Machine", "Máquina"),
-         ("Thunder", "Trovão"), ("Aqua", "Aqua"), ("Pyro", "Piro"), ("Rock", "Rocha"), ("Plant", "Planta"),
-         ("Magic", "Magia"), ("Trap", "Armadilha"), ("Ritual", "Ritual"), ("Equip", "Equipamento")]
+TIPOS = list(cartas_novas.TIPOS.items())
 ATRIBUTOS = [("Light", "Luz"), ("Dark", "Trevas"), ("Earth", "Terra"), ("Water", "Água"), ("Fire", "Fogo"),
              ("Wind", "Vento")]
 ESTRELAS = [("", ""), ("Mars", "Marte"), ("Jupiter", "Júpiter"), ("Saturn", "Saturno"), ("Uranus", "Urano"),
@@ -130,8 +125,9 @@ def ler_cartas():
     numero = {carta[0]: i + 1 for i, carta in enumerate(cartas)}
     for nova in cartas_novas.CARTAS:
         base, figura = numero[nova["base"]], nova["figura"]
-        cartas.append([nova["nome"], tipo[nova["tipo"]], atributo[nova["atributo"]], nova["nivel"], *cartas[base - 1][4:6],
-                       nova["atk"] // 10, nova["defesa"] // 10, "", PRECO_DAS_NOVAS, faixa[raridade[len(cartas) + 1]],
+        cartas.append([nova["nome"], tipo[nova["tipo"]], atributo.get(nova.get("atributo"), -1), nova.get("nivel", 0),
+                       *cartas[base - 1][4:6], nova["atk"] // 10, nova["defesa"] // 10, "", PRECO_DAS_NOVAS,
+                       faixa[raridade[len(cartas) + 1]],
                        cartas_novas.referencia(nova["nome"]), base,
                        [numero[figura["card"]], figura["hue"], figura["saturation"], figura["light"]]])
     return cartas
@@ -145,9 +141,13 @@ def familias(cartas):
     return juntas
 
 
+def numeros(cartas):
+    return {carta[0]: i + 1 for i, carta in enumerate(cartas)}
+
+
 def ler_fusoes(cartas):
     """[a, quantas, parceira, resultado, parceira, resultado...], em 16 bits. Uma carta nova funde como a base dela."""
-    familia, numero, por_carta = familias(cartas), {carta[0]: i + 1 for i, carta in enumerate(cartas)}, {}
+    familia, numero, por_carta = familias(cartas), numeros(cartas), {}
     for linha in csv.DictReader(open(TABELAS / "fusions.csv", encoding="utf-8")):
         a, b, r = (int(linha[k]) for k in ("material_a_id", "material_b_id", "result_id"))
         for x in familia[a]:
@@ -156,19 +156,43 @@ def ler_fusoes(cartas):
     for nomes in cartas_novas.FUSOES:
         a, b, r = (numero[nome] for nome in nomes)
         por_carta.setdefault(min(a, b), {})[max(a, b)] = r
-    numeros = []
+    lista = []
     for a in sorted(por_carta):
-        numeros += [a, len(por_carta[a])]
+        lista += [a, len(por_carta[a])]
         for b, r in sorted(por_carta[a].items()):
-            numeros += [b, r]
-    return base64.b64encode(struct.pack(f"<{len(numeros)}H", *numeros)).decode("ascii")
+            lista += [b, r]
+    return base64.b64encode(struct.pack(f"<{len(lista)}H", *lista)).decode("ascii")
 
 
 def ler_equipamentos(cartas):
-    familia, equipamentos = familias(cartas), {}
+    """{equipamento: [os monstros em que ele serve]}. Um monstro novo aceita os da base dele; um equipamento novo tem a
+    sua própria lista."""
+    familia, numero, equipamentos = familias(cartas), numeros(cartas), {}
     for linha in csv.DictReader(open(TABELAS / "equips.csv", encoding="utf-8")):
         equipamentos.setdefault(int(linha["equip_id"]), []).extend(familia[int(linha["monster_id"])])
+    do_disco = gerar.ler_cartas()
+    for nova in cartas_novas.CARTAS:
+        if nova.get("equipa"):
+            servem = cartas_novas.equipados(do_disco, nova["equipa"][0])
+            equipamentos[numero[nova["nome"]]] = sorted(numero[nome] for nome in servem)
     return equipamentos
+
+
+def ler_bonus(cartas):
+    """{equipamento: [ATK, DEF]} dos que não dão os 500 (ou 1000) do disco."""
+    numero = numeros(cartas)
+    return {numero[nova["nome"]]: nova["equipa"][1:] for nova in cartas_novas.CARTAS if nova.get("equipa")}
+
+
+def ler_rituais(cartas):
+    """{ritual: {tributos, resultado, de}}, os do disco e os novos. Um tributo é o número de uma carta ou {"tipo": n},
+    qualquer monstro daquele tipo."""
+    numero, tipo = numeros(cartas), [ingles for ingles, _ in TIPOS]
+    receitas = {**cartas_novas.RITUAIS,
+                **{nova["nome"]: nova["ritual"] for nova in cartas_novas.CARTAS if nova.get("ritual")}}
+    return {numero[nome]: {"tributos": [numero[um] if isinstance(um, str) else {"tipo": tipo.index(um["type"])}
+                                        for um in oferta], "resultado": numero[feito], "de": "both"}
+            for nome, (oferta, feito) in receitas.items()}
 
 
 def ler_originais():
@@ -192,7 +216,7 @@ def rosto(ficha, numero):
 
 
 def ler_adversarios(cartas):
-    numero = {carta[0]: i + 1 for i, carta in enumerate(cartas)}
+    numero = numeros(cartas)
     numero.update({carta[11]: i + 1 for i, carta in enumerate(cartas) if len(carta) > 11})
     originais, nomes, nossos = ler_originais(), ler_nomes(), {**RIVAIS, **HISTORIA}
 
@@ -248,7 +272,8 @@ def dados():
                          for tipo, _ in TIPOS[:20]],
         "fases": [[chave, titulo] for chave, titulo, _ in FASES], "torneio": TORNEIO,
         "cartas": cartas, "textos": ler_textos(), "fusoes": ler_fusoes(cartas),
-        "equipamentos": ler_equipamentos(cartas), "adversarios": ler_adversarios(cartas),
+        "equipamentos": ler_equipamentos(cartas), "bonusDosEquips": ler_bonus(cartas), "rituais": ler_rituais(cartas),
+        "adversarios": ler_adversarios(cartas),
         # A regra dos prêmios, que a página segue ao refazê-los (js/contas.js).
         "premios": {"ate": gerar.ATE, "fimDoTorneio": gerar.ETAPAS.index("fim do torneio"),
                     "boas": [gerar.PESO.get(nome) for nome, _ in RARIDADES], "suprema": gerar.SUPREMA,

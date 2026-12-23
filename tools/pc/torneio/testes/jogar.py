@@ -23,7 +23,9 @@
   volta para lá; um que ainda não apareceu fica trancado;
 - zerada: com a história no fim, todos os personagens que ela traz estão no Duelo Livre;
 - versoes: quem só existe no Duelo Livre (o Joey, a Mai e o Kaiba da Batalha da Cidade) aparece com as vitórias que pede;
-- desligar: cada um dos quatro mods da edição pode ser desligado sozinho, e um jogo novo começa do mesmo jeito.
+- desligar: cada um dos quatro mods da edição pode ser desligado sozinho, e um jogo novo começa do mesmo jeito;
+- cartas: os rituais, equipamentos, mágicas, armadilhas e monstros novos que fazem alguma coisa fazem o que dizem
+  (cartas_no_duelo.py).
 
 Em todas, o programa não pode ter nenhuma queixa dos mods que vêm com ele.
 
@@ -51,6 +53,7 @@ RAIZ = Path(__file__).resolve().parents[4]
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(Path(__file__).parent), str(RAIZ / "tools/pc/editor_facil"), str(RAIZ / "tools/pc")]
 
+import cartas_no_duelo                       # noqa: E402
 import cenas_da_historia as cenas            # noqa: E402
 import disco_de_mentira as mentira           # noqa: E402
 import historia                              # noqa: E402
@@ -386,6 +389,7 @@ def versoes(abrir, pasta):
 def desligar(abrir, pasta, mod):
     """Cada mod nosso pode ser desligado sozinho: um jogo novo começa com um deck que vale, e só quem cita as cartas novas se
     queixa da falta delas, uma vez cada."""
+    import iniciais
     erros = []
     with abrir(pasta, desligado=mod) as g:
         historia.novo_jogo(g)
@@ -393,11 +397,12 @@ def desligar(abrir, pasta, mod):
         if min(deck) < 1 or max(map(deck.count, deck)) > 3:
             erros.append(f"o deck inicial não vale: {sorted(deck)}")
         novas = sum(carta > 722 for carta in deck)
-        confere(erros, "cartas novas no deck inicial", novas, 0 if mod in ("cartas-novas", "decks-iniciais") else 1)
+        confere(erros, "cartas novas no deck inicial", novas,
+                0 if mod in ("cartas-novas", "decks-iniciais") else 1 + iniciais.MAIS_NOVAS)
     ditas = re.findall(r"^memories-pc: mod (\S+): (.*)", Path(g.log_path).read_text(encoding="utf-8", errors="replace"), re.M)
     confere(erros, "quem se queixou", sorted(quem for quem, _ in ditas),
             ["decks-iniciais", "grande-torneio"] if mod == "cartas-novas" else [])
-    return erros, f"{len(ditas)} avisos, {novas} carta nova no deck inicial"
+    return erros, f"{len(ditas)} avisos, {novas} cartas novas no deck inicial"
 
 
 # Perde na rodada 1 e na 3, dos novos; salva antes de um do disco, de um novo, no meio e perto do fim. As mais demoradas primeiro.
@@ -409,9 +414,9 @@ PROVAS = {
     "parada": [(historia.parada, onde) for onde in historia.PARADAS],
     "salvar": [(salvar, v) for v in (12, 5, 2, 1)], "abertura": [(historia.abertura, qual) for qual in historia.ABERTURAS],
     "decks": [(historia.decks, 9)], "livre": [(livre,)], "zerada": [(historia.zerada,)],
-    "versoes": [(versoes,)], "perder": [(perder, 3), (perder, 1)], "desligar": [(desligar, mod) for mod in DA_EDICAO]}
+    "versoes": [(versoes,)], "perder": [(perder, 3), (perder, 1)], "desligar": [(desligar, mod) for mod in DA_EDICAO], "cartas": cartas_no_duelo.PROVAS}
 NO_PC = ("historia", "do_disco", "desfecho", "retratos", "outro_mod", "estado", "parada", "idiomas", "abertura", "decks", "livre", "zerada",
-         "versoes", "desligar")
+         "versoes", "desligar", "cartas")
 
 
 def queixas(pasta):

@@ -1,11 +1,17 @@
 {
  "pow": {
-  "cartas-novas:vorse-raider:1": 32
+  "cartas-novas:vorse-raider:1": 32,
+  "cartas-novas:shine-palace:1": 8,
+  "cartas-novas:enemy-controller:1": 12
  },
  "tec": {
-  "cartas-novas:vorse-raider:1": 19
+  "cartas-novas:vorse-raider:1": 19,
+  "cartas-novas:shine-palace:1": 16,
+  "cartas-novas:enemy-controller:1": 24
  },
  "bcd": {
-  "cartas-novas:vorse-raider:1": 11
+  "cartas-novas:vorse-raider:1": 11,
+  "cartas-novas:shine-palace:1": 4,
+  "cartas-novas:enemy-controller:1": 5
  }
 }

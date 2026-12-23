@@ -31,7 +31,6 @@
   "Masked Sorcerer": 46,
   "Hourglass of Life": 46,
   "Angelwitch": 47,
-  "Prevent Rat": 44,
   "Lunar Queen Elzaim": 46,
   "Wing Egg Elf": 46,
   "Sectarian of Secrets": 46,
@@ -46,13 +45,14 @@
   "Boo Koo": 47,
   "Hoshiningen": 46,
   "Skelengel": 46,
-  "Hane-Hane": 46,
   "Muse-A": 46,
   "Tenderness": 46,
   "Lady of Faith": 44,
   "Witch's Apprentice": 46,
   "cartas-novas:apprentice-magician:1": 47,
-  "cartas-novas:dark-magician-girl:1": 2
+  "cartas-novas:dark-magician-girl:1": 2,
+  "cartas-novas:winged-kuriboh:1": 46,
+  "cartas-novas:silent-magician:1": 44
  },
  "tec": {
   "replace": true,
@@ -86,7 +86,6 @@
   "Masked Sorcerer": 41,
   "Hourglass of Life": 41,
   "Angelwitch": 42,
-  "Prevent Rat": 39,
   "Lunar Queen Elzaim": 41,
   "Wing Egg Elf": 41,
   "Sectarian of Secrets": 41,
@@ -101,13 +100,14 @@
   "Boo Koo": 41,
   "Hoshiningen": 41,
   "Skelengel": 41,
-  "Hane-Hane": 41,
   "Muse-A": 41,
   "Tenderness": 41,
   "Lady of Faith": 39,
   "Witch's Apprentice": 41,
   "cartas-novas:apprentice-magician:1": 42,
-  "cartas-novas:dark-magician-girl:1": 1
+  "cartas-novas:dark-magician-girl:1": 1,
+  "cartas-novas:winged-kuriboh:1": 41,
+  "cartas-novas:silent-magician:1": 39
  },
  "bcd": {
   "replace": true,
@@ -141,7 +141,6 @@
   "Masked Sorcerer": 46,
   "Hourglass of Life": 46,
   "Angelwitch": 46,
-  "Prevent Rat": 43,
   "Lunar Queen Elzaim": 46,
   "Wing Egg Elf": 46,
   "Sectarian of Secrets": 46,
@@ -156,12 +155,13 @@
   "Boo Koo": 46,
   "Hoshiningen": 46,
   "Skelengel": 46,
-  "Hane-Hane": 46,
   "Muse-A": 46,
   "Tenderness": 46,
   "Lady of Faith": 43,
   "Witch's Apprentice": 46,
   "cartas-novas:apprentice-magician:1": 46,
-  "cartas-novas:dark-magician-girl:1": 1
+  "cartas-novas:dark-magician-girl:1": 1,
+  "cartas-novas:winged-kuriboh:1": 46,
+  "cartas-novas:silent-magician:1": 43
  }
 }

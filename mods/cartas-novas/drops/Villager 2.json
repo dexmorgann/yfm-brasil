@@ -1,11 +1,17 @@
 {
  "pow": {
-  "cartas-novas:cure-mermaid:1": 48
+  "cartas-novas:cure-mermaid:1": 48,
+  "cartas-novas:gigobyte:1": 48,
+  "cartas-novas:nimble-angler:1": 48
  },
  "tec": {
-  "cartas-novas:cure-mermaid:1": 48
+  "cartas-novas:cure-mermaid:1": 48,
+  "cartas-novas:gigobyte:1": 48,
+  "cartas-novas:nimble-angler:1": 48
  },
  "bcd": {
-  "cartas-novas:cure-mermaid:1": 48
+  "cartas-novas:cure-mermaid:1": 48,
+  "cartas-novas:gigobyte:1": 48,
+  "cartas-novas:nimble-angler:1": 48
  }
 }

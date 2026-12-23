@@ -1,11 +1,17 @@
 {
  "pow": {
-  "cartas-novas:mystic-tomato:1": 48
+  "cartas-novas:mystic-tomato:1": 48,
+  "cartas-novas:dandylion:1": 48,
+  "cartas-novas:nimble-momonga:1": 48
  },
  "tec": {
-  "cartas-novas:mystic-tomato:1": 48
+  "cartas-novas:mystic-tomato:1": 48,
+  "cartas-novas:dandylion:1": 48,
+  "cartas-novas:nimble-momonga:1": 48
  },
  "bcd": {
-  "cartas-novas:mystic-tomato:1": 48
+  "cartas-novas:mystic-tomato:1": 48,
+  "cartas-novas:dandylion:1": 48,
+  "cartas-novas:nimble-momonga:1": 48
  }
 }

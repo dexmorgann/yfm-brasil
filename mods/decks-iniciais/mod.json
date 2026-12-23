@@ -15,7 +15,7 @@
    "pools": [
     {
      "name": "fracos",
-     "draws": 13,
+     "draws": 10,
      "cards": {
       "Shadow Specter": 21,
       "Time Wizard": 21,
@@ -163,7 +163,7 @@
     },
     {
      "name": "bons",
-     "draws": 4,
+     "draws": 2,
      "cards": {
       "Baby Dragon": 285,
       "Exodia the Forbidden": 6,
@@ -371,7 +371,19 @@
      "draws": 1,
      "cards": {
       "Winged Dragon #1": 1,
-      "cartas-novas:masked-dragon:1": 65534
+      "cartas-novas:masked-dragon:1": 65533
+     }
+    },
+    {
+     "name": "mais novidades",
+     "draws": 5,
+     "cards": {
+      "Tomozaurus": 1,
+      "Petit Dragon": 1,
+      "Sinister Serpent": 1,
+      "cartas-novas:black-dragons-chick:1": 20163,
+      "cartas-novas:gigobyte:1": 25203,
+      "cartas-novas:babycerasaurus:1": 20163
      }
     },
     {
@@ -405,7 +417,7 @@
    "pools": [
     {
      "name": "fracos",
-     "draws": 15,
+     "draws": 13,
      "cards": {
       "Shadow Specter": 11,
       "Time Wizard": 11,
@@ -464,7 +476,7 @@
     },
     {
      "name": "comuns",
-     "draws": 17,
+     "draws": 13,
      "cards": {
       "Ryu-kishin": 6,
       "Mushroom Man": 102,
@@ -557,7 +569,7 @@
     },
     {
      "name": "bons",
-     "draws": 3,
+     "draws": 4,
      "cards": {
       "Baby Dragon": 6,
       "Exodia the Forbidden": 6,
@@ -768,7 +780,21 @@
      "draws": 1,
      "cards": {
       "Bean Soldier": 1,
-      "cartas-novas:mystic-tomato:1": 65534
+      "cartas-novas:mystic-tomato:1": 65533
+     }
+    },
+    {
+     "name": "mais novidades",
+     "draws": 5,
+     "cards": {
+      "Meotoko": 1,
+      "Sinister Serpent": 1,
+      "Hoshiningen": 1,
+      "Abyss Flower": 1,
+      "cartas-novas:gigobyte:1": 10081,
+      "cartas-novas:dandylion:1": 25203,
+      "cartas-novas:nimble-momonga:1": 15122,
+      "cartas-novas:winged-kuriboh:1": 15122
      }
     },
     {
@@ -803,7 +829,7 @@
    "pools": [
     {
      "name": "fracos",
-     "draws": 16,
+     "draws": 11,
      "cards": {
       "Shadow Specter": 16,
       "Time Wizard": 49,
@@ -859,7 +885,7 @@
     },
     {
      "name": "comuns",
-     "draws": 17,
+     "draws": 18,
      "cards": {
       "Ryu-kishin": 8,
       "Mushroom Man": 8,
@@ -947,7 +973,7 @@
     },
     {
      "name": "bons",
-     "draws": 2,
+     "draws": 1,
      "cards": {
       "Baby Dragon": 10,
       "Exodia the Forbidden": 31,
@@ -1141,7 +1167,21 @@
      "draws": 1,
      "cards": {
       "Winged Egg of New Life": 1,
-      "cartas-novas:shining-angel:1": 65534
+      "cartas-novas:shining-angel:1": 65533
+     }
+    },
+    {
+     "name": "mais novidades",
+     "draws": 5,
+     "cards": {
+      "Lucky Trinket": 1,
+      "Mystic Lamp": 1,
+      "Swordsman from a Foreign Land": 1,
+      "Hoshiningen": 1,
+      "cartas-novas:apprentice-magician:1": 14245,
+      "cartas-novas:winged-kuriboh:1": 28490,
+      "cartas-novas:silent-swordsman:1": 11396,
+      "cartas-novas:silent-magician:1": 11396
      }
     },
     {
@@ -1178,7 +1218,7 @@
    "pools": [
     {
      "name": "fracos",
-     "draws": 12,
+     "draws": 14,
      "cards": {
       "Shadow Specter": 19,
       "Time Wizard": 19,
@@ -1237,7 +1277,7 @@
     },
     {
      "name": "comuns",
-     "draws": 18,
+     "draws": 12,
      "cards": {
       "Ryu-kishin": 7,
       "Mushroom Man": 7,
@@ -1330,7 +1370,7 @@
     },
     {
      "name": "bons",
-     "draws": 5,
+     "draws": 4,
      "cards": {
       "Baby Dragon": 7,
       "Exodia the Forbidden": 7,
@@ -1541,7 +1581,21 @@
      "draws": 1,
      "cards": {
       "Dimensional Warrior": 1,
-      "cartas-novas:marauding-captain:1": 65534
+      "cartas-novas:marauding-captain:1": 65533
+     }
+    },
+    {
+     "name": "mais novidades",
+     "draws": 5,
+     "cards": {
+      "Tomozaurus": 1,
+      "Kageningen": 1,
+      "Meotoko": 1,
+      "Swordsman from a Foreign Land": 1,
+      "cartas-novas:babycerasaurus:1": 11914,
+      "cartas-novas:nimble-momonga:1": 8936,
+      "cartas-novas:silent-swordsman:1": 14893,
+      "cartas-novas:kaibaman:1": 29785
      }
     },
     {
@@ -1576,7 +1630,7 @@
    "pools": [
     {
      "name": "fracos",
-     "draws": 14,
+     "draws": 11,
      "cards": {
       "Shadow Specter": 9,
       "Time Wizard": 180,
@@ -1635,7 +1689,7 @@
     },
     {
      "name": "comuns",
-     "draws": 17,
+     "draws": 16,
      "cards": {
       "Ryu-kishin": 19,
       "Mushroom Man": 6,
@@ -1728,7 +1782,7 @@
     },
     {
      "name": "bons",
-     "draws": 4,
+     "draws": 3,
      "cards": {
       "Baby Dragon": 6,
       "Exodia the Forbidden": 123,
@@ -1939,7 +1993,21 @@
      "draws": 1,
      "cards": {
       "Mystic Lamp": 1,
-      "cartas-novas:apprentice-magician:1": 65534
+      "cartas-novas:apprentice-magician:1": 65533
+     }
+    },
+    {
+     "name": "mais novidades",
+     "draws": 5,
+     "cards": {
+      "Shadow Specter": 1,
+      "Lucky Trinket": 1,
+      "Terra the Terrible": 1,
+      "Hoshiningen": 1,
+      "cartas-novas:winged-kuriboh:1": 21334,
+      "cartas-novas:silent-magician:1": 21334,
+      "cartas-novas:spirit-reaper:1": 15239,
+      "cartas-novas:newdoria:1": 7619
      }
     },
     {
@@ -2033,7 +2101,7 @@
     },
     {
      "name": "comuns",
-     "draws": 16,
+     "draws": 12,
      "cards": {
       "Ryu-kishin": 8,
       "Mushroom Man": 8,
@@ -2126,7 +2194,7 @@
     },
     {
      "name": "bons",
-     "draws": 5,
+     "draws": 4,
      "cards": {
       "Baby Dragon": 6,
       "Exodia the Forbidden": 6,
@@ -2337,7 +2405,19 @@
      "draws": 1,
      "cards": {
       "Rainbow Marine Mermaid": 1,
-      "cartas-novas:cure-mermaid:1": 65534
+      "cartas-novas:cure-mermaid:1": 65533
+     }
+    },
+    {
+     "name": "mais novidades",
+     "draws": 5,
+     "cards": {
+      "White Dolphin": 1,
+      "Sinister Serpent": 1,
+      "Hoshiningen": 1,
+      "cartas-novas:gigobyte:1": 22793,
+      "cartas-novas:winged-kuriboh:1": 14245,
+      "cartas-novas:nimble-angler:1": 28491
      }
     },
     {
@@ -2431,7 +2511,7 @@
     },
     {
      "name": "comuns",
-     "draws": 14,
+     "draws": 12,
      "cards": {
       "Ryu-kishin": 9,
       "Mushroom Man": 9,
@@ -2524,7 +2604,7 @@
     },
     {
      "name": "bons",
-     "draws": 5,
+     "draws": 2,
      "cards": {
       "Baby Dragon": 57,
       "Exodia the Forbidden": 7,
@@ -2735,7 +2815,21 @@
      "draws": 1,
      "cards": {
       "Cyber Soldier of Darkworld": 1,
-      "cartas-novas:ufo-turtle:1": 65534
+      "cartas-novas:ufo-turtle:1": 65533
+     }
+    },
+    {
+     "name": "mais novidades",
+     "draws": 5,
+     "cards": {
+      "Kageningen": 1,
+      "Steel Scorpion": 1,
+      "Swordsman from a Foreign Land": 1,
+      "Sinister Serpent": 1,
+      "cartas-novas:gigobyte:1": 10921,
+      "cartas-novas:silent-swordsman:1": 10921,
+      "cartas-novas:ancient-gear:1": 27303,
+      "cartas-novas:kaibaman:1": 16382
      }
     },
     {
@@ -2770,7 +2864,7 @@
    "pools": [
     {
      "name": "fracos",
-     "draws": 13,
+     "draws": 11,
      "cards": {
       "Shadow Specter": 279,
       "Time Wizard": 14,
@@ -2922,7 +3016,7 @@
     },
     {
      "name": "bons",
-     "draws": 5,
+     "draws": 2,
      "cards": {
       "Baby Dragon": 8,
       "Exodia the Forbidden": 8,
@@ -3133,7 +3227,21 @@
      "draws": 1,
      "cards": {
       "Dark Assailant": 1,
-      "cartas-novas:pyramid-turtle:1": 65534
+      "cartas-novas:pyramid-turtle:1": 65533
+     }
+    },
+    {
+     "name": "mais novidades",
+     "draws": 5,
+     "cards": {
+      "Shadow Specter": 1,
+      "Sangan": 1,
+      "Kageningen": 1,
+      "Terra the Terrible": 1,
+      "cartas-novas:giant-germ:1": 10484,
+      "cartas-novas:spirit-reaper:1": 31453,
+      "cartas-novas:newdoria:1": 10484,
+      "cartas-novas:kaibaman:1": 13105
      }
     },
     {
@@ -3169,7 +3277,7 @@
    "pools": [
     {
      "name": "fracos",
-     "draws": 14,
+     "draws": 13,
      "cards": {
       "Shadow Specter": 15,
       "Time Wizard": 15,
@@ -3228,7 +3336,7 @@
     },
     {
      "name": "comuns",
-     "draws": 16,
+     "draws": 14,
      "cards": {
       "Ryu-kishin": 8,
       "Mushroom Man": 8,
@@ -3321,7 +3429,7 @@
     },
     {
      "name": "bons",
-     "draws": 5,
+     "draws": 3,
      "cards": {
       "Baby Dragon": 4,
       "Exodia the Forbidden": 4,
@@ -3532,7 +3640,21 @@
      "draws": 1,
      "cards": {
       "The Wicked Worm Beast": 1,
-      "cartas-novas:giant-rat:1": 65534
+      "cartas-novas:giant-rat:1": 65533
+     }
+    },
+    {
+     "name": "mais novidades",
+     "draws": 5,
+     "cards": {
+      "Tomozaurus": 1,
+      "Droll Bird": 1,
+      "Meotoko": 1,
+      "Abyss Flower": 1,
+      "cartas-novas:babycerasaurus:1": 10484,
+      "cartas-novas:dandylion:1": 13105,
+      "cartas-novas:nimble-momonga:1": 20969,
+      "cartas-novas:harpie-girl:1": 20969
      }
     },
     {
@@ -3568,7 +3690,7 @@
    "pools": [
     {
      "name": "fracos",
-     "draws": 13,
+     "draws": 12,
      "cards": {
       "Shadow Specter": 48,
       "Time Wizard": 12,
@@ -3627,7 +3749,7 @@
     },
     {
      "name": "comuns",
-     "draws": 17,
+     "draws": 16,
      "cards": {
       "Ryu-kishin": 103,
       "Mushroom Man": 5,
@@ -3720,7 +3842,7 @@
     },
     {
      "name": "bons",
-     "draws": 5,
+     "draws": 2,
      "cards": {
       "Baby Dragon": 77,
       "Exodia the Forbidden": 5,
@@ -3931,7 +4053,21 @@
      "draws": 1,
      "cards": {
       "Sangan": 1,
-      "cartas-novas:giant-germ:1": 65534
+      "cartas-novas:giant-germ:1": 65533
+     }
+    },
+    {
+     "name": "mais novidades",
+     "draws": 5,
+     "cards": {
+      "Shadow Specter": 1,
+      "Kageningen": 1,
+      "Terra the Terrible": 1,
+      "Petit Dragon": 1,
+      "cartas-novas:black-dragons-chick:1": 19943,
+      "cartas-novas:spirit-reaper:1": 22792,
+      "cartas-novas:newdoria:1": 11396,
+      "cartas-novas:kaibaman:1": 11396
      }
     },
     {
@@ -3966,7 +4102,7 @@
    "pools": [
     {
      "name": "fracos",
-     "draws": 13,
+     "draws": 14,
      "cards": {
       "Shadow Specter": 27,
       "Time Wizard": 27,
@@ -4025,7 +4161,7 @@
     },
     {
      "name": "comuns",
-     "draws": 17,
+     "draws": 12,
      "cards": {
       "Ryu-kishin": 8,
       "Mushroom Man": 8,
@@ -4116,7 +4252,7 @@
     },
     {
      "name": "bons",
-     "draws": 5,
+     "draws": 4,
      "cards": {
       "Exodia the Forbidden": 7,
       "Rock Ogre Grotto #1": 7,
@@ -4321,7 +4457,21 @@
      "draws": 1,
      "cards": {
       "Takuhee": 1,
-      "cartas-novas:sonic-bird:1": 65534
+      "cartas-novas:sonic-bird:1": 65533
+     }
+    },
+    {
+     "name": "mais novidades",
+     "draws": 5,
+     "cards": {
+      "Droll Bird": 1,
+      "Meotoko": 1,
+      "Steel Scorpion": 1,
+      "White Dolphin": 1,
+      "cartas-novas:nimble-momonga:1": 5461,
+      "cartas-novas:nimble-angler:1": 16382,
+      "cartas-novas:ancient-gear:1": 16382,
+      "cartas-novas:harpie-girl:1": 27303
      }
     },
     {
@@ -4415,7 +4565,7 @@
     },
     {
      "name": "comuns",
-     "draws": 15,
+     "draws": 11,
      "cards": {
       "Ryu-kishin": 16,
       "Mushroom Man": 16,
@@ -4508,7 +4658,7 @@
     },
     {
      "name": "bons",
-     "draws": 5,
+     "draws": 4,
      "cards": {
       "Baby Dragon": 5,
       "Exodia the Forbidden": 5,
@@ -4719,7 +4869,21 @@
      "draws": 1,
      "cards": {
       "Trakadon": 1,
-      "cartas-novas:gilasaurus:1": 65534
+      "cartas-novas:gilasaurus:1": 65533
+     }
+    },
+    {
+     "name": "mais novidades",
+     "draws": 5,
+     "cards": {
+      "Shadow Specter": 1,
+      "Tomozaurus": 1,
+      "Steel Scorpion": 1,
+      "Sinister Serpent": 1,
+      "cartas-novas:gigobyte:1": 13105,
+      "cartas-novas:babycerasaurus:1": 26211,
+      "cartas-novas:ancient-gear:1": 13105,
+      "cartas-novas:spirit-reaper:1": 13105
      }
     },
     {

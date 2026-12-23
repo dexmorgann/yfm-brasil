@@ -72,13 +72,43 @@ O que esta edição muda no jogo
 - Cada jogo novo começa com um deck diferente, de um entre 12 temas: dragões,
   floresta, anjos, guerreiros, magos, mar, máquinas, mortos-vivos, feras,
   trevas, tempestade e deserto.
-- São 28 cartas novas, da geração seguinte à do jogo. Os decks iniciais trazem
-  uma; as outras se ganham em duelo.
+- São 60 cartas novas, das gerações seguintes à do jogo: 49 monstros, 3 rituais, 4
+  equipamentos, 2 magias e 2 armadilhas. Cada deck inicial traz seis, quase todas
+  fracas; as outras se ganham em duelo.
+- Os rituais dá para usar: os monstros que eles pedem também valem da mão (veja
+  "Rituais", abaixo).
 - Os adversários jogam a carta mais forte das cinco que têm na mão, e fundem:
   raramente nas primeiras rodadas, cada vez mais até o fim.
-- Quem joga com uma carta dá essa carta. As 750 caem de alguém, e a chance
-  segue a raridade: uma comum sai em umas 12 a 49 vitórias, uma lendária em
-  umas 98 a 120 (com 1 carta por vitória e nota S ou A).
+- Quem joga com uma carta dá essa carta, mas quanto mais fraco ele é, mais difícil
+  é ganhar as melhores dele. Um monstro de 3000 sai 1 vez em 2048 vitórias no
+  torneio, 1 em 512 com os magos e 1 em 146 com os últimos (com nota S ou A por
+  força e 1 carta por vitória). Magias, armadilhas, rituais e equipamentos também
+  caem nas vitórias por força.
+
+Rituais
+-------
+
+A carta ritual diz que monstros ela pede e quem vem. Com eles na mão, no campo ou nos
+dois, jogue-a como uma magia: ela e os monstros somem, e o novo entra em campo e já
+pode atacar. Sem os monstros certos, a carta é gasta à toa.
+
+Um ritual custa quatro cartas, e três monstros comuns já se fundem num de 2800. Ele
+compensa de três jeitos:
+
+  Os três novos        pedem "qualquer Demônio", "qualquer Fada" ou "um Zumbi e um
+                       Demônio": ótimos num deck feito desse tipo (2700 a 3300).
+  Os fortes do disco   Black Luster Soldier, Cosmo Queen, Tri-horned Dragon, Zera e
+                       Magician of Black Chaos (2800 a 3000): três cópias de cada
+                       peça no deck.
+  Os pequenos          Hungry Burger, Fiend's Mirror, Dokurorider e outros quatro,
+                       com o equipamento novo Ritual Weapon (+1500): passam de 3400.
+
+Os outros rendem menos do que uma fusão. O guia inteiro, com as receitas, está em
+notes/rituais.md, na página do projeto.
+
+
+Mais sobre esta edição
+----------------------
 
 Os rostos e as figuras novas são de retratos e cartas do seu próprio disco, com
 outras cores. Para pôr uma imagem sua no lugar, use o FM Editor.

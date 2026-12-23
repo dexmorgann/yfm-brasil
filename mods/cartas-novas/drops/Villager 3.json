@@ -1,14 +1,20 @@
 {
  "pow": {
   "cartas-novas:pyramid-turtle:1": 48,
-  "cartas-novas:giant-germ:1": 48
+  "cartas-novas:giant-germ:1": 48,
+  "cartas-novas:ancient-gear:1": 48,
+  "cartas-novas:spirit-reaper:1": 48
  },
  "tec": {
   "cartas-novas:pyramid-turtle:1": 48,
-  "cartas-novas:giant-germ:1": 48
+  "cartas-novas:giant-germ:1": 48,
+  "cartas-novas:ancient-gear:1": 48,
+  "cartas-novas:spirit-reaper:1": 48
  },
  "bcd": {
   "cartas-novas:pyramid-turtle:1": 48,
-  "cartas-novas:giant-germ:1": 48
+  "cartas-novas:giant-germ:1": 48,
+  "cartas-novas:ancient-gear:1": 48,
+  "cartas-novas:spirit-reaper:1": 48
  }
 }

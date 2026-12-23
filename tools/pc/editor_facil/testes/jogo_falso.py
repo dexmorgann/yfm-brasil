@@ -7,8 +7,10 @@ import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[4]
-sys.path[:0] = [str(RAIZ / "tools/pc"), str(RAIZ / "tools/pc/fm_editor/tests"), str(RAIZ / "tools/pc/editor_facil")]
+sys.path[:0] = [str(RAIZ / "tools/pc"), str(RAIZ / "tools/pc/fm_editor/tests"), str(RAIZ / "tools/pc/editor_facil"),
+                str(RAIZ / "tools/pc/torneio")]
 
+import cartas_novas                          # noqa: E402
 import fixtures                              # noqa: E402
 import montar                                # noqa: E402
 from fm_editor import gamedata as g          # noqa: E402
@@ -48,8 +50,9 @@ def escrever(pasta):
     for l in linhas(TABELAS / "drops.csv"):
         if int(l["duelist_id"]) < g.DUELIST_COUNT:
             conjuntos[int(l["duelist_id"])][nomes[l["pool"]]][int(l["card_id"])] = int(l["weight"])
-    # Só os rituais que o projeto descreve (notes/research/the-game.md); os outros ficam sem receita.
-    rituais = {670: (35, 39, 58, 364)}
+    numeros = {carta.name: numero for numero, carta in cartas.items()}
+    rituais = {numeros[ritual]: tuple(numeros[nome] for nome in (*tributos, resultado))
+               for ritual, (tributos, resultado) in cartas_novas.RITUAIS.items()}
     quem = {NOMES_DOS_DUELISTAS + i: nome for i, nome in enumerate(montar.DUELISTAS) if nome}
     pasta = Path(pasta)
     (pasta / "DATA").mkdir(parents=True, exist_ok=True)

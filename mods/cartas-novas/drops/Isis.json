@@ -1,11 +1,14 @@
 {
  "pow": {
-  "cartas-novas:cure-mermaid:1": 48
+  "cartas-novas:cure-mermaid:1": 48,
+  "cartas-novas:draining-shield:1": 2
  },
  "tec": {
-  "cartas-novas:cure-mermaid:1": 48
+  "cartas-novas:cure-mermaid:1": 48,
+  "cartas-novas:draining-shield:1": 5
  },
  "bcd": {
-  "cartas-novas:cure-mermaid:1": 48
+  "cartas-novas:cure-mermaid:1": 48,
+  "cartas-novas:draining-shield:1": 1
  }
 }

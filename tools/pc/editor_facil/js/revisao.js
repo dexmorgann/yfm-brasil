@@ -63,11 +63,11 @@ function mudancas() {
   P.fusoes.forEach((f, i) => uma('fusao', `Fusão: ${alguns(f.a, 1)} + ${alguns(f.b, 1)}`, f.r ? `vira ${nomeDaCarta(f.r)}.` : 'não funde mais.', `fusoes/minhas`,
     p => { p.fusoes.splice(i, 1); }));
   for (const [id, e] of Object.entries(P.equips)) {
-    const partes = [e.bonus != null && `dá ${e.bonus > 0 ? '+' : ''}${num(e.bonus)}`, (e.tipos || e.cartas) && 'serve em outros monstros'].filter(Boolean);
+    const partes = [(e.atk ?? e.def) != null && `dá ${emBonus(bonusDoEquip(id))}`, (e.tipos || e.cartas) && 'serve em outros monstros'].filter(Boolean);
     uma('equipar', nomeDaCarta(id), `${juntar(partes) || 'mudou'}.`, `equipamento/${id}`, p => { delete p.equips[id]; });
   }
   for (const [id, r] of Object.entries(P.rituais)) {
-    uma('t22', nomeDaCarta(id), r.resultado && r.tributos?.length ? `${juntar(r.tributos.map(nomeDaCarta))} invocam ${nomeDaCarta(r.resultado)}.` : 'receita incompleta.', `ritual/${id}`, p => { delete p.rituais[id]; });
+    uma('t22', nomeDaCarta(id), fraseDaReceita(r), `ritual/${id}`, p => { delete p.rituais[id]; });
   }
   P.inicial.forEach((d, i) => uma('cartas', `Deck inicial${P.inicial.length > 1 ? ` ${i + 1}` : ''}${d.nome ? `: ${d.nome}` : ''}`,
     `${plural(soma(d.cartas), 'carta', 'cartas')}${P.inicial.length > 1 ? '; o jogo sorteia um dos decks' : ''}.`, 'inicial', p => { p.inicial.splice(i, 1); }));

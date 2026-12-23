@@ -206,7 +206,11 @@ async function criarNoComputador(navegador) {
   await ir(p, 'carta', '1');
   await p.locator('.carta-figura img').waitFor();
   await ir(p, 'ritual', '670');
-  igual(await p.locator('.escolhidas li').count(), 4, 'a receita do ritual vem do disco');
+  igual(await p.locator('.escolhidas li').count(), 4, 'a receita do ritual');
+  await p.locator('.escolhidas button').first().click();
+  await apertar(p, 'Qualquer um de um tipo');
+  await apertar(p, 'Fada', janela(p));
+  await ficar(() => p.locator('.escolhidas b').nth(2).textContent(), 'Qualquer Fada', 'um tributo pode ser qualquer um de um tipo');
   await p.reload();
   await p.waitForFunction(() => document.documentElement.classList.contains('com-figuras'));
   await comArquivo(p, pagina, async () => { await ir(p, 'figuras'); await apertar(p, 'Ler outro disco'); });
@@ -300,7 +304,7 @@ async function ideiasProntas(navegador) {
 /* --- cada tela, em cada largura ------------------------------------------------------ */
 
 const ROTAS = ['inicio', 'adversarios', 'adversarios/deck', 'adversario/Kaiba/premios', 'adversario/Kaiba/premios/bcd', 'adversario/Simon Muran/deck', 'adversario/Kaiba/quem',
-  'adversario/grande-torneio:mokuba/quem', 'adversario/grande-torneio:yugi/premios', 'adversario/grande-torneio:kisara/quem', 'criar', 'cartas', 'cartas/sem-dono', 'carta/1', 'carta/735', 'carta/743', 'carta/657', 'carta/670', 'fusoes', 'mais', 'equipamentos', 'equipamento/657', 'rituais', 'ritual/670', 'inicial', 'regras', 'figuras', 'ajuda', 'levar'];
+  'adversario/grande-torneio:mokuba/quem', 'adversario/grande-torneio:yugi/premios', 'adversario/grande-torneio:kisara/quem', 'criar', 'cartas', 'cartas/sem-dono', 'carta/1', 'carta/735', 'carta/743', 'carta/778', 'carta/782', 'carta/657', 'carta/670', 'fusoes', 'mais', 'equipamentos', 'equipamento/657', 'equipamento/778', 'rituais', 'ritual/670', 'ritual/772', 'inicial', 'regras', 'figuras', 'ajuda', 'levar'];
 /* As janelas: [tela, o que se aperta]. */
 const JANELAS = [['adversario/Kaiba/premios', '.linha .linha-corpo'], ['adversario/Kaiba/premios', '.acoes-da-lista button:first-child'], ['adversario/Kaiba/premios', '.acoes-da-lista button:last-child'],
   ['adversario/Kaiba/deck', '.linha .linha-corpo'], ['carta/1', '.acoes-da-lista button:first-child'], ['inicio', '.ideia'], ['inicio', '#mod'], ['adversario/Kaiba/quem', '.foto button']];

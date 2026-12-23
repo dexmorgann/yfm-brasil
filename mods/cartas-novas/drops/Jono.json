@@ -1,11 +1,17 @@
 {
  "pow": {
-  "cartas-novas:marauding-captain:1": 48
+  "cartas-novas:marauding-captain:1": 48,
+  "cartas-novas:black-dragons-chick:1": 48,
+  "cartas-novas:kaibaman:1": 48
  },
  "tec": {
-  "cartas-novas:marauding-captain:1": 48
+  "cartas-novas:marauding-captain:1": 48,
+  "cartas-novas:black-dragons-chick:1": 48,
+  "cartas-novas:kaibaman:1": 48
  },
  "bcd": {
-  "cartas-novas:marauding-captain:1": 48
+  "cartas-novas:marauding-captain:1": 48,
+  "cartas-novas:black-dragons-chick:1": 48,
+  "cartas-novas:kaibaman:1": 48
  }
 }

@@ -1,12 +1,22 @@
 {
  "id": "cartas-novas",
  "name": "Cartas novas",
- "version": "1.0",
+ "version": "1.1",
  "author": "recomp-br",
- "description": "28 cartas da geração seguinte, com a figura de uma carta parecida do seu disco em outras cores.",
+ "description": "60 cartas das gerações seguintes, com a figura de uma carta parecida do seu disco em outras cores, e rituais que também aceitam os monstros da mão.",
  "enabled": true,
  "after": [
   "equilibrio"
+ ],
+ "settings": [
+  {
+   "key": "rituais_da_mao",
+   "label": "Rituais com monstros da mão",
+   "type": "bool",
+   "default": 1,
+   "restart": true,
+   "description": "Desligado, os rituais do disco pedem os três monstros em campo, como no original."
+  }
  ],
  "cards": [
   {
@@ -300,8 +310,8 @@
    "copy": "Garma Sword",
    "name": "Buster Blader",
    "description": {
-    "en": "His sword was forged for a single end: to bring down dragons.",
-    "pt": "A espada dele foi forjada para um só fim: derrubar dragões."
+    "en": "He forged his sword to fell dragons: +500 ATK for each face-up Dragon of the opponent.",
+    "pt": "Forjou a espada para derrubar dragões: +500 de ATK por Dragão à mostra do adversário."
    },
    "picture": {
     "card": "Swordstalker",
@@ -315,6 +325,19 @@
    "level": 7,
    "attack": 2600,
    "defense": 2300,
+   "monster_effects": [
+    {
+     "when": "face_up",
+     "do": "boost",
+     "target": "self",
+     "attack": 500,
+     "defense": 0,
+     "for_each": {
+      "whose": "opponent",
+      "type": "Dragon"
+     }
+    }
+   ],
    "drops": false
   },
   {
@@ -624,6 +647,685 @@
    "attack": 1500,
    "defense": 1600,
    "drops": false
+  },
+  {
+   "id": "black-dragons-chick",
+   "copy": "Petit Dragon",
+   "name": "Black Dragon's Chick",
+   "description": {
+    "en": "Just out of the egg and already spitting sparks. Its mother is close behind.",
+    "pt": "Acabou de sair do ovo e já solta faíscas. A mãe está logo atrás."
+   },
+   "picture": {
+    "card": "Baby Dragon",
+    "hue": 220,
+    "saturation": 45,
+    "light": 65
+   },
+   "model": "Baby Dragon",
+   "type": "Dragon",
+   "attribute": "Dark",
+   "level": 1,
+   "attack": 800,
+   "defense": 500,
+   "drops": false
+  },
+  {
+   "id": "gigobyte",
+   "copy": "Sinister Serpent",
+   "name": "Gigobyte",
+   "description": {
+    "en": "A little lizard who loves shallow water and runs from any noise.",
+    "pt": "Um lagartinho que adora água rasa e foge de qualquer barulho."
+   },
+   "picture": {
+    "card": "Little D",
+    "hue": 140,
+    "saturation": 100,
+    "light": 105
+   },
+   "model": "Little D",
+   "type": "Reptile",
+   "attribute": "Water",
+   "level": 1,
+   "attack": 350,
+   "defense": 300,
+   "drops": false
+  },
+  {
+   "id": "babycerasaurus",
+   "copy": "Tomozaurus",
+   "name": "Babycerasaurus",
+   "description": {
+    "en": "Born yesterday, and it has already tried to bite a volcano.",
+    "pt": "Nasceu ontem e já tentou morder um vulcão."
+   },
+   "picture": {
+    "card": "Tomozaurus",
+    "hue": 320,
+    "saturation": 110,
+    "light": 110
+   },
+   "model": "Tomozaurus",
+   "type": "Dinosaur",
+   "attribute": "Earth",
+   "level": 2,
+   "attack": 500,
+   "defense": 500,
+   "drops": false
+  },
+  {
+   "id": "dandylion",
+   "copy": "Abyss Flower",
+   "name": "Dandylion",
+   "description": {
+    "en": "It roars out seeds, and each of them grows into another little lion.",
+    "pt": "Quando ruge, solta sementes. Cada uma vira outro leãozinho."
+   },
+   "picture": {
+    "card": "Laughing Flower",
+    "hue": 40,
+    "saturation": 120,
+    "light": 115
+   },
+   "model": "Laughing Flower",
+   "type": "Plant",
+   "attribute": "Earth",
+   "level": 3,
+   "attack": 300,
+   "defense": 300,
+   "drops": false
+  },
+  {
+   "id": "nimble-momonga",
+   "copy": "Meotoko",
+   "name": "Nimble Momonga",
+   "description": {
+    "en": "It glides from branch to branch. Never alone: its brothers follow.",
+    "pt": "Plana de galho em galho. Nunca vem só: os irmãos vêm atrás."
+   },
+   "picture": {
+    "card": "Obese Marmot of Nefariousness",
+    "hue": 15,
+    "saturation": 90,
+    "light": 120
+   },
+   "model": "Obese Marmot of Nefariousness",
+   "type": "Beast",
+   "attribute": "Earth",
+   "level": 2,
+   "attack": 1000,
+   "defense": 100,
+   "drops": false
+  },
+  {
+   "id": "winged-kuriboh",
+   "copy": "Hoshiningen",
+   "name": "Winged Kuriboh",
+   "description": {
+    "en": "A Kuriboh that was given wings. Too small to know fear.",
+    "pt": "Um Kuriboh que ganhou asas. Pequeno demais para ter medo."
+   },
+   "picture": {
+    "card": "Kuriboh",
+    "hue": 15,
+    "saturation": 90,
+    "light": 125
+   },
+   "model": "Kuriboh",
+   "type": "Fairy",
+   "attribute": "Light",
+   "level": 1,
+   "attack": 300,
+   "defense": 200,
+   "drops": false
+  },
+  {
+   "id": "silent-swordsman",
+   "copy": "Swordsman from a Foreign Land",
+   "name": "Silent Swordsman LV3",
+   "description": {
+    "en": "He trains without a word from dawn to dusk. His sword grows with him.",
+    "pt": "Treina calado, do nascer ao pôr do sol. A espada cresce com ele."
+   },
+   "picture": {
+    "card": "Swordsman from a Foreign Land",
+    "hue": 200,
+    "saturation": 60,
+    "light": 125
+   },
+   "model": "Swordsman from a Foreign Land",
+   "type": "Warrior",
+   "attribute": "Light",
+   "level": 3,
+   "attack": 1000,
+   "defense": 1000,
+   "drops": false
+  },
+  {
+   "id": "silent-magician",
+   "copy": "Lucky Trinket",
+   "name": "Silent Magician LV4",
+   "description": {
+    "en": "She does not say her spells, she thinks them. That is why they land.",
+    "pt": "Não diz os feitiços: pensa neles. Por isso ninguém escapa."
+   },
+   "picture": {
+    "card": "Lady of Faith",
+    "hue": 0,
+    "saturation": 40,
+    "light": 125
+   },
+   "model": "Lady of Faith",
+   "type": "Spellcaster",
+   "attribute": "Light",
+   "level": 4,
+   "attack": 1000,
+   "defense": 1000,
+   "drops": false
+  },
+  {
+   "id": "nimble-angler",
+   "copy": "White Dolphin",
+   "name": "Nimble Angler",
+   "description": {
+    "en": "It fishes for those who fish for it. The little light is the bait.",
+    "pt": "Pesca quem tenta pescá-lo. A luzinha é a isca."
+   },
+   "picture": {
+    "card": "Tongyo",
+    "hue": 120,
+    "saturation": 110,
+    "light": 95
+   },
+   "model": "Tongyo",
+   "type": "Fish",
+   "attribute": "Water",
+   "level": 2,
+   "attack": 600,
+   "defense": 100,
+   "drops": false
+  },
+  {
+   "id": "ancient-gear",
+   "copy": "Steel Scorpion",
+   "name": "Ancient Gear",
+   "description": {
+    "en": "A gear that woke up on its own and looks for the machine it fell from.",
+    "pt": "Uma engrenagem que acordou sozinha e procura a máquina de onde caiu."
+   },
+   "picture": {
+    "card": "Steel Ogre Grotto #1",
+    "hue": 30,
+    "saturation": 90,
+    "light": 85
+   },
+   "model": "Steel Ogre Grotto #1",
+   "type": "Machine",
+   "attribute": "Earth",
+   "level": 2,
+   "attack": 100,
+   "defense": 800,
+   "drops": false
+  },
+  {
+   "id": "spirit-reaper",
+   "copy": "Shadow Specter",
+   "name": "Spirit Reaper",
+   "description": {
+    "en": "It hovers over the field and waits. It knows that it has time.",
+    "pt": "Paira sobre o campo e espera. Ele sabe que tem tempo."
+   },
+   "picture": {
+    "card": "Reaper of the Cards",
+    "hue": 250,
+    "saturation": 70,
+    "light": 80
+   },
+   "model": "Reaper of the Cards",
+   "type": "Zombie",
+   "attribute": "Dark",
+   "level": 3,
+   "attack": 300,
+   "defense": 200,
+   "drops": false
+  },
+  {
+   "id": "newdoria",
+   "copy": "Terra the Terrible",
+   "name": "Newdoria",
+   "description": {
+    "en": "Whoever brings this fiend down falls with it. Few care to try.",
+    "pt": "Quem derruba este demônio cai junto. Poucos querem tentar."
+   },
+   "picture": {
+    "card": "Ogre of the Black Shadow",
+    "hue": 300,
+    "saturation": 70,
+    "light": 85
+   },
+   "model": "Ogre of the Black Shadow",
+   "type": "Fiend",
+   "attribute": "Dark",
+   "level": 4,
+   "attack": 1200,
+   "defense": 800,
+   "drops": false
+  },
+  {
+   "id": "harpie-girl",
+   "copy": "Droll Bird",
+   "name": "Harpie Girl",
+   "description": {
+    "en": "The youngest in the nest. She flies well, but still lands badly.",
+    "pt": "A caçula do ninho. Já voa bem, mas ainda erra o pouso."
+   },
+   "picture": {
+    "card": "Harpie Lady",
+    "hue": 40,
+    "saturation": 100,
+    "light": 118
+   },
+   "model": "Harpie Lady",
+   "type": "Winged Beast",
+   "attribute": "Wind",
+   "level": 2,
+   "attack": 500,
+   "defense": 500,
+   "drops": false
+  },
+  {
+   "id": "kaibaman",
+   "copy": "Kageningen",
+   "name": "Kaibaman",
+   "description": {
+    "en": "A hero in a dragon mask. His laugh arrives before he does.",
+    "pt": "Um herói com máscara de dragão. A risada dele chega antes."
+   },
+   "picture": {
+    "card": "Wicked Dragon with the Ersatz Head",
+    "hue": 200,
+    "saturation": 25,
+    "light": 130
+   },
+   "model": "Wicked Dragon with the Ersatz Head",
+   "type": "Warrior",
+   "attribute": "Light",
+   "level": 3,
+   "attack": 200,
+   "defense": 700,
+   "drops": false
+  },
+  {
+   "id": "dark-paladin",
+   "copy": "Cosmo Queen",
+   "name": "Dark Paladin",
+   "description": {
+    "en": "Half mage, half dragon slayer: +500 ATK for each face-up Dragon of the opponent.",
+    "pt": "Meio mago, meio caçador de dragões: +500 de ATK por Dragão à mostra do adversário."
+   },
+   "picture": {
+    "card": "Magician of Black Chaos",
+    "hue": 160,
+    "saturation": 120,
+    "light": 115
+   },
+   "model": "Magician of Black Chaos",
+   "type": "Spellcaster",
+   "attribute": "Dark",
+   "level": 8,
+   "attack": 2900,
+   "defense": 2400,
+   "monster_effects": [
+    {
+     "when": "face_up",
+     "do": "boost",
+     "target": "self",
+     "attack": 500,
+     "defense": 0,
+     "for_each": {
+      "whose": "opponent",
+      "type": "Dragon"
+     }
+    }
+   ],
+   "drops": false
+  },
+  {
+   "id": "guardian-eatos",
+   "copy": "Orion the Battle King",
+   "name": "Guardian Eatos",
+   "description": {
+    "en": "Guardian of the winds. They say each of her feathers holds a sword.",
+    "pt": "Guardiã dos ventos. Dizem que cada pena dela guarda uma espada."
+   },
+   "picture": {
+    "card": "Dark Witch",
+    "hue": 180,
+    "saturation": 90,
+    "light": 120
+   },
+   "model": "Dark Witch",
+   "type": "Fairy",
+   "attribute": "Wind",
+   "level": 8,
+   "attack": 2500,
+   "defense": 2000,
+   "drops": false
+  },
+  {
+   "id": "levia-dragon",
+   "copy": "Aqua Dragon",
+   "name": "Levia-Dragon - Daedalus",
+   "description": {
+    "en": "The sea rises when it wakes. Whole cities already belong to it.",
+    "pt": "O mar sobe quando ele acorda. Cidades inteiras já são dele."
+   },
+   "picture": {
+    "card": "Kairyu-shin",
+    "hue": 340,
+    "saturation": 110,
+    "light": 85
+   },
+   "model": "Kairyu-shin",
+   "type": "Sea Serpent",
+   "attribute": "Water",
+   "level": 7,
+   "attack": 2600,
+   "defense": 1500,
+   "drops": false
+  },
+  {
+   "id": "beast-of-serket",
+   "copy": "Orion the Battle King",
+   "name": "Mystical Beast of Serket",
+   "description": {
+    "en": "It watches the temple of kings and swallows those who come uncalled.",
+    "pt": "Vigia o templo dos reis e engole quem entra sem ser chamado."
+   },
+   "picture": {
+    "card": "Steel Scorpion",
+    "hue": 40,
+    "saturation": 150,
+    "light": 110
+   },
+   "model": "Steel Scorpion",
+   "type": "Fairy",
+   "attribute": "Earth",
+   "level": 6,
+   "attack": 2500,
+   "defense": 2000,
+   "drops": false
+  },
+  {
+   "id": "masked-beast",
+   "copy": "Zoa",
+   "name": "The Masked Beast",
+   "description": {
+    "en": "Each mask holds a scream. Put together, they make the beast.",
+    "pt": "Cada máscara guarda um grito. Juntas, elas formam a fera."
+   },
+   "picture": {
+    "card": "Mask of Darkness",
+    "hue": 20,
+    "saturation": 120,
+    "light": 80
+   },
+   "model": "Mask of Darkness",
+   "type": "Fiend",
+   "attribute": "Dark",
+   "level": 8,
+   "attack": 3200,
+   "defense": 1800,
+   "drops": false
+  },
+  {
+   "id": "shinato",
+   "copy": "Orion the Battle King",
+   "name": "Shinato, King of a Higher Plane",
+   "description": {
+    "en": "He rules a sky above the sky, and comes down only when the ark calls.",
+    "pt": "Reina num céu acima do céu. Só desce quando a arca o chama."
+   },
+   "picture": {
+    "card": "Gyakutenno Megami",
+    "hue": 210,
+    "saturation": 100,
+    "light": 122
+   },
+   "model": "Gyakutenno Megami",
+   "type": "Fairy",
+   "attribute": "Light",
+   "level": 8,
+   "attack": 3300,
+   "defense": 3000,
+   "drops": false
+  },
+  {
+   "id": "dark-master-zorc",
+   "copy": "Zoa",
+   "name": "Dark Master - Zorc",
+   "description": {
+    "en": "Master of the shadows. Those who sign the contract never read the end.",
+    "pt": "O mestre das sombras. Quem assina o contrato nunca lê o fim."
+   },
+   "picture": {
+    "card": "King of Yamimakai",
+    "hue": 330,
+    "saturation": 130,
+    "light": 75
+   },
+   "model": "King of Yamimakai",
+   "type": "Fiend",
+   "attribute": "Dark",
+   "level": 8,
+   "attack": 2700,
+   "defense": 1500,
+   "drops": false
+  },
+  {
+   "id": "curse-of-the-masked-beast",
+   "copy": "Contruct of Mask",
+   "name": "Curse of the Masked Beast",
+   "description": {
+    "en": "Offer Mask of Darkness and 2 Fiends from your hand or field: The Masked Beast (3200) comes.",
+    "pt": "Oferte Mask of Darkness e 2 Demônios, da mão ou do campo: vem The Masked Beast (3200)."
+   },
+   "picture": {
+    "card": "Contruct of Mask",
+    "hue": 330,
+    "saturation": 120,
+    "light": 80
+   },
+   "drops": false
+  },
+  {
+   "id": "shinatos-ark",
+   "copy": "Commencement Dance",
+   "name": "Shinato's Ark",
+   "description": {
+    "en": "Offer Shining Angel and 2 Fairies from your hand or field: Shinato (3300) comes.",
+    "pt": "Oferte Shining Angel e 2 Fadas, da mão ou do campo: vem Shinato (3300)."
+   },
+   "picture": {
+    "card": "Commencement Dance",
+    "hue": 200,
+    "saturation": 90,
+    "light": 120
+   },
+   "drops": false
+  },
+  {
+   "id": "contract-with-the-dark-master",
+   "copy": "Dark Magic Ritual",
+   "name": "Contract with the Dark Master",
+   "description": {
+    "en": "Offer 1 Zombie and 1 Fiend from your hand or field: Dark Master - Zorc (2700) comes.",
+    "pt": "Oferte 1 Zumbi e 1 Demônio, da mão ou do campo: vem Dark Master - Zorc (2700)."
+   },
+   "picture": {
+    "card": "Dark Magic Ritual",
+    "hue": 320,
+    "saturation": 130,
+    "light": 80
+   },
+   "drops": false
+  },
+  {
+   "id": "murasame-blade",
+   "copy": "Axe of Despair",
+   "name": "Fusion Sword Murasame Blade",
+   "description": {
+    "en": "A sword that takes no other hand: Warriors only, +800 ATK.",
+    "pt": "Uma espada que não aceita outra mão: só em Guerreiros, +800 de ATK."
+   },
+   "picture": {
+    "card": "Legendary Sword",
+    "hue": 330,
+    "saturation": 130,
+    "light": 105
+   },
+   "drops": false
+  },
+  {
+   "id": "seven-completed",
+   "copy": "Laser Cannon Armor",
+   "name": "7 Completed",
+   "description": {
+    "en": "Three sevens, and luck turns to steel: Machines only, +700 ATK.",
+    "pt": "Três setes, e a sorte vira aço: só em Máquinas, +700 de ATK."
+   },
+   "picture": {
+    "card": "Machine Conversion Factory",
+    "hue": 180,
+    "saturation": 120,
+    "light": 105
+   },
+   "drops": false
+  },
+  {
+   "id": "shine-palace",
+   "copy": "Bright Castle",
+   "name": "Shine Palace",
+   "description": {
+    "en": "A palace made of morning: LIGHT monsters only, +700 ATK.",
+    "pt": "Um palácio feito de manhã: só em monstros de LUZ, +700 de ATK."
+   },
+   "picture": {
+    "card": "Bright Castle",
+    "hue": 40,
+    "saturation": 110,
+    "light": 115
+   },
+   "drops": false
+  },
+  {
+   "id": "ritual-weapon",
+   "copy": "Invigoration",
+   "name": "Ritual Weapon",
+   "description": {
+    "en": "Only for those a ritual calls, up to level 6: +1500 ATK and DEF.",
+    "pt": "Só em quem veio de um ritual, até o nível 6: +1500 de ATK e DEF."
+   },
+   "picture": {
+    "card": "Silver Bow and Arrow",
+    "hue": 40,
+    "saturation": 140,
+    "light": 100
+   },
+   "drops": false
+  },
+  {
+   "id": "enemy-controller",
+   "copy": "Stop Defense",
+   "name": "Enemy Controller",
+   "description": {
+    "en": "Left, right, A, B! The opponent's strongest monster goes to defense.",
+    "pt": "Esquerda, direita, A, B! O monstro mais forte do adversário vai para a defesa."
+   },
+   "picture": {
+    "card": "Stop Defense",
+    "hue": 200,
+    "saturation": 100,
+    "light": 110
+   },
+   "card_effects": [
+    {
+     "do": "defense",
+     "which": "strongest"
+    }
+   ],
+   "card_effects_mode": "replace",
+   "ai_effect": "Stop Defense",
+   "drops": false
+  },
+  {
+   "id": "hammer-shot",
+   "copy": "Warrior Elimination",
+   "name": "Hammer Shot",
+   "description": {
+    "en": "The hammer falls on the opponent's strongest monster and destroys it.",
+    "pt": "O martelo cai sobre o monstro mais forte do adversário e o destrói."
+   },
+   "picture": {
+    "card": "Axe of Despair",
+    "hue": 0,
+    "saturation": 40,
+    "light": 115
+   },
+   "card_effects": [
+    {
+     "do": "destroy",
+     "which": "strongest"
+    }
+   ],
+   "card_effects_mode": "replace",
+   "ai_effect": "Warrior Elimination",
+   "drops": false
+  },
+  {
+   "id": "magic-cylinder",
+   "copy": "Fake Trap",
+   "name": "Magic Cylinder",
+   "description": {
+    "en": "Swallows the attack and spits it back: the attacker loses LP equal to that monster's ATK.",
+    "pt": "Engole o ataque e o cospe de volta: quem atacou perde em LP o ATK do próprio monstro."
+   },
+   "picture": {
+    "card": "Spellbinding Circle",
+    "hue": 270,
+    "saturation": 120,
+    "light": 105
+   },
+   "card_effects": [
+    {
+     "do": "damage",
+     "amount": "attacker"
+    }
+   ],
+   "drops": false
+  },
+  {
+   "id": "draining-shield",
+   "copy": "Fake Trap",
+   "name": "Draining Shield",
+   "description": {
+    "en": "Stops the attack, and you gain LP equal to the attacking monster's ATK.",
+    "pt": "Para o ataque, e você ganha em LP o ATK do monstro que atacou."
+   },
+   "picture": {
+    "card": "Swords of Revealing Light",
+    "hue": 100,
+    "saturation": 90,
+    "light": 110
+   },
+   "card_effects": [
+    {
+     "do": "heal",
+     "amount": "attacker"
+    }
+   ],
+   "drops": false
   }
  ],
  "fusions": [
@@ -633,6 +1335,434 @@
     "cartas-novas:kings-knight:1"
    ],
    "result": "cartas-novas:jacks-knight:1"
+  },
+  {
+   "with": [
+    "Dark Magician",
+    "cartas-novas:buster-blader:1"
+   ],
+   "result": "cartas-novas:dark-paladin:1"
+  }
+ ],
+ "equips": [
+  {
+   "card": "cartas-novas:murasame-blade:1",
+   "replace": true,
+   "add": [
+    "Warrior"
+   ],
+   "bonus_attack": 800,
+   "bonus_defense": 0
+  },
+  {
+   "card": "cartas-novas:seven-completed:1",
+   "replace": true,
+   "add": [
+    "Machine"
+   ],
+   "bonus_attack": 700,
+   "bonus_defense": 0
+  },
+  {
+   "card": "cartas-novas:shine-palace:1",
+   "replace": true,
+   "add": [
+    "Blue-eyes White Dragon",
+    "Mystical Elf",
+    "Time Wizard",
+    "Rogue Doll",
+    "Oscillo Hero #2",
+    "Gyakutenno Megami",
+    "Goddess with the Third Eye",
+    "White Magical Hat",
+    "Orion the Battle King",
+    "LaMoon",
+    "Weather Control",
+    "Mystical Capture Chain",
+    "Spirit of the Harp",
+    "Lucky Trinket",
+    "Genin",
+    "Fiend Refrection #2",
+    "Key Mace",
+    "Happy Lover",
+    "Petit Angel",
+    "Hourglass of Life",
+    "Lunar Queen Elzaim",
+    "Wing Egg Elf",
+    "Ray & Temperature",
+    "Moon Envoy",
+    "Seiyaryu",
+    "Fairy's Gift",
+    "Sanga of the Thunder",
+    "Blue-eyes Ultimate Dragon",
+    "Giltia the D. Knight",
+    "Ocubeam",
+    "Thunder Dragon",
+    "Kaiser Dragon",
+    "Magician of Faith",
+    "Goddess of Whim",
+    "Ancient Elf",
+    "The Immortal of Thunder",
+    "Electric Snake",
+    "Hoshiningen",
+    "Maha Vailo",
+    "Musician King",
+    "Prisman",
+    "Guardian of the Throne Room",
+    "Eldeen",
+    "Skelengel",
+    "Dark Witch",
+    "Binding Chain",
+    "Muse-A",
+    "Tenderness",
+    "Shining Friendship",
+    "Lady of Faith",
+    "Twin-headed Thunder Dragon",
+    "Hourglass of Courage",
+    "Ill Witch",
+    "Maiden of the Moonlight",
+    "Winged Egg of New Life",
+    "Skull Guardian",
+    "cartas-novas:shining-angel:1",
+    "cartas-novas:queens-knight:1",
+    "cartas-novas:kings-knight:1",
+    "cartas-novas:jacks-knight:1",
+    "cartas-novas:rocket-warrior:1",
+    "cartas-novas:winged-kuriboh:1",
+    "cartas-novas:silent-swordsman:1",
+    "cartas-novas:silent-magician:1",
+    "cartas-novas:kaibaman:1",
+    "cartas-novas:shinato:1"
+   ],
+   "remove": [
+    "cartas-novas:legendary-fisherman:1",
+    "cartas-novas:guardian-eatos:1",
+    "cartas-novas:beast-of-serket:1"
+   ],
+   "bonus_attack": 700,
+   "bonus_defense": 0
+  },
+  {
+   "card": "cartas-novas:ritual-weapon:1",
+   "replace": true,
+   "add": [
+    "Yamadron",
+    "Millennium Shield",
+    "Fiend's Mirror",
+    "Performance of Sword",
+    "Hungry Burger",
+    "Dokurorider",
+    "Mask of Shine & Dark"
+   ],
+   "bonus_attack": 1500,
+   "bonus_defense": 1500
+  }
+ ],
+ "rituals": [
+  {
+   "card": "cartas-novas:curse-of-the-masked-beast:1",
+   "tributes": [
+    "Mask of Darkness",
+    {
+     "type": "Fiend"
+    },
+    {
+     "type": "Fiend"
+    }
+   ],
+   "tributes_from": "both",
+   "result": "cartas-novas:masked-beast:1"
+  },
+  {
+   "card": "cartas-novas:shinatos-ark:1",
+   "tributes": [
+    "cartas-novas:shining-angel:1",
+    {
+     "type": "Fairy"
+    },
+    {
+     "type": "Fairy"
+    }
+   ],
+   "tributes_from": "both",
+   "result": "cartas-novas:shinato:1"
+  },
+  {
+   "card": "cartas-novas:contract-with-the-dark-master:1",
+   "tributes": [
+    {
+     "type": "Zombie"
+    },
+    {
+     "type": "Fiend"
+    }
+   ],
+   "tributes_from": "both",
+   "result": "cartas-novas:dark-master-zorc:1"
+  },
+  {
+   "card": "Curse of Millennium Shield",
+   "tributes": [
+    "Prevent Rat",
+    "One-eyed Shield Dragon",
+    "Armored Rat"
+   ],
+   "tributes_from": "both",
+   "result": "Millennium Shield",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Yamadron Ritual",
+   "tributes": [
+    "Mountain Warrior",
+    "Koumori Dragon",
+    "Wings of Wicked Flame"
+   ],
+   "tributes_from": "both",
+   "result": "Yamadron",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Gate Guardian Ritual",
+   "tributes": [
+    "Sanga of the Thunder",
+    "Kazejin",
+    "Suijin"
+   ],
+   "tributes_from": "both",
+   "result": "Gate Guardian",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Black Luster Ritual",
+   "tributes": [
+    "Beaver Warrior",
+    "Gaia the Fierce Knight",
+    "Kuriboh"
+   ],
+   "tributes_from": "both",
+   "result": "Black Luster Soldier",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Zera Ritual",
+   "tributes": [
+    "King of Yamimakai",
+    "Wicked Dragon with the Ersatz Head",
+    "Ryu-kishin Powered"
+   ],
+   "tributes_from": "both",
+   "result": "Zera The Mant",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "War-lion Ritual",
+   "tributes": [
+    "Frenzied Panda",
+    "Leogun",
+    "Garvas"
+   ],
+   "tributes_from": "both",
+   "result": "Super War-lion",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Beastry Mirror Ritual",
+   "tributes": [
+    "Fiend Refrection #2",
+    "Wicked Mirror",
+    "Fiend Refrection #1"
+   ],
+   "tributes_from": "both",
+   "result": "Fiend's Mirror",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Ultimate Dragon",
+   "tributes": [
+    "Blue-eyes White Dragon",
+    "Blue-eyes White Dragon",
+    "Blue-eyes White Dragon"
+   ],
+   "tributes_from": "both",
+   "result": "Blue-eyes Ultimate Dragon",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Commencement Dance",
+   "tributes": [
+    "Water Omotics",
+    "Dancing Elf",
+    "Bean Soldier"
+   ],
+   "tributes_from": "both",
+   "result": "Performance of Sword",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Hamburger Recipe",
+   "tributes": [
+    "Battle Steer",
+    "Bio Plant",
+    "Griggle"
+   ],
+   "tributes_from": "both",
+   "result": "Hungry Burger",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Revival of Sennen Genjin",
+   "tributes": [
+    "Hitotsu-me Giant",
+    "Tiger Axe",
+    "Millennium Golem"
+   ],
+   "tributes_from": "both",
+   "result": "Sengenjin",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Novox's Prayer",
+   "tributes": [
+    "M-warrior #1",
+    "M-warrior #2",
+    "Kamakiriman"
+   ],
+   "tributes_from": "both",
+   "result": "Skull Guardian",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Curse of Tri-Horned Dragon",
+   "tributes": [
+    "Feral Imp",
+    "Torike",
+    "B. Dragon Jungle King"
+   ],
+   "tributes_from": "both",
+   "result": "Tri-horned Dragon",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Revived of Serpent Night Dragon",
+   "tributes": [
+    "Darkfire Dragon",
+    "Dragoness the Wicked Knight",
+    "Obese Marmot of Nefariousness"
+   ],
+   "tributes_from": "both",
+   "result": "Serpent Night Dragon",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Turtle Oath",
+   "tributes": [
+    "Catapult Turtle",
+    "30,000-Year White Turtle",
+    "Kanikabuto"
+   ],
+   "tributes_from": "both",
+   "result": "Crab Turtle",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Contruct of Mask",
+   "tributes": [
+    "Mask of Darkness",
+    "Masked Clown",
+    "Masked Sorcerer"
+   ],
+   "tributes_from": "both",
+   "result": "Mask of Shine & Dark",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Resurrection of Chakra",
+   "tributes": [
+    "Claw Reacher",
+    "Versago the Destroyer",
+    "Dark Artist"
+   ],
+   "tributes_from": "both",
+   "result": "Chakra",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Puppet Ritual",
+   "tributes": [
+    "Mysterious Puppeteer",
+    "Saber Slasher",
+    "Blocker"
+   ],
+   "tributes_from": "both",
+   "result": "Psycho-Puppet",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Javelin Beetle Pact",
+   "tributes": [
+    "Hercules Beetle",
+    "Kuwagata α",
+    "Kwagar Hercules"
+   ],
+   "tributes_from": "both",
+   "result": "Javelin Beetle",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Garma Sword Oath",
+   "tributes": [
+    "Vishwar Randi",
+    "Swordstalker",
+    "Succubus Knight"
+   ],
+   "tributes_from": "both",
+   "result": "Garma Sword",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Cosmo Queen's Prayer",
+   "tributes": [
+    "Princess of Tsurugi",
+    "Queen's Double",
+    "Queen of Autumn Leaves"
+   ],
+   "tributes_from": "both",
+   "result": "Cosmo Queen",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Revival of Skeleton Rider",
+   "tributes": [
+    "Temple of Skulls",
+    "Cockroach Knight",
+    "Korogashi"
+   ],
+   "tributes_from": "both",
+   "result": "Dokurorider",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Fortress Whale's Oath",
+   "tributes": [
+    "White Dolphin",
+    "Mech Bass",
+    "Misairuzame"
+   ],
+   "tributes_from": "both",
+   "result": "Fortress Whale",
+   "setting": "rituais_da_mao"
+  },
+  {
+   "card": "Dark Magic Ritual",
+   "tributes": [
+    "Winged Dragon #1",
+    "Dark Magician",
+    "Blast Juggler"
+   ],
+   "tributes_from": "both",
+   "result": "Magician of Black Chaos",
+   "setting": "rituais_da_mao"
   }
  ]
 }

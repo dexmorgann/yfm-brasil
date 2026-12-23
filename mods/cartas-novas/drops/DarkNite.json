@@ -1,0 +1,17 @@
+{
+ "pow": {
+  "cartas-novas:dark-paladin:1": 14,
+  "cartas-novas:dark-master-zorc:1": 18,
+  "cartas-novas:contract-with-the-dark-master:1": 14,
+  "cartas-novas:hammer-shot:1": 11
+ },
+ "tec": {
+  "cartas-novas:dark-paladin:1": 8,
+  "cartas-novas:dark-master-zorc:1": 11,
+  "cartas-novas:contract-with-the-dark-master:1": 29,
+  "cartas-novas:hammer-shot:1": 22
+ },
+ "bcd": {
+  "cartas-novas:contract-with-the-dark-master:1": 6
+ }
+}

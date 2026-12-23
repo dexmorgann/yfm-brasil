@@ -1,11 +1,14 @@
 {
  "pow": {
-  "cartas-novas:shining-angel:1": 48
+  "cartas-novas:shining-angel:1": 48,
+  "cartas-novas:silent-swordsman:1": 48
  },
  "tec": {
-  "cartas-novas:shining-angel:1": 48
+  "cartas-novas:shining-angel:1": 48,
+  "cartas-novas:silent-swordsman:1": 48
  },
  "bcd": {
-  "cartas-novas:shining-angel:1": 48
+  "cartas-novas:shining-angel:1": 48,
+  "cartas-novas:silent-swordsman:1": 48
  }
 }

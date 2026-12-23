@@ -14,6 +14,7 @@ cartas_novas.py e iniciais.py e as tabelas públicas do projeto
     mods/grande-torneio/   os personagens novos, com decks, prêmios, falas e cenas
     mods/cartas-novas/     as cartas novas, e quem do disco as tem
     mods/decks-iniciais/   os temas dos decks de quem começa
+    notes/                 as tabelas dos guias (guia.py)
 
 As regras conferidas estão em `conferir`; notes/torneio.md explica os números.
 """
@@ -33,12 +34,13 @@ from adversarios import (FAIXAS, HISTORIA, JOGO, NOVAS_NO_JOGO, RARIDADE_FIXA, R
 import cartas_novas  # noqa: E402
 import cenas  # noqa: E402
 import falas  # noqa: E402
+import guia  # noqa: E402
 import iniciais  # noqa: E402
 
 FICHAS = {**JOGO, **RIVAIS, **HISTORIA}
 
 TOTAL = 2048
-MAGIAS = ("Magic", "Trap", "Ritual", "Equip")
+MAGIAS = cartas_novas.MAGIAS
 FAIXA = [nome for nome, _ in FAIXAS]
 ORDEM = {nome: i for i, nome in enumerate(FAIXA)}
 MONSTROS_POR_DECK = 46
@@ -82,6 +84,7 @@ def ler_cartas():
         magia = linha["type"] in MAGIAS
         cartas[linha["name"]] = {
             "id": int(linha["id"]), "nome": linha["name"], "tipo": linha["type"], "magia": magia,
+            "atributo": linha["attribute"], "nivel": int(linha["level"] or 0),
             "atk": 0 if magia else int(linha["attack"]), "def": 0 if magia else int(linha["defense"])}
     por_efeito = {carta: faixa for faixa, lista in RARIDADE_MAGIA.items() for carta in lista}
     for nome in list(por_efeito) + list(RARIDADE_FIXA):
@@ -109,9 +112,9 @@ def com_novas(cartas):
     """As 722 do disco e, com os números seguintes, as de cartas_novas.py."""
     todas = dict(cartas)
     for i, nova in enumerate(cartas_novas.CARTAS):
-        carta = {"id": 723 + i, "nome": nova["nome"], "tipo": nova["tipo"], "magia": False, "nova": True,
-                 "atk": nova["atk"], "def": nova["defesa"]}
-        todas[nova["nome"]] = {**carta, "raridade": raridade_pela_forca(carta)}
+        carta = {"id": 723 + i, "nome": nova["nome"], "tipo": nova["tipo"], "magia": not cartas_novas.monstro(nova),
+                 "nova": True, "atk": nova["atk"], "def": nova["defesa"]}
+        todas[nova["nome"]] = {**carta, "raridade": nova.get("raridade") or raridade_pela_forca(carta)}
     return todas
 
 
@@ -120,7 +123,7 @@ def herdar_fusoes(fusoes):
     cartas_novas.FUSOES."""
     todas = {carta: dict(com) for carta, com in fusoes.items()}
     familias = {}
-    for nova in cartas_novas.CARTAS:
+    for nova in filter(cartas_novas.monstro, cartas_novas.CARTAS):
         familias.setdefault(nova["base"], []).append(nova["nome"])
     for a, com in fusoes.items():
         for b, resultado in com.items():
@@ -590,7 +593,7 @@ def conferir(cartas, decks, premios, com_as_novas):
 
 
 # De quantas em quantas vitórias (S/A, um prêmio) uma carta cai no melhor lugar.
-LIMITE_BATALHAS = {"comum": (10, 75), "incomum": (14, 80), "rara": (25, 260), "super": (65, 210), "ultra": (90, 300),
+LIMITE_BATALHAS = {"comum": (10, 75), "incomum": (14, 80), "rara": (25, 260), "super": (65, 230), "ultra": (90, 300),
                    "lendaria": (115, 300)}
 VALOR = {"comum": 1, "incomum": 2, "rara": 5, "super": 14, "ultra": 32, "lendaria": 70}
 
@@ -665,7 +668,7 @@ def arquivos(cartas, decks, premios, das_novas):
         saida[f"mods/grande-torneio/decks/{chave}.json"] = {"replace": True, **por_id(cartas, decks[chave])}
         saida[f"mods/grande-torneio/drops/{chave}.json"] = {
             p: {"replace": True, **por_id(cartas, w)} for p, w in premios[chave].items()}
-    saida["mods/cartas-novas/mod.json"] = cartas_novas.mod()
+    saida["mods/cartas-novas/mod.json"] = cartas_novas.mod({n: c for n, c in cartas.items() if not c.get("nova")})
     for nome, novas in NOVAS_NO_JOGO.items():
         saida[f"mods/cartas-novas/decks/{nome}.json"] = por_id(cartas, novas)
     for nome, tres in das_novas.items():
@@ -761,6 +764,11 @@ def main():
         iniciais.relatorio(base, medidas)
     saida = {caminho: dado if isinstance(dado, str) else json.dumps(dado, ensure_ascii=False, indent=1) + "\n"
              for caminho, dado in arquivos(cartas, decks, premios, das_novas).items()}
+    saida.update(guia.escrever(RAIZ, guia.tabelas(
+        cartas, premios_finais, (base, medidas),
+        [(nome, melhor_da_mao(cartas, finais[nome]), maos_com_fusao(cartas, fusoes, finais[nome], FICHAS[nome]))
+         for nome in ordem_do_torneio()], etapa,
+        {qual: dict(zip(ETAPAS, (TOTAL / peso for peso in pesos))) for qual, pesos in PESO.items()})))
     if opcoes.conferir:
         for caminho, texto in saida.items():
             arquivo = RAIZ / caminho

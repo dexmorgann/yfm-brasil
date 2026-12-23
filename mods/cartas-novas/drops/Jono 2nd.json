@@ -2,16 +2,22 @@
  "pow": {
   "cartas-novas:panther-warrior:1": 10,
   "cartas-novas:gearfried:1": 26,
-  "cartas-novas:rocket-warrior:1": 48
+  "cartas-novas:rocket-warrior:1": 48,
+  "cartas-novas:black-dragons-chick:1": 48,
+  "cartas-novas:murasame-blade:1": 4
  },
  "tec": {
   "cartas-novas:panther-warrior:1": 6,
   "cartas-novas:gearfried:1": 16,
-  "cartas-novas:rocket-warrior:1": 48
+  "cartas-novas:rocket-warrior:1": 48,
+  "cartas-novas:black-dragons-chick:1": 48,
+  "cartas-novas:murasame-blade:1": 8
  },
  "bcd": {
   "cartas-novas:panther-warrior:1": 4,
   "cartas-novas:gearfried:1": 9,
-  "cartas-novas:rocket-warrior:1": 48
+  "cartas-novas:rocket-warrior:1": 48,
+  "cartas-novas:black-dragons-chick:1": 48,
+  "cartas-novas:murasame-blade:1": 2
  }
 }

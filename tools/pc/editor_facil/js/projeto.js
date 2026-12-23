@@ -10,13 +10,23 @@ const vazio = () => ({
   novos: [],       // [{id, nome, copia, retrato, depois, torneio: {antes, titulo, intro: [], venceu: []}, forca, tipos}]
   quem: {},        // {adversário do jogo: {nome, retrato}}
   fusoes: [],      // [{a: [cartas], b: [cartas], r: carta ou 0}]
-  equips: {},      // {equipamento: {tipos: {tipo: bool}, cartas: {id: bool}, bonus, extra}}
-  rituais: {},     // {ritual: {tributos: [cartas], resultado, de}}
+  equips: {},      // {equipamento: {tipos: {tipo: bool}, cartas: {id: bool}, atk, def, extra}}
+  rituais: {},     // {ritual: {tributos: [cartas ou {tipo}], resultado, de}}
   inicial: [],     // [{nome, cartas: {id: n}}]
   regras: {},      // {vida, vidaDele, vidas: {adversário: n}, copias, premio: {S..D}, starchips, equip, espadas, campos}
   ligar: true,     // o que entra num deck entra também nos prêmios
   resto: null,     // o que um mod aberto tinha e esta página não edita
 });
+
+/* Um projeto guardado, talvez por uma versão antiga da página. */
+function aberto(guardado) {
+  const p = {...vazio(), ...guardado};
+  for (const e of Object.values(p.equips)) {        // até a 1.1, um bônus só para os dois
+    if (e.bonus != null) e.atk ??= e.bonus, e.def ??= e.bonusDef ?? e.bonus;
+    delete e.bonus, delete e.bonusDef;
+  }
+  return p;
+}
 
 let P = vazio();
 const desfeitos = [], refeitos = [], ouvintes = [];
@@ -181,6 +191,7 @@ function arrumar(p) {
       const tipo = CARTAS[m].tipo;
       if (serve === (e.tipos?.[tipo] ?? EQUIPA[id].has(Number(m)))) delete e.cartas[m];
     }
+    bonusDoJogo(id).forEach((n, i) => { const qual = ['atk', 'def'][i]; if (e[qual] === n) delete e[qual]; });
     for (const parte of ['tipos', 'cartas']) if (e[parte] && !Object.keys(e[parte]).length) delete e[parte];
     for (const parte of Object.keys(e)) if (e[parte] == null) delete e[parte];
     if (!Object.keys(e).length) delete p.equips[id];
@@ -196,7 +207,7 @@ function mesmosPesos(a, b) {
   return b && x.length === Object.keys(b).length && x.every(k => a[k] === b[k]);
 }
 
-/* --- equipamentos e fusões ----------------------------------------------------- */
+/* --- equipamentos, rituais e fusões --------------------------------------------- */
 
 const monstrosDoTipo = (() => {
   const listas = TIPOS.map((_, tipo) => IDS.filter(id => CARTAS[id].tipo === tipo));
@@ -210,6 +221,24 @@ function tipoServe(equip, tipo) {
 function equipaEm(equip, monstro) {
   const e = P.equips[equip];
   return e?.cartas?.[monstro] ?? e?.tipos?.[carta(monstro).tipo] ?? EQUIPA[equip].has(Number(monstro));
+}
+/* Quanto um equipamento dá: [ataque, defesa]. */
+const bonusDoJogo = id => JOGO.bonusDosEquips[id] || Array(2).fill(Number(id) === MEGAMORPH ? 1000 : P.regras.equip ?? 500);
+const bonusDoEquip = id => bonusDoJogo(id).map((n, i) => P.equips[id]?.[['atk', 'def'][i]] ?? n);
+const comSinal = n => `${n < 0 ? '' : '+'}${num(n)}`;
+function emBonus([atk, def]) {
+  return atk === def ? comSinal(atk) : !def ? `${comSinal(atk)} de ataque` : !atk ? `${comSinal(def)} de defesa` : `${comSinal(atk)}/${comSinal(def)}`;
+}
+/* O que um ritual pede e o que invoca: a receita da pessoa ou a do jogo. */
+const receitaDe = id => P.rituais[id] || JOGO.rituais[id];
+const nomeDoTributo = t => typeof t === 'object' ? `Qualquer ${TIPOS[t.tipo]}` : nomeDaCarta(t);
+function fraseDaReceita({tributos, resultado}) {
+  if (!resultado || !tributos?.length) return 'Receita incompleta.';
+  const quantos = new Map();
+  for (const t of tributos) quantos.set(JSON.stringify(t), (quantos.get(JSON.stringify(t)) || 0) + 1);
+  const partes = [...quantos].map(([qual, n]) => [JSON.parse(qual), n]).map(([t, n]) =>
+    typeof t === 'object' ? `${plural(n, 'monstro', 'monstros')} do tipo ${TIPOS[t.tipo]}` : `${n > 1 ? `${n} ` : ''}${nomeDaCarta(t)}`);
+  return `${juntar(partes)} ${tributos.length > 1 ? 'invocam' : 'invoca'} ${nomeDaCarta(resultado)}.`;
 }
 /* O que nasce de duas cartas: {r: carta ou 0, minha: a regra do mod} */
 function fusaoDe(a, b) {
@@ -258,7 +287,7 @@ function guardar() {
 function lerGuardado() {
   try {
     const texto = localStorage.getItem(LUGAR);
-    if (texto) P = {...vazio(), ...JSON.parse(texto)};
+    if (texto) P = aberto(JSON.parse(texto));
     localStorage.setItem(`${LUGAR}.teste`, '1');
     localStorage.removeItem(`${LUGAR}.teste`);
   } catch {

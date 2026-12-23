@@ -1,0 +1,12 @@
+{
+ "pow": {
+  "cartas-novas:masked-beast:1": 14,
+  "cartas-novas:curse-of-the-masked-beast:1": 11,
+  "cartas-novas:hammer-shot:1": 11
+ },
+ "tec": {
+  "cartas-novas:masked-beast:1": 8,
+  "cartas-novas:curse-of-the-masked-beast:1": 22,
+  "cartas-novas:hammer-shot:1": 22
+ }
+}

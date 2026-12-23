@@ -1,11 +1,14 @@
 {
  "pow": {
-  "cartas-novas:insect-queen:1": 3
+  "cartas-novas:insect-queen:1": 3,
+  "cartas-novas:dandylion:1": 48
  },
  "tec": {
-  "cartas-novas:insect-queen:1": 2
+  "cartas-novas:insect-queen:1": 2,
+  "cartas-novas:dandylion:1": 48
  },
  "bcd": {
-  "cartas-novas:insect-queen:1": 1
+  "cartas-novas:insect-queen:1": 1,
+  "cartas-novas:dandylion:1": 48
  }
 }

@@ -50,6 +50,7 @@ async function testes() {
     if (!certo) erradas++, console.log(`ERRADO  ${que}`, detalhe);
   };
   const id = nome => { const n = cartaNomeada(nome); if (!n) throw new Error(`não há a carta ${nome}`); return n; };
+  const nova = chave => id(`cartas-novas:${chave}`);
   /* Iguais, sem contar a ordem das chaves (o jogo não olha a ordem dos adversários). */
   const emOrdem = v => Array.isArray(v) ? v.map(emOrdem) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, emOrdem(v[k])])) : v;
   const soma2048 = pesos => soma(pesos) === TOTAL && Object.values(pesos).every(n => Number.isInteger(n) && n > 0);
@@ -67,18 +68,28 @@ async function testes() {
   }
 
   /* O que a página mostra do jogo. */
-  confere(ADVERSARIOS.length === 66 && IDS.length === 750 && DO_DISCO === 722, 'todos os adversários e cartas', [ADVERSARIOS.length, IDS.length, DO_DISCO]);
+  confere(ADVERSARIOS.length === 66 && IDS.length === 782 && DO_DISCO === 722, 'todos os adversários e cartas', [ADVERSARIOS.length, IDS.length, DO_DISCO]);
   confere(new Set(ADVERSARIOS.map(a => a.quadro)).size === 66 && ADVERSARIOS.every(a => a.quadro > 0 && a.quadro < 40 + DESTA_EDICAO.length), 'cada adversário tem a sua cara na folha');
   for (const a of ADVERSARIOS) for (const qual of ['deck', ...CONJUNTOS]) if (a[qual]) confere(soma2048(a[qual]), `${qual} de ${a.chave} soma 2048`, soma(a[qual]));
   confere(!semDono().length, 'toda carta tem quem dê', semDono().length);
-  /* As do disco são 25131; as cartas novas herdam as da base e trazem uma só delas. */
+  /* As do disco são 25131; as cartas novas herdam as da base e trazem poucas só delas. */
   const doDisco = [...FUSOES.keys()].filter(par => Math.floor(par / 1024) <= DO_DISCO && par % 1024 <= DO_DISCO).length;
   confere(doDisco === 25131, 'as fusões do jogo', doDisco);
+  const soDelas = [];
   for (const nova of IDS.slice(DO_DISCO)) {
-    const {base, nome} = CARTAS[nova], outras = IDS.filter(x => fusaoDe(nova, x).r !== fusaoDe(base, x).r).map(x => CARTAS[x].nome);
-    confere(!outras.length || nome === "Queen's Knight" && igual(outras, ["King's Knight"]) || nome === "King's Knight" && igual(outras, ["Queen's Knight"]), `${nome} funde como ${CARTAS[base].nome}`, outras);
-    confere(Object.keys(EQUIPA).every(e => equipaEm(e, nova) === equipaEm(e, base)), `${nome} se equipa como ${CARTAS[base].nome}`);
+    const {base, nome, magia} = CARTAS[nova], outras = IDS.filter(x => fusaoDe(nova, x).r !== fusaoDe(base, x).r);
+    confere(outras.every(x => CARTAS[fusaoDe(nova, x).r]?.ref), `${nome} funde como ${CARTAS[base].nome}`, outras.map(x => CARTAS[x].nome));
+    soDelas.push(...outras.map(x => [...[nova, x].map(k => CARTAS[k].nome).sort(), CARTAS[fusaoDe(nova, x).r].nome].join(' + ')));
+    if (!magia) confere(Object.keys(EQUIPA).filter(e => !CARTAS[e].ref).every(e => equipaEm(e, nova) === equipaEm(e, base)), `${nome} se equipa como ${CARTAS[base].nome}`);
   }
+  confere(igual([...new Set(soDelas)].sort(), __casos.fusoes), 'as fusões só das cartas novas', [soDelas, __casos.fusoes]);
+  const servem = (equip, ...nomes) => nomes.map(nome => equipaEm(nova(equip), nome.includes('-') && !POR_LETRAS.has(letras(nome)) ? nova(nome) : id(nome)));
+  confere(igual(servem('murasame-blade', 'Battle Ox', 'Gaia the Fierce Knight', 'marauding-captain', 'Dark Magician'), [false, true, true, false]), 'a espada nova, só em Guerreiros');
+  confere(igual(servem('shine-palace', 'Mystical Elf', 'guardian-eatos', 'shining-angel', 'Summoned Skull'), [true, false, true, false]), 'o palácio novo, só em monstros de Luz');
+  confere(igual([nova('murasame-blade'), nova('ritual-weapon'), MEGAMORPH, id('Legendary Sword')].map(e => emBonus(bonusDoEquip(e))), ['+800 de ataque', '+1.500', '+1.000', '+500']), 'quanto cada equipamento dá');
+  confere(Object.keys(JOGO.rituais).length === 27 && IDS.every(x => (CARTAS[x].tipo === RITUAL) === (x in JOGO.rituais)), 'todo ritual tem a sua receita');
+  confere(igual([id('Ultimate Dragon'), nova('curse-of-the-masked-beast')].map(r => fraseDaReceita(receitaDe(r))),
+    ['3 Blue-eyes White Dragon invocam Blue-eyes Ultimate Dragon.', 'Mask of Darkness e 2 monstros do tipo Demônio invocam The Masked Beast.']), 'as receitas, em palavras');
   confere(cartaNomeada('cartas-novas:dark-magician-girl:1') === cartaNomeada('cartas-novas:dark-magician-girl') && CARTAS[cartaNomeada('cartas-novas:dark-magician-girl')].nome === 'Dark Magician Girl', 'uma carta nova, pelo nome que os mods lhe dão');
   confere(!cartaNomeada('Dark Magician Girl') && !cartaNomeada('735') && !cartaNomeada('cartas-novas:nada:1'), 'e só por ele, como no jogo');
 
@@ -118,7 +129,6 @@ async function testes() {
   P = vazio(), desfeitos.length = refeitos.length = 0;
 
   /* Um mod com um pouco de tudo, escrito, lido de volta e igual. */
-  const nova = chave => id(`cartas-novas:${chave}`);
   const figura = await Desenhos.por(new Blob([__png(408, 384, [90, 40, 160])])), foto = await Desenhos.por(new Blob([__png(192, 192, [200, 120, 30])]));
   mudar('mod cheio', p => {
     p.info = {id: 'mod-cheio', nome: 'Mod cheio de tudo', autor: 'Teste', versao: '1.2', descricao: 'Um pouco de cada coisa.'};
@@ -143,9 +153,11 @@ async function testes() {
     p.pools['Simon Muran'] = {deck: {fixo: contar(montarDeck({forca: 500, tipos: [1]}))}};
     p.fusoes.push({a: [id('Kuriboh')], b: [id('Time Wizard'), id('Baby Dragon')], r: id('Thousand Dragon')}, {a: [id('Dark Magician')], b: [id('Mystical Elf')], r: 0},
       {a: [nova('giant-germ')], b: [id('Kuriboh')], r: nova('jinzo')});
-    p.equips[id('Megamorph')] = {bonus: 1200};
-    p.equips[id('Legendary Sword')] = {tipos: {0: true}, cartas: {[id('Kuriboh')]: true, [nova('insect-queen')]: true}, bonus: 700};
+    p.equips[id('Megamorph')] = {atk: 1200, def: 1200};
+    p.equips[id('Legendary Sword')] = {tipos: {0: true}, cartas: {[id('Kuriboh')]: true, [nova('insect-queen')]: true}, atk: 700, def: 300};
+    p.equips[nova('murasame-blade')] = {tipos: {5: true}, atk: 900};
     p.rituais[id('Black Luster Ritual')] = {tributos: [id('Kuriboh'), id('Battle Ox')], resultado: id('Black Luster Soldier'), de: 'both'};
+    p.rituais[nova('shinatos-ark')] = {tributos: [{tipo: 8}, {tipo: 8}, nova('shining-angel')], resultado: nova('shinato'), de: 'hand'};
     p.inicial.push({nome: 'Guerreiros', cartas: contarInicial({forca: 1000, tipos: [3]})});
     p.inicial[0].cartas[nova('gilasaurus')] = 1;
     acertarQuarenta(p.inicial[0].cartas, null);
@@ -166,6 +178,12 @@ async function testes() {
   confere(aprendiz.replace === 'cartas-novas:dark-magician-girl:1' && feito.arquivos.has(aprendiz.art), 'uma carta nova mudada', aprendiz);
   confere(m.passwords['cartas-novas:jinzo:1'].starchips === 5000 && 'cartas-novas:barrel-dragon:1' in m.decks.Pegasus && m.starter[0]['cartas-novas:gilasaurus:1'] === 1
     && m.fusions.some(f => f.result === 'cartas-novas:jinzo:1' && f.with[0] === 'Kuriboh' || f.with[0] === 'cartas-novas:giant-germ:1'), 'as cartas novas, em cada tabela, pelo nome que o jogo conhece');
+  const doNome = (lista, card) => lista.find(e => e.card === card);
+  confere(igual(doNome(m.equips, 'cartas-novas:murasame-blade:1'), {card: 'cartas-novas:murasame-blade:1', add: ['Beast'], bonus_attack: 900})
+    && doNome(m.equips, 'Megamorph').bonus === 1200 && doNome(m.equips, 'Legendary Sword').bonus_defense === 300, 'os equipamentos, o novo também', m.equips);
+  confere(igual(doNome(m.rituals, 'cartas-novas:shinatos-ark:1'), {card: 'cartas-novas:shinatos-ark:1', tributes: [{type: 'Fairy'}, {type: 'Fairy'}, 'cartas-novas:shining-angel:1'],
+    result: 'cartas-novas:shinato:1', tributes_from: 'hand'}), 'um ritual que aceita um tipo', m.rituals);
+  confere(igual(aberto({equips: {657: {bonus: 1200}, 301: {bonus: 700, bonusDef: 300}}}).equips, {657: {atk: 1200, def: 1200}, 301: {atk: 700, def: 300}}), 'um projeto guardado pela página antiga');
   confere(feito.arquivos.has('cartas/1.png') && feito.arquivos.has('retratos/zigfried.png'), 'as figuras vão junto', [...feito.arquivos.keys()]);
 
   const lido = await lerZip(new Blob([zip]));

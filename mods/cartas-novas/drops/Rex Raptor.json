@@ -1,14 +1,20 @@
 {
  "pow": {
   "cartas-novas:masked-dragon:1": 48,
-  "cartas-novas:gilasaurus:1": 48
+  "cartas-novas:gilasaurus:1": 48,
+  "cartas-novas:black-dragons-chick:1": 48,
+  "cartas-novas:babycerasaurus:1": 48
  },
  "tec": {
   "cartas-novas:masked-dragon:1": 48,
-  "cartas-novas:gilasaurus:1": 48
+  "cartas-novas:gilasaurus:1": 48,
+  "cartas-novas:black-dragons-chick:1": 48,
+  "cartas-novas:babycerasaurus:1": 48
  },
  "bcd": {
   "cartas-novas:masked-dragon:1": 48,
-  "cartas-novas:gilasaurus:1": 48
+  "cartas-novas:gilasaurus:1": 48,
+  "cartas-novas:black-dragons-chick:1": 48,
+  "cartas-novas:babycerasaurus:1": 48
  }
 }

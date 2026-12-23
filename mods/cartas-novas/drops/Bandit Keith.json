@@ -1,13 +1,19 @@
 {
  "pow": {
   "cartas-novas:ufo-turtle:1": 48,
-  "cartas-novas:barrel-dragon:1": 1
+  "cartas-novas:barrel-dragon:1": 1,
+  "cartas-novas:ancient-gear:1": 48,
+  "cartas-novas:seven-completed:1": 1
  },
  "tec": {
   "cartas-novas:ufo-turtle:1": 48,
-  "cartas-novas:barrel-dragon:1": 1
+  "cartas-novas:barrel-dragon:1": 1,
+  "cartas-novas:ancient-gear:1": 48,
+  "cartas-novas:seven-completed:1": 2
  },
  "bcd": {
-  "cartas-novas:ufo-turtle:1": 48
+  "cartas-novas:ufo-turtle:1": 48,
+  "cartas-novas:ancient-gear:1": 48,
+  "cartas-novas:seven-completed:1": 1
  }
 }

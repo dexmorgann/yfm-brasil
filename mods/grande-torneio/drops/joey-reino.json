@@ -6,7 +6,6 @@
   "Flame Swordsman": 10,
   "Time Wizard": 46,
   "Rock Ogre Grotto #1": 49,
-  "Celtic Guardian": 47,
   "Karbonala Warrior": 47,
   "Tiger Axe": 46,
   "Kojikocy": 47,
@@ -35,7 +34,6 @@
   "The Little Swordsman of Aile": 49,
   "Princess of Tsurugi": 49,
   "Unknown Warrior of Fiend": 46,
-  "Protector of the Throne": 49,
   "Moon Envoy": 47,
   "Masaki the Legendary Swordsman": 47,
   "Dragoness the Wicked Knight": 47,
@@ -53,7 +51,9 @@
   "Salamandra": 4,
   "Reverse Trap": 6,
   "Fake Trap": 28,
-  "cartas-novas:rocket-warrior:1": 47
+  "cartas-novas:rocket-warrior:1": 47,
+  "cartas-novas:black-dragons-chick:1": 49,
+  "cartas-novas:nimble-momonga:1": 47
  },
  "tec": {
   "replace": true,
@@ -62,7 +62,6 @@
   "Flame Swordsman": 6,
   "Time Wizard": 42,
   "Rock Ogre Grotto #1": 45,
-  "Celtic Guardian": 43,
   "Karbonala Warrior": 42,
   "Tiger Axe": 42,
   "Kojikocy": 42,
@@ -75,7 +74,7 @@
   "Hero of the East": 42,
   "Supporter in the Shadows": 42,
   "Dream Clown": 42,
-  "Dragon Statue": 42,
+  "Dragon Statue": 43,
   "Rhaimundos of the Red Sword": 42,
   "M-warrior #1": 42,
   "Mysterious Puppeteer": 42,
@@ -91,7 +90,6 @@
   "The Little Swordsman of Aile": 45,
   "Princess of Tsurugi": 45,
   "Unknown Warrior of Fiend": 42,
-  "Protector of the Throne": 45,
   "Moon Envoy": 42,
   "Masaki the Legendary Swordsman": 42,
   "Dragoness the Wicked Knight": 42,
@@ -109,7 +107,9 @@
   "Salamandra": 8,
   "Reverse Trap": 12,
   "Fake Trap": 85,
-  "cartas-novas:rocket-warrior:1": 42
+  "cartas-novas:rocket-warrior:1": 42,
+  "cartas-novas:black-dragons-chick:1": 45,
+  "cartas-novas:nimble-momonga:1": 42
  },
  "bcd": {
   "replace": true,
@@ -118,7 +118,6 @@
   "Flame Swordsman": 4,
   "Time Wizard": 47,
   "Rock Ogre Grotto #1": 50,
-  "Celtic Guardian": 47,
   "Karbonala Warrior": 47,
   "Tiger Axe": 47,
   "Kojikocy": 47,
@@ -145,7 +144,6 @@
   "The Little Swordsman of Aile": 50,
   "Princess of Tsurugi": 50,
   "Unknown Warrior of Fiend": 47,
-  "Protector of the Throne": 50,
   "Moon Envoy": 47,
   "Masaki the Legendary Swordsman": 47,
   "Dragoness the Wicked Knight": 47,
@@ -163,6 +161,8 @@
   "Salamandra": 2,
   "Reverse Trap": 3,
   "Fake Trap": 34,
-  "cartas-novas:rocket-warrior:1": 47
+  "cartas-novas:rocket-warrior:1": 47,
+  "cartas-novas:black-dragons-chick:1": 50,
+  "cartas-novas:nimble-momonga:1": 47
  }
 }

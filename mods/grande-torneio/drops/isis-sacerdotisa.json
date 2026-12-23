@@ -40,10 +40,8 @@
   "Soul of the Pure": 5,
   "Mystic Lamp": 46,
   "Dancing Elf": 46,
-  "Ooguchi": 46,
   "Magician of Faith": 43,
   "Turu-Purun": 45,
-  "Zarigun": 45,
   "Boo Koo": 46,
   "Hoshiningen": 46,
   "Star Boy": 46,
@@ -52,7 +50,9 @@
   "Tenderness": 46,
   "Hourglass of Courage": 43,
   "Witch's Apprentice": 45,
-  "cartas-novas:shining-angel:1": 43
+  "cartas-novas:shining-angel:1": 43,
+  "cartas-novas:gigobyte:1": 46,
+  "cartas-novas:winged-kuriboh:1": 45
  },
  "tec": {
   "replace": true,
@@ -95,10 +95,8 @@
   "Soul of the Pure": 10,
   "Mystic Lamp": 42,
   "Dancing Elf": 42,
-  "Ooguchi": 42,
   "Magician of Faith": 39,
   "Turu-Purun": 41,
-  "Zarigun": 41,
   "Boo Koo": 42,
   "Hoshiningen": 42,
   "Star Boy": 42,
@@ -107,7 +105,9 @@
   "Tenderness": 42,
   "Hourglass of Courage": 39,
   "Witch's Apprentice": 41,
-  "cartas-novas:shining-angel:1": 39
+  "cartas-novas:shining-angel:1": 39,
+  "cartas-novas:gigobyte:1": 42,
+  "cartas-novas:winged-kuriboh:1": 41
  },
  "bcd": {
   "replace": true,
@@ -150,10 +150,8 @@
   "Soul of the Pure": 2,
   "Mystic Lamp": 46,
   "Dancing Elf": 46,
-  "Ooguchi": 46,
   "Magician of Faith": 43,
   "Turu-Purun": 45,
-  "Zarigun": 45,
   "Boo Koo": 46,
   "Hoshiningen": 46,
   "Star Boy": 45,
@@ -162,6 +160,8 @@
   "Tenderness": 45,
   "Hourglass of Courage": 43,
   "Witch's Apprentice": 45,
-  "cartas-novas:shining-angel:1": 43
+  "cartas-novas:shining-angel:1": 43,
+  "cartas-novas:gigobyte:1": 46,
+  "cartas-novas:winged-kuriboh:1": 45
  }
 }

@@ -2,16 +2,22 @@
  "pow": {
   "cartas-novas:mystic-tomato:1": 48,
   "cartas-novas:giant-germ:1": 48,
-  "cartas-novas:dark-necrofear:1": 4
+  "cartas-novas:dark-necrofear:1": 4,
+  "cartas-novas:spirit-reaper:1": 48,
+  "cartas-novas:newdoria:1": 48
  },
  "tec": {
   "cartas-novas:mystic-tomato:1": 48,
   "cartas-novas:giant-germ:1": 48,
-  "cartas-novas:dark-necrofear:1": 2
+  "cartas-novas:dark-necrofear:1": 2,
+  "cartas-novas:spirit-reaper:1": 48,
+  "cartas-novas:newdoria:1": 48
  },
  "bcd": {
   "cartas-novas:mystic-tomato:1": 48,
   "cartas-novas:giant-germ:1": 48,
-  "cartas-novas:dark-necrofear:1": 1
+  "cartas-novas:dark-necrofear:1": 1,
+  "cartas-novas:spirit-reaper:1": 48,
+  "cartas-novas:newdoria:1": 48
  }
 }

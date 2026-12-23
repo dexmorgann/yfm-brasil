@@ -28,7 +28,6 @@
   "Mech Mole Zombie": 51,
   "Phantom Ghost": 51,
   "Flame Ghost": 48,
-  "Midnight Fiend": 51,
   "Wood Remains": 48,
   "Dark Assailant": 49,
   "Megirus Light": 51,
@@ -52,7 +51,8 @@
   "Eatgaboon": 29,
   "Goblin Fan": 6,
   "Dokurorider": 10,
-  "cartas-novas:pyramid-turtle:1": 48
+  "cartas-novas:pyramid-turtle:1": 48,
+  "cartas-novas:spirit-reaper:1": 51
  },
  "tec": {
   "replace": true,
@@ -83,7 +83,6 @@
   "Mech Mole Zombie": 46,
   "Phantom Ghost": 46,
   "Flame Ghost": 44,
-  "Midnight Fiend": 46,
   "Wood Remains": 44,
   "Dark Assailant": 44,
   "Megirus Light": 46,
@@ -107,12 +106,13 @@
   "Eatgaboon": 88,
   "Goblin Fan": 12,
   "Dokurorider": 6,
-  "cartas-novas:pyramid-turtle:1": 44
+  "cartas-novas:pyramid-turtle:1": 44,
+  "cartas-novas:spirit-reaper:1": 46
  },
  "bcd": {
   "replace": true,
   "Ryu-kishin": 49,
-  "Shadow Specter": 51,
+  "Shadow Specter": 52,
   "Zombie Warrior": 49,
   "The Snake Hair": 49,
   "Sangan": 49,
@@ -138,7 +138,6 @@
   "Mech Mole Zombie": 52,
   "Phantom Ghost": 52,
   "Flame Ghost": 49,
-  "Midnight Fiend": 52,
   "Wood Remains": 49,
   "Dark Assailant": 49,
   "Megirus Light": 52,
@@ -162,6 +161,7 @@
   "Eatgaboon": 35,
   "Goblin Fan": 3,
   "Dokurorider": 4,
-  "cartas-novas:pyramid-turtle:1": 49
+  "cartas-novas:pyramid-turtle:1": 49,
+  "cartas-novas:spirit-reaper:1": 51
  }
 }

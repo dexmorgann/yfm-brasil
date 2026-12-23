@@ -31,14 +31,18 @@ feita](notes/processo.md).
   ([quem são](notes/torneio.md#os-personagens-novos)).
 - **Um deck inicial diferente a cada jogo novo**, de um entre 12 temas
   ([quais são](notes/decks-iniciais.md)).
-- **28 cartas novas**, da geração seguinte à do jogo ([a lista](notes/mais-cartas.md)).
+- **60 cartas novas**, das gerações seguintes à do jogo: monstros, rituais,
+  equipamentos, magias e armadilhas ([a lista](notes/mais-cartas.md)).
+- **Rituais que dá para usar:** os monstros que eles pedem também valem da mão
+  ([como usar, e quando vale a pena](notes/rituais.md)).
 - **Adversários que jogam a carta mais forte das cinco da mão** e fundem:
   raramente nas primeiras rodadas, quase sempre no fim.
 - **14 níveis de dificuldade**, do Passeio no Cairo ao Pesadelo de Nitemare,
   contando o Original do PS1 e um em que o adversário tem as mesmas chances que
   você ([o que cada um faz](notes/dificuldade.md)).
-- **Quem joga com uma carta dá essa carta.** As 750 caem de alguém, conforme a
-  raridade.
+- **Quem joga com uma carta dá essa carta.** As 782 caem de alguém, e quanto mais fraco
+  o adversário, mais difícil é ganhar as melhores dele
+  ([as chances](notes/torneio.md#os-prêmios)).
 - **1, 3 ou 5 cartas por vitória**, escolhidas no launcher.
 - **Velocidade de 0,5x a 4x, ou máxima**, com a música sempre no tempo dela.
 - **FM Editor em português**, por toque, no celular ou no computador

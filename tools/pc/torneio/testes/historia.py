@@ -593,8 +593,9 @@ def idiomas(abrir, pasta, idioma):
 
 
 def decks(abrir, pasta, partidas):
-    """Jogos novos começados em horas diferentes: os temas variam, e cada deck vale e tem uma carta nova."""
+    """Jogos novos começados em horas diferentes: os temas variam, e cada deck vale e tem as cartas novas do tema."""
     import iniciais
+    novas = 1 + iniciais.MAIS_NOVAS
     erros, temas, decks_ = [], [], []
     for i in range(partidas):
         with abrir(pasta / str(i)) as g:
@@ -603,7 +604,7 @@ def decks(abrir, pasta, partidas):
             tema = [t["nome"] for t in iniciais.TEMAS if marca(g, t["marca"])]
         temas += tema
         decks_.append(frozenset(deck))
-        if len(tema) != 1 or max(map(deck.count, deck)) > 3 or not 1 <= min(deck) or sum(c > 722 for c in deck) != 1:
+        if len(tema) != 1 or max(map(deck.count, deck)) > 3 or not 1 <= min(deck) or sum(c > 722 for c in deck) != novas:
             erros.append(f"o deck {i} não vale: {tema}, {sorted(deck)}")
     if len(set(temas)) < partidas // 3:
         erros.append(f"os temas quase não mudam: {temas}")

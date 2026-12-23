@@ -8,6 +8,7 @@ fora, e a força do conjunto é conferida contra a dos decks do disco.
 
 Campos de um tema:
   nome          o nome dele nos relatórios
+  resumo        de que ele é feito, como o guia diz
   marca         a marca da história com que o jogo novo começa: a cena do
                 palácio fala do deck que saiu (cenas.py)
   tipos         os tipos do tema, com peso
@@ -15,7 +16,8 @@ Campos de um tema:
   menos         cartas do tema que aparecem menos, pela mesma razão
   terreno       as cartas de terreno possíveis, com peso
   equipamentos  os que servem nos monstros do tema
-  novas         as cartas novas (cartas_novas.py) do tema: todo deck tem uma
+  nova          a carta nova (cartas_novas.py) do tema: todo deck tem uma
+  mais_novas    as mais fracas, de onde saem outras MAIS_NOVAS, com peso
   tiragem       quantas cartas saem de cada faixa de FAIXAS
 """
 import random
@@ -29,47 +31,85 @@ FAIXAS = [(450, 1050, 650), (1060, 1550, 1000), (1560, 2050, 1200), (2060, 2450,
 CONVIDADAS = .10        # o peso de uma carta de fora do tema, contra 1 de uma dele
 TAMANHO = 40
 LIMITE = 3              # cópias da mesma carta que o jogo aceita
+MAIS_NOVAS = 5          # além da carta nova do tema
 
 TEMAS = [
-    dict(nome="Dragões", marca=0x100, tipos={"Dragon": 5, "Reptile": 2, "Dinosaur": 1.4, "Pyro": 1.2},
+    dict(nome="Dragões", resumo="dragões, répteis, dinossauros, fogo",
+         marca=0x100, tipos={"Dragon": 5, "Reptile": 2, "Dinosaur": 1.4, "Pyro": 1.2},
          fora=["Thunder"], terreno={"Mountain": 1}, equipamentos=["Dragon Treasure", "Raise Body Heat"],
-         novas=["Masked Dragon"], tiragem=(13, 18, 4, 1)),
-    dict(nome="Floresta", marca=0x101, tipos={"Plant": 1.6, "Insect": 1, "Beast": .8, "Fairy": .5},
+         nova="Masked Dragon",
+         mais_novas={"Black Dragon's Chick": 1.6, "Gigobyte": 2, "Babycerasaurus": 1.6},
+         tiragem=(10, 18, 2, 1)),
+    dict(nome="Floresta", resumo="plantas, insetos, bichos do mato",
+         marca=0x101, tipos={"Plant": 1.6, "Insect": 1, "Beast": .8, "Fairy": .5},
          terreno={"Forest": 1}, equipamentos=["Vile Germs", "Insect Armor with Laser Cannon", "Beast Fangs"],
-         novas=["Mystic Tomato"], tiragem=(15, 17, 3, 1)),
-    dict(nome="Anjos", marca=0x102, tipos={"Fairy": 2.4, "Spellcaster": .3, "Warrior": .4},
+         nova="Mystic Tomato",
+         mais_novas={"Dandylion": 2, "Nimble Momonga": 1.2, "Winged Kuriboh": 1.2, "Gigobyte": .8},
+         tiragem=(13, 13, 4, 1)),
+    dict(nome="Anjos", resumo="fadas, com alguns guerreiros e magos",
+         marca=0x102, tipos={"Fairy": 2.4, "Spellcaster": .3, "Warrior": .4},
          fora=["Beast"], menos={"Key Mace": .2, "Muse-A": .2, "Goddess of Whim": .2, "Lunar Queen Elzaim": .3},
          terreno={"Sogen": 1, "Mountain": 1}, equipamentos=["Elf's Light", "Horn of Light", "Silver Bow and Arrow",
                                                             "Winged Trumpeter"],
-         novas=["Shining Angel"], tiragem=(16, 17, 2, 1)),
-    dict(nome="Guerreiros", marca=0x103, tipos={"Warrior": 2, "Beast-Warrior": 1},
+         nova="Shining Angel",
+         mais_novas={"Winged Kuriboh": 2, "Silent Magician LV4": .8, "Silent Swordsman LV3": .8,
+                     "Apprentice Magician": 1},
+         tiragem=(11, 18, 1, 1)),
+    dict(nome="Guerreiros", resumo="guerreiros e homens-fera",
+         marca=0x103, tipos={"Warrior": 2, "Beast-Warrior": 1},
          terreno={"Sogen": 1}, equipamentos=["Legendary Sword", "Horn of the Unicorn", "Axe of Despair"],
-         novas=["Marauding Captain"], tiragem=(12, 18, 5, 1)),
-    dict(nome="Magos", marca=0x104, tipos={"Spellcaster": 2, "Thunder": .7, "Fairy": .5, "Fiend": .3},
+         nova="Marauding Captain",
+         mais_novas={"Kaibaman": 2, "Silent Swordsman LV3": 1, "Babycerasaurus": .8, "Nimble Momonga": .6},
+         tiragem=(14, 12, 4, 1)),
+    dict(nome="Magos", resumo="magos, trovões, fadas",
+         marca=0x104, tipos={"Spellcaster": 2, "Thunder": .7, "Fairy": .5, "Fiend": .3},
          terreno={"Yami": 1}, equipamentos=["Book of Secret Arts", "Violet Crystal", "Malevolent Nuzzler"],
-         novas=["Apprentice Magician"], tiragem=(14, 17, 4, 1)),
-    dict(nome="Mar", marca=0x105, tipos={"Aqua": 1.4, "Fish": 1.8, "Fairy": .7, "Thunder": .6, "Reptile": .4},
+         nova="Apprentice Magician",
+         mais_novas={"Silent Magician LV4": 1.4, "Winged Kuriboh": 1.4, "Spirit Reaper": 1, "Newdoria": .5},
+         tiragem=(11, 16, 3, 1)),
+    dict(nome="Mar", resumo="peixes, criaturas da água, sereias",
+         marca=0x105, tipos={"Aqua": 1.4, "Fish": 1.8, "Fairy": .7, "Thunder": .6, "Reptile": .4},
          terreno={"Umi": 1}, equipamentos=["Power of Kaishin", "Steel Shell", "Mystical Moon"],
-         novas=["Cure Mermaid"], tiragem=(14, 16, 5, 1)),
-    dict(nome="Máquinas", marca=0x106, tipos={"Machine": 3, "Rock": .8, "Dragon": .8, "Warrior": .3},
+         nova="Cure Mermaid",
+         mais_novas={"Nimble Angler": 2, "Gigobyte": 1.6, "Winged Kuriboh": 1},
+         tiragem=(14, 12, 4, 1)),
+    dict(nome="Máquinas", resumo="máquinas, rochas, dragões",
+         marca=0x106, tipos={"Machine": 3, "Rock": .8, "Dragon": .8, "Warrior": .3},
          terreno={"Wasteland": 1}, equipamentos=["Laser Cannon Armor", "Cyber Shield", "Black Pendant"],
-         novas=["UFO Turtle"], tiragem=(16, 14, 5, 1)),
-    dict(nome="Mortos-vivos", marca=0x107, tipos={"Zombie": 2, "Fiend": .4, "Warrior": .2},
+         nova="UFO Turtle",
+         mais_novas={"Ancient Gear": 2, "Kaibaman": 1.2, "Silent Swordsman LV3": .8, "Gigobyte": .8},
+         tiragem=(16, 12, 2, 1)),
+    dict(nome="Mortos-vivos", resumo="zumbis, demônios",
+         marca=0x107, tipos={"Zombie": 2, "Fiend": .4, "Warrior": .2},
          terreno={"Wasteland": 1, "Yami": 1}, equipamentos=["Violet Crystal", "Dark Energy", "Black Pendant"],
-         novas=["Pyramid Turtle"], tiragem=(13, 17, 5, 1)),
-    dict(nome="Feras", marca=0x108, tipos={"Beast": 3, "Beast-Warrior": 2, "Winged Beast": 1.4},
+         nova="Pyramid Turtle",
+         mais_novas={"Spirit Reaper": 2.4, "Giant Germ": .8, "Newdoria": .8, "Kaibaman": 1},
+         tiragem=(11, 17, 2, 1)),
+    dict(nome="Feras", resumo="feras, homens-fera, aves",
+         marca=0x108, tipos={"Beast": 3, "Beast-Warrior": 2, "Winged Beast": 1.4},
          terreno={"Forest": 1, "Sogen": 1}, equipamentos=["Beast Fangs", "Mystical Moon", "Horn of the Unicorn"],
-         novas=["Giant Rat"], tiragem=(14, 16, 5, 1)),
-    dict(nome="Trevas", marca=0x109, tipos={"Fiend": 2, "Dragon": 1.6, "Beast": .5, "Zombie": .4},
+         nova="Giant Rat",
+         mais_novas={"Nimble Momonga": 1.6, "Harpie Girl": 1.6, "Dandylion": 1, "Babycerasaurus": .8},
+         tiragem=(13, 14, 3, 1)),
+    dict(nome="Trevas", resumo="demônios, dragões, sombras",
+         marca=0x109, tipos={"Fiend": 2, "Dragon": 1.6, "Beast": .5, "Zombie": .4},
          terreno={"Yami": 1}, equipamentos=["Dark Energy", "Sword of Dark Destruction", "Malevolent Nuzzler"],
-         novas=["Giant Germ"], tiragem=(13, 17, 5, 1)),
-    dict(nome="Tempestade", marca=0x10A, tipos={"Thunder": 3, "Winged Beast": 3, "Machine": .4, "Aqua": .3},
+         nova="Giant Germ",
+         mais_novas={"Newdoria": .8, "Black Dragon's Chick": 1.4, "Spirit Reaper": 1.6, "Kaibaman": .8},
+         tiragem=(12, 16, 2, 1)),
+    dict(nome="Tempestade", resumo="trovões e aves",
+         marca=0x10A, tipos={"Thunder": 3, "Winged Beast": 3, "Machine": .4, "Aqua": .3},
          fora=["Dragon"], terreno={"Mountain": 1}, equipamentos=["Electro-whip", "Follow Wind",
                                                                  "Silver Bow and Arrow"],
-         novas=["Sonic Bird"], tiragem=(13, 17, 5, 1)),
-    dict(nome="Deserto", marca=0x10B, tipos={"Dinosaur": 4.5, "Rock": 3, "Zombie": .4},
+         nova="Sonic Bird",
+         mais_novas={"Harpie Girl": 2, "Ancient Gear": 1.2, "Nimble Angler": 1.2, "Nimble Momonga": .4},
+         tiragem=(14, 12, 4, 1)),
+    dict(nome="Deserto", resumo="dinossauros e rochas",
+         marca=0x10B, tipos={"Dinosaur": 4.5, "Rock": 3, "Zombie": .4},
          terreno={"Wasteland": 1}, equipamentos=["Raise Body Heat", "Invigoration", "Steel Shell"],
-         novas=["Gilasaurus"], tiragem=(15, 15, 5, 1)),
+         nova="Gilasaurus",
+         mais_novas={"Babycerasaurus": 2, "Ancient Gear": 1, "Spirit Reaper": 1, "Gigobyte": 1},
+         tiragem=(15, 11, 4, 1)),
 ]
 
 
@@ -94,11 +134,13 @@ def conjuntos(cartas, tema):
                 continue
             valores[nome] = tema["tipos"].get(carta["tipo"], CONVIDADAS) * tema.get("menos", {}).get(nome, 1)
         saida.append((("fracos", "comuns", "bons", "o melhor")[i], quantas, pesos(valores)))
-    # A base da carta nova entra com peso 1 de 65535: só sai mesmo com o mod das
-    # cartas novas desligado, sozinha no conjunto, e o tema continua com 40.
-    bases = {nova["nome"]: nova["base"] for nova in cartas_novas.CARTAS}
-    saida.append(("a novidade", 1, {**{bases[nova]: 1 for nova in tema["novas"]},
-                                    **{nova: 65534 // len(tema["novas"]) for nova in tema["novas"]}}))
+    # As bases das cartas novas entram com peso 1 de 65535: só saem mesmo com o
+    # mod das cartas novas desligado, sozinhas no conjunto, e o tema continua
+    # com 40.
+    for qual, quantas, novas in (("a novidade", 1, {tema["nova"]: 1}), ("mais novidades", MAIS_NOVAS,
+                                                                         tema["mais_novas"])):
+        bases = {cartas_novas.POR_NOME[nova]["base"]: 1 for nova in novas}
+        saida.append((qual, quantas, {**bases, **pesos(novas, 65535 - len(bases) - len(novas))}))
     saida.append(("a salvadora", 1, {"Dark Hole": 1024, "Raigeki": 1024}))
     saida.append(("terreno", 1, pesos(tema["terreno"])))
     saida.append(("equipamento", 1, pesos({e: 1 for e in tema["equipamentos"]})))

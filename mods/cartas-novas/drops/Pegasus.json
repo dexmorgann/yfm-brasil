@@ -1,11 +1,14 @@
 {
  "pow": {
-  "cartas-novas:dark-magician-girl:1": 4
+  "cartas-novas:dark-magician-girl:1": 4,
+  "cartas-novas:silent-magician:1": 48
  },
  "tec": {
-  "cartas-novas:dark-magician-girl:1": 2
+  "cartas-novas:dark-magician-girl:1": 2,
+  "cartas-novas:silent-magician:1": 48
  },
  "bcd": {
-  "cartas-novas:dark-magician-girl:1": 1
+  "cartas-novas:dark-magician-girl:1": 1,
+  "cartas-novas:silent-magician:1": 48
  }
 }

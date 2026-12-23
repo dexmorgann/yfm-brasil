@@ -1,14 +1,20 @@
 {
  "pow": {
   "cartas-novas:luster-dragon:1": 14,
-  "cartas-novas:vorse-raider:1": 14
+  "cartas-novas:vorse-raider:1": 14,
+  "cartas-novas:kaibaman:1": 48,
+  "cartas-novas:enemy-controller:1": 2
  },
  "tec": {
   "cartas-novas:luster-dragon:1": 8,
-  "cartas-novas:vorse-raider:1": 8
+  "cartas-novas:vorse-raider:1": 8,
+  "cartas-novas:kaibaman:1": 48,
+  "cartas-novas:enemy-controller:1": 5
  },
  "bcd": {
   "cartas-novas:luster-dragon:1": 5,
-  "cartas-novas:vorse-raider:1": 5
+  "cartas-novas:vorse-raider:1": 5,
+  "cartas-novas:kaibaman:1": 48,
+  "cartas-novas:enemy-controller:1": 1
  }
 }

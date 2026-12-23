@@ -12,7 +12,7 @@ const FAIXA = Object.fromEntries(JOGO.raridades.map((r, i) => [r[0], i]));
 
 /* As do disco e, depois delas, as novas desta edição. Uma nova tem `ref`, o
  * nome com que um mod a chama; `base`, a carta do disco de quem ela herda as
- * fusões e os equipamentos; e `figura`, a do disco que ela toma emprestada, em
+ * fusões e (se é um monstro) os equipamentos; e `figura`, a do disco que ela toma emprestada, em
  * outras cores: {carta, cores: [giro em graus, saturação, luz]}. */
 const CARTAS = [null];
 JOGO.cartas.forEach((c, i) => CARTAS.push({

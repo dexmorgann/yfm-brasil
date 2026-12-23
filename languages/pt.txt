@@ -7301,23 +7301,24 @@ Peixe do oponente em
 campo.{end}
 
 [D399]
-Sacrifica o monstro
-com a maior defesa e
-invoca o Millennium
-Shield.{end}
+Oferte Prevent Rat,
+One-eyed Shield
+Dragon e Armored
+Rat: vem Millennium
+Shield (0/3000).{end}
 
 [D39A]
-Sacrifica monstros
-Besta-Guerreira,
-Dragão e Piro para
-invocar Yamadron.{end}
+Oferte Mountain
+Warrior, Koumori
+Dragon e Wings of
+Wicked Flame: vem
+Yamadron (1600).{end}
 
 [D39B]
-Sacrifica Kazejin,
-Suijin e Sanga of
-the Thunder para
-invocar Gate
-Guardian.{end}
+Oferte Sanga of the
+Thunder, Kazejin e
+Suijin: vem Gate
+Guardian (3750).{end}
 
 [D39C]
 Uma luz ofuscante
@@ -7331,15 +7332,21 @@ os monstros do
 oponente em campo.{end}
 
 [D39E]
-Cerimônia para
-invocar Black Luster
-Soldier. Exige
-sacrifício.{end}
+Oferte Beaver
+Warrior, Gaia the
+Fierce Knight e
+Kuriboh: vem Black
+Luster Soldier
+(3000).{end}
 
 [D39F]
-Cerimônia para
-invocar Zera. Exige
-sacrifício.{end}
+Oferte King of
+Yamimakai, Wicked
+Dragon with the
+Ersatz Head e
+Ryu-kishin Powered:
+vem Zera The Mant
+(2800).{end}
 
 [D3A0]
 Destrói todas as
@@ -7347,52 +7354,58 @@ cartas de Magia do
 oponente em campo.{end}
 
 [D3A1]
-Cerimônia para
-invocar Super
-War-lion. Exige
-sacrifício.{end}
+Oferte Frenzied
+Panda, Leogun e
+Garvas: vem Super
+War-lion (2300).{end}
 
 [D3A2]
-Cerimônia para
-invocar Fiend's
-Mirror. Exige
-sacrifício.{end}
+Oferte Fiend
+Refrection #2,
+Wicked Mirror e
+Fiend Refrection #1:
+vem Fiend's Mirror
+(2100).{end}
 
 [D3A3]
-Sacrifique três
-Blue-eyes para
-invocar Blue-eyes
-Ultimate Dragon.{end}
+Oferte 3 Blue-eyes
+White Dragon: vem
+Blue-eyes Ultimate
+Dragon (4500).{end}
 
 [D3A4]
-Sacrifique Dançarina
-e Guerreiro para
-invocar Performance
-of Sword.{end}
+Oferte Water
+Omotics, Dancing Elf
+e Bean Soldier: vem
+Performance of Sword
+(1950).{end}
 
 [D3A5]
-Uma carta com os
-ingredientes para
-fazer um delicioso
-hambúrguer.{end}
+Oferte Battle Steer,
+Bio Plant e Griggle:
+vem Hungry Burger
+(2000).{end}
 
 [D3A6]
-Sacrifique
-Besta-Guerreira e
-Golem para invocar
-Sengenjin.{end}
+Oferte Hitotsu-me
+Giant, Tiger Axe e
+Millennium Golem:
+vem Sengenjin
+(2750).{end}
 
 [D3A7]
-Sacrifique Guerreiro
-e Portador de Foice
-para invocar Skull
-Guardian.{end}
+Oferte M-warrior #1,
+M-warrior #2 e
+Kamakiriman: vem
+Skull Guardian
+(2050).{end}
 
 [D3A8]
-Sacrifique um
-monstro com chifres
-para invocar
-Tri-horned Dragon.{end}
+Oferte Feral Imp,
+Torike e B. Dragon
+Jungle King: vem
+Tri-horned Dragon
+(2850).{end}
 
 [D3A9]
 Monstros com ataque
@@ -7464,66 +7477,77 @@ acontece quando ela
 é atacada.{end}
 
 [D3B3]
-Escolha um monstro
-específico para
-sacrificar e invocar
-Serpent Night
-Dragon.{end}
+Oferte Darkfire
+Dragon, Dragoness
+the Wicked Knight e
+Obese Marmot of
+Nefariousness: vem
+Serpent Night Dragon
+(2350).{end}
 
 [D3B4]
-Sacrifique um
-caranguejo e uma
-tartaruga para
-invocar Crab Turtle.{end}
+Oferte Catapult
+Turtle, 30,000-Year
+White Turtle e
+Kanikabuto: vem Crab
+Turtle (2550).{end}
 
 [D3B5]
-Sacrifique um
-mascarado para
-invocar uma nova
-máscara.{end}
+Oferte Mask of
+Darkness, Masked
+Clown e Masked
+Sorcerer: vem Mask
+of Shine & Dark
+(2000).{end}
 
 [D3B6]
-Sacrifique 3
-monstros Demônio
-para realizar o
-ritual da
-ressurreição de
-Chakra.{end}
+Oferte Claw Reacher,
+Versago the
+Destroyer e Dark
+Artist: vem Chakra
+(2450).{end}
 
 [D3B7]
-Sacrifique o
-Marionetista e
-monstros Máquina
-para invocar
-Psycho-Puppet.{end}
+Oferte Mysterious
+Puppeteer, Saber
+Slasher e Blocker:
+vem Psycho-Puppet
+(2000).{end}
 
 [D3B8]
-Sacrifique o
-besouro-veado e o
-besouro para invocar
-Javelin Beetle.{end}
+Oferte Hercules
+Beetle, Kuwagata α e
+Kwagar Hercules: vem
+Javelin Beetle
+(2450).{end}
 
 [D3B9]
-Sacrifique o Braço
-de Ashura e o
-Espadachim para
-invocar Garma Sword.{end}
+Oferte Vishwar
+Randi, Swordstalker
+e Succubus Knight:
+vem Garma Sword
+(2550).{end}
 
 [D3BA]
-Sacrifique uma
-Rainha comum para
-invocar Cosmo Queen.{end}
+Oferte Princess of
+Tsurugi, Queen's
+Double e Queen of
+Autumn Leaves: vem
+Cosmo Queen (2900).{end}
 
 [D3BB]
-Sacrifique Templo e
-Barata para invocar
-Dokurorider.{end}
+Oferte Temple of
+Skulls, Cockroach
+Knight e Korogashi:
+vem Dokurorider
+(1900).{end}
 
 [D3BC]
-Sacrifique Chifre e
-Peixe Máquina para
-invocar Fortress
-Whale.{end}
+Oferte White
+Dolphin, Mech Bass e
+Misairuzame: vem
+Fortress Whale
+(2350).{end}
 
 [D3BD]
 Uma guerreira
@@ -7649,10 +7673,11 @@ imagens que
 confundem oponentes.{end}
 
 [D3D1]
-Cerimônia para
-invocar Magician of
-Black Chaos. Exige
-sacrifício.{end}
+Oferte Winged Dragon
+#1, Dark Magician e
+Blast Juggler: vem
+Magician of Black
+Chaos (2800).{end}
 
 [D3D2]
 O mago supremo, que

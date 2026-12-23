@@ -185,15 +185,15 @@ function escreverTabelas(m) {
 
   const equips = [...(P.resto?.equips || [])];
   /* O bônus de todos vale também para o Megamorph; a entrada dele o mantém. */
-  if (P.regras.equip != null && P.equips[MEGAMORPH]?.bonus == null) equips.push({card: CARTAS[MEGAMORPH].nome, bonus: 1000});
+  if (P.regras.equip != null && !['atk', 'def'].every(qual => P.equips[MEGAMORPH]?.[qual] != null)) equips.push({card: CARTAS[MEGAMORPH].nome, bonus: 1000});
   for (const [id, e] of porNumero(P.equips)) {
-    const regra = {...(e.extra || {}), card: CARTAS[id].nome}, entra = [], sai = [];
+    const regra = {...(e.extra || {}), card: nomeNoMod(id)}, entra = [], sai = [];
     for (const [tipo, serve] of Object.entries(e.tipos || {})) (serve ? entra : sai).push(tipoDoJogo(tipo));
     for (const [m2, serve] of porNumero(e.cartas || {})) (serve ? entra : sai).push(nomeNoMod(m2));
     if (entra.length) regra.add = entra;
     if (sai.length) regra.remove = sai;
-    if (e.bonus != null) regra.bonus = e.bonus;
-    if (e.bonusDef != null) regra.bonus_defense = e.bonusDef;
+    if (e.atk != null && e.atk === e.def) regra.bonus = e.atk;
+    else Object.assign(regra, {...(e.atk != null && {bonus_attack: e.atk}), ...(e.def != null && {bonus_defense: e.def})});
     equips.push(regra);
   }
   if (equips.length) m.equips = equips;
@@ -201,7 +201,7 @@ function escreverTabelas(m) {
   const rituais = [...(P.resto?.rituals || [])];
   for (const [id, r] of porNumero(P.rituais)) {
     if (!r.resultado || !r.tributos?.length) continue;
-    const regra = {...(r.extra || {}), card: CARTAS[id].nome, tributes: r.tributos.map(nomeNoMod), result: nomeNoMod(r.resultado)};
+    const regra = {...(r.extra || {}), card: nomeNoMod(id), tributes: r.tributos.map(t => typeof t === 'object' ? {type: tipoDoJogo(t.tipo)} : nomeNoMod(t)), result: nomeNoMod(r.resultado)};
     if (r.de && r.de !== 'field') regra.tributes_from = r.de;
     rituais.push(regra);
   }
@@ -324,7 +324,7 @@ async function abrirMod(arquivos) {
     try {
       const {confere, projeto} = JSON.parse(emTexto(meuArquivo));
       if (confere === crc32(meus.get('mod.json'))) {
-        const p = {...vazio(), ...projeto};
+        const p = aberto(projeto);
         for (const c of Object.entries(p.cartas)) if (c[1].arte) c[1].arte = await guardarImagem(`cartas/${c[0]}.png`);
         for (const n of p.novos) if (n.retrato) n.retrato = await guardarImagem(`retratos/${n.id}.png`);
         for (const [chave, q] of Object.entries(p.quem)) if (q.retrato) q.retrato = await guardarImagem(`retratos/${idDoTrocado(chave)}.png`);
@@ -462,8 +462,9 @@ async function abrirMod(arquivos) {
     }
     for (const [k, v] of Object.entries(e)) {
       if (['card', 'add', 'remove'].includes(k)) continue;
-      if (k === 'bonus') regra.bonus = v;
-      else if (k === 'bonus_defense') regra.bonusDef = v;
+      if (k === 'bonus') regra.atk ??= v, regra.def ??= v;
+      else if (k === 'bonus_attack') regra.atk = v;
+      else if (k === 'bonus_defense') regra.def = v;
       else extra[k] = v;
     }
     if (Object.keys(extra).length) regra.extra = extra;
@@ -472,7 +473,10 @@ async function abrirMod(arquivos) {
   }
   for (const e of Array.isArray(m.rituals) ? m.rituals : []) {
     const id = cartaNomeada(String(e.card)), r = e.result != null && cartaNomeada(String(e.result));
-    const tributos = [e.tributes || []].flat().map(t => typeof t === 'object' ? 0 : cartaNomeada(String(t)));
+    const tributos = [e.tributes || []].flat().map(t => {
+      const tipo = t && typeof t === 'object' && Object.keys(t).join() === 'type' ? tipoNomeado(t.type) : -1;
+      return typeof t !== 'object' ? cartaNomeada(String(t)) : tipo >= 0 && tipo < MAGIA ? {tipo} : 0;
+    });
     if (id && r && CARTAS[id].tipo === RITUAL && tributos.length && tributos.every(Boolean) && !e.setting) {
       novo.rituais[id] = {tributos, resultado: r, ...(e.tributes_from && {de: e.tributes_from})};
     } else sobra('rituals', e);

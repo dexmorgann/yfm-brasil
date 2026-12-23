@@ -1,14 +1,20 @@
 {
  "pow": {
   "cartas-novas:mystic-tomato:1": 48,
-  "cartas-novas:insect-queen:1": 10
+  "cartas-novas:insect-queen:1": 10,
+  "cartas-novas:dandylion:1": 48,
+  "cartas-novas:nimble-momonga:1": 48
  },
  "tec": {
   "cartas-novas:mystic-tomato:1": 48,
-  "cartas-novas:insect-queen:1": 6
+  "cartas-novas:insect-queen:1": 6,
+  "cartas-novas:dandylion:1": 48,
+  "cartas-novas:nimble-momonga:1": 48
  },
  "bcd": {
   "cartas-novas:mystic-tomato:1": 48,
-  "cartas-novas:insect-queen:1": 4
+  "cartas-novas:insect-queen:1": 4,
+  "cartas-novas:dandylion:1": 48,
+  "cartas-novas:nimble-momonga:1": 48
  }
 }

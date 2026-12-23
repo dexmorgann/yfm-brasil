@@ -6,7 +6,7 @@ Esta edição traz quatro mods já ligados:
 | --- | --- |
 | **Grande Torneio e História** (`mods/grande-torneio`) | 27 duelistas novos: 9 rivais no torneio (18 duelos em vez de 9), 15 no meio [da história](historia.md) e 3 que só o Duelo Livre abre. |
 | **Prêmios equilibrados** (`mods/equilibrio`) | Decks e prêmios dos 39 adversários do disco, refeitos: cada um dá o que tem no deck, e a chance segue a raridade da carta. |
-| **Cartas novas** (`mods/cartas-novas`) | [28 cartas](mais-cartas.md) da geração seguinte, além das 722 do disco. |
+| **Cartas novas** (`mods/cartas-novas`) | [60 cartas](mais-cartas.md) das gerações seguintes, além das 722 do disco, e [rituais](rituais.md) que aceitam os monstros da mão. |
 | **Decks iniciais variados** (`mods/decks-iniciais`) | [12 temas](decks-iniciais.md) de deck inicial, um sorteado a cada jogo novo. |
 
 Cada um se liga e desliga sozinho em **Jogo > Mods** (vale depois de reiniciar o
@@ -16,7 +16,8 @@ fica [a história do disco](historia.md) com os 18 do torneio.
 > **Não edite os arquivos `.json` desses mods.** Eles são gerados. Mexa nas
 > tabelas de [`tools/pc/torneio/`](../tools/pc/torneio/) (`adversarios.py`,
 > `cartas_novas.py`, `iniciais.py`, `falas.py`, `roteiro.txt`) e rode
-> `python3 tools/pc/torneio/gerar.py`, que refaz tudo e confere as regras. Para
+> `python3 tools/pc/torneio/gerar.py`, que refaz tudo, com as tabelas destes guias, e
+> confere as regras. Para
 > mudar só uma coisinha sem Python, use o FM Editor: ele grava um mod seu, por cima
 > destes.
 
@@ -27,17 +28,19 @@ de cinco cartas, que é o que o adversário joga ([dificuldade](dificuldade.md))
 **Fusão** é a chance de a mão ter uma fusão que valha a pena; se ele a faz ou não
 depende do nível de dificuldade.
 
+<!-- tabela: torneio -->
 | # | Adversário | Força | Mão com fusão | # | Adversário | Força | Mão com fusão |
 | --: | --- | --: | --: | --: | --- | --: | --: |
-| 1 | **Mokuba Kaiba** | 880 | 49% | 10 | Shadi | 1565 | 72% |
-| 2 | Rex Raptor | 980 | 49% | 11 | **Panik** | 1625 | 48% |
-| 3 | **Téa Gardner** | 1050 | 90% | 12 | Yami Bakura | 1690 | 42% |
-| 4 | Weevil Underwood | 1135 | 37% | 13 | **Para & Dox** | 1740 | 68% |
-| 5 | **Bonz** | 1205 | 57% | 14 | Pegasus | 1800 | 35% |
-| 6 | Mai Valentine | 1305 | 68% | 15 | **Arkana** | 1850 | 38% |
-| 7 | **Mako Tsunami** | 1360 | 40% | 16 | Isis | 1895 | 39% |
-| 8 | Bandit Keith | 1445 | 47% | 17 | **Joey Wheeler** | 1955 | 56% |
-| 9 | **Espa Roba** | 1500 | 46% | 18 | Kaiba | 2010 | 55% |
+| 1 | **Mokuba Kaiba** | 881 | 49% | 10 | Shadi | 1565 | 71% |
+| 2 | Rex Raptor | 974 | 49% | 11 | **Panik** | 1625 | 48% |
+| 3 | **Téa Gardner** | 1049 | 88% | 12 | Yami Bakura | 1684 | 42% |
+| 4 | Weevil Underwood | 1134 | 37% | 13 | **Para & Dox** | 1740 | 68% |
+| 5 | **Bonz** | 1209 | 57% | 14 | Pegasus | 1793 | 34% |
+| 6 | Mai Valentine | 1299 | 66% | 15 | **Arkana** | 1850 | 38% |
+| 7 | **Mako Tsunami** | 1360 | 66% | 16 | Isis | 1896 | 39% |
+| 8 | Bandit Keith | 1438 | 46% | 17 | **Joey Wheeler** | 1956 | 56% |
+| 9 | **Espa Roba** | 1500 | 47% | 18 | Kaiba | 2010 | 54% |
+<!-- fim da tabela -->
 
 Em negrito, os novos. A força sobe em degraus de uns 50 a 100 pontos. No disco ela dá
 saltos: Rex 844, Weevil 1407, Shadi 756, Kaiba 1957.
@@ -157,6 +160,7 @@ A faixa de um monstro vem do maior entre o ATK e 62% da DEF.
 Uma carta **certa** de cada raridade sai, em média, uma vez a cada tantas vitórias S/A
 POW, com **uma carta por vitória** (entre parênteses, com cinco):
 
+<!-- tabela: chances -->
 | Etapa | Quem | rara | super | ultra | lendária |
 | --- | --- | --: | --: | --: | --: |
 | começo | até Rex Raptor | 256 (52) | 1024 (205) | 2048 (410) | 2048 (410) |
@@ -166,6 +170,7 @@ POW, com **uma carta por vitória** (entre parênteses, com cinco):
 | grão-magos | os cinco, Kisara, Mahad | 68 (14) | 146 (30) | 256 (52) | 341 (69) |
 | labirinto | do Labyrinth Mage aos Guardiões | 64 (13) | 102 (21) | 158 (32) | 205 (41) |
 | últimos | de Heishin 2nd a Nitemare, e o primeiro Heishin | 64 (13) | 85 (17) | 114 (23) | 146 (30) |
+<!-- fim da tabela -->
 
 - As mais fortes de todas, de 3400 para cima (Meteor B. Dragon, Perfectly Ultimate Great
   Moth, Gate Guardian e o Blue-eyes Ultimate Dragon), têm **metade** dessas chances.
@@ -184,21 +189,25 @@ Jogo > Cartas por vitória, e os níveis de dificuldade mais altos também ajuda
 
 Uma vez a cada tantas vitórias S/A POW, com uma carta por vitória:
 
+<!-- tabela: lendarias -->
 | Carta | Nos últimos | Antes deles | No torneio |
 | --- | --- | --- | --- |
+| Cosmo Queen | 146: Heishin, Heishin 2nd, DarkNite, Nitemare | 205: Guardian Neku, Aknadin · 341: Mahad, Mago Negro |  |
+| Dark Paladin | 146: DarkNite | 205: Yami Yugi |  |
+| Black Luster Soldier | 146: Seto 3rd, DarkNite, Nitemare | 205: Yami Yugi · 341: High Mage Kepura · 512: Karim |  |
 | Blue-eyes White Dragon | 146: Seto 3rd, Nitemare | 205: Seto 2nd, Kaiba (Batalha) · 341: Kisara | 2048: Kaiba |
-| Black Luster Soldier | 146: Seto 3rd, DarkNite, Nitemare | 205: Yami Yugi · 341: High Mage Kepura · 512: Karim | |
-| Cosmo Queen | 146: Heishin, Heishin 2nd, DarkNite, Nitemare | 205: Guardian Neku, Aknadin · 341: Mahad, Mago Negro | |
-| B. Skull Dragon | 146: todos | 205: Aknadin · 341: High Mage Atenza | |
 | Metalzoa | 146: Heishin 2nd, Nitemare | 205: Guardian Sebek | 2048: Bandit Keith |
-| Meteor B. Dragon | 293: todos | 1024: Meadow Mage, Jono 2nd | 2048: Joey Wheeler |
+| B. Skull Dragon | 146: todos | 205: Aknadin · 341: High Mage Atenza |  |
+| The Masked Beast | 146: Heishin 2nd | 205: Aknadin |  |
+| Shinato, King of a Higher Plane | 146: Seto 3rd | 341: Kisara |  |
+| Meteor B. Dragon | 293: todos | 1024: Jono 2nd, Meadow Mage | 2048: Joey Wheeler |
 | Perfectly Ultimate Great Moth | 293: Heishin, Nitemare | 683: High Mage Anubisius | 2048: Weevil Underwood |
-| Gate Guardian | 293: todos menos o primeiro Heishin | 410: Labyrinth Mage, Seto 2nd · 683: High Mage Kepura | 2048: Para & Dox |
+| Gate Guardian | 293: Heishin 2nd, Seto 3rd, DarkNite, Nitemare | 410: Labyrinth Mage, Seto 2nd · 683: High Mage Kepura | 2048: Para & Dox |
 | Blue-eyes Ultimate Dragon | 293: Seto 3rd, Nitemare | 410: Kaiba (Batalha) · 683: Kisara | 2048: Kaiba |
-| Ultimate Dragon (ritual) | 256: Seto 3rd | 341: Seto 2nd, Kaiba (Batalha) · 512: Kisara | 2048: Kaiba |
 | Gate Guardian Ritual | 256: Seto 3rd | 341: Labyrinth Mage | 2048: Para & Dox |
-
-`gerar.py --relatorio` mostra esta lista, com as chances de agora.
+| Magic Cylinder | 256: Seto 3rd | 341: Yami Yugi · 512: Mahad, Mago Negro |  |
+| Ultimate Dragon | 256: Seto 3rd | 341: Seto 2nd, Kaiba (Batalha) · 512: Kisara | 2048: Kaiba |
+<!-- fim da tabela -->
 
 ### O Meadow Mage
 
@@ -231,8 +240,8 @@ Os personagens novos têm ainda `nome`, `rosto` (de onde vem a foto) e, no torne
 Depois:
 
 ```sh
-python3 tools/pc/torneio/gerar.py              # refaz os quatro mods e confere
-python3 tools/pc/torneio/gerar.py --relatorio  # mostra as tabelas deste arquivo
+python3 tools/pc/torneio/gerar.py              # refaz os quatro mods e as tabelas dos guias, e confere
+python3 tools/pc/torneio/gerar.py --relatorio  # todos os adversários e todas as chances
 python3 tools/pc/torneio/gerar.py --conferir   # só confere
 ```
 

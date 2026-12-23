@@ -1,14 +1,17 @@
 {
  "pow": {
   "cartas-novas:giant-rat:1": 48,
-  "cartas-novas:gilasaurus:1": 48
+  "cartas-novas:gilasaurus:1": 48,
+  "cartas-novas:babycerasaurus:1": 48
  },
  "tec": {
   "cartas-novas:giant-rat:1": 48,
-  "cartas-novas:gilasaurus:1": 48
+  "cartas-novas:gilasaurus:1": 48,
+  "cartas-novas:babycerasaurus:1": 48
  },
  "bcd": {
   "cartas-novas:giant-rat:1": 48,
-  "cartas-novas:gilasaurus:1": 48
+  "cartas-novas:gilasaurus:1": 48,
+  "cartas-novas:babycerasaurus:1": 48
  }
 }
