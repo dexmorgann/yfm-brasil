@@ -11,12 +11,12 @@ name: Metadata
 on:
   push:
     branches:
-      - master
+      - main
     paths-ignore:
       - "tools/trace/**"
   pull_request:
     branches:
-      - master
+      - main
     paths-ignore:
       - "tools/trace/**"
   workflow_dispatch:

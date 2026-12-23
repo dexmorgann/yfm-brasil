@@ -8,6 +8,8 @@ maior, adversários que jogam bem e prêmios equilibrados.
 Recompiled](https://github.com/krystalgamer/Yu-Gi-Oh-Forbidden-Memories-Recompiled):
 o jogo refeito a partir do código decompilado, não um emulador. **Traga a sua
 cópia do jogo**; nada do disco vem junto, a não ser o texto das versões europeias.
+O trabalho todo, do primeiro pedido até aqui, está contado em [Como esta edição foi
+feita](notes/processo.md).
 
 ![O launcher: dificuldade, cartas por vitória, velocidade e idioma](docs/screenshots/launcher.jpg)
 
@@ -43,8 +45,8 @@ cópia do jogo**; nada do disco vem junto, a não ser o texto das versões europ
 
 ## Jogar
 
-O guia de quem joga vai junto do programa:
-[`LEIA-ME.txt`](tools/pc/release/LEIA-ME.txt). Em resumo: extraia o pacote, abra
+**Os pacotes prontos estão em [Releases](../../releases).** O guia de quem joga vai junto
+do programa: [`LEIA-ME.txt`](tools/pc/release/LEIA-ME.txt). Em resumo: extraia o pacote, abra
 `memories-pc.exe` (Windows) ou `./memories-pc` (Linux), aponte o `.bin` do seu
 disco americano (SLUS-01411) e aperte **JOGAR**. No Android, instale o `.apk` e
 escolha o `.bin` na primeira tela.
@@ -62,9 +64,10 @@ Importar saves...**.
 | O FM Editor | `python3 tools/pc/editor_facil/montar.py` | Python 3 |
 
 Os detalhes estão em [PC build](notes/pc-build.md) e [macOS
-build](notes/macos-build.md). O fluxo
-[`pc-release.yml`](.github/workflows/pc-release.yml) faz todos os pacotes no GitHub
-Actions ([releases](notes/pc-release.md)).
+build](notes/macos-build.md). `python3 tools/pc/package.py --player` faz os pacotes de
+Windows e Linux desta edição. A cada mudança, o
+[`pc-build.yml`](.github/workflows/pc-build.yml) compila o jogo e roda os testes que não
+precisam do disco.
 
 ## Onde mexer
 
@@ -210,10 +213,11 @@ Run all commands from the repository root.
 
 ## Docs
 
-Em português: [história](notes/historia.md) · [torneio, personagens e
-prêmios](notes/torneio.md) · [decks iniciais](notes/decks-iniciais.md) · [cartas
-novas](notes/mais-cartas.md) · [dificuldade](notes/dificuldade.md) · [FM
-Editor](tools/pc/editor_facil/README.md) · [tradução](tools/pc/pt/README.md)
+Em português: [como esta edição foi feita](notes/processo.md) · [história](notes/historia.md)
+· [torneio, personagens e prêmios](notes/torneio.md) · [decks
+iniciais](notes/decks-iniciais.md) · [cartas novas](notes/mais-cartas.md) ·
+[dificuldade](notes/dificuldade.md) · [FM Editor](tools/pc/editor_facil/README.md) ·
+[tradução](tools/pc/pt/README.md)
 
 [Modding](notes/modding.md) · [Advanced FM Editor](tools/pc/fm_editor/README.md) · [More cards](notes/more-cards.md) ·
 [More duelists](notes/more-duelists.md) · [Fusion helper](notes/fusion-helper.md) · [Card drops](notes/card-drops.md) ·

@@ -1,10 +1,10 @@
 name: PC release packages
 
+# This edition: by hand only. It makes the original project's kind of package,
+# with the mod SDK (package.py without --player), and a run on a version tag
+# needs the Android release key in the repository's secrets. This edition's
+# releases carry the player packages (package.py --player; notes/processo.md).
 on:
-  push:
-    branches: [master]
-    tags: ['v*']
-  pull_request:
   workflow_dispatch:
     inputs:
       platform:

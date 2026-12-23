@@ -1,18 +1,9 @@
 name: Regional builds
 
+# This edition: by hand only. It rebuilds the PlayStation executables from the
+# original project's encrypted disc files (the YGOFM_CI_FILES secrets), which
+# this repository does not have.
 on:
-  push:
-    branches:
-      - master
-    paths-ignore:
-      - "README.md"
-      - "tools/trace/**"
-  pull_request:
-    branches:
-      - master
-    paths-ignore:
-      - "README.md"
-      - "tools/trace/**"
   workflow_dispatch:
 
 permissions:
