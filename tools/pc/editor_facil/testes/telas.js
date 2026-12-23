@@ -300,7 +300,7 @@ async function ideiasProntas(navegador) {
 /* --- cada tela, em cada largura ------------------------------------------------------ */
 
 const ROTAS = ['inicio', 'adversarios', 'adversarios/deck', 'adversario/Kaiba/premios', 'adversario/Kaiba/premios/bcd', 'adversario/Simon Muran/deck', 'adversario/Kaiba/quem',
-  'adversario/grande-torneio:mokuba/quem', 'criar', 'cartas', 'cartas/sem-dono', 'carta/1', 'carta/657', 'carta/670', 'fusoes', 'mais', 'equipamentos', 'equipamento/657', 'rituais', 'ritual/670', 'inicial', 'regras', 'figuras', 'ajuda', 'levar'];
+  'adversario/grande-torneio:mokuba/quem', 'adversario/grande-torneio:yugi/premios', 'adversario/grande-torneio:kisara/quem', 'criar', 'cartas', 'cartas/sem-dono', 'carta/1', 'carta/735', 'carta/743', 'carta/657', 'carta/670', 'fusoes', 'mais', 'equipamentos', 'equipamento/657', 'rituais', 'ritual/670', 'inicial', 'regras', 'figuras', 'ajuda', 'levar'];
 /* As janelas: [tela, o que se aperta]. */
 const JANELAS = [['adversario/Kaiba/premios', '.linha .linha-corpo'], ['adversario/Kaiba/premios', '.acoes-da-lista button:first-child'], ['adversario/Kaiba/premios', '.acoes-da-lista button:last-child'],
   ['adversario/Kaiba/deck', '.linha .linha-corpo'], ['carta/1', '.acoes-da-lista button:first-child'], ['inicio', '.ideia'], ['inicio', '#mod'], ['adversario/Kaiba/quem', '.foto button']];

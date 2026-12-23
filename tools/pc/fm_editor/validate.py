@@ -449,7 +449,12 @@ def _check_starter(project: Project, out: list):
             out.append(Issue("error", "Starter decks", where,
                              f"a starter deck is {DECK_SIZE} cards, and this one has {total}", i))
         for name in deck.kept:
-            out.append(Issue("error", "Starter decks", where, f"\"{name}\" is no card the editor knows", i))
+            if project.other_mods_card(name):
+                out.append(Issue("warning", "Starter decks", where,
+                                 f"\"{name}\" is another mod's card: unless that mod is on, before this one, the "
+                                 "port leaves the deck out", i))
+            else:
+                out.append(Issue("error", "Starter decks", where, f"\"{name}\" is no card the editor knows", i))
         for cid, copies in sorted(deck.cards.items()):
             if cid not in project.cards:
                 out.append(Issue("error", "Starter decks", where, f"no card {cid}", i))

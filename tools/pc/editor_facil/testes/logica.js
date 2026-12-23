@@ -66,10 +66,20 @@ async function testes() {
   }
 
   /* O que a página mostra do jogo. */
-  confere(ADVERSARIOS.length === 48 && IDS.length === 722, 'todos os adversários e cartas');
+  confere(ADVERSARIOS.length === 66 && IDS.length === 750 && DO_DISCO === 722, 'todos os adversários e cartas', [ADVERSARIOS.length, IDS.length, DO_DISCO]);
+  confere(new Set(ADVERSARIOS.map(a => a.quadro)).size === 66 && ADVERSARIOS.every(a => a.quadro > 0 && a.quadro < 40 + DESTA_EDICAO.length), 'cada adversário tem a sua cara na folha');
   for (const a of ADVERSARIOS) for (const qual of ['deck', ...CONJUNTOS]) if (a[qual]) confere(soma2048(a[qual]), `${qual} de ${a.chave} soma 2048`, soma(a[qual]));
   confere(!semDono().length, 'toda carta tem quem dê', semDono().length);
-  confere(FUSOES.size === 25131, 'as fusões do jogo', FUSOES.size);
+  /* As do disco são 25131; as cartas novas herdam as da base e trazem uma só delas. */
+  const doDisco = [...FUSOES.keys()].filter(par => Math.floor(par / 1024) <= DO_DISCO && par % 1024 <= DO_DISCO).length;
+  confere(doDisco === 25131, 'as fusões do jogo', doDisco);
+  for (const nova of IDS.slice(DO_DISCO)) {
+    const {base, nome} = CARTAS[nova], outras = IDS.filter(x => fusaoDe(nova, x).r !== fusaoDe(base, x).r).map(x => CARTAS[x].nome);
+    confere(!outras.length || nome === "Queen's Knight" && igual(outras, ["King's Knight"]) || nome === "King's Knight" && igual(outras, ["Queen's Knight"]), `${nome} funde como ${CARTAS[base].nome}`, outras);
+    confere(Object.keys(EQUIPA).every(e => equipaEm(e, nova) === equipaEm(e, base)), `${nome} se equipa como ${CARTAS[base].nome}`);
+  }
+  confere(cartaNomeada('cartas-novas:dark-magician-girl:1') === cartaNomeada('cartas-novas:dark-magician-girl') && CARTAS[cartaNomeada('cartas-novas:dark-magician-girl')].nome === 'Dark Magician Girl', 'uma carta nova, pelo nome que os mods lhe dão');
+  confere(!cartaNomeada('Dark Magician Girl') && !cartaNomeada('735') && !cartaNomeada('cartas-novas:nada:1'), 'e só por ele, como no jogo');
 
   /* Decks automáticos: a força pedida, no máximo três cópias, quarenta cartas. */
   for (const forca of [450, 900, 1300, 1700, 2100, 2500, 3000]) {
@@ -107,27 +117,37 @@ async function testes() {
   P = vazio(), desfeitos.length = refeitos.length = 0;
 
   /* Um mod com um pouco de tudo, escrito, lido de volta e igual. */
+  const nova = chave => id(`cartas-novas:${chave}`);
   const figura = await Desenhos.por(new Blob([__png(408, 384, [90, 40, 160])])), foto = await Desenhos.por(new Blob([__png(192, 192, [200, 120, 30])]));
   mudar('mod cheio', p => {
     p.info = {id: 'mod-cheio', nome: 'Mod cheio de tudo', autor: 'Teste', versao: '1.2', descricao: 'Um pouco de cada coisa.'};
     p.cartas[1] = {nome: 'Dragão Branco', texto: 'Um dragão que não perdoa.', atk: 3100, def: 2600, atributo: 0, nivel: 9, estrelas: [1, 2], senha: '12345678', preco: 500, arte: figura};
     p.cartas[2] = {tipo: 3, atk: 900};
     p.cartas[721] = {preco: 1200, senha: '00000721'};
+    p.cartas[nova('dark-magician-girl')] = {nome: 'Aprendiz', texto: 'Ela aprendeu depressa.', atk: 2100, arte: figura};
+    p.cartas[nova('jinzo')] = {preco: 5000};
     porNoDeck(p, 'Kaiba', [id('Dark Magician')]);
     porPeso(p, 'Meadow Mage', 'tec', id('Raigeki'), 25);
     porPeso(p, 'grande-torneio:mokuba', 'pow', id('Time Wizard'), 60);
     porPeso(p, 'grande-torneio:mokuba', 'deck', id('Battle Ox'), 40);
+    porNoDeck(p, 'Pegasus', [nova('barrel-dragon')]);
+    porPeso(p, 'grande-torneio:yami-yugi', 'tec', nova('buster-blader'), 30);
     p.quem.Heishin = {nome: 'Heishin, o Traidor', retrato: foto};
+    p.quem['grande-torneio:kisara'] = {nome: 'Kisara, a Branca', retrato: foto};
+    p.quem['grande-torneio:solomon'] = {nome: 'Vovô Muto'};
     p.novos.push({id: 'zigfried', nome: 'Zigfried', copia: 'Kaiba', retrato: foto, depois: 'Kaiba', forca: 2100, tipos: [3],
       torneio: {antes: 'Kaiba', titulo: 'Campeão europeu', intro: ['Então é você quem chegou até aqui?\nQue decepção.'], venceu: ['Impossível! As minhas Valquírias!']}});
     p.novos.push({id: 'leon', nome: 'Leon', copia: 'Teana', retrato: null, depois: 'grande-torneio:mokuba', forca: 900, tipos: [8]});
     for (const [quem, forca, tipos] of [['zigfried', 2100, [3]], ['leon', 900, [8]]]) p.pools[quem] = {deck: {p: montarDeck({forca, tipos}), f: []}};
     p.pools['Simon Muran'] = {deck: {fixo: contar(montarDeck({forca: 500, tipos: [1]}))}};
-    p.fusoes.push({a: [id('Kuriboh')], b: [id('Time Wizard'), id('Baby Dragon')], r: id('Thousand Dragon')}, {a: [id('Dark Magician')], b: [id('Mystical Elf')], r: 0});
+    p.fusoes.push({a: [id('Kuriboh')], b: [id('Time Wizard'), id('Baby Dragon')], r: id('Thousand Dragon')}, {a: [id('Dark Magician')], b: [id('Mystical Elf')], r: 0},
+      {a: [nova('giant-germ')], b: [id('Kuriboh')], r: nova('jinzo')});
     p.equips[id('Megamorph')] = {bonus: 1200};
-    p.equips[id('Legendary Sword')] = {tipos: {0: true}, cartas: {[id('Kuriboh')]: true}, bonus: 700};
+    p.equips[id('Legendary Sword')] = {tipos: {0: true}, cartas: {[id('Kuriboh')]: true, [nova('insect-queen')]: true}, bonus: 700};
     p.rituais[id('Black Luster Ritual')] = {tributos: [id('Kuriboh'), id('Battle Ox')], resultado: id('Black Luster Soldier'), de: 'both'};
     p.inicial.push({nome: 'Guerreiros', cartas: contarInicial({forca: 1000, tipos: [3]})});
+    p.inicial[0].cartas[nova('gilasaurus')] = 1;
+    acertarQuarenta(p.inicial[0].cartas, null);
     p.regras = {vida: 9000, vidaDele: 8500, vidas: {Nitemare: 12000}, copias: 4, premio: {S: 10, A: 8, B: 6, C: 4, D: 2}, starchips: 300, equip: 600, espadas: 4, campos: {'5:0': 700, '0:1': -300}};
   });
   P = JSON.parse(JSON.stringify(P));
@@ -137,9 +157,14 @@ async function testes() {
   const antes = JSON.stringify(P), feito = await gerarMod(), zip = fazerZip(comPasta(feito));
   __escrever('mod-cheio.zip', new Uint8Array(await zip.arrayBuffer()));
   const m = feito.manifesto;
-  confere(m.enabled === true && m.restart === true && igual(m.after, ['equilibrio', 'grande-torneio']), 'o mod vem ligado e por cima dos desta edição');
+  confere(m.enabled === true && m.restart === true && igual(m.after, ['equilibrio', 'cartas-novas', 'grande-torneio', 'decks-iniciais']), 'o mod vem ligado e por cima dos desta edição', m.after);
   confere(!Object.values(m.drops).some(d => Object.values(d).some(c => c.replace && soma({...c, replace: 0}) !== TOTAL)), 'todo prêmio escrito soma 2048');
-  confere(m.duelists.length === 3 && m.duelists.find(d => d.id === 'zigfried').campaign.before === 'Kaiba', 'os adversários novos');
+  confere(m.duelists.length === 5 && m.duelists.find(d => d.id === 'zigfried').campaign.before === 'Kaiba', 'os adversários novos');
+  const kisara = m.duelists.find(d => d.replace === 'grande-torneio:kisara'), aprendiz = m.cards.find(c => c.name === 'Aprendiz');
+  confere(kisara?.name === 'Kisara, a Branca' && feito.arquivos.has(kisara.portrait), 'um personagem desta edição com outro nome e outra foto', kisara);
+  confere(aprendiz.replace === 'cartas-novas:dark-magician-girl:1' && feito.arquivos.has(aprendiz.art), 'uma carta nova mudada', aprendiz);
+  confere(m.passwords['cartas-novas:jinzo:1'].starchips === 5000 && 'cartas-novas:barrel-dragon:1' in m.decks.Pegasus && m.starter[0]['cartas-novas:gilasaurus:1'] === 1
+    && m.fusions.some(f => f.result === 'cartas-novas:jinzo:1' && f.with[0] === 'Kuriboh' || f.with[0] === 'cartas-novas:giant-germ:1'), 'as cartas novas, em cada tabela, pelo nome que o jogo conhece');
   confere(feito.arquivos.has('cartas/1.png') && feito.arquivos.has('retratos/zigfried.png'), 'as figuras vão junto', [...feito.arquivos.keys()]);
 
   const lido = await lerZip(new Blob([zip]));
@@ -171,6 +196,7 @@ async function testes() {
     const novo = await gerarMod(), escrito = novo.manifesto;
     const nome = pasta.split(/[\\/]/).pop(), faltam = Object.keys(original).filter(k => !(k in escrito) && !['decks', 'drops', 'cards', 'duelists'].includes(k));
     confere(!faltam.length, `${nome}: aberto e escrito de novo`, faltam);
+    if (MODS_DA_EDICAO.includes(original.id)) confere(igual(escrito.after, original.after), `${nome}: fica no lugar dele na fila`, escrito.after);
     const perdidos = [...arquivos.keys()].map(c => c.slice(c.indexOf('/') + 1)).filter(c => !novo.arquivos.has(c) && !/^(decks|drops|duelists)\/|^portraits\//.test(c) && c !== 'mod.json');
     confere(!perdidos.length, `${nome}: os arquivos do mod vão junto`, perdidos.slice(0, 5));
   }

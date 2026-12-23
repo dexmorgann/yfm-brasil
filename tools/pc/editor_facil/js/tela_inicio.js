@@ -80,7 +80,7 @@ async function abrirDisco(solto) {
   if (!arquivo) return;
   try {
     await comEspera('Lendo as figuras', async passo => {
-      await Figuras.lerDisco(arquivo, quanto => passo(quanto, 'Pintando as 722 cartas e os retratos...'));
+      await Figuras.lerDisco(arquivo, quanto => passo(quanto, `Pintando as ${IDS.length} cartas e os retratos...`));
     });
     avisar('Pronto: as figuras do seu disco já aparecem.');
   } catch (erro) {

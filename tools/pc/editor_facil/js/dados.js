@@ -10,20 +10,29 @@ const TIPOS = JOGO.tipos.map(t => t[1]), ATRIBUTOS = JOGO.atributos.map(a => a[1
 const ESTRELAS = JOGO.estrelas.map(e => e[1]), RARIDADES = JOGO.raridades.map(r => r[1]);
 const FAIXA = Object.fromEntries(JOGO.raridades.map((r, i) => [r[0], i]));
 
+/* As do disco e, depois delas, as novas desta edição. Uma nova tem `ref`, o
+ * nome com que um mod a chama; `base`, a carta do disco de quem ela herda as
+ * fusões e os equipamentos; e `figura`, a do disco que ela toma emprestada, em
+ * outras cores: {carta, cores: [giro em graus, saturação, luz]}. */
 const CARTAS = [null];
 JOGO.cartas.forEach((c, i) => CARTAS.push({
   id: i + 1, nome: c[0], tipo: c[1], atributo: c[2], nivel: c[3], estrelas: [c[4], c[5]], atk: c[6] * 10, def: c[7] * 10,
-  senha: c[8], preco: c[9], raridade: c[10], magia: c[1] >= MAGIA, texto: JOGO.textos[i], busca: simples(c[0])}));
-const IDS = CARTAS.slice(1).map(c => c.id);
-const POR_LETRAS = new Map(IDS.map(id => [letras(CARTAS[id].nome), id]));
+  senha: c[8], preco: c[9], raridade: c[10], magia: c[1] >= MAGIA, texto: JOGO.textos[i], busca: simples(c[0]),
+  ...(c[11] && {ref: c[11], base: c[12], figura: {carta: c[13][0], cores: c[13].slice(1)}})}));
+const IDS = CARTAS.slice(1).map(c => c.id), DO_DISCO = IDS.filter(id => !CARTAS[id].ref).length;
+const POR_LETRAS = new Map(IDS.slice(0, DO_DISCO).map(id => [letras(CARTAS[id].nome), id]));
+const POR_REF = new Map(IDS.slice(DO_DISCO).flatMap(id => [CARTAS[id].ref, CARTAS[id].ref.replace(/:1$/, '')].map(ref => [ref, id])));
 
-/* A carta que um mod nomeia: pelo nome do disco ou pelo número. */
+/* A carta que um mod nomeia: pelo nome do disco, pelo número, ou, se é uma das
+ * novas, por "cartas-novas:chave:1". */
 function cartaNomeada(texto) {
-  const id = POR_LETRAS.get(letras(texto));
+  const id = POR_REF.get(String(texto).trim()) || POR_LETRAS.get(letras(texto));
   if (id) return id;
   const numero = /^\s*\d+\s*$/.test(texto) ? Number(texto) : 0;
-  return numero >= 1 && numero <= 722 ? numero : 0;
+  return numero >= 1 && numero <= DO_DISCO ? numero : 0;
 }
+/* E como o mod daqui a chama. */
+const nomeNoMod = id => CARTAS[id].ref || CARTAS[id].nome;
 
 /* Fusões: a menor carta x 1024 + a maior -> o que nasce. */
 const chaveDoPar = (a, b) => Math.min(a, b) * 1024 + Math.max(a, b);
@@ -45,8 +54,13 @@ const emPesos = lista => {
   for (let i = 0; i < lista.length; i += 2) pesos[lista[i]] = lista[i + 1];
   return pesos;
 };
+/* `id` é o número de quem é do disco. Quem chegou com esta edição tem no lugar
+ * dele "grande-torneio:chave", `copia` (de quem é o jeito de jogar) e `rosto`,
+ * que diz de onde no disco vem a cara. `quadro` é a cara na folha (disco.js). */
+const RETRATOS_DO_DISCO = 40;
+const DESTA_EDICAO = JOGO.adversarios.filter(a => !a.id).map(a => a.chave);
 const ADVERSARIOS = JOGO.adversarios.map((a, ordem) => {
-  const pronto = {...a, ordem, busca: simples(`${a.nome} ${a.chave}`)};
+  const pronto = {...a, ordem, quadro: a.id || RETRATOS_DO_DISCO + DESTA_EDICAO.indexOf(a.chave), busca: simples(`${a.nome} ${a.chave}`)};
   for (const qual of ['deck', ...CONJUNTOS]) if (a[qual]) pronto[qual] = emPesos(a[qual]);
   if (a.original) pronto.original = Object.fromEntries(Object.entries(a.original).map(([q, lista]) => [q, emPesos(lista)]));
   return pronto;

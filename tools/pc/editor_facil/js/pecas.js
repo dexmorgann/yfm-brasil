@@ -195,14 +195,12 @@ function cartaInteira(id) {
 
 /* --- quem joga ----------------------------------------------------------------------- */
 
-const RETRATOS_DO_DISCO = 40;
+/* A foto que a pessoa pôs, a cara que o jogo tira do disco dela, ou as iniciais. */
 function retrato(chave, classe = '') {
-  const a = adversario(chave), foto = a?.foto && Desenhos.url(a.foto);
-  const copia = a?.meu ? POR_CHAVE.get(a.copia) : a, doDisco = copia?.id || (!copia?.retrato && copia?.copia);
+  const a = adversario(chave), foto = a?.foto && Desenhos.url(a.foto), cara = a?.meu ? POR_CHAVE.get(a.copia) : a;
   const moldura = h('span.retrato', {classe, 'aria-hidden': 'true'});
   if (foto) moldura.append(h('img', {src: foto, alt: ''}));
-  else if (copia?.retrato) moldura.append(h('img', {src: copia.retrato, alt: ''}));
-  else if (Figuras.tem && doDisco) moldura.classList.add('do-disco'), moldura.style.setProperty('--d', doDisco);
+  else if (Figuras.tem && cara?.quadro) moldura.classList.add('do-disco'), moldura.style.setProperty('--d', cara.quadro);
   else moldura.append(iniciais(a?.nome || '?'));
   return moldura;
 }

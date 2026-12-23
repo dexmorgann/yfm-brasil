@@ -8,7 +8,7 @@ const vazio = () => ({
   cartas: {},      // {id: {nome, texto, atk, def, tipo, atributo, nivel, estrelas, senha, preco, arte, extra}}
   pools: {},       // {adversário: {deck|pow|bcd|tec: {p: {carta: peso}, f: [cartas fixadas]}, deck: {fixo: {carta: n}}}}
   novos: [],       // [{id, nome, copia, retrato, depois, torneio: {antes, titulo, intro: [], venceu: []}, forca, tipos}]
-  quem: {},        // {adversário do disco: {nome, retrato}}
+  quem: {},        // {adversário do jogo: {nome, retrato}}
   fusoes: [],      // [{a: [cartas], b: [cartas], r: carta ou 0}]
   equips: {},      // {equipamento: {tipos: {tipo: bool}, cartas: {id: bool}, bonus, extra}}
   rituais: {},     // {ritual: {tributos: [cartas], resultado, de}}
@@ -171,6 +171,7 @@ function arrumar(p) {
     if (!Object.keys(tem).length) delete p.pools[chave];
   }
   for (const [chave, quem] of Object.entries(p.quem)) {
+    if (!POR_CHAVE.has(chave)) { delete p.quem[chave]; continue; }
     if (quem.nome != null && (!quem.nome.trim() || quem.nome === POR_CHAVE.get(chave).nome)) delete quem.nome;
     if (!quem.retrato) delete quem.retrato;
     if (!Object.keys(quem).length) delete p.quem[chave];

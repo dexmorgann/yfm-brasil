@@ -1439,7 +1439,7 @@ def read_starter(project: Project, value, messages: list):
         deck = _read_starter_deck(project, where, entry, messages)
         if deck is None:
             continue
-        if not deck.complete():
+        if not deck.complete() and not (deck.total() == DECK_SIZE and all(map(project.other_mods_card, deck.kept))):
             # Kept anyway: the editor is where a deck is put together, and the
             # Conflicts tab says what is still wrong with it.
             messages.append(f"{where}: a starter deck is {DECK_SIZE} cards, and this one has {deck.total()}; "

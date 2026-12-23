@@ -271,6 +271,11 @@ def check(project: Project, out: list):
                              f"a fixed deck is {DECK_SIZE} cards, and this one has {total}; the port leaves it out "
                              "and deals the weighted deck", target))
         for name in deck.kept:
+            if project.other_mods_card(name):
+                out.append(Issue("warning", "Duelists", where,
+                                 f"\"{name}\" is another mod's card: unless that mod is on, before this one, the "
+                                 "port leaves the deck out", target))
+                continue
             out.append(Issue("error", "Duelists", where,
                              f"\"{name}\" is no card the editor knows; the port leaves it out uncounted, and the "
                              "deck with it", target))

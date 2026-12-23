@@ -23,6 +23,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import zipfile
 from pathlib import Path
 
@@ -36,16 +37,18 @@ import jogo_falso                            # noqa: E402
 import montar                                # noqa: E402
 
 PULADO = 77
+DA_EDICAO = ("equilibrio", "cartas-novas", "grande-torneio", "decks-iniciais")
 
 
 def casos():
     """Os decks e prêmios do gerador, com os números das cartas."""
-    cartas, fusoes = gerar.ler_cartas(), None
-    fusoes = gerar.ler_fusoes(cartas)
+    do_disco = gerar.ler_cartas()
+    cartas, fusoes = gerar.com_novas(do_disco), gerar.ler_fusoes(do_disco)
     originais = gerar.ler_decks_originais()
-    fichas = {**gerar.JOGO, **gerar.RIVAIS}
-    decks = gerar.montar_decks(cartas, fusoes, originais, gerar.JOGO, completar=True)
-    decks.update(gerar.montar_decks(cartas, fusoes, originais, gerar.RIVAIS, completar=False))
+    fichas = {**gerar.JOGO, **gerar.RIVAIS, **gerar.HISTORIA}
+    decks = gerar.montar_decks(do_disco, fusoes, originais, gerar.JOGO, completar=True)
+    for nossos in (gerar.RIVAIS, gerar.HISTORIA):
+        decks.update(gerar.montar_decks(cartas, gerar.herdar_fusoes(fusoes), originais, nossos, completar=False))
     com_numeros = lambda pesos: {cartas[nome]["id"]: peso for nome, peso in pesos.items()}
     lista = []
     for nome, deck in decks.items():
@@ -68,29 +71,42 @@ def nas_telas(node, pagina, jogo, pasta, fotos):
 
 
 def no_jogo(programa, jogo, mod, pasta):
-    """O programa de verdade, com os mods do projeto e este, até onde vai sem o disco: as tabelas já foram lidas."""
+    """O programa de verdade, com os mods do projeto e este, no disco de mentira, até ter dito o que leu deles."""
     import test_launcher
-    mods = pasta / "mods-do-jogo"
+    mods, nossos = pasta / "mods-do-jogo", [RAIZ / "mods" / nome for nome in DA_EDICAO]
     shutil.rmtree(mods, ignore_errors=True)
-    for de in (RAIZ / "mods/equilibrio", RAIZ / "mods/grande-torneio", mod):
+    for de in (*nossos, mod):
         shutil.copytree(de, mods / de.name)
     shutil.rmtree(pasta / "jogador", ignore_errors=True)
     (pasta / "jogador").mkdir()
+    if not (pasta / "disco.bin").is_file():
+        jogo_falso.disco(jogo, pasta / "disco.bin")
+    manifesto = json.loads((mod / "mod.json").read_text(encoding="utf-8"))
+    quem = manifesto["duelists"] + [json.loads(d.read_text(encoding="utf-8")) for d in sorted((RAIZ / "mods/grande-torneio/duelists").glob("*.json"))]
+    novos, trocados = sum("copy" in d for d in quem), sum(":" not in d.get("replace", ":") for d in quem)
+    todos = [manifesto, *(json.loads((m / "mod.json").read_text(encoding="utf-8")) for m in nossos)]
+    esperado = [f"{len(todos)} mods found", f"rivals: {sum('campaign' in d for d in quem)} more rounds in the tournament",
+                f"duelists: {novos} added, {trocados} replaced",
+                f"tables: {sum(len(m.get('fusions', [])) for m in todos)} fusion rules, "
+                f"{sum(len(e.get(k, [])) for m in todos for e in m.get('equips', []) for k in ('add', 'remove'))} equip rules",
+                f"{sum(len(m.get('rituals', [])) for m in todos)} rituals", *(f" {c['replace']} " for c in manifesto["cards"])]
     with test_launcher.Screen() as tela:
         ambiente = {nome: valor for nome, valor in os.environ.items() if not nome.startswith("MEMORIES_")}
         ambiente.update(test_launcher.graphics(pasta), DISPLAY=tela.name, SDL_AUDIODRIVER="dummy", LIBGL_ALWAYS_SOFTWARE="1",
                         MEMORIES_USER_DIR=str(pasta / "jogador"), MEMORIES_MODS_DIR=str(mods), MEMORIES_LAUNCHER="0", MEMORIES_TRACE="mods",
-                        MEMORIES_NO_MONITOR="1")
-        r = subprocess.run([programa.resolve(), jogo / "SLUS_014.11"], env=ambiente, cwd=pasta, capture_output=True, text=True, errors="replace", timeout=30)
-    manifesto = json.loads((mod / "mod.json").read_text(encoding="utf-8"))
-    quem = manifesto["duelists"] + [json.loads(d.read_text(encoding="utf-8")) for d in sorted((RAIZ / "mods/grande-torneio/duelists").glob("*.json"))]
-    novos, trocados = (sum(chave in d for d in quem) for chave in ("copy", "replace"))
-    esperado = ["3 mods found", f"rivals: {sum('campaign' in d for d in quem)} more rounds in the tournament",
-                f"duelists: {novos} added, {trocados} replaced",
-                f"tables: {len(manifesto['fusions'])} fusion rules, {len(manifesto['equips'])} equip rules",
-                f"{len(manifesto['rituals'])} rituals", *(f"card {c['replace']} " for c in manifesto["cards"])]
-    erros = [f"o programa não disse: {frase}" for frase in esperado if frase not in r.stderr]
-    erros += [f"o programa reclamou: {linha}" for linha in re.findall(rf"memories-pc: mod {mod.name}: .*", r.stderr)]
+                        MEMORIES_NO_MONITOR="1", MEMORIES_DISC=str(pasta / "disco.bin"))
+        with open(pasta / "programa.txt", "w+b") as saida:
+            jogando = subprocess.Popen([programa.resolve(), jogo / "SLUS_014.11"], env=ambiente, cwd=pasta, stdout=subprocess.DEVNULL, stderr=saida)
+            disse, ate = "", time.monotonic() + 30
+            while time.monotonic() < ate and jogando.poll() is None and not all(frase in disse for frase in esperado):
+                time.sleep(.2)
+                disse = (pasta / "programa.txt").read_text(encoding="utf-8", errors="replace")
+            time.sleep(1)          # o que ainda tiver a reclamar
+            jogando.kill()
+            jogando.wait()
+    disse = (pasta / "programa.txt").read_text(encoding="utf-8", errors="replace")
+    erros = [f"o programa não disse: {frase}" for frase in esperado if frase not in disse]
+    erros += [f"o programa reclamou: {linha}" for linha in re.findall(rf"memories-pc: mod {mod.name}: .*", disse)]
     for erro in erros:
         print("ERRADO ", erro)
     print(f"no jogo: {len(esperado)} coisas conferidas, {len(erros)} erradas")

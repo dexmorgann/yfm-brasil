@@ -76,6 +76,17 @@ class ManifestTest(unittest.TestCase):
         self.assertTrue(any("kept as written" in m for m in messages))
         self.assertIn("No Such Card", manifest.build(p)["starter"])
 
+    def test_another_mods_card_is_a_warning(self):
+        # The port finds "mod-id:key:copy" while that mod is on and before.
+        p, messages = read({"starter": full(**{"new-cards:dragon:1": 4})})
+        self.assertEqual(p.starter[0].kept, {"new-cards:dragon:1": 4})
+        self.assertFalse(any("leaves it out" in m for m in messages))
+        issues = [i for i in validate.validate(p) if i.area == "Starter decks"]
+        self.assertEqual([i.level for i in issues], ["warning"])
+        self.assertIn("another mod's card", issues[0].message)
+        p, _ = read({"starter": full(**{f"{p.info.id}:dragon:1": 4})})      # its own mod has no such card
+        self.assertEqual([i.level for i in validate.validate(p) if i.area == "Starter decks"], ["error"])
+
     def test_a_short_deck_is_kept_so_it_can_be_finished(self):
         p, messages = read({"starter": {"2": 10}})
         self.assertEqual(len(p.starter), 1)

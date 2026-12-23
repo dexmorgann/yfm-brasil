@@ -8,7 +8,8 @@ A página não depende de internet nem de programa instalado. Junta o que está 
 pagina.html, estilo.css, icones.svg e js/ com as tabelas do projeto: o catálogo de cartas
 (notes/card-catalog.csv), as fusões e os equipamentos do jogo
 (notes/research/fusion-and-drop-tables), os textos em português
-(languages/pt.txt) e os decks e prêmios desta edição (tools/pc/torneio).
+(languages/pt.txt) e as cartas novas, os personagens, os decks e os prêmios
+desta edição (tools/pc/torneio e mods/).
 
 Só usa o Python: quem compila o jogo já tem tudo o que ela precisa.
 """
@@ -24,7 +25,8 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[3]
 AQUI = Path(__file__).resolve().parent
 sys.path.insert(0, str(RAIZ / "tools/pc/torneio"))
-from adversarios import JOGO, RIVAIS, TORNEIO, VITRINE  # noqa: E402
+from adversarios import HISTORIA, JOGO, RIVAIS, TORNEIO, VITRINE  # noqa: E402
+import cartas_novas  # noqa: E402
 import gerar  # noqa: E402
 
 SAIDA = RAIZ / "tmp/pc/FM-Editor.html"
@@ -57,16 +59,23 @@ BONUS_DE_CAMPO = {"Dragon": {"Mountain": 1}, "Spellcaster": {"Yami": 1}, "Zombie
                   "Machine": {"Umi": -1}, "Thunder": {"Mountain": 1, "Umi": 1}, "Aqua": {"Umi": 1},
                   "Pyro": {"Umi": -1}, "Rock": {"Wasteland": 1}, "Plant": {"Forest": 1}}
 
-FASES = [("inicio", "Egito: o começo", ["Simon Muran", "Teana", "Jono", "Villager 1", "Villager 2", "Villager 3", "Seto",
-                                        "Heishin"]),
-         ("torneio", "Torneio da KaibaCorp", None),
-         ("volta", "Egito: a volta", ["Mage Soldier", "Jono 2nd", "Teana 2nd", "Ocean Mage", "High Mage Secmeton",
-                                      "Forest Mage", "High Mage Anubisius", "Mountain Mage", "High Mage Atenza",
-                                      "Desert Mage", "High Mage Martis", "Meadow Mage", "High Mage Kepura",
-                                      "Labyrinth Mage", "Seto 2nd"]),
-         ("final", "Batalha final", ["Guardian Sebek", "Guardian Neku", "Heishin 2nd", "Seto 3rd", "DarkNite",
-                                     "Nitemare"]),
-         ("livre", "Só no Duelo Livre", [VITRINE])]
+# Quem se enfrenta em cada parte da história, na ordem de quem aceita tudo. Os cinco santuários podem ser em outra; e os
+# dezoito que têm lugar no torneio saem de TORNEIO, com as visitas da loja onde elas acontecem.
+VISITAS = {"mokuba": "solomon", "mako": "joey-reino", "panik": "yugi"}
+FASES = [("inicio", "Egito: o começo", ["Simon Muran", "isis-sacerdotisa", "mana", "Teana", "Villager 1", "Villager 2",
+                                        "Villager 3", "mahad", "Jono", "Seto", "bakura-ladrao", "Heishin"]),
+         ("torneio", "Torneio da KaibaCorp", [n for quem in gerar.ordem_do_torneio()
+                                              for n in ([VISITAS[quem]] if quem in VISITAS else []) + [quem]]),
+         ("volta", "Egito: a volta", ["Mage Soldier", "karim", "shada", "Jono 2nd", "Teana 2nd", "mana-maga",
+                                      "mahad-mago", "Ocean Mage", "High Mage Secmeton", "Forest Mage",
+                                      "High Mage Anubisius", "Labyrinth Mage", "Seto 2nd", "kisara", "Mountain Mage",
+                                      "High Mage Atenza", "rei-dos-ladroes", "Desert Mage", "High Mage Martis",
+                                      "Meadow Mage", "High Mage Kepura", "yami-yugi"]),
+         ("final", "Batalha final", ["aknadin", "Guardian Sebek", "Guardian Neku", "Heishin 2nd", "Seto 3rd",
+                                     "DarkNite", "Nitemare"]),
+         ("livre", "Só no Duelo Livre", ["mai-batalha", "joey-batalha", "kaiba-batalha", VITRINE])]
+# Sem senha não se compra: é o que o jogo cobra por uma carta de mod até alguém dizer outra coisa.
+PRECO_DAS_NOVAS = 999999
 
 
 def ler_textos():
@@ -81,7 +90,7 @@ def ler_textos():
             if 1 <= carta <= 722:
                 texto = re.sub(r"\{[^}]*\}", "", bloco[2])
                 textos[carta] = " ".join(texto.split())
-    return [textos.get(i, "") for i in range(1, 723)]
+    return [textos.get(i, "") for i in range(1, 723)] + [nova["pt"] for nova in cartas_novas.CARTAS]
 
 
 def ler_nomes():
@@ -98,7 +107,9 @@ def ler_nomes():
 
 
 def ler_cartas():
-    raridade = {ficha["id"]: ficha["raridade"] for ficha in gerar.ler_cartas().values()}
+    """As 722 do disco e, depois delas, as novas desta edição, com três coisas a mais: como um mod as chama, a carta
+    base (as fusões, os equipamentos e as estrelas são os dela) e a figura, [carta, giro, saturação, luz]."""
+    raridade = {ficha["id"]: ficha["raridade"] for ficha in gerar.com_novas(gerar.ler_cartas()).values()}
     tipo = {ingles: i for i, (ingles, _) in enumerate(TIPOS)}
     atributo = {ingles: i for i, (ingles, _) in enumerate(ATRIBUTOS)}
     estrela = {ingles: i for i, (ingles, _) in enumerate(ESTRELAS)}
@@ -116,27 +127,47 @@ def ler_cartas():
                        faixa[raridade[numero]]])
     if len(cartas) != 722:
         sys.exit(f"card-catalog.csv: {len(cartas)} cartas")
+    numero = {carta[0]: i + 1 for i, carta in enumerate(cartas)}
+    for nova in cartas_novas.CARTAS:
+        base, figura = numero[nova["base"]], nova["figura"]
+        cartas.append([nova["nome"], tipo[nova["tipo"]], atributo[nova["atributo"]], nova["nivel"], *cartas[base - 1][4:6],
+                       nova["atk"] // 10, nova["defesa"] // 10, "", PRECO_DAS_NOVAS, faixa[raridade[len(cartas) + 1]],
+                       cartas_novas.referencia(nova["nome"]), base,
+                       [numero[figura["card"]], figura["hue"], figura["saturation"], figura["light"]]])
     return cartas
 
 
-def ler_fusoes():
-    """[a, quantas, parceira, resultado, parceira, resultado...], em 16 bits."""
-    por_carta = {}
+def familias(cartas):
+    """Cada carta do disco com as novas que a têm por base: {carta: [ela, nova, nova...]}."""
+    juntas = {}
+    for i, carta in enumerate(cartas):
+        juntas.setdefault(carta[12] if len(carta) > 11 else i + 1, []).append(i + 1)
+    return juntas
+
+
+def ler_fusoes(cartas):
+    """[a, quantas, parceira, resultado, parceira, resultado...], em 16 bits. Uma carta nova funde como a base dela."""
+    familia, numero, por_carta = familias(cartas), {carta[0]: i + 1 for i, carta in enumerate(cartas)}, {}
     for linha in csv.DictReader(open(TABELAS / "fusions.csv", encoding="utf-8")):
         a, b, r = (int(linha[k]) for k in ("material_a_id", "material_b_id", "result_id"))
-        por_carta.setdefault(min(a, b), []).append((max(a, b), r))
+        for x in familia[a]:
+            for y in familia[b]:
+                por_carta.setdefault(min(x, y), {})[max(x, y)] = r
+    for nomes in cartas_novas.FUSOES:
+        a, b, r = (numero[nome] for nome in nomes)
+        por_carta.setdefault(min(a, b), {})[max(a, b)] = r
     numeros = []
     for a in sorted(por_carta):
         numeros += [a, len(por_carta[a])]
-        for b, r in sorted(por_carta[a]):
+        for b, r in sorted(por_carta[a].items()):
             numeros += [b, r]
     return base64.b64encode(struct.pack(f"<{len(numeros)}H", *numeros)).decode("ascii")
 
 
-def ler_equipamentos():
-    equipamentos = {}
+def ler_equipamentos(cartas):
+    familia, equipamentos = familias(cartas), {}
     for linha in csv.DictReader(open(TABELAS / "equips.csv", encoding="utf-8")):
-        equipamentos.setdefault(int(linha["equip_id"]), []).append(int(linha["monster_id"]))
+        equipamentos.setdefault(int(linha["equip_id"]), []).extend(familia[int(linha["monster_id"])])
     return equipamentos
 
 
@@ -150,41 +181,54 @@ def ler_originais():
     return originais
 
 
+def rosto(ficha, numero):
+    """O "face" de um personagem (src/pc/cards/disc_picture.h) com os números da página."""
+    pronto = {"cores": [ficha.get("hue", 0), ficha.get("saturation", 100), ficha.get("light", 100)]}
+    if "dialog" in ficha:
+        return {"fala": int(ficha["dialog"], 16), **pronto}
+    if "duelist" in ficha:
+        return {"duelista": DUELISTAS.index(ficha["duelist"]), **pronto}
+    return {"carta": numero[ficha["card"]], "corte": ficha.get("crop", [11, 0, 80]), **pronto}
+
+
 def ler_adversarios(cartas):
     numero = {carta[0]: i + 1 for i, carta in enumerate(cartas)}
-    originais, nomes = ler_originais(), ler_nomes()
+    numero.update({carta[11]: i + 1 for i, carta in enumerate(cartas) if len(carta) > 11})
+    originais, nomes, nossos = ler_originais(), ler_nomes(), {**RIVAIS, **HISTORIA}
 
-    def conjunto(caminho, chave=None):
-        dado = json.loads(caminho.read_text(encoding="utf-8"))
-        dado = dado if chave is None else dado[chave]
-        return [x for nome, peso in dado.items() if nome != "replace" for x in (numero[nome], peso)]
+    def ler(mod, qual, nome):
+        caminho = RAIZ / "mods" / mod / qual / f"{nome}.json"
+        return json.loads(caminho.read_text(encoding="utf-8")) if caminho.is_file() else {}
 
-    rival = {ficha["antes"]: chave for chave, ficha in RIVAIS.items()}
+    def conjunto(pesos, novas=None):
+        """Os números das cartas e os pesos, com as cartas novas que outro mod põe por cima."""
+        pesos = {nome: peso for nome, peso in pesos.items() if nome != "replace"}
+        return [x for nome, peso in gerar.acrescentar(pesos, novas or {}).items() for x in (numero[nome], peso)]
+
     adversarios = []
     for fase, _, quem in FASES:
-        for nome in quem or [n for dono in TORNEIO for n in (rival[dono], dono)]:
-            novo = nome in RIVAIS
-            pasta = RAIZ / "mods" / ("grande-torneio" if novo else "equilibrio")
-            ficha = {
-                "chave": f"grande-torneio:{nome}" if novo else nome, "fase": fase,
-                "nome": RIVAIS[nome]["nome"] if novo else nomes[nome],
-                "forca": (RIVAIS if novo else JOGO).get(nome, {}).get("forca", 0)}
-            if novo:
-                ficha["antes"] = RIVAIS[nome]["antes"]
-                ficha["copia"] = DUELISTAS.index(RIVAIS[nome]["copia"])
-                retrato = AQUI / "retratos" / f"{nome}.jpg"
-                if retrato.is_file():
-                    ficha["retrato"] = "data:image/jpeg;base64," + base64.b64encode(retrato.read_bytes()).decode("ascii")
+        for nome in quem:
+            nosso = nossos.get(nome)
+            mod = "grande-torneio" if nosso else "equilibrio"
+            ficha = {"chave": f"grande-torneio:{nome}" if nosso else nome, "fase": fase, "nome": nomes.get(nome),
+                     "forca": (nosso or JOGO.get(nome, {})).get("forca", 0)}
+            if nosso:
+                ficha["nome"] = nosso["nome"] if isinstance(nosso["nome"], str) else nosso["nome"]["pt"]
+                ficha["copia"] = DUELISTAS.index(nosso["copia"])
+                ficha["rosto"] = rosto(nosso["rosto"], numero)
             else:
                 ficha["id"] = DUELISTAS.index(nome)
                 ficha["original"] = originais[ficha["id"]]
-            if (pasta / "decks" / f"{nome}.json").is_file():
-                ficha["deck"] = conjunto(pasta / "decks" / f"{nome}.json")
+            deck, premios = ler(mod, "decks", nome), ler(mod, "drops", nome)
+            das_novas = {} if nosso else ler("cartas-novas", "drops", nome)
+            if deck:
+                ficha["deck"] = conjunto(deck, None if nosso else ler("cartas-novas", "decks", nome))
             for qual in ("pow", "bcd", "tec"):
-                ficha[qual] = conjunto(pasta / "drops" / f"{nome}.json", qual)
+                ficha[qual] = conjunto(premios[qual], das_novas.get(qual))
             adversarios.append(ficha)
-    if len(adversarios) != 48:
-        sys.exit(f"esperava 48 adversários, vieram {len(adversarios)}")
+    esperados, vieram = {*JOGO, *RIVAIS, *HISTORIA, VITRINE}, [nome for _, _, quem in FASES for nome in quem]
+    if sorted(vieram) != sorted(esperados):
+        sys.exit(f"FASES: falta ou sobra {sorted(esperados.symmetric_difference(vieram)) or 'alguém repetido'}")
     return adversarios
 
 
@@ -203,8 +247,8 @@ def dados():
         "bonusDeCampo": [[BONUS_DE_CAMPO.get(tipo, {}).get(campo, 0) * 500 for campo, _ in CAMPOS]
                          for tipo, _ in TIPOS[:20]],
         "fases": [[chave, titulo] for chave, titulo, _ in FASES], "torneio": TORNEIO,
-        "cartas": cartas, "textos": ler_textos(), "fusoes": ler_fusoes(), "equipamentos": ler_equipamentos(),
-        "adversarios": ler_adversarios(cartas)}
+        "cartas": cartas, "textos": ler_textos(), "fusoes": ler_fusoes(cartas),
+        "equipamentos": ler_equipamentos(cartas), "adversarios": ler_adversarios(cartas)}
 
 
 def montar():

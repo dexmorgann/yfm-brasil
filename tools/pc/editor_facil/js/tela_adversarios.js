@@ -242,7 +242,6 @@ function camposDeDeck(f, mudou) {
 /* --- quem é ------------------------------------------------------------------------------- */
 
 function abaDeQuem(a) {
-  if (a.chave.includes(':')) return [h('p.dica', `${a.nome} entrou no torneio com esta edição do jogo. O nome e a foto dele ficam no mod Grande Torneio; aqui você muda o deck e os prêmios.`)];
   if (a.meu) {
     const muda = (frase, fazer) => mudar(frase, p => fazer(p.novos.find(n => n.id === a.chave)));
     return camposDeQuem(meuAdversario(a.chave), muda, false);
@@ -250,14 +249,16 @@ function abaDeQuem(a) {
   const quem = P.quem[a.chave] || {}, muda = (frase, fazer) => mudar(frase, p => fazer(p.quem[a.chave] ||= {}));
   return [
     campoDeTexto('Nome', a.nome, v => muda('Nome do adversário', q => { q.nome = cortarNome(v.trim()); }), {id: 'nome-dele', maxlength: 31, dica: 'Até 31 letras.'}),
-    campoDeFoto(a, quem.retrato, chaveDaFoto => muda('Foto do adversário', q => { q.retrato = chaveDaFoto; }))];
+    campoDeFoto(a, quem.retrato, chaveDaFoto => muda('Foto do adversário', q => { q.retrato = chaveDaFoto; }),
+      a.rosto ? 'Qualquer imagem do seu aparelho serve. Ela aparece no Duelo Livre e nas cenas dele na história; nas falas, o nome continua o de antes.'
+        : 'Qualquer imagem do seu aparelho serve. Ela aparece no Duelo Livre; nas conversas da história, a cara e o nome continuam os do jogo.')];
 }
-function campoDeFoto(a, temFoto, ao) {
+function campoDeFoto(a, temFoto, ao, dica = 'Qualquer imagem do seu aparelho serve.') {
   return h('div.campo', h('span', 'Foto'), h('div.foto', a.chave ? retrato(a.chave, 'grande') : h('span.retrato.grande', temFoto ? h('img', {src: Desenhos.url(temFoto), alt: ''}) : ico('pessoa')),
     h('div', botao(temFoto ? 'Trocar a foto' : 'Escolher uma foto', async () => {
       const imagem = await escolherImagem('Enquadrar a foto', 256, 256);
       if (imagem) ao(await Desenhos.por(imagem));
-    }, {icone: 'imagem'}), temFoto && botao('Tirar', () => ao(null)))), h('small', 'Qualquer imagem do seu aparelho serve.'));
+    }, {icone: 'imagem'}), temFoto && botao('Tirar', () => ao(null)))), h('small', dica));
 }
 
 const NA_FILA = JOGO.torneio;
@@ -282,7 +283,7 @@ function camposDeQuem(n, muda, criando) {
       if (v === 'torneio') x.torneio = {antes: 'Kaiba', titulo: 'Desafio extra', intro: [`Eu sou ${x.nome || 'o próximo'}!\nQuero ver do que você é capaz.`], venceu: ['Você venceu!\nO que você quer fazer?']};
     })),
     quando === 'livre' && h('p.dica', 'Está no Duelo Livre desde o começo do jogo.'),
-    quando === 'depois' && campoDeEscolha('Aparece no Duelo Livre depois que você vence', ADVERSARIOS.filter(a => a.id && a.deck).map(a => [a.chave, a.nome]), n.depois, v => muda('Quando o adversário aparece', x => { x.depois = v; }), {id: 'depois-de'}),
+    quando === 'depois' && campoDeEscolha('Aparece no Duelo Livre depois que você vence', ADVERSARIOS.filter(a => a.deck).map(a => [a.chave, a.nome]), n.depois, v => muda('Quando o adversário aparece', x => { x.depois = v; }), {id: 'depois-de'}),
     ...(t ? [
       campoDeEscolha('Joga logo antes de', NA_FILA.map(chave => [chave, nomeDe(chave)]), t.antes, v => muda('Lugar no torneio', x => { x.torneio.antes = v; }), {id: 'antes-de', dica: 'No torneio da KaibaCorp. Depois de vencido, ele entra no Duelo Livre.'}),
       campoDeTexto('Título da luta', t.titulo, v => muda('Título da luta', x => { x.torneio.titulo = v.trim(); }), {id: 'titulo-da-luta', maxlength: 24}),

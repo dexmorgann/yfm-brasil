@@ -69,6 +69,15 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual(messages, [])
         self.assertEqual(deck_issues(p), [])
 
+    def test_another_mods_card_is_a_warning(self):
+        source = {"decks": {"Simon Muran": {"fixed": True, "Kuriboh": 3, "Card 100": 36, "new-cards:dragon:1": 1}}}
+        p, _ = read(source)
+        self.assertEqual(manifest.build(p)["decks"], source["decks"])
+        self.assertEqual([i.level for i in deck_issues(p)], ["warning"])
+        self.assertIn("another mod's card", deck_issues(p)[0].message)
+        source["decks"]["Simon Muran"]["No Such Card"] = source["decks"]["Simon Muran"].pop("new-cards:dragon:1")
+        self.assertEqual([i.level for i in deck_issues(read(source)[0])], ["error"])
+
     def test_untouched_decks_are_written_as_they_were(self):
         source = {"decks": {"all": {"fixed": True, "Kuriboh": 40},
                             "Simon Muran": dict(UGLY),

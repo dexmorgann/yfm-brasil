@@ -119,7 +119,7 @@ TELAS.ritual = ([texto]) => {
 TELAS.inicial = (_, mem) => {
   const novo = (nome, cartas) => aplicar('O jogo novo começa com este deck.', p => { p.inicial.push({nome, cartas}); });
   return [
-    cabeca({pai: 'mais', textoDoPai: 'Mais', titulo: 'Deck inicial', texto: P.inicial.length > 1 ? 'O jogo sorteia um destes decks para cada jogo novo.' : P.inicial.length ? 'Todo jogo novo começa com estas cartas.' : 'Hoje o jogo sorteia 40 cartas fracas para cada jogo novo. Você pode escolher quais são.'}),
+    cabeca({pai: 'mais', textoDoPai: 'Mais', titulo: 'Deck inicial', texto: P.inicial.length > 1 ? 'O jogo sorteia um destes decks para cada jogo novo.' : P.inicial.length ? 'Todo jogo novo começa com estas cartas.' : 'Hoje o jogo sorteia um de doze temas (Dragões, Floresta, Anjos, Magos...) e embaralha as cartas dele para cada jogo novo. Um deck seu entra no lugar dos doze.'}),
     P.inicial.map((d, i) => {
       const total = soma(d.cartas), ids = ordenar(Object.keys(d.cartas).map(Number), 'forte');
       const muda = fazer => mudar('Deck inicial', p => fazer(p.inicial[i]));
@@ -205,7 +205,7 @@ const PERGUNTAS = [
   ['De onde vem a raridade?', 'Desta edição do jogo: ela olha a força da carta, o efeito, quem a tinha no jogo original e o quanto ela era difícil. Serve para sugerir chances equilibradas; você pode pôr a que quiser.'],
   ['Mudei a chance de uma carta e as outras mudaram um pouco. Por quê?', 'As chances somam 100%. A carta que você acerta fica presa no valor escolhido, e as outras dividem o que sobra.'],
   ['Já pus no jogo e depois mudei mais coisas. E agora?', 'Baixe de novo e ponha do mesmo jeito. No celular, o jogo pergunta se troca o antigo pelo novo e reinicia sozinho. No computador, arraste a pasta por cima da antiga e abra o jogo outra vez.'],
-  ['Dá para criar cartas novas?', 'Aqui não: esta edição trabalha com as 722 cartas do jogo. Você pode mudar o nome, a figura e a força de qualquer uma.'],
+  ['Dá para criar cartas novas?', `Aqui não. Mas esta edição já traz ${IDS.length - DO_DISCO} cartas novas, e você pode mudar o nome, a figura e a força de qualquer uma das ${IDS.length}.`],
   ['Onde fica guardado?', 'Neste navegador, neste aparelho. Para levar a outro, baixe o mod e abra-o lá em Mais > Abrir um mod.'],
   ['Quero mexer em mais coisas', 'O projeto traz também o editor avançado (tools/pc/fm_editor), em inglês, que alcança efeitos, textos, músicas e a torre. Um mod feito aqui abre lá, e um feito lá abre aqui.']];
 TELAS.ajuda = () => [cabeca({pai: 'mais', textoDoPai: 'Mais', titulo: 'Ajuda'}),

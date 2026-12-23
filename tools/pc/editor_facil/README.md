@@ -23,8 +23,8 @@ a permissão `downloads`, que se declara ao publicar, e a pessoa confirma.
 | Parte | O quê |
 |---|---|
 | Início | busca por tudo e seis ideias prontas, cada uma com um toque |
-| Adversários | deck (por chance, ou fixo com 40 cartas), prêmios das três notas, nome e foto dos 48 da edição; adversários novos, no torneio ou só no Duelo Livre |
-| Cartas | nome, texto, ataque, defesa, tipo, atributo, nível, estrelas, senha, preço e figura das 722. Não cria carta |
+| Adversários | deck (por chance, ou fixo com 40 cartas), prêmios das três notas, nome e foto dos 66 da edição, na ordem da história; adversários novos, no torneio ou só no Duelo Livre |
+| Cartas | nome, texto, ataque, defesa, tipo, atributo, nível, estrelas, senha, preço e figura das 750: as 722 do disco e as [28 novas](../../../notes/mais-cartas.md). Não cria carta |
 | Fusões | descobrir o que duas cartas fazem, criar uma fusão, trocar o resultado ou desligar |
 | Mais | equipamentos, rituais, deck inicial, vida, cópias por deck, starchips, bônus de campo |
 | Levar | o que mudou, em frases, o que falta acertar, e o `.zip` |
@@ -44,15 +44,30 @@ feito (por esta página ou não) abre pelo `.zip` ou pelo `mod.json`, em Mais.
 - **Quem joga com uma carta dá essa carta**, sem a pessoa pensar nisso. Dá para
   desligar no deck de qualquer adversário ("O que entra no deck também vira
   prêmio").
-- **Nada sai do aparelho.** As figuras das cartas vêm do disco da própria
-  pessoa, lido pela página ali mesmo (`js/disco.js`); a página não traz
-  nenhuma. Sem o disco, ela funciona com desenhos simples.
+- **Nada sai do aparelho.** As figuras das cartas e os rostos vêm do disco da
+  própria pessoa, lido pela página ali mesmo (`js/disco.js`); a página não traz
+  nenhum. Sem o disco, ela funciona com desenhos simples.
+- **O que se vê é o que o jogo mostra.** As cartas novas e os personagens
+  acrescentados usam figuras do próprio disco, algumas com outras cores: a página
+  as pinta com a mesma conta do jogo (`disc_picture.c`), cor por cor.
+
+## As cartas e os personagens dos nossos mods
+
+As 28 cartas novas e os 27 personagens acrescentados não estão no disco: são dos
+mods `cartas-novas` e `grande-torneio`. Num mod feito aqui eles aparecem pela
+identidade (`cartas-novas:jinzo:1`, `grande-torneio:yugi`), e o mod ganha um
+`"after"` com os quatro da edição, para ser lido depois deles. Se um deles estiver
+desligado, o jogo deixa de fora o que dependia dele, e avisa em Jogo > Mods.
+
+Nos personagens acrescentados dá para mudar tudo, também o nome e a foto, e a foto
+nova aparece no Duelo Livre e nas cenas deles. Nos do disco a foto vale para o
+Duelo Livre: o rosto deles nas conversas da história vem do disco.
 
 ## Os arquivos
 
 `montar.py` junta `pagina.html`, `estilo.css`, `icones.svg` e `js/`, nesta
 ordem, com as tabelas do projeto (o catálogo de cartas, as fusões e os
-equipamentos, `languages/pt.txt`, e os decks e prêmios de
+equipamentos, `languages/pt.txt`, e as cartas novas, os decks e os prêmios de
 [`../torneio`](../torneio)). Não há biblioteca nem passo de compilação.
 
 | `js/` | |
@@ -91,7 +106,9 @@ pulada). Nada precisa do disco do jogo: `jogo_falso.py` faz um disco de mentira.
   escrito e lido de volta igual, e os mods do projeto abrem sem perder nada.
 - o mod passa na conferência do FM Editor avançado (`fm_editor check`).
 - `telas.js`: três pessoas usando a página, do começo ao download; a página aberta
-  por um link do claude.ai; e 25 telas em celular e computador, claro e escuro:
-  erro no programa, rolagem para o lado, letra miúda, pouco contraste, alvo
-  pequeno para o dedo, texto cortado.
-- com `--jogo`, o programa de verdade abre com o mod e não reclama de nada.
+  por um link do claude.ai; as cores das figuras e dos rostos, lidas de um disco de
+  mentira; e 29 telas em celular e computador, claro e escuro: erro no programa,
+  rolagem para o lado, letra miúda, pouco contraste, alvo pequeno para o dedo,
+  texto cortado.
+- com `--jogo`, o programa de verdade abre com os quatro mods da edição e este,
+  aplica as mudanças e não reclama de nada.

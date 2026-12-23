@@ -197,7 +197,7 @@ h3 { font-size: 16px; font-weight: 700; margin-top: 8px; }
 .q-ritual { --q: #2f66b3; --no-q: #fff; } .q-equipamento { --q: #1f7386; --no-q: #fff; }
 .mini { display: grid; place-items: center; width: 50px; height: 40px; flex: none; overflow: hidden; border-radius: 7px; background: var(--q); color: var(--no-q); }
 .mini img { width: 100%; height: 100%; object-fit: cover; }
-.mini.do-disco { border: 2px solid var(--q); border-radius: 5px; background: var(--miniaturas) calc(var(--c) * 100% / 26) calc(var(--l) * 100% / 26) / 2700% 2700% var(--q); image-rendering: pixelated; }
+.mini.do-disco { border: 2px solid var(--q); border-radius: 5px; background: var(--miniaturas) calc(var(--c) * 100% / 26) calc(var(--l) * 100% / (var(--linhas) - 1)) / 2700% calc(var(--linhas) * 100%) var(--q); image-rendering: pixelated; }
 .mini.grande { width: 80px; height: 64px; font-size: 24px; }
 
 .busca { display: flex; align-items: center; gap: 4px; min-height: 52px; padding-left: 14px; border: 1.5px solid var(--linha); border-radius: 14px; background: var(--fundo); }
@@ -225,7 +225,7 @@ option { background: var(--fundo); color: var(--tinta); }
 .selo { justify-self: start; color: var(--destaque); font-size: 14px; font-weight: 650; }
 .retrato { display: grid; place-items: center; width: 60px; height: 60px; flex: none; overflow: hidden; border-radius: 12px; background: linear-gradient(150deg, #4a3aa8, #1d1748); color: var(--ouro-claro); font-weight: 800; font-size: 20px; letter-spacing: .02em; }
 .retrato img { width: 100%; height: 100%; object-fit: cover; }
-.retrato.do-disco { background: var(--retratos) calc(var(--d) * 100% / 39) 0 / 4000% 100%; image-rendering: pixelated; }
+.retrato.do-disco { background: var(--retratos) calc(var(--d) * 100% / (var(--caras) - 1)) 0 / calc(var(--caras) * 100%) 100%; image-rendering: pixelated; }
 .retrato.grande { width: 84px; height: 84px; font-size: 28px; border-radius: 16px; }
 .linha .retrato, .achado .retrato { width: 44px; height: 44px; font-size: 15px; border-radius: 10px; }
 .forca { display: flex; align-items: center; gap: 10px; font-size: 14px; font-variant-numeric: tabular-nums; }

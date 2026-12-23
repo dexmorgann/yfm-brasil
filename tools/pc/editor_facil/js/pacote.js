@@ -78,9 +78,16 @@ async function lerZip(arquivo) {
 
 const tipoDoJogo = i => JOGO.tipos[i][0], atributoDoJogo = i => JOGO.atributos[i][0], estrelaDoJogo = i => i ? JOGO.estrelas[i][0] : 0;
 const porNumero = lista => Object.entries(lista).sort((a, b) => a[0] - b[0]);
-const comNomes = lista => Object.fromEntries(porNumero(lista).map(([id, n]) => [CARTAS[id].nome, n]));
+const comNomes = lista => Object.fromEntries(porNumero(lista).map(([id, n]) => [nomeNoMod(id), n]));
 
-/* O id do adversário do disco dentro do mod (o arquivo do retrato usa). */
+/* Um texto do mod pode vir numa língua só ou em várias ({"pt": ..., "en": ...}).
+ * A página mostra e muda o português; os outros voltam como vieram enquanto
+ * ninguém mexe no texto. */
+const emPortugues = v => v && typeof v === 'object' && !Array.isArray(v) ? v.pt ?? v.en ?? Object.values(v)[0] : v;
+const temLinguas = v => v !== emPortugues(v);
+const comLinguas = (novo, antes) => temLinguas(antes) && igual(emPortugues(antes), novo) ? antes : novo;
+
+/* O id do adversário do jogo dentro do mod (o arquivo do retrato usa). */
 const idDoTrocado = chave => apelido(chave, 'adversario');
 
 function escreverConjunto(c) {
@@ -90,9 +97,9 @@ function escreverConjunto(c) {
 function escreverCartas(m, arquivos, falta) {
   const lista = [...(P.resto?.cards || [])], senhas = {...(P.resto?.passwords || {})};
   for (const [id, c] of porNumero(P.cartas)) {
-    const e = {...(c.extra || {}), replace: Number(id)};
+    const e = {...(c.extra || {}), replace: CARTAS[id].ref || Number(id)};
     if ('nome' in c) e.name = c.nome;
-    if ('texto' in c) e.description = c.texto;
+    if ('texto' in c) e.description = temLinguas(e.description) && limpo(emPortugues(e.description)) === c.texto ? e.description : c.texto;
     if ('atk' in c) e.attack = c.atk;
     if ('def' in c) e.defense = c.def;
     if ('tipo' in c) e.type = tipoDoJogo(c.tipo);
@@ -104,7 +111,7 @@ function escreverCartas(m, arquivos, falta) {
       e.art = `cartas/${id}.png`;
       arquivos.set(e.art, falta(c.arte));
     }
-    if ('preco' in c) senhas[CARTAS[id].nome] = {starchips: c.preco};
+    if ('preco' in c) senhas[nomeNoMod(id)] = {starchips: c.preco};
     if (Object.keys(e).length > 1) lista.push(e);
   }
   if (lista.length) m.cards = lista;
@@ -120,17 +127,19 @@ function escreverAdversarios(m, arquivos, falta) {
   };
   for (const [chave, quem] of Object.entries(P.quem)) {
     const e = {...(quem.extra || {}), id: idDoTrocado(chave), replace: chave};
-    if (quem.nome) e.name = quem.nome;
+    if (quem.nome) e.name = comLinguas(quem.nome, e.name);
     comRetrato(e, quem.retrato);
     lista.push(e);
   }
   for (const n of P.novos) {
-    const e = {...(n.extra || {}), id: n.id, copy: n.copia, name: n.nome};
+    const e = {...(n.extra || {}), id: n.id, copy: n.copia, name: comLinguas(n.nome, n.extra?.name)};
+    if (!n.torneio && e.campaign?.before) delete e.campaign;
     comRetrato(e, n.retrato);
     if (n.depois) e.unlock = {beat: n.depois};
     if (n.torneio) {
-      const t = n.torneio;
-      e.campaign = {before: t.antes, title: t.titulo || 'Desafio extra', intro: paginas(t.intro, '...'), won: paginas(t.venceu, 'Você venceu!\nO que você quer fazer?')};
+      const t = n.torneio, antes = n.extra?.campaign || {}, texto = (campo, meu, novo) => temLinguas(antes[campo]) && igual(meu, telasDe(antes[campo])) ? antes[campo] : novo;
+      e.campaign = {...antes, before: t.antes, title: texto('title', [t.titulo], t.titulo || 'Desafio extra'),
+        intro: texto('intro', t.intro, paginas(t.intro, '...')), won: texto('won', t.venceu, paginas(t.venceu, 'Você venceu!\nO que você quer fazer?'))};
       if (t.personagem) e.campaign.character = t.personagem;
     }
     lista.push(e);
@@ -145,6 +154,8 @@ function escreverAdversarios(m, arquivos, falta) {
   if (Object.keys(decks).length) m.decks = decks;
   if (Object.keys(premios).length) m.drops = premios;
 }
+const limpo = texto => String(texto).replace(/\s+/g, ' ').trim();
+const telasDe = v => [emPortugues(v) || []].flat().map(String);
 /* As telas de fala de um texto: até três linhas de até 32 letras em cada. */
 function paginas(lista, padrao) {
   const telas = [];
@@ -169,7 +180,7 @@ function quebrar(texto, tamanho) {
 function escreverTabelas(m) {
   const fusoes = [...(P.resto?.fusions || [])], feitas = new Map();
   for (const f of P.fusoes) for (const a of f.a) for (const b of f.b) feitas.set(chaveDoPar(a, b), [a, b, f.r]);
-  for (const [a, b, r] of feitas.values()) fusoes.push({with: [CARTAS[a].nome, CARTAS[b].nome], result: r ? CARTAS[r].nome : null});
+  for (const [a, b, r] of feitas.values()) fusoes.push({with: [nomeNoMod(a), nomeNoMod(b)], result: r ? nomeNoMod(r) : null});
   if (fusoes.length) m.fusions = fusoes;
 
   const equips = [...(P.resto?.equips || [])];
@@ -178,7 +189,7 @@ function escreverTabelas(m) {
   for (const [id, e] of porNumero(P.equips)) {
     const regra = {...(e.extra || {}), card: CARTAS[id].nome}, entra = [], sai = [];
     for (const [tipo, serve] of Object.entries(e.tipos || {})) (serve ? entra : sai).push(tipoDoJogo(tipo));
-    for (const [m2, serve] of porNumero(e.cartas || {})) (serve ? entra : sai).push(CARTAS[m2].nome);
+    for (const [m2, serve] of porNumero(e.cartas || {})) (serve ? entra : sai).push(nomeNoMod(m2));
     if (entra.length) regra.add = entra;
     if (sai.length) regra.remove = sai;
     if (e.bonus != null) regra.bonus = e.bonus;
@@ -190,7 +201,7 @@ function escreverTabelas(m) {
   const rituais = [...(P.resto?.rituals || [])];
   for (const [id, r] of porNumero(P.rituais)) {
     if (!r.resultado || !r.tributos?.length) continue;
-    const regra = {...(r.extra || {}), card: CARTAS[id].nome, tributes: r.tributos.map(t => CARTAS[t].nome), result: CARTAS[r.resultado].nome};
+    const regra = {...(r.extra || {}), card: CARTAS[id].nome, tributes: r.tributos.map(nomeNoMod), result: nomeNoMod(r.resultado)};
     if (r.de && r.de !== 'field') regra.tributes_from = r.de;
     rituais.push(regra);
   }
@@ -221,6 +232,7 @@ function escreverRegras(m) {
   } else if (P.resto?.terrain_bonus) m.terrain_bonus = P.resto.terrain_bonus;
 }
 
+const MODS_DA_EDICAO = ['equilibrio', 'cartas-novas', 'grande-torneio', 'decks-iniciais'];
 /* {id, arquivos: Map caminho -> bytes}. O jogo lê o mod.json; fm-editor.json é
  * só desta página, para abrir o mod de novo com tudo no lugar. */
 async function gerarMod() {
@@ -229,8 +241,10 @@ async function gerarMod() {
   if (i.autor) m.author = i.autor;
   m.description = i.descricao || resumoDoMod();
   Object.assign(m, P.resto?.manifesto || {}, {id, name: m.name, version: m.version, enabled: true, restart: true});
-  /* Por cima dos mods desta edição, que são a base do que a página mostra. */
-  m.after = [...new Set([...(P.resto?.manifesto?.after || []), 'equilibrio', 'grande-torneio'])];
+  /* Por cima dos mods desta edição, que são a base do que a página mostra; um
+   * deles, aberto aqui, fica onde estava: um esperaria o outro. */
+  const depoisDe = P.resto?.manifesto?.after || [];
+  if (!MODS_DA_EDICAO.includes(id)) m.after = [...new Set([...depoisDe, ...MODS_DA_EDICAO])];
   for (const [caminho, texto] of Object.entries(P.resto?.arquivos || {})) pedidos.push([caminho, texto]);
   const falta = chave => chave;
   escreverCartas(m, arquivos, falta);
@@ -271,7 +285,7 @@ const LIDOS = ['id', 'name', 'version', 'author', 'description', 'enabled', 'res
   'drops', 'fusions', 'equips', 'rituals', 'starter', 'limits', 'equip_bonus_default', 'terrain_bonus'];
 
 /* Um conjunto do mod por cima do que o jogo tem (notes/gameplay-tables.md):
- * null quando nomeia uma carta que não é do disco. */
+ * null quando nomeia uma carta que não é desta edição. */
 function lerConjunto(edicao, base) {
   const pesos = {}, fora = [];
   for (const [nome, n] of Object.entries(edicao)) {
@@ -350,7 +364,10 @@ async function abrirMod(arquivos) {
     for (const [k, v] of Object.entries(e)) {
       if (k === 'replace') continue;
       else if (k === 'name') c.nome = String(v);
-      else if (k === 'description') c.texto = String(v).replace(/\s+/g, ' ').trim();
+      else if (k === 'description') {
+        c.texto = limpo(emPortugues(v));
+        if (temLinguas(v)) extra[k] = v;
+      }
       else if (k === 'attack') c.atk = Number(v);
       else if (k === 'defense') c.def = Number(v);
       else if (k === 'level') c.nivel = Number(v);
@@ -376,24 +393,25 @@ async function abrirMod(arquivos) {
   for (const e of tabela('duelists', true)) {
     const retrato = typeof e.portrait === 'string' ? e.portrait : `portraits/${e.id}.png`;
     const imagem = meus.has(retrato) ? (usados.add(retrato), await guardarImagem(retrato)) : null;
-    const extra = {...e};
-    for (const k of ['id', 'copy', 'replace', 'name', 'portrait', 'unlock', 'campaign']) delete extra[k];
+    const extra = {...e}, nome = emPortugues(e.name);
+    for (const k of ['id', 'copy', 'replace', 'portrait', ...(temLinguas(e.name) ? [] : ['name'])]) delete extra[k];
     const troca = e.replace != null && POR_LETRAS_DE_ADVERSARIO.get(letras(e.replace));
     const copia = e.copy != null && POR_LETRAS_DE_ADVERSARIO.get(letras(e.copy));
-    if (troca && !troca.includes(':')) {
+    if (troca) {
       if (e.id) apelidos[letras(e.id)] = troca;
-      novo.quem[troca] = {nome: e.name, retrato: imagem, ...(Object.keys(extra).length || e.unlock ? {extra: {...extra, ...(e.unlock && {unlock: e.unlock})}} : {})};
+      novo.quem[troca] = {nome, retrato: imagem, ...(Object.keys(extra).length && {extra})};
     } else if (copia && !copia.includes(':')) {
-      const id = apelido(e.id || e.name || copia, 'rival'), n = {id, nome: String(e.name || copia), copia, retrato: imagem};
+      const id = apelido(e.id || nome || copia, 'rival'), n = {id, nome: String(nome || copia), copia, retrato: imagem};
+      delete extra.unlock;
       if (e.id) apelidos[letras(e.id)] = id;
-      if (e.name) apelidos[letras(e.name)] ||= id;
+      if (nome) apelidos[letras(nome)] ||= id;
       if (e.unlock?.beat && Object.keys(e.unlock).length === 1) n.depois = POR_LETRAS_DE_ADVERSARIO.get(letras(e.unlock.beat)) || e.unlock.beat;
       else if (e.unlock) extra.unlock = e.unlock;
       if (e.campaign?.before) {
-        const lingua = v => v && !Array.isArray(v) && typeof v === 'object' ? v.pt || v.en || Object.values(v)[0] : v;
-        const lista = v => [lingua(v) || []].flat().map(String), t = lista(e.campaign.title);
-        n.torneio = {antes: POR_LETRAS_DE_ADVERSARIO.get(letras(e.campaign.before)) || e.campaign.before, titulo: t[0] || '',
-          intro: lista(e.campaign.intro), venceu: lista(e.campaign.won), ...(e.campaign.character && {personagem: e.campaign.character})};
+        const t = e.campaign, daPagina = ['before', 'title', 'intro', 'won', 'character'];
+        n.torneio = {antes: POR_LETRAS_DE_ADVERSARIO.get(letras(t.before)) || t.before, titulo: telasDe(t.title)[0] || '',
+          intro: telasDe(t.intro), venceu: telasDe(t.won), ...(t.character && {personagem: t.character})};
+        if (Object.entries(t).every(([k, v]) => daPagina.includes(k) && !temLinguas(v))) delete extra.campaign;
       }
       if (Object.keys(extra).length) n.extra = extra;
       novo.novos.push(n);
@@ -462,7 +480,7 @@ async function abrirMod(arquivos) {
   for (const d of [m.starter || []].flat()) {
     const c = lerConjunto({...Object.fromEntries(Object.entries(d).filter(([k]) => !['name', 'weight'].includes(k))), fixed: true}, {});
     if (c) novo.inicial.push({nome: String(d.name || ''), cartas: c.fixo});
-    else avisos.push('Um deck inicial deste mod usa cartas que não são do disco e ficou de fora.');
+    else avisos.push('Um deck inicial deste mod usa cartas que não são desta edição e ficou de fora.');
   }
   lerRegras(m, novo, resto);
   for (const [caminho, dados] of meus) {

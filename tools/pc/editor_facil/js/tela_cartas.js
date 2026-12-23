@@ -1,15 +1,16 @@
-/* As 722 cartas: a lista com busca e a página de cada uma. */
+/* As cartas, do disco e desta edição: a lista com busca e a página de cada uma. */
 
 const LINHAS_DO_TEXTO = 8, LETRAS_DA_LINHA = 20;
 const FILTROS_DE_CARTAS = () => [
+  ['novas', 'Só as novas desta edição', ids => ids.filter(id => CARTAS[id].ref)],
   ['mudadas', 'Só as que mudei', ids => ids.filter(id => P.cartas[id])],
   ['orfas', 'Só as que ninguém dá', ids => { const orfas = new Set(semDono()); return ids.filter(id => orfas.has(id)); }]];
 
 TELAS.cartas = ([filtro], mem) => {
   if (filtro === 'sem-dono') mem.outro ??= 'orfas';
-  const busca = buscaDeCartas(mem, {outros: FILTROS_DE_CARTAS(), fazer: id => linhaDeCarta(id, {href: endereco('carta', id), nota: P.cartas[id] ? 'mudada' : ''}),
+  const busca = buscaDeCartas(mem, {outros: FILTROS_DE_CARTAS(), fazer: id => linhaDeCarta(id, {href: endereco('carta', id), nota: P.cartas[id] ? 'mudada' : CARTAS[id].ref ? 'nova' : ''}),
     vazio: mem.outro === 'mudadas' ? 'Você ainda não mudou nenhuma carta.' : mem.outro === 'orfas' ? 'Toda carta tem alguém que dá. Está certo assim.' : undefined});
-  return [cabeca({titulo: 'Que carta você quer mudar?', texto: 'As 722 cartas do jogo, com o nome que aparece na tela.'}), busca.topo, busca.lista];
+  return [cabeca({titulo: 'Que carta você quer mudar?', texto: `As ${DO_DISCO} cartas do jogo original e as ${IDS.length - DO_DISCO} que chegaram com esta edição, com o nome que aparece na tela.`}), busca.topo, busca.lista];
 };
 
 TELAS.carta = ([texto], mem) => {
@@ -19,14 +20,15 @@ TELAS.carta = ([texto], mem) => {
   const numero = (rotulo, campo, extra) => campoDeNumero(rotulo, c[campo], n => muda(campo, n), {id: `carta-${campo}`, dica: c[campo] !== o[campo] ? `Era ${num(o[campo])}.` : undefined, ...extra});
   const veio = c.nome !== o.nome ? ` Era ${o.nome}.` : '';
   return [
-    cabeca({pai: 'cartas', textoDoPai: 'Cartas', titulo: c.nome, texto: h('span.sob-nome', `Carta ${id} · ${resumoDaCarta(c)}`, seloDeRaridade(o.raridade)),
+    cabeca({pai: 'cartas', textoDoPai: 'Cartas', titulo: c.nome, texto: h('span.sob-nome', `Carta ${id}${o.ref ? ' · nova' : ''} · ${resumoDaCarta(c)}`, seloDeRaridade(o.raridade)),
       acoes: P.cartas[id] && botao('Voltar à do jogo', () => aplicar(`${o.nome} voltou a ser como no jogo.`, p => { delete p.cartas[id]; }), {icone: 'recomecar'})}),
     h('div.carta-e-campos',
       h('div.carta-lado', cartaInteira(id),
         h('div.botoes', botao(c.arte ? 'Trocar a figura' : 'Pôr outra figura', async () => {
           const imagem = await escolherImagem('Enquadrar a figura', 408, 384);
           if (imagem) { const chave = await Desenhos.por(imagem); aplicar(`${c.nome} ganhou outra figura.`, p => { (p.cartas[id] ||= {}).arte = chave; }); }
-        }, {icone: 'imagem'}), c.arte && botao('Tirar', () => aplicar(`${c.nome} voltou à figura do jogo.`, p => { delete p.cartas[id].arte; })))),
+        }, {icone: 'imagem'}), c.arte && botao('Tirar', () => aplicar(`${c.nome} voltou à figura do jogo.`, p => { delete p.cartas[id].arte; }))),
+        o.ref && !c.arte && h('p.dica', `No jogo, ela usa a figura de ${CARTAS[o.figura.carta].nome}, tirada do seu disco e pintada de outras cores. Se você tiver a sua, ponha aqui.`)),
       h('div.painel', h('h2', 'O que ela diz'),
         campoDeTexto('Nome', c.nome, v => muda('nome', v.trim() || o.nome), {id: 'carta-nome', maxlength: 40, dica: veio.trim() || undefined}),
         campoDoTexto(id, c, o, muda)),
@@ -82,7 +84,8 @@ function secaoDeQuemDa(id, c, mem) {
 }
 function secaoDeFusoes(id, c) {
   const nasce = P.fusoes.filter(f => f.r === id).length + [...FUSOES.values()].filter(r => r === id).length, com = parceirasDe(id).size;
-  const quando = c.magia ? '' : `Funde com ${plural(com, 'carta', 'cartas')} do jogo${nasce ? ` e nasce de ${plural(nasce, 'fusão', 'fusões')}` : ''}.`;
+  const como = CARTAS[id].ref ? ` É uma carta nova: funde como ${CARTAS[CARTAS[id].base].nome}.` : '';
+  const quando = c.magia ? '' : `Funde com ${plural(com, 'carta', 'cartas')} do jogo${nasce ? ` e nasce de ${plural(nasce, 'fusão', 'fusões')}` : ''}.${como}`;
   return !c.magia && secao('Fusões', h('p.dica', quando), h('div.acoes-da-lista',
     h('a.botao', {href: '#fusoes', onclick: () => { memorias.set('#fusoes', {a: [id], b: [], r: null}); }}, ico('fusao'), h('span', 'O que funde com ela')),
     nasce > 0 && h('a.botao', {href: '#fusoes', onclick: () => { memorias.set('#fusoes', {a: [], b: [], r: id}); }}, ico('fusao'), h('span', 'De que ela nasce'))));

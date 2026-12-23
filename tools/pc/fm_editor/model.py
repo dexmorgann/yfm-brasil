@@ -367,6 +367,13 @@ class Project:
             return self.resolve(int(value))
         return self.names.find(value)
 
+    def other_mods_card(self, name) -> bool:
+        """Whether a name the editor cannot place is another mod's card, by its
+        identity ("mod-id:key:copy"): the port finds it when that mod is on
+        and loads before this one."""
+        parts = str(name).split(":")
+        return len(parts) == 3 and all(parts) and parts[2].isdigit() and parts[0] != self.info.id
+
     def add_card(self, base: int, key: str = None) -> int:
         cid = self.next_id()
         if not key:
