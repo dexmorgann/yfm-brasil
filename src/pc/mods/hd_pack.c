@@ -6,6 +6,7 @@
 #include "pc/compat/fs.h"
 #include "hd_pack.h"
 #include "json.h"
+#include "pc/text/ui_text.h"
 #include <errno.h>
 #include <pthread.h>
 #include <stdarg.h>
@@ -103,7 +104,7 @@ static void say_net(char *out, size_t size, int error, int status)
     else if (status == 403 || status == 429)
         snprintf(out, size, "GitHub is limiting requests from this network right now. Try again later.");
     else
-        snprintf(out, size, "GitHub answered with an error (HTTP %d). Try again later.", status);
+        snprintf(out, size, Ui_Text("GitHub answered with an error (HTTP %d). Try again later."), status);
 }
 
 /* --- the release ------------------------------------------------------ */
@@ -139,7 +140,7 @@ int HdPack_PickAsset(const char *json, HdRelease *out, char *why, size_t why_siz
         goto done;
     found = 0;
     snprintf(out->tag, sizeof(out->tag), "%s", tag);
-    snprintf(why, why_size, "The latest release (%s) has no HD pack.", out->tag);
+    snprintf(why, why_size, Ui_Text("The latest release (%s) has no HD pack."), out->tag);
     snprintf(exact, sizeof(exact), "%s%s.zip", HD_PACK_PREFIX, out->tag);
     for (asset = Json_At(assets, 0); asset; asset = Json_Next(asset)) /* the tag's own, if it is there */
         if (!strcmp(Json_String(Json_Member(asset, "name"), ""), exact))
@@ -157,13 +158,13 @@ int HdPack_PickAsset(const char *json, HdRelease *out, char *why, size_t why_siz
             break;
         }
         if ((unsigned long)size > MODS_IMPORT_BYTES) { /* the importer's cap: pictures barely compress */
-            snprintf(why, why_size, "The HD pack of %s is too large: more than %u MB once unpacked.", out->tag,
+            snprintf(why, why_size, Ui_Text("The HD pack of %s is too large: more than %u MB once unpacked."), out->tag,
                      (MODS_IMPORT_BYTES >> 20) + 1);
             break;
         }
         if (!hex_digest(Json_String(Json_Member(asset, "digest"), NULL), out->sha256)) {
-            snprintf(why, why_size, "GitHub gives no checksum for the HD pack of %s, so a download could not be "
-                     "checked. Try again later.", out->tag);
+            snprintf(why, why_size, Ui_Text("GitHub gives no checksum for the HD pack of %s, so a download could not be "
+                     "checked. Try again later."), out->tag);
             break;
         }
         snprintf(out->asset, sizeof(out->asset), "%s", name);
@@ -246,7 +247,7 @@ static void say_fetch(char *out, size_t size, int reason)
     else if (reason >= 400 && reason < 600)
         say_net(out, size, 0, reason);
     else if (reason == 1001 || reason == 1007 || reason == 1009)
-        snprintf(out, size, "Could not save the download (the download manager's error %d).", reason);
+        snprintf(out, size, Ui_Text("Could not save the download (the download manager's error %d)."), reason);
     else
         snprintf(out, size, "The download from GitHub failed. Try again.");
 }
@@ -317,7 +318,7 @@ static void *download(void *unused)
     error = rename(saved, job.zip);
     job.net->stop(id);
     if (error) {
-        snprintf(why, sizeof(why), "Could not save the download: %s.", strerror(errno));
+        snprintf(why, sizeof(why), Ui_Text("Could not save the download: %s."), strerror(errno));
         goto failed;
     }
     if (stat(job.zip, &info) || (unsigned long)info.st_size != job.release.size || !job.net->sha256(job.zip, sha) ||
@@ -330,7 +331,7 @@ static void *download(void *unused)
     if (!(job.import = Mods_ImportOpen(job.zip, why, sizeof(why))))
         goto failed;
     if (Mods_ImportCount(job.import) != 1 || strcmp(Mods_ImportMod(job.import, 0)->id, HD_PACK_ID)) {
-        snprintf(why, sizeof(why), "That download is not the HD pack (no %s mod in it).", HD_PACK_ID);
+        snprintf(why, sizeof(why), Ui_Text("That download is not the HD pack (no %s mod in it)."), HD_PACK_ID);
         goto failed;
     }
     if (load(&job.cancel)) /* Stop while it was checked: nothing goes in */

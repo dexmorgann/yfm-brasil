@@ -1,0 +1,32 @@
+{
+ "copy": "Labyrinth Mage",
+ "name": "Para & Dox",
+ "slot": 46,
+ "campaign": {
+  "before": "Pegasus",
+  "title": {
+   "en": "Challenge Match #7",
+   "pt": "Desafio nº 7"
+  },
+  "intro": {
+   "en": [
+    "Two doors, but a single path!\nOnly one leads to victory!",
+    "Choose well, little duelist...\n...because we already chose!"
+   ],
+   "pt": [
+    "Duas portas, um só caminho!\nE só uma leva à vitória!",
+    "Escolha bem, duelista...\n...porque nós já escolhemos!"
+   ]
+  },
+  "won": {
+   "en": [
+    "The brothers got lost in\ntheir own labyrinth! Haha!",
+    "Pegasus is next. Be careful!\nWhat do you want to do?"
+   ],
+   "pt": [
+    "Os irmãos se perderam no\npróprio labirinto! Haha!",
+    "Agora é o Pegasus. Cuidado!\nO que você quer fazer?"
+   ]
+  }
+ }
+}

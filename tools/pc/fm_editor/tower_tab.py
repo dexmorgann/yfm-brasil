@@ -198,10 +198,10 @@ class TowerTab(Tab):
         drops.bind("<<ComboboxSelected>>", lambda e: self.commit())
         drops.bind("<FocusOut>", lambda e: self.commit())
         drops.bind("<Return>", lambda e: self.commit())
-        ttk.Label(frame, style="Hint.TLabel", text="1-99; player: Game > Card drops").grid(
+        ttk.Label(frame, style="Hint.TLabel", text="1-99; player: Game > Cards per win").grid(
             row=9, column=2, sticky="w", padx=(4, 0))
         Tip(drops, "The cards a won tower duel gives on its results screen, whatever the player set Game > "
-                   "Card drops to (up to 99). \"player\" follows that setting. A floor's reward is given as well.")
+                   "Cards per win to. \"player\" follows that setting. A floor's reward is given as well.")
         self.vars["save_states"] = tk.BooleanVar(value=True)
         states = ttk.Checkbutton(frame, text="Allow save states in the tower", variable=self.vars["save_states"],
                                  command=self.commit)

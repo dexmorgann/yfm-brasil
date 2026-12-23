@@ -101,14 +101,17 @@ static void device_line(char *out, size_t size)
 
 /* A failure the player sees: the log, then SDL's message box (libSDL3.so,
  * which SDL's Java shell loaded before this library), then the process
- * ends, so the next launch starts afresh. */
+ * ends, so the next launch starts afresh. This library has no translations
+ * (ui_text.h is the game's, which may be what did not load): what the arm64
+ * app says here is in this edition's own language, with the system's reason
+ * as it came. */
 static void fail(const char *text)
 {
     typedef int (*ShowBox)(unsigned flags, const char *title, const char *message, void *window);
     void *sdl = dlopen("libSDL3.so", RTLD_NOW | RTLD_NOLOAD);
     ShowBox show = sdl ? (ShowBox)dlsym(sdl, "SDL_ShowSimpleMessageBox") : NULL;
     say(text);
-    if (show) show(0x10u /* SDL_MESSAGEBOX_ERROR */, "YFM Re-Decomp", text, NULL);
+    if (show) show(0x10u /* SDL_MESSAGEBOX_ERROR */, "YFM Brasil", text, NULL);
     _exit(1); /* not exit(): see end_process in android.c */
 }
 
@@ -131,11 +134,13 @@ int SDL_main(int argc, char **argv)
     if (game_path(path, sizeof(path))) snprintf(path, sizeof(path), "libgame.so");
     if (!(game = dlopen(path, RTLD_NOW))) {
         device_line(device, sizeof(device));
-        snprintf(line, sizeof(line), "The game could not start: cannot load %s: %s\n\n%s", path, dlerror(), device);
+        snprintf(line, sizeof(line), "O jogo não conseguiu iniciar. Instale o .apk de novo por cima (os saves ficam). "
+                 "Se isto voltar, tire uma foto desta tela para mostrar a quem for ajudar.\n\n%s: %s\n\n%s", path, dlerror(), device);
         fail(line);
     }
     run = (GameMain)dlsym(game, "Memories_AndroidMain");
-    if (!run) fail("The game could not start: libgame.so has no Memories_AndroidMain");
+    if (!run) fail("O jogo não conseguiu iniciar: a instalação está incompleta (libgame.so has no Memories_AndroidMain). "
+                   "Instale o .apk de novo por cima (os saves ficam).");
     if (dladdr((void *)run, &info)) {
         snprintf(line, sizeof(line), "memories-pc: libgame.so (translated) loaded at %p", info.dli_fbase);
         say(line);
@@ -189,7 +194,7 @@ int SDL_main(int argc, char **argv)
          * the system's box does not scroll in landscape, and its button
          * sits under the text. */
         snprintf(line, sizeof(line), "The game could not start: this phone already uses memory it needs (%p-%p). "
-                 "Please send a screenshot of this to us on Discord or GitHub.\n\n%s\nHeld by %s", base,
+                 "Please take a screenshot of this to show whoever helps you.\n\n%s\nHeld by %s", base,
                  (void *)((uintptr_t)base + MEMORIES_ANDROID_GAME_SPAN), device,
                  held[0] ? held : "nothing found there now");
         fail(line);

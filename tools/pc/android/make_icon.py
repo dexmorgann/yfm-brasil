@@ -5,8 +5,8 @@
     python tools/pc/android/make_icon.py --portrait <portrait.png>
 
 With --portrait the picture is a duelist's portrait of the HD pack: its frame is
-cut off, and the face fills the part of the icon that phones show. The app's is
-Simon Muran's, portraits-01-simon-muran.png of the pack by Unchiga and X@nder.
+cut off, and the face fills the part of the icon that phones show. This
+edition's picture is draw_icon.py's.
 
 Writes src/pc/platform/android/res/mipmap-xxxhdpi/icon_art.png, the whole
 picture for Android 8 and later (icon.xml: they show its middle two thirds,

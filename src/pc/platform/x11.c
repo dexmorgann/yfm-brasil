@@ -24,6 +24,7 @@
 #include "pc/render/soft_gpu.h"
 #include <X11/XKBlib.h>
 #include "settings.h"
+#include "pc/text/ui_text.h"
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
 #include <X11/extensions/XShm.h>
@@ -183,7 +184,7 @@ static void screenshot_not_saved(const char *why)
 {
     static const char *const ok[] = {"OK"};
     char text[1300];
-    snprintf(text, sizeof(text), "Could not save the screenshot to %s", why);
+    snprintf(text, sizeof(text), Ui_Text("Could not save the screenshot to %s"), why);
     fprintf(stderr, "memories-pc: %s\n", text);
     Menu_ShowNotice("Screenshot not saved", text, ok, 1, 0, NULL);
 }
@@ -676,16 +677,13 @@ static void draw_controls(void)
 }
 /* The x11 backend has no touch pad (touch_pad.h): nothing to edit. */
 void Platform_EditTouchLayout(void) {}
-void Platform_OpenEditor(void) /* no panels in this backend */
+void Platform_OpenLauncher(void) /* no panels in this backend */
 {
     static const char *const ok[] = {"OK"};
-    Menu_ShowNotice("Editor", "The editor needs the SDL build of the game.", ok, 1, 0, NULL);
+    Menu_ShowNotice("Launcher", "The launcher needs the SDL build of the game. Its choices are in the Game menu too.",
+                    ok, 1, 0, NULL);
 }
-void Platform_EditCard(void) /* no panels in this backend */
-{
-    static const char *const ok[] = {"OK"};
-    Menu_ShowNotice("Editor", "The editor needs the SDL build of the game.", ok, 1, 0, NULL);
-}
+int Platform_RunLauncher(void) { return 0; }
 void Platform_OpenControls(void)
 {
     if(!display)return;

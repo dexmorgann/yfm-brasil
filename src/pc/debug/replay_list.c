@@ -6,6 +6,7 @@
 #include "replay_file.h"
 #include "pc/mods/import.h"
 #include "pc/platform/paths.h"
+#include "pc/text/ui_text.h"
 #include <dirent.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -274,9 +275,9 @@ static int read_facts(const char *path, StateFacts *facts)
 static void saved_by(const StateFacts *facts, char *out, size_t size)
 {
     if (facts->translated_entry)
-        snprintf(out, size, "Android or a Mac (64-bit ARM)");
+        snprintf(out, size, "%s", Ui_Text("Android or a Mac (64-bit ARM)"));
     else
-        snprintf(out, size, "%s (%d-bit)", facts->system[0] ? facts->system : "Windows", facts->entry_size == 20 ? 32 : 64);
+        snprintf(out, size, Ui_Text("%s (%d-bit)"), facts->system[0] ? facts->system : "Windows", facts->entry_size == 20 ? 32 : 64);
 }
 
 int ReplayList_StartRefusal(const char *file, int translated, const char *system, int bits, unsigned regions_format,
@@ -289,7 +290,7 @@ int ReplayList_StartRefusal(const char *file, int translated, const char *system
     int i, has_state = 0, got;
     if (why_size) why[0] = '\0';
     if (!(import = Mods_ImportOpen(file, error, sizeof(error)))) {
-        snprintf(why, why_size, "The replay could not be read: %s", error);
+        snprintf(why, why_size, Ui_Text("The replay could not be read: %s"), Ui_Text(error));
         return REPLAY_START_UNREADABLE;
     }
     for (i = 0; (name = Mods_ImportFile(import, i)) != NULL; i++)
@@ -307,7 +308,7 @@ int ReplayList_StartRefusal(const char *file, int translated, const char *system
     Mods_ImportClose(import);
     if (got <= 0) {
         remove(temporary);
-        snprintf(why, why_size, "The replay's start could not be read: %s", got < 0 ? error : "it is not there.");
+        snprintf(why, why_size, Ui_Text("The replay's start could not be read: %s"), Ui_Text(got < 0 ? error : "it is not there."));
         return REPLAY_START_UNREADABLE;
     }
     got = read_facts(temporary, &facts);
@@ -320,14 +321,14 @@ int ReplayList_StartRefusal(const char *file, int translated, const char *system
                    : facts.translated_entry || strcmp(facts.system[0] ? facts.system : "Windows", system) ||
                          (facts.entry_size == 20 ? 32 : 64) != bits) {
         saved_by(&facts, where, sizeof(where));
-        snprintf(why, why_size, "This replay starts from a moment saved on %s, and plays only there. Replays recorded "
-                 "from boot play on every system.", where);
+        snprintf(why, why_size, Ui_Text("This replay starts from a moment saved on %s, and plays only there. Replays recorded "
+                 "from boot play on every system."), where);
         return REPLAY_START_REFUSED;
     }
     if (translated && (!facts.regions_whole || facts.identity != regions_format)) {
-        snprintf(why, why_size, "This replay was recorded by %s version of the game: it starts from a moment saved "
+        snprintf(why, why_size, Ui_Text("This replay was recorded by %s version of the game: it starts from a moment saved "
                  "during play, and such a start does not load in this version. Replays recorded from boot are not "
-                 "affected.", facts.regions_whole && facts.identity > regions_format ? "a newer" : "an older");
+                 "affected."), Ui_Text(facts.regions_whole && facts.identity > regions_format ? "a newer" : "an older"));
         return REPLAY_START_REFUSED;
     }
     return REPLAY_START_FINE;

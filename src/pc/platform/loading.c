@@ -4,6 +4,7 @@
 #define _POSIX_C_SOURCE 200809L
 #include "pc/compat/fs.h"
 #include "pc/platform/loading.h"
+#include "pc/text/ui_text.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -84,7 +85,8 @@ static void draw(const char *what, unsigned done, unsigned total)
 {
     char line[160];
     int shown;
-    if (total) snprintf(line, sizeof(line), "%s %u of %u", what, done, total);
+    what = Ui_Text(what);
+    if (total) snprintf(line, sizeof(line), Ui_Text("%s %u of %u"), what, done, total);
     else snprintf(line, sizeof(line), "%s", what);
     shown = sink.show(line, done, total);
     if (shown < 0) {

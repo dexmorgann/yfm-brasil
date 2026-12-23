@@ -19,6 +19,7 @@
 #include "game/ai_script.h"
 #include "game/mem_card_driver.h"
 #include "pc/free_duel/duelists.h"
+#include "pc/cards/ai_brain.h"
 
 /* This replaces a game function and must retain API 4's hook entry layout. */
 __attribute__((patchable_function_entry(8, 6), noinline))
@@ -26,8 +27,9 @@ s32 Ai_GetHandSearchCount(void)
 {
     /* Its own row when a mod gave it one, its base's otherwise: the game's
        table has an entry per duelist the disc has, and a duelist a mod added
-       is past the end of it (duelists.h). */
-    return (s8)Duelists_AiRow(gDuel_bOpponentID)[0];
+       is past the end of it (duelists.h). Game > Difficulty has a number of
+       its own for every opponent, but at its "Original" (ai_brain.h). */
+    return AiBrain_Window((s8)Duelists_AiRow(gDuel_bOpponentID)[0]);
 }
 
 s32 MemCard_FindLoadedEntry(char *name)

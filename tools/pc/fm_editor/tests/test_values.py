@@ -219,7 +219,7 @@ class ValuesTabTest(unittest.TestCase):
         # 100 are refused as the game leaves them out.
         self.assertIn("player", [w.cget("text") for w in tab.group_frames["Rewards"].winfo_children()
                                  if isinstance(w, ttk.Label)])
-        self.assertIn("Locks Game > Card drops, 1 to 99", hints)
+        self.assertIn("Locks Game > Cards per win, 1 to 99", hints)
         tips = tab.tips["card_drops"]
         self.assertEqual(len(tips), 3)
         self.assertIn("whatever the player set", tips[0].text)

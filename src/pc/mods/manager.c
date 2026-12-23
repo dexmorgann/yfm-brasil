@@ -11,6 +11,7 @@
 #include "pc/platform/paths.h"
 #include "pc/platform/settings.h"
 #include "pc/compat/posix.h" /* rename() that replaces, on Windows too */
+#include "pc/text/ui_text.h"
 #include <limits.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -53,11 +54,11 @@ int Mods_Compatible(int mod, const int *enabled, char *error, size_t size)
     /* Said apart: a mod for a newer release is the usual case, and the
      * player can fix it by updating the game. */
     if (*game && strcmp(game, "slus_01411")) {
-        snprintf(error, size, "%s is made for another game (%s)", Mods_Name(mod), game);
+        snprintf(error, size, Ui_Text("%s is made for another game (%s)"), Mods_Name(mod), game);
         return 0;
     }
     if (api > MEMORIES_MOD_API) {
-        snprintf(error, size, "%s needs a newer game: mod API %ld, this one has %d. Update the game",
+        snprintf(error, size, Ui_Text("%s needs a newer game: mod API %ld, this one has %d. Update the game"),
                  Mods_Name(mod), api, MEMORIES_MOD_API);
         return 0;
     }
@@ -68,7 +69,7 @@ int Mods_Compatible(int mod, const int *enabled, char *error, size_t size)
         int dep = find(id);
         if (dep < 0 || !enabled[dep] || (*min && version_compare(Mods_Metadata(dep, "version"), min) < 0) ||
             (*max && version_compare(Mods_Metadata(dep, "version"), max) > 0)) {
-            snprintf(error, size, "%s requires %s%s%s%s%s", Mods_Name(mod), id, *min ? " >= " : "", min,
+            snprintf(error, size, Ui_Text("%s requires %s%s%s%s%s"), Mods_Name(mod), id, *min ? " >= " : "", min,
                      *max ? " <= " : "", max);
             return 0;
         }
@@ -77,7 +78,7 @@ int Mods_Compatible(int mod, const int *enabled, char *error, size_t size)
     for (i = 0; i < Json_Count(list); i++) {
         int other = find(Json_String(Json_At(list, i), ""));
         if (other >= 0 && enabled[other]) {
-            snprintf(error, size, "%s conflicts with %s", Mods_Name(mod), Mods_Name(other));
+            snprintf(error, size, Ui_Text("%s conflicts with %s"), Mods_Name(mod), Mods_Name(other));
             return 0;
         }
     }
@@ -217,7 +218,7 @@ static int apply_set(const int *enabled, char *error, size_t size)
                 Settings_SetNamed(key, stored[i]);
         }
         /* Where and why (settings.h); told here, so no notice repeats it. */
-        snprintf(error, size, "%s Changes cancelled.", Settings_LastError());
+        snprintf(error, size, Ui_Text("%s Changes cancelled."), Settings_LastError());
         Settings_TakeNewError();
         return 0;
     }
@@ -250,8 +251,8 @@ static int apply_set(const int *enabled, char *error, size_t size)
                 Settings_SetNamed(key, stored[j]);
             }
             if (!Settings_Save()) {
-                snprintf(error, size, "Mod failed and preferences could not be restored; check settings before "
-                         "restarting. %s", Settings_LastError());
+                snprintf(error, size, Ui_Text("Mod failed and preferences could not be restored; check settings before "
+                         "restarting. %s"), Settings_LastError());
                 Settings_TakeNewError();
             }
             return 0;

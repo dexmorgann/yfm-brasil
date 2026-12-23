@@ -12,6 +12,7 @@
  */
 #include "duelists.h"
 #include "busts.h"
+#include "rivals.h"
 #include "pc/tower/tower.h"
 #include "game/card_constants.h"
 #include "pc/cards/cards.h"
@@ -54,6 +55,7 @@ typedef struct {
     unsigned char *portrait;       /* PORTRAIT_RECORD bytes, or NULL for its base's */
     int bust;                      /* its "bust" (busts.h), -1 none */
     unsigned char replace_bust;    /* "replace_bust": the campaign shows its bust too */
+    int rival;                     /* "campaign": its round in the tournament (rivals.h), -1 none */
     char *art;                     /* the PNG it was made from, for the scaled picture */
     /* "ranks": how a duel against it is scored, five threshold/change pairs
      * per rule over what its block holds. Given to the tables once the
@@ -415,6 +417,7 @@ int Duelists_Unlocked(const void *state, int duelist)
      * campaign, whose story flag the screen tests for itself; one a mod gave
      * conditions to is answered here instead, and the screen leaves its flag
      * alone (Duelists_HasUnlock). */
+    if (one && one->rival >= 0 && !one->has_unlock) return Rivals_Met(one->rival, wins_against(state, duelist));
     if (!one || !one->has_unlock) return 1;
     /* The tower's (pc/tower/tower.h): read from the save's progress in it,
      * which the save's own records do not hold -- a tower duel is not a
@@ -780,6 +783,7 @@ static void read_one_duelist(const char *mod, const char *mod_directory, const J
     one.replace = target;
     one.slot = -1;
     one.bust = -1;
+    one.rival = -1;
     one.mod = mod;
     one.index = index;
     one.used = 1;
@@ -993,6 +997,16 @@ static void read_one_duelist(const char *mod, const char *mod_directory, const J
             Mods_Note(mod, "duelists[%d]: replace_bust without a \"bust\" of its own changes nothing", index);
         } else if (Json_Bool(over_bust, 0)) {
             one.replace_bust = 1;
+        }
+    }
+    {   /* A round of its own in the campaign's tournament (rivals.h). */
+        const JsonValue *campaign = Json_Member(entry, "campaign");
+        char where[64];
+        snprintf(where, sizeof where, "duelists[%d]", index);
+        if (campaign && target >= 0) {
+            Mods_Note(mod, "%s: campaign is for a duelist a mod adds; the disc's own have their rounds", where);
+        } else if (campaign) {
+            one.rival = Rivals_Read(mod, campaign, where);
         }
     }
     /* An entry without an id of its own is identified by its place, which
@@ -1292,6 +1306,7 @@ static void place_pending(void)
         if (replaced[i].used) { register_art(&replaced[i]); register_ranks(&replaced[i], i); }
     for (i = 0; i < added_top; i++)
         if (added[i].used) {
+            Rivals_Place(added[i].rival, DUELISTS_RETAIL_COUNT + i);
             register_art(&added[i]);
             register_ranks(&added[i], DUELISTS_RETAIL_COUNT + i);
         }
@@ -1310,6 +1325,7 @@ void Duelists_Clear(void)
     for (i = 0; i < DUELISTS_RETAIL_COUNT; i++) release(&replaced[i]);
     memset(replaced, 0, sizeof replaced);
     Busts_Clear();
+    Rivals_Clear();
 }
 
 void Duelists_Build(void)
@@ -1331,8 +1347,10 @@ void Duelists_Build(void)
      * no mod, so its duelists are identified by "user:". */
     if (Paths_UserDir()) read_duelist_folder("user", Paths_UserDir());
     place_pending();
-    /* Their busts made, now each has its id (busts.h). */
+    /* Their busts made, now each has its id (busts.h), and what the
+     * tournament's new rounds say (rivals.h). */
     Busts_Make();
+    Rivals_BuildText();
     /* A code mod resolves an identity to the id it has this run through the
        host's duelist_id, as it does a card's (modapi.h). */
     Mods_SetDuelistResolver(Duelists_Find);

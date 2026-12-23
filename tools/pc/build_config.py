@@ -113,9 +113,15 @@ LUA_SOURCES = {
     for path in (*(ROOT / "src/pc/third_party/lua").glob("*.c"), *(ROOT / "src/pc/mods").glob("lua_*.c"))
 }
 
-# Its names, and those of the in-game editor that runs on it (how it writes a mod, the disc's cards), are not lent to code mods (nor their headers,
-# build_game32.py write_sdk): once lent, they could never change.
-LUA_NAME = re.compile(r"lua(open|i|[A-Z])?_|MemoriesLua|Editor(Window|Ui|Data)_|JsonText_|ModProject_|Cards_(Disc|OnScreen)")
+# Its names, those of how a mod is written and of the disc's cards, and this edition's own (the launcher, the
+# interface's words, the opponents' levels and brain, the tournament's rivals) are not lent to code mods (nor their
+# headers, build_game32.py write_sdk): once lent, they could never change.
+LUA_NAME = re.compile(r"lua(open|i|[A-Z])?_|MemoriesLua|Editor(Window|Ui|Data)_|JsonText_|ModProject_|Cards_(Disc|OnScreen)"
+                      r"|Launch(erWindow)?_|Ui_|Ai(Levels|Brain|Planner)_|Rivals_|LevelNote_")
+
+# Upstream's in-game card editor. This edition does without it: cards are changed in the FM Editor (tools/pc/fm_editor).
+# Its three units stay in the tree, as upstream has them, so that its changes still merge; no game is built with them.
+IN_GAME_EDITOR = {f"src/pc/platform/editor_{name}.c" for name in ("window", "ui", "data")}
 
 
 BACKENDS = {
@@ -332,6 +338,7 @@ def native_sources(target, backend="sdl"):
     sources.update("src/pc/" + path for path in COMMON_FILES)
     backend_sources = {source for files in BACKENDS.values() for source in files}
     sources.discard("src/pc/platform/android_loader.c")
+    sources.difference_update(IN_GAME_EDITOR)
     sources.difference_update(backend_sources)
     if backend:
         sources.update(BACKENDS[backend])

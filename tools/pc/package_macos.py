@@ -15,6 +15,7 @@ import zipfile
 from pathlib import Path
 
 from build_config import MACOS_MINIMUM
+from package import add_guides
 
 ROOT = Path(__file__).resolve().parents[2]
 APP = "YFM Re-Decomp.app"
@@ -177,12 +178,8 @@ def package(binary, out, label, *, icon=None):
     # Only the upstream tracked language packs; never export private discs.
     languages = resources / "languages"
     languages.mkdir()
-    for name in ("en-eu", "fr", "de", "it", "es"):
+    for name in ("en-eu", "fr", "de", "it", "es", "pt"):
         shutil.copyfile(ROOT / f"languages/{name}.txt", languages / f"{name}.txt")
-    editor = resources / "editor"
-    editor.mkdir()
-    for script in sorted((ROOT / "editor").glob("*.lua")):
-        shutil.copyfile(script, editor / script.name)
     mod_files, mod_libraries = stage_mods(resources, binary.parent)
     revision = identity["revision"]
     build_number = subprocess.check_output(
@@ -219,7 +216,7 @@ def package(binary, out, label, *, icon=None):
     }
     for name, source in dependency_licenses.items():
         shutil.copyfile(ROOT / "tmp/pc/macos-deps/src" / source, licenses / name)
-    readme = """YFM Re-Decomp — macOS Apple Silicon
+    readme = """YFM Re-Decomp — macOS Apple Silicon (em português: LEIA-ME.txt)
 
 Drag YFM Re-Decomp.app to Applications, then open it. The welcome screen
 asks for your own Forbidden Memories USA (SLUS-01411) raw .bin disc image.
@@ -235,12 +232,13 @@ Saves, settings and your mods use ~/Library/Application Support/YFM Re-Decomp.
 Keep ordinary .sav files to move progress between versions. Native .state
 files require the same executable and mod profile. Data mods use the existing
 format; code mods require an ARM64 dylib, not an i386 .o.
-Included mods: 3D Monsters, Hand Camera, AI Hard Mode, Yamyi Mods,
-Drop Missing Cards and Reward Pool Selector. 3D Monsters and Hand Camera
-are enabled by default.
+Included mods: 3D Monsters, Hand Camera, Grande Torneio KaibaCorp, Prêmios
+equilibrados, AI Hard Mode, Yamyi Mods, Drop Missing Cards and Reward Pool
+Selector. The first four are enabled by default.
 Open Game > Mods to enable or disable mods and adjust their settings.
 The included code mods are compiled for this build. Additional user mods go
-in ~/Library/Application Support/YFM Re-Decomp/mods. No mod SDK is bundled;
+in ~/Library/Application Support/YFM Re-Decomp/mods. FM-Editor.html, beside
+this file, makes data mods in any browser. No mod SDK is bundled;
 see notes/modding.md in the source repository for the ARM64 build commands.
 
 Static dependencies: SDL3, libpng, zlib and FreeType; licenses are inside
@@ -248,6 +246,7 @@ Contents/Resources/licenses. Portions of this software are copyright
 (c) The FreeType Project (www.freetype.org). All rights reserved.
 """
     (stage / "README.txt").write_text(readme, encoding="utf-8")
+    add_guides(stage, False)
     shutil.copyfile(ROOT / "LICENSE", stage / "LICENSE.txt")
     manifest = dict(
         version=label,

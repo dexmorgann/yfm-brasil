@@ -29,6 +29,7 @@
 #include "pc/compat/fs.h"
 #include "controls_window.h"
 #include "controls_art.h"
+#include "pc/text/ui_text.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -63,7 +64,7 @@ enum {
     HEAD_H = 24,
     BTN_H_MOUSE = 30,
     FOOTER_H = 54,
-    NAME_W = 106,
+    NAME_W = 122, /* "Carregar estado", the longest of the languages' */
     SLOT_W = 172,
     KEY_W = 224,
     POPUP_ROW_MOUSE = 26,
@@ -164,9 +165,9 @@ static const int host_order[CTRL_HOST_COUNT] = {H(EXIT),       H(FULLSCREEN), H(
                                                 H(VOLUME_UP),  H(VOLUME_DOWN), H(SAVE_STATE), H(LOAD_STATE),
                                                 H(SLOT_1),     H(SLOT_2),     H(SLOT_3),     H(SLOT_4),
                                                 H(PAUSE),      H(FRAME_STEP), H(TURBO),      H(HUD),
-                                                H(DECK_SLOTS), H(RECORD_REPLAY), H(EDIT_CARD)};
+                                                H(DECK_SLOTS), H(RECORD_REPLAY)};
 #undef H
-static const Group host_groups[] = {{"Program", 0, 6}, {"Save states", 6, 6}, {"Speed", 12, 3}, {"Tools", 15, 4}};
+static const Group host_groups[] = {{"Program", 0, 6}, {"Save states", 6, 6}, {"Speed", 12, 3}, {"Tools", 15, 3}};
 static const List lists[2] = {{"PS1 BUTTON", pad_order, pad_groups, 5, CTRL_DEST_COUNT},
                               {"GAME", host_order, host_groups, 4, CTRL_HOST_COUNT}};
 /* The pad keys, then the Game list's (list_rect, lists). */
@@ -230,7 +231,10 @@ static const char *source_label(const ControlSource *src)
     ControllerDevice *d = ControlsRuntime_Device(current_device());
     if (style == CTRL_ICON_AUTOMATIC)
         style = d ? d->style : CTRL_ICON_GENERIC;
-    return Controls_SourceLabel(src, style);
+    const char *label = Controls_SourceLabel(src, style);
+    /* These two keep the name printed on them: as words of the menus they are something to do. */
+    int printed = src->kind == CTRL_SRC_KEY && (src->code == CTRL_KEY_DELETE || src->code == CTRL_KEY_PAUSE);
+    return printed ? label : Ui_Text(label);
 }
 
 static void say(int kind, const char *s)
@@ -311,11 +315,17 @@ static void caret(int cx, int cy, uint32_t color)
         fill(cx - 3 + i, cy - 2 + i, 7 - 2 * i, 1, color);
 }
 
-static int text_w(const char *s) { return (Menu_TextWidthScaled(s, scale) + scale - 1) / scale; }
-static void text_at(int x, int middle, const char *s, uint32_t color)
+/* A text goes through Ui_Text (ui_text.h) where it is measured or drawn
+ * (text_w, text_at and the ones made of them), a format before its values go
+ * in; a part of a text already cut to a line is taken as it is (part_w,
+ * part_at). */
+static int part_w(const char *s) { return (Menu_TextWidthScaled(s, scale) + scale - 1) / scale; }
+static int text_w(const char *s) { return part_w(Ui_Text(s)); }
+static void part_at(int x, int middle, const char *s, uint32_t color)
 {
     Menu_DrawTextScaled(canvas, x * scale, (middle + offset_y) * scale, s, color, scale);
 }
+static void text_at(int x, int middle, const char *s, uint32_t color) { part_at(x, middle, Ui_Text(s), color); }
 /* `s` in `buf`, cut a whole character at a time to fit `width`, its last
  * three characters "..." when anything was cut. */
 static void clip(char *buf, size_t size, const char *s, int width)
@@ -323,7 +333,7 @@ static void clip(char *buf, size_t size, const char *s, int width)
     snprintf(buf, size, "%s", s);
     Menu_TextTrim(buf);
     size_t n = strlen(buf);
-    while (n && text_w(buf) > width)
+    while (n && part_w(buf) > width)
         buf[n = Menu_TextBack(buf, n)] = 0;
     if (n < strlen(s) && n > 3) {
         for (int i = 0; i < 3; i++)
@@ -331,11 +341,15 @@ static void clip(char *buf, size_t size, const char *s, int width)
         memcpy(buf + n, "...", 4);
     }
 }
-static void text_clip(int x, int middle, const char *s, int width, uint32_t color)
+static void part_clip(int x, int middle, const char *s, int width, uint32_t color)
 {
     char buf[256];
     clip(buf, sizeof(buf), s, width);
-    text_at(x, middle, buf, color);
+    part_at(x, middle, buf, color);
+}
+static void text_clip(int x, int middle, const char *s, int width, uint32_t color)
+{
+    part_clip(x, middle, Ui_Text(s), width, color);
 }
 static void text_right(int right, int middle, const char *s, uint32_t color)
 {
@@ -344,8 +358,8 @@ static void text_right(int right, int middle, const char *s, uint32_t color)
 static void text_right_clip(int right, int middle, const char *s, int width, uint32_t color)
 {
     char buf[256];
-    clip(buf, sizeof(buf), s, width);
-    text_right(right, middle, buf, color);
+    clip(buf, sizeof(buf), Ui_Text(s), width);
+    part_at(right - part_w(buf), middle, buf, color);
 }
 /* Word-wrapped body text for the dialogs. With `draw` clear it only counts
  * the lines, so a dialog can size itself before it paints. */
@@ -353,6 +367,7 @@ static int text_wrap(int x, int middle, const char *s, int width, uint32_t color
 {
     char line[256];
     int lines = 0;
+    s = Ui_Text(s);
     while (*s && lines < max_lines) {
         size_t best = 0, at = 0;
         for (;;) {
@@ -365,7 +380,7 @@ static int text_wrap(int x, int middle, const char *s, int width, uint32_t color
                 break;
             memcpy(line, s, end);
             line[end] = 0;
-            if (best && text_w(line) > width)
+            if (best && part_w(line) > width)
                 break;
             best = at = end;
             if (!s[end])
@@ -376,7 +391,7 @@ static int text_wrap(int x, int middle, const char *s, int width, uint32_t color
         memcpy(line, s, best);
         line[best] = 0;
         if (draw)
-            text_clip(x, middle + lines * 18, line, width, color);
+            part_clip(x, middle + lines * 18, line, width, color);
         s += best;
         while (*s == ' ')
             s++;
@@ -1049,7 +1064,7 @@ static void held_summary(char *out, size_t size, uint16_t bits)
         int action = pad_order[i];
         if (!(bits & Controls_Actions[action].bit))
             continue;
-        int wrote = snprintf(out + at, size - at, "%s%s", at ? ", " : "", Controls_Actions[action].name);
+        int wrote = snprintf(out + at, size - at, "%s%s", at ? ", " : "", Ui_Text(Controls_Actions[action].name));
         if (wrote < 0 || (size_t)wrote >= size - at)
             break;
         at += (size_t)wrote;
@@ -1163,7 +1178,7 @@ static void draw_table(Rect r, uint64_t rows, int list)
                   target ? accent : ui.hover == ROW + action * 2 + slot ? dim : edge);
             if (target && ui.capture.state)
                 box(cell.x + 1, cell.y + 1, cell.w - 2, cell.h - 2, accent);
-            text_clip(cell.x + 7, mid, bound ? source_label(src) : "Unbound", cell.w - 14,
+            part_clip(cell.x + 7, mid, bound ? source_label(src) : Ui_Text("Unbound"), cell.w - 14,
                       !bound ? faint : down ? on_held : text);
             hit(ROW + action * 2 + slot, cell);
         }
@@ -1246,7 +1261,7 @@ static void draw_popup(Rect anchor)
         else {
             ControllerDevice *d = ControlsRuntime_Device(entry - 2);
             snprintf(line, sizeof(line), "%s #%d%s", d->name, entry - 1,
-                     ControlsRuntime_Assigned(&ui.draft, 1 - ui.player) == entry - 2 ? "  (other player)"
+                     ControlsRuntime_Assigned(&ui.draft, 1 - ui.player) == entry - 2 ? Ui_Text("  (other player)")
                                                                                      : "");
             name = line;
         }
@@ -1278,10 +1293,10 @@ static void draw_modal(void)
                          : "Restore the default keyboard bindings? Controllers are not touched.";
     } else {
         int other = ui.capture.conflict_dest;
-        snprintf(body, sizeof(body), "%s is already bound to %s. Move it to %s instead?",
+        snprintf(body, sizeof(body), Ui_Text("%s is already bound to %s. Move it to %s instead?"),
                  source_label(&ui.capture.pending),
-                 other >= 0 && other < CTRL_ROW_COUNT ? Controls_RowName(other) : "another button",
-                 Controls_RowName(ui.row));
+                 Ui_Text(other >= 0 && other < CTRL_ROW_COUNT ? Controls_RowName(other) : "another button"),
+                 Ui_Text(Controls_RowName(ui.row)));
         title = "Input already in use";
         message = body;
     }
@@ -1378,11 +1393,11 @@ static void draw_device_row(Rect r, ControllerDevice *d)
         state_ink = warn;
     }
     if (p->mode == 0)
-        snprintf(label, sizeof(label), "None - no controller for this player");
+        snprintf(label, sizeof(label), "%s", Ui_Text("None - no controller for this player"));
     else if (p->mode == 1)
-        snprintf(label, sizeof(label), "Automatic%s%s", d ? " - " : "", d ? d->name : "");
+        snprintf(label, sizeof(label), "%s%s%s", Ui_Text("Automatic"), d ? " - " : "", d ? d->name : "");
     else
-        snprintf(label, sizeof(label), "%s", d ? d->name : "Saved controller (not connected)");
+        snprintf(label, sizeof(label), "%s", d ? d->name : Ui_Text("Saved controller (not connected)"));
 
     text_at(r.x + 2, r.y + r.h / 2, "Controller", dim);
     int left = r.x + 2 + text_w("Controller") + 12;
@@ -1516,17 +1531,18 @@ static void draw_touch(MenuCanvas *c, ControllerDevice *d, uint64_t rows)
     if (ui.capture.state) {
         uint64_t now = ControlsRuntime_Now();
         int left = ui.capture.deadline_us > now ? (int)((ui.capture.deadline_us - now + 999999) / 1000000) : 0;
-        snprintf(line, sizeof(line), "Press a %s for %s%s - %d second%s left. Back cancels.", ui.tab ? "button" : "key",
-                 Controls_RowName(ui.row), ui.tab && ui.slot ? " (alternate)" : "", left, left == 1 ? "" : "s");
+        snprintf(line, sizeof(line), Ui_Text("Press a %s for %s%s - %d second%s left. Back cancels."),
+                 Ui_Text(ui.tab ? "button" : "key"), Ui_Text(Controls_RowName(ui.row)),
+                 ui.tab && ui.slot ? Ui_Text(" (alternate)") : "", left, left == 1 ? "" : "s");
         text_clip(PAD, ui.view_bottom + message_h / 2, line, inner, accent);
     } else if (ui.status[0])
         text_clip(PAD, ui.view_bottom + message_h / 2, ui.status, inner,
                   ui.say == SAY_WARN ? warn : ui.say == SAY_DONE ? good : ui.say == SAY_BUSY ? accent : dim);
     else {
         const ControlSource *src = &Controls_Row(profile(0), ui.row)[ui.slot];
-        snprintf(line, sizeof(line), "%s / %s%s: %s", action_group(ui.row), Controls_RowName(ui.row),
-                 ui.tab ? (ui.slot ? " (alternate)" : " (main)") : "",
-                 src->kind != CTRL_SRC_UNBOUND ? source_label(src) : "Unbound");
+        snprintf(line, sizeof(line), "%s / %s%s: %s", Ui_Text(action_group(ui.row)), Ui_Text(Controls_RowName(ui.row)),
+                 ui.tab ? Ui_Text(ui.slot ? " (alternate)" : " (main)") : "",
+                 src->kind != CTRL_SRC_UNBOUND ? source_label(src) : Ui_Text("Unbound"));
         text_clip(PAD, ui.view_bottom + message_h / 2, line, inner, text);
     }
 
@@ -1687,9 +1703,9 @@ void ControlsWindow_Draw(MenuCanvas *c)
 
     /* Selection and the two buttons that act on it. */
     const ControlSource *src = &Controls_Row(profile(0), ui.row)[ui.slot];
-    snprintf(line, sizeof(line), "%s / %s%s: %s", action_group(ui.row), Controls_RowName(ui.row),
-             ui.tab ? (ui.slot ? " (alternate)" : " (main)") : "",
-             src->kind != CTRL_SRC_UNBOUND ? source_label(src) : "Unbound");
+    snprintf(line, sizeof(line), "%s / %s%s: %s", Ui_Text(action_group(ui.row)), Ui_Text(Controls_RowName(ui.row)),
+             ui.tab ? Ui_Text(ui.slot ? " (alternate)" : " (main)") : "",
+             src->kind != CTRL_SRC_UNBOUND ? source_label(src) : Ui_Text("Unbound"));
     int rebind_w = button_w("Rebind"), clear_w = button_w("Clear");
     text_clip(PAD, action_y + BTN_H / 2, line, w - 2 * PAD - rebind_w - clear_w - 24, text);
     button(CLEAR, rect(w - PAD - rebind_w - 8 - clear_w, action_y, clear_w, BTN_H), "Clear",
@@ -1702,13 +1718,14 @@ void ControlsWindow_Draw(MenuCanvas *c)
     if (ui.capture.state) {
         uint64_t now = ControlsRuntime_Now();
         int left = ui.capture.deadline_us > now ? (int)((ui.capture.deadline_us - now + 999999) / 1000000) : 0;
-        snprintf(line, sizeof(line), "Listening for %s%s - %d second%s left. Escape cancels%s.",
-                 Controls_RowName(ui.row), ui.tab && ui.slot ? " (alternate)" : "", left, left == 1 ? "" : "s",
-                 ui.row == CTRL_ROW_EXIT && !ui.tab ? "; Esc quits whatever is bound here" : "");
+        snprintf(line, sizeof(line), Ui_Text("Listening for %s%s - %d second%s left. Escape cancels%s."),
+                 Ui_Text(Controls_RowName(ui.row)), ui.tab && ui.slot ? Ui_Text(" (alternate)") : "", left,
+                 left == 1 ? "" : "s",
+                 ui.row == CTRL_ROW_EXIT && !ui.tab ? Ui_Text("; Esc quits whatever is bound here") : "");
         hint = line;
     } else if (ui.hover >= DIAGRAM && ui.hover < CHOICE) {
-        snprintf(line, sizeof(line), "%s - click to select it, double-click to rebind it.",
-                 Controls_Actions[ui.hover - DIAGRAM].name);
+        snprintf(line, sizeof(line), Ui_Text("%s - click to select it, double-click to rebind it."),
+                 Ui_Text(Controls_Actions[ui.hover - DIAGRAM].name));
         hint = line;
     } else if (ui.row == CTRL_ROW_EXIT)
         hint = ui.tab ? "Double-click a binding, or select one and press Enter, to change it. Delete clears it."

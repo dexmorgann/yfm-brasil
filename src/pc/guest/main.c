@@ -2,6 +2,7 @@
 #include "image.h"
 #include "state.h"
 #include "pc/platform/platform.h"
+#include "pc/platform/launch.h"
 #include "pc/platform/loading.h"
 #include "pc/debug/log.h"
 #include "pc/debug/symbols.h"
@@ -22,6 +23,7 @@
 #include "pc/text/entry_layout.h"
 #include "pc/text/language.h"
 #include "pc/text/text.h"
+#include "pc/text/ui_text.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -100,9 +102,14 @@ int Platform_RestartGame(void)
     const unsigned port = take_control_port();
     Recorder_BeforeRestart(); /* TerminateProcess skips atexit: the recording's E line and its file */
     ModsWindow_StopJobs(); /* TerminateProcess skips atexit: no cut-off export is left behind */
+    Launch_BeforeRestart(); /* straight back to the game, past the launcher */
     restart_control(port);
     restart_environment();
-    return Win32_Restart(port);
+    {
+        const int failed = Win32_Restart(port);
+        Launch_RestartFailed();
+        return failed;
+    }
 }
 #else
 #include <signal.h>
@@ -130,6 +137,7 @@ int Platform_RestartGame(void)
  #endif
     Recorder_BeforeRestart(); /* execv skips atexit: the recording's E line and its file */
     ModsWindow_StopJobs(); /* execv skips atexit: no cut-off export is left behind */
+    Launch_BeforeRestart(); /* straight back to the game, past the launcher */
     struct itimerval stopped = {0}, previous;
     struct sigaction ignored = {0}, old_action;
     ignored.sa_handler = SIG_IGN;
@@ -147,6 +155,7 @@ int Platform_RestartGame(void)
     execv("/proc/self/exe", launch_argv);
  #endif
     perror("memories-pc: restart");
+    Launch_RestartFailed();
     sigaction(SIGALRM, &old_action, NULL);
     setitimer(ITIMER_REAL, &previous, NULL);
     return -1;
@@ -183,7 +192,7 @@ static int load_game(const char *named)
     }
     data = GameFiles_ReadExecutable(disc, &size);
     if (!data) {
-        snprintf(why, sizeof(why), "Could not read the game's executable from %s.", disc);
+        snprintf(why, sizeof(why), Ui_Text("Could not read the game's executable from %s."), disc);
         Platform_ShowError("Yu-Gi-Oh! Forbidden Memories", why);
         return -1;
     }
@@ -288,6 +297,7 @@ int main(int argc, char **argv)
     Monitor_Fact("user dir", "%s; writable: not tried yet", Paths_UserDir());
     Paths_WatchUserDir(user_dir_fact);
     CrashTest_Init();
+    Launch_FirstWords(); /* what goes wrong from here on is told in the player's language */
     /* Guest globals are linked at fixed addresses: map before touching any. */
     if (Memories_GuestMap() != 0) {
         char why[1000];
@@ -319,6 +329,9 @@ int main(int argc, char **argv)
         return 1;
     }
     Update_Start(); /* in the background; a newer release shows a notice */
+    /* The launcher, with somebody at it (launch.h): before the text is built,
+     * so that the language chosen in it is the one the game starts in. */
+    if (Launch_ShowsLauncher() && Platform_RunLauncher()) quit_while_loading();
     /* The mods are applied by now (Platform_Open reads the settings), and
      * the executable is in place: the cards they add come after its own. */
     Loading_Step("Text and fonts", 0, 0);

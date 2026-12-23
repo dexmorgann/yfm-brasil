@@ -1,0 +1,8 @@
+{
+ "id": "equilibrio",
+ "name": "Prêmios equilibrados",
+ "version": "1.0",
+ "author": "recomp-br",
+ "description": "As 722 cartas caem de algum adversário, cada um dá o que tem no deck, e a chance segue a raridade (notes/torneio.md).",
+ "enabled": true
+}

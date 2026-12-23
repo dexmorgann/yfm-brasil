@@ -22,9 +22,15 @@ void Platform_ShowError(const char *title, const char *message);
  * 1: UTF-8 path selected, 0: cancelled, -1: unavailable/failed (why). */
 int Platform_SelectDisc(char *path, size_t size, char *why, size_t why_size);
 void Platform_OpenMods(void);
-/* The in-game editor's panel (editor_window.h): inside the window on every platform. */
-void Platform_OpenEditor(void);
-void Platform_EditCard(void);
+/* The launcher (launcher_window.h), inside the window on every platform: over
+ * the game, which waits, from Game > Launcher... */
+void Platform_OpenLauncher(void);
+/* The same before there is a game, between Platform_Open and the game's text
+ * (main.c), so that what is chosen in it needs no restart: returns once the
+ * player presses Play (0) or leaves (1). The Mods and Controls windows open
+ * inside the window from it, and come back to it. 0 at once without a
+ * window. */
+int Platform_RunLauncher(void);
 /* Android only (android.c; sdl.c hands them to ModsWindow_SetImport there):
  * a mod's .zip through the system's file picker, for the Mods panel's
  * Import mod... Platform_PickModZip opens the picker and returns at once (0,
@@ -40,19 +46,6 @@ int Platform_PickModZip(char *why, size_t why_size);
 int Platform_PickedModZip(char *why, size_t why_size);
 int Platform_FetchModZip(char *path, size_t size, char *why, size_t why_size, unsigned *done, unsigned *total,
                          const int *cancel);
-/* Android only (android.c): a picture for a card's art, from the gallery or
- * the files. Platform_PickPicture opens the picker and returns at once (0, or
- * -1 with why); Platform_PickedPicture is 0 while it is open, 1 once a picture
- * was chosen (its URI in `path`), -1 when none was, -2 on a failure (why);
- * Platform_FetchPicture then makes the picture a PNG and copies it into the
- * mod `mod_directory` under `stem` ("card-058", or "new-<key>" for a card a
- * mod adds), `relative` naming it as PictureImport does (1; 0 with why).
- * MEMORIES_PICK_PICTURE=<uri or file> takes that picture instead of opening
- * the picker (tests). */
-int Platform_PickPicture(char *why, size_t why_size);
-int Platform_PickedPicture(char *path, size_t size, char *why, size_t why_size);
-int Platform_FetchPicture(const char *mod_directory, const char *stem, const char *path, char *relative,
-                          size_t relative_size, char *why, size_t why_size);
 /* Android only: a .zip the player opened with the game, from "Open with" or
  * Share in another app (OpenWith.java writes the document's URI to a record
  * in the internal files folder). Platform_OpenedModWaiting is whether there

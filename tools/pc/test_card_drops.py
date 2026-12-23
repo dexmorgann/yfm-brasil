@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live Game > Card drops test (built game and user-supplied disc).
+"""Live Game > Cards per win test (built game and user-supplied disc).
 
 Wins a real duel (the smoke test's opening, then the opponent's life points
 set to zero in a saved state), and on RESULTS OF DUEL checks the page order,

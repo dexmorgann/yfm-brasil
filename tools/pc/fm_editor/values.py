@@ -40,7 +40,7 @@ SWORDS_MAX = 9              # one digit on the field's card bar
 PRIZE_MAX = 1000            # a win's starchips; past PRIZE_ROW the results show one picture and "xN"
 PRIZE_ROW = 8               # the starchip pictures the results' row draws
 EFFECT_MAX = 9999           # four digits in the effect's number
-CARD_DROPS_MAX = 99         # Game > Card drops' range (src/pc/cards/drops.h)
+CARD_DROPS_MAX = 99         # Game > Cards per win' range (src/pc/cards/drops.h)
 
 STAT = "a 16-bit number in every card record"
 PRIZE_STORAGE = "the starchips a win gives"
@@ -83,7 +83,7 @@ GROUPS = (
         ("new_game_starchips", "New game starchips", 0, 0, STARCHIPS_MAX, "A new save has",
          "eight digits on screen"),
         ("starchips", "Most starchips", 999999, 0, STARCHIPS_MAX, "The save holds", "eight digits on screen"),
-        ("card_drops", "Cards a win deals", 0, 1, CARD_DROPS_MAX, "Locks Game > Card drops", None),
+        ("card_drops", "Cards a win deals", 0, 1, CARD_DROPS_MAX, "Locks Game > Cards per win", None),
     )),
     ("Rank", (
         ("rank_score.start", "Score at the start", 50, 0, 99, "Below 50 is TEC", None),
@@ -108,7 +108,7 @@ RETAIL_TEXT = {"card_drops": "player"}
 # A field's tooltip, where its hint line has no room for what it does.
 TIPS = {
     "card_drops": "Every won duel deals exactly this many cards, 1 to 99, whatever the player set in "
-                  "Game > Card drops. While the mod is applied the setting shows the mod's number, greyed, "
+                  "Game > Cards per win. While the mod is applied the setting shows the mod's number, greyed, "
                   "with the mod's name; the player's own value comes back when the mod is removed. "
                   "Empty: the player chooses (1 is the console's). Needs the game of mod API 13.",
 }

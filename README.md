@@ -1,70 +1,105 @@
-# Yu-Gi-Oh! Forbidden Memories Recompiled
+# Yu-Gi-Oh! Forbidden Memories: edição recompilada
 
-**Yu-Gi-Oh! Forbidden Memories** (PS1, USA) rebuilt from its decompiled source as a
-native PC game for Windows and Linux, with a macOS ARM64 source build. Bring your own disc image; no game data is
-included but the text of the European translations (below).
+O **Yu-Gi-Oh! Forbidden Memories** (PS1, USA) rodando direto no computador e no
+celular Android, em português, com um torneio maior, adversários que jogam bem e
+prêmios equilibrados.
 
-This is not a static recompilation: the game code was decompiled
-by hand and AI that matches the original byte for byte, then ported to PC.
+É uma edição de fã do [Yu-Gi-Oh! Forbidden Memories
+Recompiled](https://github.com/krystalgamer/Yu-Gi-Oh-Forbidden-Memories-Recompiled):
+o jogo refeito a partir do código decompilado, não um emulador. **Traga a sua
+cópia do jogo**; nada do disco vem junto, a não ser o texto das versões europeias.
 
-![Your field at 4x resolution with 3D Monsters](docs/screenshots/field.jpg)
+![O launcher: dificuldade, cartas por vitória, velocidade e idioma](docs/screenshots/launcher.jpg)
 
-## Features
+## O que esta edição tem
+
+- **Português do Brasil** nos menus e em todos os textos do jogo
+  ([como foi feito](tools/pc/pt/README.md)).
+- **Torneio KaibaCorp com 18 duelos** em vez de 9, com a força subindo aos poucos
+  ([a tabela](notes/torneio.md)). Os novos também entram no Duelo Livre.
+- **Adversários que jogam a carta mais forte das cinco da mão** e fundem:
+  raramente nas primeiras rodadas, quase sempre no fim.
+- **13 níveis de dificuldade**, do Passeio no Cairo ao Pesadelo de Nitemare,
+  contando o Original do PS1 ([o que cada um faz](notes/dificuldade.md)).
+- **Quem joga com uma carta dá essa carta.** As 722 caem de alguém, conforme a
+  raridade. Nenhuma carta nova.
+- **1, 3 ou 5 cartas por vitória**, escolhidas no launcher.
+- **Velocidade de 0,5x a 4x, ou máxima**, com a música sempre no tempo dela.
+- **FM Editor em português**, por toque, no celular ou no computador
+  ([guia](tools/pc/editor_facil/README.md)).
+- Do projeto original: tela larga, resolução até 4x, monstros em 3D, saves de
+  emulador, controles e mods. O editor de cartas de dentro do jogo saiu.
+
+![O FM Editor no computador e no celular](docs/screenshots/fm-editor-facil.jpg)
+
+## Jogar
+
+O guia de quem joga vai junto do programa:
+[`LEIA-ME.txt`](tools/pc/release/LEIA-ME.txt). Em resumo: extraia o pacote, abra
+`memories-pc.exe` (Windows) ou `./memories-pc` (Linux), aponte o `.bin` do seu
+disco americano (SLUS-01411) e aperte **JOGAR**. No Android, instale o `.apk` e
+escolha o `.bin` na primeira tela.
+
+O save de um emulador (`.mcr`, `.mcd`, `.srm`, `.gme`...) entra por **Arquivo >
+Importar saves...**.
+
+## Compilar
+
+| Para | Comando | Precisa de |
+|---|---|---|
+| Jogar agora, do código | `./play.sh` ou `play.bat`, com o `.bin` em `game/` | Python 3; no Linux, também `gcc` |
+| Linux | `python3 tools/pc/build_game32.py` | gcc de 32 bits (`gcc-multilib`) |
+| Android | `python3 tools/pc/build_game32.py --target android-arm64-v8a` | SDK e NDK do Android, JDK 17 |
+| O FM Editor | `python3 tools/pc/editor_facil/montar.py` | Python 3 |
+
+Os detalhes estão em [PC build](notes/pc-build.md) e [macOS
+build](notes/macos-build.md). O fluxo
+[`pc-release.yml`](.github/workflows/pc-release.yml) faz todos os pacotes no GitHub
+Actions ([releases](notes/pc-release.md)).
+
+## Onde mexer
+
+| O quê | Onde |
+|---|---|
+| Decks, rivais e raridades | [`tools/pc/torneio`](tools/pc/torneio), que gera `mods/grande-torneio` e `mods/equilibrio` |
+| Níveis de dificuldade e a cabeça dos adversários | `src/pc/cards/ai_levels.c`, `ai_brain.c`, `ai_planner.c` |
+| Launcher | `src/pc/platform/launcher_window.c` |
+| Textos do jogo em português | [`languages/pt.txt`](languages/pt.txt) |
+| Menus em português | `src/pc/text/ui_pt.c` |
+| FM Editor | [`tools/pc/editor_facil`](tools/pc/editor_facil/README.md) |
+
+---
+
+# The original project
+
+This edition is built on **Yu-Gi-Oh! Forbidden Memories Recompiled**, a native PC
+port of the game's decompiled source: the game code was decompiled by hand and AI
+that matches the original byte for byte, then ported to PC. What follows is its
+own front page. Its releases, its [Discord](https://discord.gg/7DbsjUtsEQ) and its
+issue tracker are the original project's: this edition's changes are not theirs to
+support.
 
 - Up to 4x internal resolution, widescreen and HD text
 - **3D Monsters**: face-up monsters stand on the field as their battle models
 - Optional **Forbidden Memories HD** pack: redrawn cards, frames and portraits
 - Mods: framework for new cards past the original 722, fusions, textures, music, gameplay tables
-- **Game > Editor...**: change cards from inside the game, on a phone too ([in-game editor](notes/in-game-editor.md))
-- **FM Editor**: make mods without writing JSON: cards, art, fusions, duelists, decks, packs, the title screen and more ([guide](tools/pc/fm_editor/README.md))
-- Save slots, fusion helper, card drop rates, rebindable controls
+- The advanced **[FM Editor](tools/pc/fm_editor/README.md)** (Python): cards, art, fusions, duelists, decks, packs, the title screen and more
 - **Game > Language**: the European releases' own English, French, German, Italian and Spanish
 
-![HD Free Duel portraits](docs/screenshots/portraits.jpg)
-
-## Play
-
-Download the latest build from [Releases](https://github.com/Unchiga/Yu-Gi-Oh-Forbidden-Memories-Recompiled/releases),
-extract it and run `memories-pc.exe` (Windows) or `./memories-pc` (Linux; take the
-`-linux-x64` archive, which needs no 32-bit libraries). On first
-launch, pick your USA disc's `.bin`. The game can tell you when a newer release is out
-(**Help > Check for updates at start** turns it off; see [Updates](notes/updates.md)).
-
-### Bring your save from an emulator
-
-Your save from the original game (an emulator's memory card, or a PS1 card copied to a PC)
-loads in the port. Copy the memory card file (`.mcr`, `.mcd`, `.srm`, `.gme`, `.mcs`, `.psv`,
-...; DuckStation keeps its cards in its `memcards` folder, ePSXe in `memcards`) into the
-port's `saves` folder: `Documents\My Games\YFM Re-Decomp\saves` on Windows,
-`~/.local/share/YFM Re-Decomp/saves` on Linux. Then pick **LOAD** on the title screen: the
-save is copied into an empty slot (the card file is renamed `.imported`) and you can load it.
-On a phone, use **File > Import saves...** and choose the memory card file; it works on a PC too.
-Emulator save states are not memory cards and cannot be imported; save in game first.
-
-### HD pack
-
-1. From the same release, download `yfm-redecomp-hd-mod-<version>.zip`.
-2. Close the game and extract the zip into the game folder, the one with `memories-pc.exe`
-   or `memories-pc`. You should end up with `mods/assets-hd` beside the other mods.
-3. Start the game. The pack is on by default: press **F10** for the menu bar and open
-   **Game > Mods** to check it, or to turn it or any of its parts off.
-4. For the best look, pick **Video > Resolution > Internal 4x** and turn on **Video > HD text**.
-
-**From source:** put the `.bin` in `game/` and run `play.bat` or `./play.sh`. The first
-run builds everything (Linux needs `gcc` and `python3`). See [PC build](notes/pc-build.md).
-
-On Apple Silicon, `./play.sh` builds and runs the macOS target using Python 3,
-Xcode command-line tools, and verified dependencies installed under `tmp/`.
-See [macOS build](notes/macos-build.md) and the [ARM64 runtime guide](notes/macos-arm64.md).
-Native save states use F5/F7 and have build and platform compatibility limits;
-see [save-state compatibility](notes/macos-arm64.md#save-state-use-and-compatibility). Code mods
-need a macOS ARM64 build; existing i386 code-mod binaries cannot be loaded.
-See [macOS code mods](notes/modding.md#native-macos-arm64-code-mods).
+**HD pack:** from the original project's
+[releases](https://github.com/Unchiga/Yu-Gi-Oh-Forbidden-Memories-Recompiled/releases),
+download `yfm-redecomp-hd-mod-<version>.zip` and extract it into the game folder, so
+that `mods/assets-hd` stands beside the other mods. It is on by default.
 
 **Languages:** `languages/*.txt` is the text of the five European releases, read off the
-PAL discs by the port itself. With the discs in `game/pal`, `python3 tools/pc/export_languages.py`
-writes them again, and `--check` compares them ([Translations](notes/translation.md),
-"The official languages"). They are the only game data in the repository: text, no pictures.
+PAL discs by the port itself, and `pt.txt`, this edition's translation. With the discs in
+`game/pal`, `python3 tools/pc/export_languages.py` writes the five again, and `--check`
+compares them ([Translations](notes/translation.md), "The official languages"). They are
+the only game data in the repository: text, no pictures.
+
+**Code mods** need a build for each system; on macOS ARM64 see
+[macOS code mods](notes/modding.md#native-macos-arm64-code-mods), and for save states'
+limits there, [save-state compatibility](notes/macos-arm64.md#save-state-use-and-compatibility).
 
 ## Decompilation
 
@@ -166,18 +201,19 @@ Run all commands from the repository root.
 
 ## Docs
 
-[Modding](notes/modding.md) · [In-game editor](notes/in-game-editor.md) · [FM Editor](tools/pc/fm_editor/README.md) · [More cards](notes/more-cards.md) · [Fusion helper](notes/fusion-helper.md) ·
-[Card drops](notes/card-drops.md) · [Card packs](notes/card-packs.md) · [Translations](notes/translation.md) · [Updates](notes/updates.md) · [Setup](notes/setup.md) · [Build](notes/build.md) ·
-[Releases](notes/pc-release.md)
+Em português: [torneio e prêmios](notes/torneio.md) · [dificuldade](notes/dificuldade.md) ·
+[FM Editor](tools/pc/editor_facil/README.md) · [tradução](tools/pc/pt/README.md)
 
-## Community
-
-Join the [Discord](https://discord.gg/7DbsjUtsEQ) to follow development, ask questions
-and report issues.
+[Modding](notes/modding.md) · [Advanced FM Editor](tools/pc/fm_editor/README.md) · [More cards](notes/more-cards.md) ·
+[More duelists](notes/more-duelists.md) · [Fusion helper](notes/fusion-helper.md) · [Card drops](notes/card-drops.md) ·
+[Card packs](notes/card-packs.md) · [Translations](notes/translation.md) · [Updates](notes/updates.md) ·
+[Setup](notes/setup.md) · [Build](notes/build.md) · [Releases](notes/pc-release.md)
 
 ## License
 
 The PC port (`src/pc/`, `tools/pc/`, `tests/pc/`, `mods/`, `examples/` and the build
-and play scripts) is [MIT](LICENSE): keep the copyright notice and please link back
-here. The decompilation builds on [memories-decomp](https://github.com/krystalgamer/memories-decomp)
+and play scripts) is [MIT](LICENSE), by Unchiga and the Yu-Gi-Oh! Forbidden Memories
+Re-Decomp contributors: keep the copyright notice, and please link back to [the original
+project](https://github.com/krystalgamer/Yu-Gi-Oh-Forbidden-Memories-Recompiled). This
+edition's changes are under the same license. The decompilation builds on [memories-decomp](https://github.com/krystalgamer/memories-decomp)
 by its authors. Yu-Gi-Oh! and Forbidden Memories belong to Konami.

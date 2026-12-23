@@ -10,6 +10,7 @@
 #include "import.h"
 #include "json.h"
 #include "manifest_code.h"
+#include "pc/text/ui_text.h"
 #include <errno.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -254,13 +255,13 @@ static int unpack(ModsImport *import, const Entry *e, FILE *out, unsigned char *
     sink.progress = out ? import->done : NULL;
     sink.stepped = out ? import->stepped : NULL;
     if (!read_at(import->file, e->offset, header, sizeof(header)) || le32(header) != 0x04034b50u) {
-        snprintf(why, why_size, "The .zip is damaged (%s).", e->name);
+        snprintf(why, why_size, Ui_Text("The .zip is damaged (%s)."), e->name);
         return 0;
     }
     data = e->offset + 30 + le16(header + 26) + le16(header + 28);
     if (data > import->directory || e->packed > import->directory - data ||
         (e->method == 0 && e->packed != e->size)) {
-        snprintf(why, why_size, "The .zip is damaged (%s).", e->name);
+        snprintf(why, why_size, Ui_Text("The .zip is damaged (%s)."), e->name);
         return 0;
     }
     if (!(in = malloc(CHUNK)) || !(buffer = malloc(CHUNK))) {
@@ -268,7 +269,7 @@ static int unpack(ModsImport *import, const Entry *e, FILE *out, unsigned char *
         goto done;
     }
     if (fseek(import->file, (long)data, SEEK_SET)) {
-        snprintf(why, why_size, "The .zip could not be read (%s).", e->name);
+        snprintf(why, why_size, Ui_Text("The .zip could not be read (%s)."), e->name);
         goto done;
     }
     memset(&stream, 0, sizeof(stream));
@@ -288,7 +289,7 @@ static int unpack(ModsImport *import, const Entry *e, FILE *out, unsigned char *
         if (left) {
             got = fread(in, 1, left < CHUNK ? left : CHUNK, import->file);
             if (!got) {
-                snprintf(why, why_size, "The .zip could not be read (%s).", e->name);
+                snprintf(why, why_size, Ui_Text("The .zip could not be read (%s)."), e->name);
                 goto done;
             }
             left -= (unsigned long)got;
@@ -311,7 +312,7 @@ static int unpack(ModsImport *import, const Entry *e, FILE *out, unsigned char *
             stream.avail_out = CHUNK;
             status = inflate(&stream, Z_NO_FLUSH);
             if (status != Z_OK && status != Z_STREAM_END && status != Z_BUF_ERROR) {
-                snprintf(why, why_size, "The .zip is damaged (%s).", e->name);
+                snprintf(why, why_size, Ui_Text("The .zip is damaged (%s)."), e->name);
                 goto done;
             }
             if ((wrote = emit(&sink, buffer, CHUNK - stream.avail_out)) <= 0)
@@ -320,12 +321,12 @@ static int unpack(ModsImport *import, const Entry *e, FILE *out, unsigned char *
         if (status == Z_STREAM_END)
             break;
         if (!left) { /* all of it read, and the stream not ended */
-            snprintf(why, why_size, "The .zip is damaged (%s).", e->name);
+            snprintf(why, why_size, Ui_Text("The .zip is damaged (%s)."), e->name);
             goto done;
         }
     }
     if (sink.written != e->size || sink.crc != e->crc) {
-        snprintf(why, why_size, "The .zip is damaged: %s does not match its checksum.", e->name);
+        snprintf(why, why_size, Ui_Text("The .zip is damaged: %s does not match its checksum."), e->name);
         goto done;
     }
     if (memory)
@@ -334,9 +335,9 @@ static int unpack(ModsImport *import, const Entry *e, FILE *out, unsigned char *
     goto done;
 failed:
     if (wrote < 0)
-        snprintf(why, why_size, "The .zip is damaged: %s is larger than it says.", e->name);
+        snprintf(why, why_size, Ui_Text("The .zip is damaged: %s is larger than it says."), e->name);
     else
-        snprintf(why, why_size, "Could not write %s: %s.", e->name, strerror(errno));
+        snprintf(why, why_size, Ui_Text("Could not write %s: %s."), e->name, strerror(errno));
 done:
     if (started)
         inflateEnd(&stream);
@@ -389,7 +390,7 @@ static int describe(ModsImport *import, ModsImportMod *mod, const Entry *manifes
     /* The loader reads the whole file, so a mod.json this game would not
      * read is refused here, not named from its folder. */
     if (manifest->size > MANIFEST_MAX) {
-        snprintf(why, why_size, "The mod.json in the .zip is too large (more than %u MB). Nothing was imported.",
+        snprintf(why, why_size, Ui_Text("The mod.json in the .zip is too large (more than %u MB). Nothing was imported."),
                  MANIFEST_MAX >> 20);
         return 0;
     }
@@ -397,7 +398,7 @@ static int describe(ModsImport *import, ModsImportMod *mod, const Entry *manifes
      * as the fetched .zip's own ".incoming" leftovers do, and is gone below. */
     if (snprintf(unpacked, sizeof(unpacked), "%s.mod-json", zip) >= (int)sizeof(unpacked) ||
         !(out = fopen(unpacked, "wb"))) {
-        snprintf(why, why_size, "The mod.json in the .zip could not be unpacked: %s. Nothing was imported.",
+        snprintf(why, why_size, Ui_Text("The mod.json in the .zip could not be unpacked: %s. Nothing was imported."),
                  strerror(errno));
         return 0;
     }
@@ -407,7 +408,7 @@ static int describe(ModsImport *import, ModsImportMod *mod, const Entry *manifes
         return 0;
     }
     if (fclose(out)) {
-        snprintf(why, why_size, "The mod.json in the .zip could not be unpacked: %s. Nothing was imported.",
+        snprintf(why, why_size, Ui_Text("The mod.json in the .zip could not be unpacked: %s. Nothing was imported."),
                  strerror(errno));
         remove(unpacked);
         return 0;
@@ -440,7 +441,7 @@ static int describe(ModsImport *import, ModsImportMod *mod, const Entry *manifes
     else if (!plen)
         snprintf(mod->folder, sizeof(mod->folder), "imported-mod");
     else {
-        snprintf(why, why_size, "A mod's folder in the .zip has a name this game cannot use: %s.", folder);
+        snprintf(why, why_size, Ui_Text("A mod's folder in the .zip has a name this game cannot use: %s."), folder);
         Json_Free(document);
         return 0;
     }
@@ -481,11 +482,11 @@ ModsImport *Mods_ImportOpen(const char *zip, char *why, size_t why_size)
         return NULL;
     }
     if (!(import->file = fopen(zip, "rb"))) {
-        snprintf(why, why_size, "Could not read the .zip: %s.", strerror(errno));
+        snprintf(why, why_size, Ui_Text("Could not read the .zip: %s."), strerror(errno));
         goto fail;
     }
     if (fseek(import->file, 0, SEEK_END) || (size = ftell(import->file)) < 0 || (unsigned long)size > ZIP_MAX) {
-        snprintf(why, why_size, "The .zip is too large (more than %lu MB).", (ZIP_MAX >> 20) + 1);
+        snprintf(why, why_size, Ui_Text("The .zip is too large (more than %lu MB)."), (ZIP_MAX >> 20) + 1);
         goto fail;
     }
     if (size < 22) {
@@ -521,7 +522,7 @@ ModsImport *Mods_ImportOpen(const char *zip, char *why, size_t why_size)
         goto fail;
     }
     if (entries > MODS_IMPORT_ENTRIES) {
-        snprintf(why, why_size, "The .zip has too many files (more than %d).", MODS_IMPORT_ENTRIES);
+        snprintf(why, why_size, Ui_Text("The .zip has too many files (more than %d)."), MODS_IMPORT_ENTRIES);
         goto fail;
     }
     if (length > DIRECTORY_MAX || start + length > (unsigned long)size - tail_size + eocd) {
@@ -576,8 +577,8 @@ ModsImport *Mods_ImportOpen(const char *zip, char *why, size_t why_size)
                 shown[n] = (char)p[46 + n];
             shown[n] = 0;
             snprintf(why, why_size,
-                     "The .zip has a file whose name points outside its folder or cannot be used (%s). Nothing "
-                     "was imported.", shown);
+                     Ui_Text("The .zip has a file whose name points outside its folder or cannot be used (%s). Nothing "
+                     "was imported."), shown);
             goto fail;
         }
         if (!(e->name = strdup(name))) {
@@ -588,7 +589,7 @@ ModsImport *Mods_ImportOpen(const char *zip, char *why, size_t why_size)
         type = mode & 0170000u;
         /* Unix (3) and macOS (19) keep the file type in the high half. */
         if (((made_by >> 8) == 3 || (made_by >> 8) == 19) && type && type != 0100000u && type != 0040000u) {
-            snprintf(why, why_size, "The .zip has a link or another special file (%s). Nothing was imported.",
+            snprintf(why, why_size, Ui_Text("The .zip has a link or another special file (%s). Nothing was imported."),
                      e->name);
             goto fail;
         }
@@ -601,7 +602,7 @@ ModsImport *Mods_ImportOpen(const char *zip, char *why, size_t why_size)
             goto fail;
         }
         if (e->folder ? e->size != 0 : e->method != 0 && e->method != 8) {
-            snprintf(why, why_size, "The .zip uses a kind of compression this game cannot read (%s).", e->name);
+            snprintf(why, why_size, Ui_Text("The .zip uses a kind of compression this game cannot read (%s)."), e->name);
             goto fail;
         }
         if (e->offset >= start) {
@@ -609,12 +610,12 @@ ModsImport *Mods_ImportOpen(const char *zip, char *why, size_t why_size)
             goto fail;
         }
         if (e->method == 8 && e->size > (unsigned long long)e->packed * 1032u + 64) { /* deflate's best ratio */
-            snprintf(why, why_size, "The .zip is damaged (%s).", e->name);
+            snprintf(why, why_size, Ui_Text("The .zip is damaged (%s)."), e->name);
             goto fail;
         }
         import->total += e->size;
         if (import->total > MODS_IMPORT_BYTES) {
-            snprintf(why, why_size, "The mod is too large: more than %u MB once unpacked.",
+            snprintf(why, why_size, Ui_Text("The mod is too large: more than %u MB once unpacked."),
                      (MODS_IMPORT_BYTES >> 20) + 1);
             goto fail;
         }
@@ -631,7 +632,7 @@ ModsImport *Mods_ImportOpen(const char *zip, char *why, size_t why_size)
         qsort(sorted, (size_t)import->count, sizeof(Entry), name_order);
         for (int i = 1; i < import->count; i++)
             if (same_name(sorted[i - 1].name, sorted[i].name) && !(sorted[i - 1].folder && sorted[i].folder)) {
-                snprintf(why, why_size, "The .zip lists %s twice. Nothing was imported.", sorted[i].name);
+                snprintf(why, why_size, Ui_Text("The .zip lists %s twice. Nothing was imported."), sorted[i].name);
                 free(sorted);
                 goto fail;
             }
@@ -657,7 +658,7 @@ ModsImport *Mods_ImportOpen(const char *zip, char *why, size_t why_size)
             if (depth > 2)
                 continue;
             if (n == MODS_IMPORT_MAX) {
-                snprintf(why, why_size, "The .zip has more than %d mods, more than the game takes.",
+                snprintf(why, why_size, Ui_Text("The .zip has more than %d mods, more than the game takes."),
                          MODS_IMPORT_MAX);
                 goto fail;
             }
@@ -687,10 +688,10 @@ ModsImport *Mods_ImportOpen(const char *zip, char *why, size_t why_size)
                 goto fail;
             for (int j = 0; j < i; j++)
                 if (same_name(import->mods[i].folder, import->mods[j].folder)) {
-                    snprintf(why, why_size, "Two mods in the .zip go in one folder, %s.", import->mods[i].folder);
+                    snprintf(why, why_size, Ui_Text("Two mods in the .zip go in one folder, %s."), import->mods[i].folder);
                     goto fail;
                 } else if (!strcmp(import->mods[i].id, import->mods[j].id)) {
-                    snprintf(why, why_size, "Two mods in the .zip have one id, %s.", import->mods[i].id);
+                    snprintf(why, why_size, Ui_Text("Two mods in the .zip have one id, %s."), import->mods[i].id);
                     goto fail;
                 }
         }
@@ -977,7 +978,7 @@ int Mods_ImportInstall(ModsImport *import, const char *mods, char *why, size_t w
     }
     if (snprintf(temporary, sizeof(temporary), "%s/.import-XXXXXX", mods) >= (int)sizeof(temporary) ||
         !mkdtemp(temporary)) {
-        snprintf(why, why_size, "Could not write in the mods folder (%s): %s.", mods, strerror(errno));
+        snprintf(why, why_size, Ui_Text("Could not write in the mods folder (%s): %s."), mods, strerror(errno));
         free(places);
         return 0;
     }
@@ -987,7 +988,7 @@ int Mods_ImportInstall(ModsImport *import, const char *mods, char *why, size_t w
         unsigned long long free_bytes;
         if (!statvfs(temporary, &space) &&
             (free_bytes = (unsigned long long)space.f_bavail * space.f_frsize) < import->total + (16u << 20)) {
-            snprintf(why, why_size, "There is not enough free space for the mod: it needs %llu MB, and %llu MB are free.",
+            snprintf(why, why_size, Ui_Text("There is not enough free space for the mod: it needs %llu MB, and %llu MB are free."),
                      (import->total >> 20) + 1, free_bytes >> 20);
             goto done;
         }
@@ -1002,7 +1003,7 @@ int Mods_ImportInstall(ModsImport *import, const char *mods, char *why, size_t w
         snprintf(at->staged, sizeof(at->staged), "%s/%d", temporary, m);
         if (snprintf(at->target, sizeof(at->target), "%s/%s", mods, mod->folder) >= (int)sizeof(at->target) ||
             make_below(temporary, number, 1)) {
-            snprintf(why, why_size, "Could not write in the mods folder: %s.", strerror(errno));
+            snprintf(why, why_size, Ui_Text("Could not write in the mods folder: %s."), strerror(errno));
             goto done;
         }
         for (int i = 0; i < import->count; i++) {
@@ -1019,12 +1020,12 @@ int Mods_ImportInstall(ModsImport *import, const char *mods, char *why, size_t w
                 goto done;
             }
             if (snprintf(path, sizeof(path), "%s/%s", at->staged, e->name + plen) >= (int)sizeof(path)) {
-                snprintf(why, why_size, "A file name in the .zip is too long (%s).", e->name);
+                snprintf(why, why_size, Ui_Text("A file name in the .zip is too long (%s)."), e->name);
                 goto done;
             }
             if (e->folder) {
                 if (make_below(at->staged, e->name + plen, 1)) {
-                    snprintf(why, why_size, "Could not make the folder %s: %s.", e->name, strerror(errno));
+                    snprintf(why, why_size, Ui_Text("Could not make the folder %s: %s."), e->name, strerror(errno));
                     goto done;
                 }
                 continue;
@@ -1036,15 +1037,15 @@ int Mods_ImportInstall(ModsImport *import, const char *mods, char *why, size_t w
              * written over. */
             if (make_below(at->staged, e->name + plen, 0) || !(out = fopen(path, "wbx"))) {
                 if (errno == EEXIST)
-                    snprintf(why, why_size, "Two files in the .zip are one file on this storage, which does not "
-                             "tell their letters apart: %s.", e->name);
+                    snprintf(why, why_size, Ui_Text("Two files in the .zip are one file on this storage, which does not "
+                             "tell their letters apart: %s."), e->name);
                 else
-                    snprintf(why, why_size, "Could not write %s: %s.", e->name, strerror(errno));
+                    snprintf(why, why_size, Ui_Text("Could not write %s: %s."), e->name, strerror(errno));
                 goto done;
             }
             written = unpack(import, e, out, NULL, why, why_size);
             if (fclose(out) && written) {
-                snprintf(why, why_size, "Could not write %s: %s.", e->name, strerror(errno));
+                snprintf(why, why_size, Ui_Text("Could not write %s: %s."), e->name, strerror(errno));
                 written = 0;
             }
             if (!written)
@@ -1075,17 +1076,17 @@ int Mods_ImportInstall(ModsImport *import, const char *mods, char *why, size_t w
                 snprintf(at->aside, sizeof(at->aside), "%s/%s", inner, name) >= (int)sizeof(at->aside) ||
                 (mkdir(old, 0777) && errno != EEXIST) || (mkdir(inner, 0777) && errno != EEXIST) ||
                 rename(mod->replace, at->aside)) {
-                snprintf(why, why_size, "Could not move the old %s aside: %s.", mod->folder, strerror(errno));
+                snprintf(why, why_size, Ui_Text("Could not move the old %s aside: %s."), mod->folder, strerror(errno));
                 goto undo;
             }
             at->moved = 1;
         }
         if (!stat(at->target, &info)) {
-            snprintf(why, why_size, "A folder named %s is already in the mods folder.", mod->folder);
+            snprintf(why, why_size, Ui_Text("A folder named %s is already in the mods folder."), mod->folder);
             goto undo;
         }
         if (rename(at->staged, at->target)) {
-            snprintf(why, why_size, "Could not put %s in the mods folder: %s.", mod->folder, strerror(errno));
+            snprintf(why, why_size, Ui_Text("Could not put %s in the mods folder: %s."), mod->folder, strerror(errno));
             goto undo;
         }
     }
@@ -1119,16 +1120,16 @@ done:
         char kept[1100], extra[1300] = "";
         snprintf(kept, sizeof(kept), "%s/.recovered-%s", mods, strrchr(temporary, '-') + 1);
         if (stranded)
-            snprintf(extra, sizeof(extra), ", and an old mod could not be put back: it is in %s",
+            snprintf(extra, sizeof(extra), Ui_Text(", and an old mod could not be put back: it is in %s"),
                      rename(temporary, kept) ? temporary : kept);
         if (left >= 0 && lefts > 1)
-            snprintf(why, why_size, "Nothing was imported, but %s and %d more could not be taken out of the mods "
-                     "folder again (delete those folders)%s.", import->mods[left].folder, lefts - 1, extra);
+            snprintf(why, why_size, Ui_Text("Nothing was imported, but %s and %d more could not be taken out of the mods "
+                     "folder again (delete those folders)%s."), import->mods[left].folder, lefts - 1, extra);
         else if (left >= 0)
-            snprintf(why, why_size, "Nothing was imported, but %s could not be taken out of the mods folder again "
-                     "(delete that folder)%s.", import->mods[left].folder, extra);
+            snprintf(why, why_size, Ui_Text("Nothing was imported, but %s could not be taken out of the mods folder again "
+                     "(delete that folder)%s."), import->mods[left].folder, extra);
         else
-            snprintf(why, why_size, "Nothing was imported%s.", extra);
+            snprintf(why, why_size, Ui_Text("Nothing was imported%s."), extra);
     }
     if (!stranded)
         Mods_ImportRemoveTree(temporary);
@@ -1176,12 +1177,12 @@ int Mods_ImportRemoveInstalled(const char *mods, const char *directory, char *wh
      * what an interrupted or failed delete leaves is no half mod in the list
      * but a hidden folder the next start (or import) finishes off. */
     if (snprintf(inner, sizeof(inner), "%s/.import-removing-%s", base, folder) >= (int)sizeof(inner)) {
-        snprintf(why, why_size, "The name of %s is too long to remove.", folder);
+        snprintf(why, why_size, Ui_Text("The name of %s is too long to remove."), folder);
         return -1;
     }
     Mods_ImportRemoveTree(inner); /* what an earlier remove of that name left */
     if (rename(directory, inner)) {
-        snprintf(why, why_size, "Could not delete %s: try Remove again.", folder);
+        snprintf(why, why_size, Ui_Text("Could not delete %s: try Remove again."), folder);
         return -1;
     }
     Mods_ImportRemoveTree(inner);
@@ -1212,7 +1213,7 @@ int Mods_ImportExtract(ModsImport *import, const char *name, const char *path, u
     if (!e || e->folder)
         return 0;
     if (max && e->size > max) {
-        snprintf(why, why_size, "Its %s is too large (over %lu KB).", name, max >> 10);
+        snprintf(why, why_size, Ui_Text("Its %s is too large (over %lu KB)."), name, max >> 10);
         return -1;
     }
     if (stop_asked(import)) {
@@ -1220,7 +1221,7 @@ int Mods_ImportExtract(ModsImport *import, const char *name, const char *path, u
         return -1;
     }
     if (!(out = fopen(path, "wb"))) {
-        snprintf(why, why_size, "Could not write %s: %s.", path, strerror(errno));
+        snprintf(why, why_size, Ui_Text("Could not write %s: %s."), path, strerror(errno));
         return -1;
     }
     ok = unpack(import, e, out, NULL, why, why_size);
@@ -1255,7 +1256,7 @@ ModsZipOut *Mods_ZipCreate(const char *path, char *why, size_t why_size)
     }
     strcpy(zip->path, path);
     if (!(zip->file = fopen(path, "wb"))) {
-        snprintf(why, why_size, "Could not write %s: %s.", path, strerror(errno));
+        snprintf(why, why_size, Ui_Text("Could not write %s: %s."), path, strerror(errno));
         free(zip->path);
         free(zip);
         return NULL;
@@ -1288,7 +1289,7 @@ static int zip_add(ModsZipOut *zip, const char *name, const char *source, const 
         zip->entries = grown;
     }
     if (source && !(from = fopen(source, "rb"))) {
-        snprintf(why, why_size, "Could not read %s: %s.", source, strerror(errno));
+        snprintf(why, why_size, Ui_Text("Could not read %s: %s."), source, strerror(errno));
         return zip->failed = 1, 0;
     }
     if ((at = ftell(zip->file)) < 0 || !(in = malloc(CHUNK)) || !(out = malloc(CHUNK))) {
@@ -1315,7 +1316,7 @@ static int zip_add(ModsZipOut *zip, const char *name, const char *source, const 
         size_t got;
         if (from) {
             got = fread(in, 1, CHUNK, from);
-            if (ferror(from)) { snprintf(why, why_size, "Could not read %s.", source); deflateEnd(&stream); goto done; }
+            if (ferror(from)) { snprintf(why, why_size, Ui_Text("Could not read %s."), source); deflateEnd(&stream); goto done; }
             flush = feof(from) ? Z_FINISH : Z_NO_FLUSH;
             stream.next_in = in;
         } else {
@@ -1347,7 +1348,7 @@ static int zip_add(ModsZipOut *zip, const char *name, const char *source, const 
         } while (stream.avail_out == 0);
     } while (flush != Z_FINISH);
     deflateEnd(&stream);
-    if (total > 0xfffffffful || packed > 0xfffffffful) { snprintf(why, why_size, "%s is too large.", name); goto done; }
+    if (total > 0xfffffffful || packed > 0xfffffffful) { snprintf(why, why_size, Ui_Text("%s is too large."), name); goto done; }
     put_le32(header + 14, crc);
     put_le32(header + 18, packed);
     put_le32(header + 22, total);

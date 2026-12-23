@@ -1,0 +1,8 @@
+{
+ "id": "grande-torneio",
+ "name": "Grande Torneio KaibaCorp",
+ "version": "1.0",
+ "author": "recomp-br",
+ "description": "O torneio da KaibaCorp com 18 adversários em vez de 9; os novos também entram no Duelo Livre (notes/torneio.md).",
+ "enabled": true
+}

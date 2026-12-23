@@ -1,0 +1,223 @@
+/* Game > Difficulty in the game's own duel (src/pc/cards/ai_brain.c), against
+ * the game's structures as a 32-bit build lays them out. The planner and the
+ * levels are the real ones; their own test is ai_levels_test.c. */
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
+#include <assert.h>
+#include <stdio.h>
+#include "../../src/pc/cards/ai_brain.c"
+
+AiScriptState gAiScript_State;
+AiActiveCard gDuel_aActiveCards[112];
+s8 gDuel_bOpponentID;
+s8 gDuel_bSide0ControllerSelector[2];
+u8 gDuel_bActiveSide;
+DuelSideState gDuel_aSideStates[2];
+FileStagingBuffer gFile_StagingBuffer;
+AiSelection gAi_Selection;
+u8 gAiScript_abFieldScript[6144];
+u8 gDuel_bTerrain;
+s8 gDuel_aTerrainBoost[20][6];
+s32 gDuel_adwCardStats[1024];
+u16 gDuel_awPlayerDeck[4096];
+uint32_t gRand_dwSeed = 1234;
+
+static int difficulty, stands_for, secret_lookups;
+static unsigned short record[2];
+int Settings_Get(SettingId id) { assert(id == SET_DIFFICULTY); return difficulty; }
+int Rivals_StandsFor(int duelist) { return duelist == 40 ? stands_for : duelist; }
+int Duelists_BaseId(int duelist) { return duelist == 41 ? 17 : duelist; }
+int Duelists_Valid(int duelist) { return duelist > 0 && duelist < 42; }
+unsigned short *Duelists_RecordSlot(void *state, int duelist) { assert(state == gDuel_awPlayerDeck && duelist == gDuel_bOpponentID); return record; }
+int Log_Wanted(LogChannel channel) { (void)channel; return 0; }
+void Log_Printf(LogChannel channel, const char *format, ...) { (void)channel; (void)format; }
+int Fields_Active(void) { return -1; }
+long Tables_Value(int which, long retail) { (void)which; return retail; }
+int Tables_TerrainBonus(int field, int type, int *bonus) { (void)field; (void)type; (void)bonus; return 0; }
+int MonsterEffects_BattleImmunity(int a, int b) { (void)a; (void)b; return 0; }
+int MonsterEffects_DestroysBoth(int record_index) { (void)record_index; return 0; }
+int MonsterEffects_HasPiercingDamage(int a, int b) { (void)a; (void)b; return 0; }
+int MonsterEffects_AiBattleEdge(int a, int b, int defense) { (void)a; (void)b; (void)defense; return 0; }
+int Cards_Valid(int id) { return id > 0 && id < 1024; }
+int Cards_EffectId(int id) { if (id == 999) secret_lookups++; return id; }
+int Cards_AiId(int id) { return id; }
+int Cards_MonsterEffects(int card, const MonsterEffect **effects) { (void)card; if (effects) *effects = 0; return 0; }
+int Cards_MonsterEffectsEx(int card, const MonsterEffectEx **effects) { (void)card; if (effects) *effects = 0; return 0; }
+s32 Duel_CalcGuardianStarMatchup(s32 a, s32 b) { (void)a; (void)b; return 0; }
+/* 101 + 102 make 110. */
+s32 Duel_CheckFusion(s32 a, s32 b) { return (a == 101 && b == 102) || (a == 102 && b == 101) ? 110 : 0; }
+s32 Duel_CheckEquip(s32 a, s32 b) { (void)a; (void)b; return 0; }
+s32 Duel_CheckRitual(DuelRitualResult *out, s32 id) { (void)out; (void)id; return 0; }
+
+/* One chunk of a save state. */
+struct MemoriesState { int loading, has; unsigned char bytes[256]; size_t size; };
+int Memories_StateLoading(const MemoriesState *state) { return state->loading; }
+int Memories_StateChunk(MemoriesState *state, const char *tag, const MemoriesStateField *fields, size_t count)
+{
+    assert(!strcmp(tag, "ai-brain") && count == 1 && fields->size <= sizeof(state->bytes));
+    if (!state->loading) { memcpy(state->bytes, fields->data, fields->size); state->size = fields->size; state->has = 1; return 0; }
+    if (!state->has || state->size != fields->size) return 0;
+    memcpy(fields->data, state->bytes, fields->size);
+    return 1;
+}
+
+static void stats(int id, int type, int attack, int defense)
+{
+    gDuel_adwCardStats[id - 1] = (attack / 10) | (defense / 10) << CARD_STAT_DEFENSE_SHIFT | type << CARD_STAT_TYPE_SHIFT |
+        1 << CARD_STAT_GUARDIAN_STAR_1_SHIFT | 2 << CARD_STAT_GUARDIAN_STAR_2_SHIFT;
+}
+static void place(int slot, int id, int flags)
+{
+    AiActiveCard *c = &gDuel_aActiveCards[slot];
+    const HmCard info = id ? card_info(id) : (HmCard){0};
+    memset(c, 0, sizeof(*c));
+    c->card_id = id;
+    c->attack = info.attack;
+    c->defense = info.defense;
+    c->flags = flags;
+    c->guardian_star = info.star;
+}
+/* A duel against `opponent` in its hand phase, with these five in hand. */
+static void duel_begins(int level, int opponent_id)
+{
+    static const int hand[] = {100, 101, 103, 102, 100};
+    int i;
+    difficulty = level;
+    gDuel_bOpponentID = opponent_id;
+    gDuel_bActiveSide = 1;
+    gDuel_bSide0ControllerSelector[0] = -1;
+    gDuel_bSide0ControllerSelector[1] = 0;
+    memset(gDuel_aActiveCards, 0, sizeof(gDuel_aActiveCards));
+    memset(gDuel_aSideStates, 0, sizeof(gDuel_aSideStates));
+    for (i = 0; i < 2; i++) {
+        gDuel_aSideStates[i].life_points.unsigned_value = gDuel_aSideStates[i].max_life_points = 8000;
+        memset(gDuel_aSideStates[i].hand, 1, 5);
+        gDuel_aSideStates[i].deck_draw_cursor = 5;
+    }
+    for (i = 0; i < 5; i++) place(HAND + i, hand[i], 0);
+    for (i = 5; i < 40; i++) place(HAND + i, i == 9 ? 104 : 100, 0); /* its deck's next cards */
+    AiBrain_DuelStart();
+}
+static int asked(int field)
+{
+    int result = 0;
+    memset(&gAi_Selection, 0, sizeof(gAi_Selection));
+    gAiScript_State.script_base = field ? gAiScript_abFieldScript : gFile_StagingBuffer.bytes;
+    gAiScript_State.script_cursor = gAiScript_State.script_base;
+    return AiBrain_Run(&result) ? result : 0;
+}
+
+int main(void)
+{
+    MemoriesState state = {0}, empty = {1, 0, {0}, 0};
+    int step, turn, fused, i;
+    stats(100, 1, 500, 400);
+    stats(101, 2, 900, 900);
+    stats(102, 3, 800, 700);
+    stats(103, 4, 1800, 1000);   /* the strongest of the hand */
+    stats(104, 4, 2700, 2500);   /* the strongest of the next ten */
+    stats(110, 5, 1950, 1800);   /* 101 + 102: worth it by 150 */
+    stats(999, 5, 3000, 2500);
+
+    /* Rex Raptor in the tournament plays the strongest of his five. */
+    duel_begins(AI_LEVEL_TOURNAMENT, 9);
+    assert(opponent()->skill < AI_SKILL_FIELD && AiBrain_Window(20) == 5 && !AiBrain_Luck());
+    assert(AiBrain_LifePoints(0) == 8000 && AiBrain_LifePoints(1) == 8000 && AiBrain_Note(&step) == -1);
+    for (turn = fused = 0; turn < 200; turn++) {
+        gDuel_aSideStates[1].rank.turns_taken = (u8)turn;
+        gDuel_aSideStates[0].rank.turns_taken = (u8)(turn / 3);
+        assert(asked(0) == 1);
+        if (gAi_Selection.bytes[1]) {
+            assert(gAi_Selection.bytes[0] == 12 && gAi_Selection.bytes[1] == 14 && !gAi_Selection.bytes[2]);
+            fused++;
+        } else assert(gAi_Selection.bytes[0] == 13);
+        assert(gAi_Selection.bytes[6] == 1 && gAi_Selection.bytes[8] == 1);
+        assert(gRand_dwSeed == 1234); /* nothing of the game's own numbers is spent */
+    }
+    assert(fused >= 10 && fused <= 60); /* rarely, but he does */
+    assert(!asked(1));                  /* his field phase is the disc's */
+    /* A script the plan left the decision to is not interrupted. */
+    gAiScript_State.script_base = gFile_StagingBuffer.bytes;
+    gAiScript_State.script_cursor = gAiScript_State.script_base + 1;
+    assert(!AiBrain_Run(&step));
+
+    /* His rival stands a little below him. */
+    stands_for = 9;
+    duel_begins(AI_LEVEL_TOURNAMENT, 40);
+    i = opponent()->skill;
+    duel_begins(AI_LEVEL_TOURNAMENT, 9);
+    assert(i < opponent()->skill);
+    /* Another mod's duelist is as good as the one it copies: here, Kaiba. */
+    duel_begins(AI_LEVEL_TOURNAMENT, 41);
+    i = opponent()->skill;
+    duel_begins(AI_LEVEL_TOURNAMENT, 17);
+    assert(i == opponent()->skill && i >= AI_SKILL_FIELD);
+
+    /* Kaiba plans his attacks: 1800 against a 900 in attack. */
+    place(OWN, 103, 0);
+    place(FOE, 101, 0);
+    assert(asked(1) == 2 && gAi_Selection.bytes[9] == 1 && gAi_Selection.bytes[10] == FOE && !gAi_Selection.bytes[11]);
+    place(OWN, 103, HM_USED);
+    assert(asked(1) == 3); /* nothing left to do */
+
+    /* A face-down card is only a face-down card, unless the level says so. */
+    duel_begins(AI_LEVEL_TOURNAMENT, 17);
+    place(FOE + 1, 999, HM_DOWN);
+    secret_lookups = 0;
+    assert(asked(0) == 1 && !secret_lookups);
+    duel_begins(AI_LEVEL_EYE, 17);
+    place(FOE + 1, 999, HM_DOWN);
+    secret_lookups = 0;
+    assert(asked(0) == 1 && secret_lookups);
+
+    /* The heart of the cards: the 2700 that is still in the deck. */
+    duel_begins(AI_LEVEL_HEART, 17);
+    assert(AiBrain_Window(5) == 12 && asked(0) == 1);
+    assert(gAi_Selection.bytes[0] == HAND + 9 || gAi_Selection.bytes[1]);
+    gDuel_aSideStates[1].deck_draw_cursor = 38;     /* two cards left */
+    assert(AiBrain_Window(5) == 7);
+    gDuel_aSideStates[1].hand[4] = -1;              /* none, and a hand that is not full */
+    gDuel_aSideStates[1].deck_draw_cursor = 40;
+    assert(AiBrain_Window(5) == 4);
+
+    /* Original: not a byte is touched. */
+    duel_begins(AI_LEVEL_ORIGINAL, 17);
+    assert(!asked(0) && !asked(1) && AiBrain_Window(16) == 16 && !gAi_Selection.bytes[0]);
+    /* Nor in a duel between two players, nor on the player's own turn. */
+    duel_begins(AI_LEVEL_NIGHTMARE, 17);
+    assert(asked(0) && AiBrain_Luck() == 100);
+    gDuel_bActiveSide = 0;
+    assert(!asked(0));
+    gDuel_bActiveSide = 1;
+    gDuel_bOpponentID = -1;
+    assert(!asked(0) && !AiBrain_Luck() && AiBrain_Window(5) == 5);
+
+    /* 4000 each. */
+    duel_begins(AI_LEVEL_ANIME, 9);
+    assert(AiBrain_LifePoints(0) == 4000 && AiBrain_LifePoints(1) == 4000);
+
+    /* The ladder follows the record; the roulette tells what it drew. */
+    record[0] = 7;
+    duel_begins(AI_LEVEL_LADDER, 9);
+    assert(AiBrain_Note(&step) == AI_LEVEL_LADDER && step == 82 && opponent()->skill == 82);
+    gRand_dwSeed = 99;
+    duel_begins(AI_LEVEL_ROULETTE, 9);
+    i = AiBrain_Note(&step);
+    assert(i >= 0 && i != AI_LEVEL_ROULETTE && step == -1);
+
+    /* A state brings its duel back whatever the menu and the seed say now;
+     * one from before this module takes the menu's when it is next asked. */
+    AiBrain_State(&state);
+    gRand_dwSeed = 5;
+    duel_begins(AI_LEVEL_ANIME, 9);
+    state.loading = 1;
+    AiBrain_State(&state);
+    assert(AiBrain_Note(&step) == i);
+    difficulty = AI_LEVEL_CHAIN;
+    assert(opponent()->level == i);                  /* a change in the menu waits for the next duel */
+    AiBrain_State(&empty);
+    assert(AiBrain_Note(&step) == -1 && opponent()->level == AI_LEVEL_CHAIN);
+    puts("ai brain: ok");
+    return 0;
+}

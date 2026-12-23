@@ -1,4 +1,4 @@
-/* Game > Card drops: more than one card for a won duel, and the results
+/* Game > Cards per win: more than one card for a won duel, and the results
  * screen's pages that list them (drops.h, notes/card-drops.md).
  *
  * The static recomp's MODS > CARD DROPS did this from outside the game:
@@ -8,6 +8,7 @@
  * module (DuelScene_UpdateResultRewards, Duel_ShowResultPage), and the
  * pages are ordinary strings for the game's text box. */
 #include "drops.h"
+#include "ai_brain.h"
 #include "cards.h"
 #include "tables.h"
 #include "pc/platform/settings.h"
@@ -24,7 +25,7 @@
 #include <string.h>
 
 #if CARD_DROPS_MAX != TABLES_VALUE_CARD_DROPS_MAX
-#error "a mod's \"card_drops\" (tables.c) and Game > Card drops must have one range"
+#error "a mod's \"card_drops\" (tables.c) and Game > Cards per win must have one range"
 #endif
 
 int CardDrops_Count(void)
@@ -50,6 +51,28 @@ static int owned(int id)
     return count;
 }
 
+/* How often a card comes out of the pool, in 2048. */
+static int weight(int pool, int card)
+{
+    const u16 *retail = gDuel_awSaPowCardDrops[pool].weights;
+    const u16 *edited = Tables_Pool(TABLES_POOL_POW + pool, retail);
+    card = Cards_BaseId(card);
+    if (edited) return card >= 1 && card <= gCard_nCount ? edited[card] : 0;
+    return card >= 1 && card <= CARD_COUNT ? retail[card - 1] : 0;
+}
+
+/* One card. The harder levels of Game > Difficulty pay with luck: now and
+ * then a second card is rolled and the rarer of the two is won (ai_brain.h).
+ * Without luck, the default's, not one more number is drawn than the console
+ * drew. */
+static int roll(int pool)
+{
+    int card = Duel_SelectCardDrop(pool), other, luck = AiBrain_Luck();
+    if (!luck || Memories_Rand() % 100 >= luck) return card;
+    other = Duel_SelectCardDrop(pool);
+    return Cards_Valid(other) && weight(pool, other) < weight(pool, card) ? other : card;
+}
+
 /* Several cards are dealt in the community drop mod's order, so a seed
  * gives the same cards here as on its patched discs (the static recomp
  * matched it too): one draw the mod throws away, then for each card six
@@ -63,18 +86,18 @@ int CardDrops_Roll(int pool)
      * mod locks or the player set (CardDrops_Count). */
     int wanted = Tower_CardDrops(CardDrops_Count()), i;
     CardDrops_Begin();
-    if (wanted <= 1) return Duel_SelectCardDrop(pool);
+    if (wanted <= 1) return roll(pool);
     Memories_Rand();
     for (i = 1; i < wanted; i++) {
         int burn, card;
         for (burn = 0; burn < 6; burn++) Memories_Rand();
-        card = Duel_SelectCardDrop(pool);
+        card = roll(pool);
         if (!Cards_Valid(card)) continue; /* an empty table */
         gCardDrops.fresh[gCardDrops.count] = owned(card) == 0;
         gCardDrops.cards[gCardDrops.count++] = (u16)card;
     }
     for (i = 0; i < 6; i++) Memories_Rand();
-    return Duel_SelectCardDrop(pool);
+    return roll(pool);
 }
 
 void CardDrops_Award(void)

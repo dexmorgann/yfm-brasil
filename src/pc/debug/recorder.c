@@ -2,6 +2,7 @@
 #include "pc/compat/fs.h"
 #include "recorder.h"
 #include "replay_file.h"
+#include "pc/text/ui_text.h"
 #ifdef __ANDROID__
 #include "replay_list.h" /* replays/received/'s sweep at startup */
 #endif
@@ -16,6 +17,7 @@
 #include "pc/mods/import.h"
 #include "pc/mods/events.h"   /* Mods_VisitState: the code mods a load gives back nothing of (D5) */
 #include "pc/mods/mods.h"
+#include "pc/platform/launch.h"
 #include "pc/platform/paths.h"
 #include "pc/platform/platform.h"
 #include "pc/platform/settings.h"
@@ -392,8 +394,10 @@ static void finish(void)
 static void notify(const char *title, const char *format, const char *a, const char *b)
 {
     char text[700];
+    /* The log in English, whatever the player reads. */
     snprintf(text, sizeof(text), format, a ? a : "", b ? b : "");
     fprintf(stderr, "memories-pc: replay: %s: %s\n", title, text);
+    snprintf(text, sizeof(text), Ui_Text(format), a ? Ui_Text(a) : "", b ? Ui_Text(b) : "");
     if (NoticeQueue_Push(&notices, title, text, strcmp(title, "Replay saved") != 0))
         fprintf(stderr, "memories-pc: replay: too many notices are waiting: the oldest was dropped\n");
 }
@@ -975,8 +979,9 @@ static const char *after_stop(void)
 {
     static char text[300];
     if (!player_play) return "";
-    snprintf(text, sizeof(text), " Anything saved now goes to the replay's own copy and is lost when the game restarts.%s",
-             Mods_ReplayHeld() && Mods_ReplayChanged() ? " The mods it turned on or off stay that way until then." : "");
+    snprintf(text, sizeof(text), Ui_Text(" Anything saved now goes to the replay's own copy and is lost when the game restarts.%s"),
+             Mods_ReplayHeld() && Mods_ReplayChanged() ? Ui_Text(" The mods it turned on or off stay that way until then.")
+                                                       : "");
     return text;
 }
 
@@ -1015,7 +1020,7 @@ static void setting_changed(SettingId id, int value)
     /* A language chosen takes effect at the next launch: nothing in this run changes (menu.c, choose_language). */
     if (applying_held || !Settings_InReplay(id) || id == SET_LANGUAGE) return;
     if (!(recording && player_record) && !(playing && player_play)) return;
-    snprintf(what, sizeof(what), "A game setting (%s)", Settings_Key(id));
+    snprintf(what, sizeof(what), Ui_Text("A game setting (%s)"), Settings_Key(id));
     Recorder_HostAction(what);
 }
 
@@ -1315,6 +1320,7 @@ void Recorder_Prepare(void)
      * monitor's process has returned: the monitor never takes one). */
     boot_taken = ReplayFile_TakeNextRecord(boot_file, sizeof(boot_file));
     next_taken = ReplayFile_TakeNext(next_file, sizeof(next_file), &next_seek);
+    if (next_taken == 0 || boot_taken == 0 || (play && *play)) Launch_ForReplay(); /* no launcher before it */
     if (next_taken == 0) {
         /* MEMORIES_PLAY wins. A restart for a jump (or to the start) of the play it names writes that very name, which
          * the restarted game still has in its environment: the jump is this play's. */
@@ -1374,16 +1380,16 @@ static int data_differences(void)
         int index = mod_index(entry->id);
         if (index < 0 || !Mods_Active(index)) continue;
         switch (entry->expected.status) {
-        case REPLAY_DATA_BIG: why = "too big to be in the replay"; break;
-        case REPLAY_DATA_OPTOUT: why = "the mod keeps it out of replays"; break;
-        case REPLAY_DATA_CHANGED: why = "it was changed after the mod read it"; break;
-        case REPLAY_DATA_FAILED: why = "it could not be copied"; break;
+        case REPLAY_DATA_BIG: why = Ui_Text("too big to be in the replay"); break;
+        case REPLAY_DATA_OPTOUT: why = Ui_Text("the mod keeps it out of replays"); break;
+        case REPLAY_DATA_CHANGED: why = Ui_Text("it was changed after the mod read it"); break;
+        case REPLAY_DATA_FAILED: why = Ui_Text("it could not be copied"); break;
         case REPLAY_DATA_COPIED:
             if (entry->wanted && (!entry->unpacked || entry->refused || entry->found.hash != entry->expected.hash ||
                                   entry->found.files != entry->expected.files))
-                why = "its files are not the recorded ones";
+                why = Ui_Text("its files are not the recorded ones");
             else if (entry->expected.left_out) {
-                snprintf(buffer, sizeof(buffer), "%u things in its folder were left out", entry->expected.left_out);
+                snprintf(buffer, sizeof(buffer), Ui_Text("%u things in its folder were left out"), entry->expected.left_out);
                 why = buffer;
             }
             break;
@@ -1612,7 +1618,7 @@ static void check_begin(void)
 static void add_reason(char *reasons, size_t size, const char *whole, const char *shorter)
 {
     size_t used = strlen(reasons);
-    const char *join = used ? ", and " : ", ";
+    const char *join = used ? Ui_Text(", and ") : ", ";
     if (used + strlen(join) + strlen(whole) < size) snprintf(reasons + used, size - used, "%s%s", join, whole);
     else if (used + strlen(join) + strlen(shorter) < size) snprintf(reasons + used, size - used, "%s%s", join, shorter);
 }
@@ -1676,28 +1682,29 @@ static void tell_parted(unsigned frame)
         /* D5: a part the jump caused. The reason is the code mods a load cannot restore, when there are some. */
         char mods[200];
         if (stateless_code_mods(mods, sizeof(mods)))
-            snprintf(text, sizeof(text), "From frame %u the game no longer matches the recording, after a jump: a mod (%s) keeps "
-                     "something a jump cannot restore. Play the replay again from its start to see it exactly.", frame, mods);
+            snprintf(text, sizeof(text), Ui_Text("From frame %u the game no longer matches the recording, after a jump: a mod (%s) keeps "
+                     "something a jump cannot restore. Play the replay again from its start to see it exactly."), frame, mods);
         else
-            snprintf(text, sizeof(text), "From frame %u the game no longer matches the recording, after a jump, which did not "
-                     "resume it exactly. Play the replay again from its start to see it exactly.", frame);
+            snprintf(text, sizeof(text), Ui_Text("From frame %u the game no longer matches the recording, after a jump, which did not "
+                     "resume it exactly. Play the replay again from its start to see it exactly."), frame);
         notify("Replay out of step", "%s", text, NULL);
         return;
     }
     reasons[0] = '\0';
-    if (jumped) add_reason(reasons, sizeof(reasons), "after a jump", "after a jump");
+    if (jumped) add_reason(reasons, sizeof(reasons), Ui_Text("after a jump"), Ui_Text("after a jump"));
     if (replay_build && replay_build != (unsigned)Memories_StateBuildId())
-        add_reason(reasons, sizeof(reasons), "made with another version of the game", "made with another version of the game");
+        add_reason(reasons, sizeof(reasons), Ui_Text("made with another version of the game"),
+                   Ui_Text("made with another version of the game"));
     if (differs_raw[0]) {
-        snprintf(whole, sizeof(whole), "this game's mods are not the recording's (%s)", differs_raw);
-        add_reason(reasons, sizeof(reasons), whole, "this game's mods are not the recording's (see the log)");
+        snprintf(whole, sizeof(whole), Ui_Text("this game's mods are not the recording's (%s)"), differs_raw);
+        add_reason(reasons, sizeof(reasons), whole, Ui_Text("this game's mods are not the recording's (see the log)"));
     }
     if (differs_data[0]) {
-        snprintf(whole, sizeof(whole), "the data of its mods is not all in the replay (%s)", differs_data);
-        add_reason(reasons, sizeof(reasons), whole, "the data of its mods is not all in the replay (see the log)");
+        snprintf(whole, sizeof(whole), Ui_Text("the data of its mods is not all in the replay (%s)"), differs_data);
+        add_reason(reasons, sizeof(reasons), whole, Ui_Text("the data of its mods is not all in the replay (see the log)"));
     }
-    snprintf(text, sizeof(text), "From frame %u the game no longer matches the recording%s. It keeps playing, but may not "
-             "show what was recorded.", frame, reasons);
+    snprintf(text, sizeof(text), Ui_Text("From frame %u the game no longer matches the recording%s. It keeps playing, but may not "
+             "show what was recorded."), frame, reasons);
     notify("Replay out of step", "%s", text, NULL);
 }
 
@@ -2554,7 +2561,7 @@ void Recorder_Point(unsigned frame)
             snprintf(stopped_by, sizeof(stopped_by), "its start state did not load");
             release_settings();
             checkpoints_stop(1);
-            snprintf(more, sizeof(more), "%s%s%s", differs_first[0] ? " This game differs from the recording: " : "", differs_first,
+            snprintf(more, sizeof(more), "%s%s%s", differs_first[0] ? Ui_Text(" This game differs from the recording: ") : "", differs_first,
                      after_stop());
             notify("Replay not played",
                    "Its start state could not be loaded (made by another version of the game, or damaged): "
@@ -2969,15 +2976,15 @@ int Recorder_Start(const char *path, char *why, size_t why_size)
             /* A restart does the same: only taking the mod out helps. */
             fprintf(stderr, "memories-pc: record: not recording from here: %s loaded its code and failed to start\n",
                     which);
-            snprintf(why, why_size, "The code mod %s failed to start: a recording from here could not be played back. "
-                     "Turn it off (or remove it) in the Mods window and restart the game to record from here.", which);
+            snprintf(why, why_size, Ui_Text("The code mod %s failed to start: a recording from here could not be played back. "
+                     "Turn it off (or remove it) in the Mods window and restart the game to record from here."), which);
             return -1;
         }
         if (!as_at_start) {
             fprintf(stderr, "memories-pc: record: not recording from here: the code mods did not load as a start "
                     "loads them (%s)\n", which);
-            snprintf(why, why_size, "A code mod was turned on or off without a restart (%s): a recording from here "
-                     "could not be played back. Restart the game first.", which);
+            snprintf(why, why_size, Ui_Text("A code mod was turned on or off without a restart (%s): a recording from here "
+                     "could not be played back. Restart the game first."), which);
             return -1;
         }
     }
@@ -3003,7 +3010,7 @@ int Recorder_Start(const char *path, char *why, size_t why_size)
     }
     snprintf(out_path, sizeof(out_path), "%s", recording_path);
     if (!(out = fopen(recording_path, "w"))) {
-        snprintf(why, why_size, "Could not write %.200s.", recording_path);
+        snprintf(why, why_size, Ui_Text("Could not write %.200s."), recording_path);
         if (packed) ReplayFile_Abandon(path);
         drop_data_line();
         return -1;
@@ -3130,11 +3137,11 @@ int Recorder_BootRequest(const char *path, char *why, size_t why_size)
         }
         snprintf(file, sizeof(file), "%s", path);
     } else if (ReplayFile_NewName(file, sizeof(file))) {
-        snprintf(why, why_size, "No name could be made for the replay in %s.", Paths_UserDir());
+        snprintf(why, why_size, Ui_Text("No name could be made for the replay in %s."), Paths_UserDir());
         return -1;
     }
     if (ReplayFile_SetNextRecord(file)) {
-        snprintf(why, why_size, "The replay could not be named for the restart in %s.", Paths_UserDir());
+        snprintf(why, why_size, Ui_Text("The replay could not be named for the restart in %s."), Paths_UserDir());
         return -1;
     }
     return 0;

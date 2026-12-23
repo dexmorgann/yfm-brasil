@@ -1,0 +1,33 @@
+{
+ "copy": "Jono",
+ "name": "Joey Wheeler",
+ "slot": 48,
+ "campaign": {
+  "before": "Kaiba",
+  "title": {
+   "en": "Challenge Match #9",
+   "pt": "Desafio nº 9"
+  },
+  "intro": {
+   "en": [
+    "Yugi! We said we'd meet\nin the finals, remember?",
+    "So don't you go easy on me!\nI'm on fire today!"
+   ],
+   "pt": [
+    "Yugi! A gente prometeu se\nenfrentar nas finais, lembra?",
+    "Então nada de pegar leve, cara!\nHoje eu tô com tudo!"
+   ]
+  },
+  "won": {
+   "en": [
+    "Joey can't stop smiling! He\nsays it was the best duel\nof his life.",
+    "Only Kaiba is left now!\nWhat do you want to do?"
+   ],
+   "pt": [
+    "O Joey não para de sorrir!\nDisse que foi o melhor duelo\nda vida dele.",
+    "Agora só falta o Kaiba!\nO que você quer fazer?"
+   ]
+  },
+  "character": 13
+ }
+}

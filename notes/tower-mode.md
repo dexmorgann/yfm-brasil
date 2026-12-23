@@ -150,7 +150,7 @@ second menu, the cursor on the tower's button.
 | `ending` | told when the last floor is won |
 | `lose` | told after a loss, before where it goes back to |
 | `on_leave` | what leaving the tower does to the climb ([below](#the-rules-of-the-run)): `"resume"` (the default), `"checkpoint"` or `"restart"` |
-| `drops` | the cards a won tower duel gives: 1 to 99, or `"player"` (Game > Card drops); 1 without it |
+| `drops` | the cards a won tower duel gives: 1 to 99, or `"player"` (Game > Cards per win); 1 without it |
 | `save_states` | `false`: no save state is saved or loaded while the player is in the tower |
 | `cheats` | `false`: the Cheats menu and the Debug jumps do nothing while the player is in the tower |
 | `floors` | the floors, bottom first, at most 99. At least one must be fought, else the mod has no tower |
@@ -435,7 +435,7 @@ and unlocks), while the climb in the save's file starts at floor 1.
 
 **`drops`: cards a win.** A tower duel's results screen gives the cards the
 game's Free Duel does: the console's one card, or more with the player's
-Game > Card drops (up to 99). In a tower duel `drops` is the count instead:
+Game > Cards per win (up to 99). In a tower duel `drops` is the count instead:
 1 by default, so a player's 99 does not inflate a tower; `"player"` follows
 the setting. The floor's `reward` is given as well. Inside the tower the
 tower's value wins over any other count of drops: the game's, or any
@@ -599,7 +599,7 @@ what the end-to-end test follows.
   jump to the title) and `"restart"` (floor 1 after LEAVE, past a
   checkpoint), `unlock_opponent` (`false` keeps the tower-only Ghost Simon
   out of Free Duel once beaten, `true` gives Rex Raptor his Free Duel flag),
-  `drops` 5 with Game > Card drops at 99 (five cards), and again with the
+  `drops` 5 with Game > Cards per win at 99 (five cards), and again with the
   mod's own `"limits": {"card_drops": 20}` (still five), and `"save_states":
   false` with `"cheats": false` (a state neither saved nor loaded on the
   intro's stage, the status or in the duel, a duel at 8000 with Starting LP

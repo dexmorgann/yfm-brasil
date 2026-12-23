@@ -80,7 +80,9 @@ typedef enum {
     SET_AUDIO_REVERB,           /* the SPU's reverb (src/pc/audio/spu_reverb.h) */
     SET_SKIP_INTRO,             /* the intro movie is not played (title_screen.c) */
     SET_CAMPAIGN_DUEL_MUSIC,    /* a Free Duel plays the opponent's campaign song (free_duel/campaign_music.h) */
-    SET_CARD_CLICK_EDIT,        /* a click on the big card opens the editor on it (cards_on_screen.h) */
+    SET_CARD_CLICK_EDIT,        /* retired: the in-game editor is not in this build */
+    SET_DIFFICULTY,             /* how the computer's opponents play (src/pc/cards/ai_levels.h) */
+    SET_LAUNCHER,               /* the launcher comes up before the game (launch.h) */
     SET_COUNT
 } SettingId;
 
@@ -97,6 +99,12 @@ const char *Settings_LastError(void);
 const char *Settings_TakeNewError(void);
 int Settings_Get(SettingId id);
 int Settings_Default(SettingId id);
+/* Nonzero when the settings file the last Settings_Load read says the setting: what a first start, which has
+ * no file, or a file older than the setting, may choose for itself (launch.h, Launch_ChooseLanguage). */
+int Settings_InFile(SettingId id);
+/* The setting as the file on the disk (or its environment variable) has it, before Settings_Load and without
+ * loading anything: 1 and `*value`, 0 when neither says. For the first words of a start (launch.h). */
+int Settings_Peek(SettingId id, int *value);
 void Settings_Set(SettingId id, int value);
 const char *Settings_Key(SettingId id);
 /* The id a key (or a legacy key) names, -1 when no setting has it. */

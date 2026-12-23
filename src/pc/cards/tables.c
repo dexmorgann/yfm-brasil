@@ -1984,7 +1984,7 @@ static void read_life_points(const char *mod, const JsonValue *value)
  *
  * Each key's latest mod wins. A section is the key, a "." and the member.
  * "card_drops" locks the cards a won duel deals over the player's Game >
- * Card drops (drops.c); its retail 0 is "no mod says", and a later mod's
+ * Cards per win (drops.c); its retail 0 is "no mod says", and a later mod's
  * other number is noted beside the earlier mod, which no longer decides. */
 
 static const struct {

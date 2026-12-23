@@ -1,5 +1,9 @@
 # The in-game editor
 
+> **Not in this edition.** The editor is left out of the build (`IN_GAME_EDITOR` in `tools/pc/build_config.py`), with
+> its menu rows, its touch button and the click on a card; mods are made in the [FM Editor](../tools/pc/fm_editor/README.md).
+> Its sources and this note stay as the original project has them, so that its changes keep merging.
+
 **Game > Editor...** edits mods from inside the game, on every platform, phones included. It is to replace the desktop
 FM Editor (`tools/pc/fm_editor`): the game is the best place to see what a change does, one editor that runs where the
 game runs cannot fall behind it, and what it needs from Lua is what script mods can be given next.

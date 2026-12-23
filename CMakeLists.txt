@@ -448,6 +448,61 @@ if(BUILD_TESTING)
         target_link_options(memories_duelists_test PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME pc_duelists COMMAND memories_duelists_test)
+    # The tournament's new rounds (src/pc/free_duel/rivals.c), walked with the
+    # mod that ships them (mods/grande-torneio).
+    add_executable(memories_rivals_test tests/pc/rivals_test.c src/pc/free_duel/rivals.c src/pc/mods/json.c
+        src/pc/text/listing.c src/pc/text/utf8.c)
+    target_include_directories(memories_rivals_test PRIVATE src)
+    target_compile_definitions(memories_rivals_test PRIVATE MEMORIES_PC)
+    if(NOT MSVC)
+        target_compile_options(memories_rivals_test PRIVATE -Wall -Wextra -Wpedantic -Werror
+            -Wno-pointer-to-int-cast ${MEMORIES_GAME_HEADER_WARNINGS})
+    endif()
+    if(MEMORIES_SANITIZERS)
+        target_compile_options(memories_rivals_test PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(memories_rivals_test PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME pc_rivals COMMAND memories_rivals_test ${CMAKE_CURRENT_SOURCE_DIR}/mods/grande-torneio)
+    # Game > Difficulty: the levels and the hand its opponents play, without
+    # the game (src/pc/cards/ai_levels.c, ai_planner.c)...
+    add_executable(memories_ai_levels_test tests/pc/ai_levels_test.c src/pc/cards/ai_levels.c
+        src/pc/cards/ai_planner.c)
+    target_include_directories(memories_ai_levels_test PRIVATE src)
+    if(NOT MSVC)
+        target_compile_options(memories_ai_levels_test PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    if(MEMORIES_SANITIZERS)
+        target_compile_options(memories_ai_levels_test PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+        target_link_options(memories_ai_levels_test PRIVATE -fsanitize=address,undefined)
+    endif()
+    add_test(NAME pc_ai_levels COMMAND memories_ai_levels_test)
+    # ...and in the game's own duel (ai_brain.c), with its 32-bit structures.
+    if(NOT MSVC)
+        add_executable(memories_ai_brain_test tests/pc/ai_brain_test.c src/pc/cards/ai_levels.c
+            src/pc/cards/ai_planner.c)
+        target_include_directories(memories_ai_brain_test PRIVATE src)
+        target_compile_definitions(memories_ai_brain_test PRIVATE MEMORIES_PC _LANGUAGE_C LANGUAGE_C)
+        target_compile_options(memories_ai_brain_test PRIVATE -m32)
+        target_link_options(memories_ai_brain_test PRIVATE -m32)
+        if(WIN32)
+            target_compile_options(memories_ai_brain_test PRIVATE -mno-ms-bitfields)
+        endif()
+        if(MEMORIES_SANITIZERS)
+            target_compile_options(memories_ai_brain_test PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer)
+            target_link_options(memories_ai_brain_test PRIVATE -fsanitize=address,undefined)
+        endif()
+        add_test(NAME pc_ai_brain COMMAND memories_ai_brain_test)
+        # What the picture says of the level as a duel starts (level_note.c).
+        add_executable(memories_level_note_test tests/pc/level_note_test.c)
+        target_include_directories(memories_level_note_test PRIVATE src)
+        target_compile_definitions(memories_level_note_test PRIVATE MEMORIES_PC _LANGUAGE_C LANGUAGE_C)
+        target_compile_options(memories_level_note_test PRIVATE -m32)
+        target_link_options(memories_level_note_test PRIVATE -m32)
+        if(WIN32)
+            target_compile_options(memories_level_note_test PRIVATE -mno-ms-bitfields)
+        endif()
+        add_test(NAME pc_level_note COMMAND memories_level_note_test)
+    endif()
     # The campaign's duel song by opponent (src/pc/free_duel/campaign_music.c).
     add_executable(memories_campaign_music_test tests/pc/campaign_music_test.c
         src/pc/free_duel/campaign_music.c)
@@ -608,6 +663,24 @@ if(BUILD_TESTING)
         target_compile_options(memories_settings_test PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()
     add_test(NAME pc_settings COMMAND memories_settings_test)
+    # A start before there is a game: who gets the launcher, the language of a
+    # first start, the word a restart leaves (src/pc/platform/launch.h).
+    add_executable(memories_launch_test tests/pc/launch_test.c src/pc/platform/launch.c
+        src/pc/platform/settings.c src/pc/platform/paths.c)
+    target_include_directories(memories_launch_test PRIVATE src)
+    if(NOT MSVC)
+        target_compile_options(memories_launch_test PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    add_test(NAME pc_launch COMMAND memories_launch_test)
+    # The launcher itself: its choices, by finger, keys and pad, at the sizes of real screens.
+    add_executable(memories_launcher_test tests/pc/launcher_test.c src/pc/cards/ai_levels.c
+        src/pc/text/ui_text.c src/pc/text/ui_pt.c)
+    target_include_directories(memories_launcher_test PRIVATE src)
+    if(NOT MSVC)
+        target_compile_options(memories_launcher_test PRIVATE -Wall -Wextra -Wpedantic -Werror)
+        target_link_libraries(memories_launcher_test PRIVATE m)
+    endif()
+    add_test(NAME pc_launcher COMMAND memories_launcher_test)
     add_executable(memories_save_slots_test tests/pc/save_slots_test.c src/pc/saves/save_slots.c
         src/pc/platform/paths.c)
     target_include_directories(memories_save_slots_test PRIVATE src tests/pc)
@@ -1371,6 +1444,22 @@ if(BUILD_TESTING)
         target_compile_options(memories_text_listing_test PRIVATE -Wall -Wextra -Wpedantic -Werror)
     endif()
     add_test(NAME pc_text_listing COMMAND memories_text_listing_test)
+    # Every language the port ships (languages/), whole and compiling.
+    add_executable(memories_language_packs_test tests/pc/language_packs_test.c src/pc/text/listing.c
+        src/pc/text/utf8.c)
+    target_include_directories(memories_language_packs_test PRIVATE src)
+    if(NOT MSVC)
+        target_compile_options(memories_language_packs_test PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    add_test(NAME pc_language_packs COMMAND memories_language_packs_test ${CMAKE_CURRENT_SOURCE_DIR}/languages)
+    # The port's own words in Portuguese: each pair found, its formats' arguments
+    # the English ones' (and pc_ui_words, below: no text of the code without one).
+    add_executable(memories_ui_text_test tests/pc/ui_text_test.c)
+    target_include_directories(memories_ui_text_test PRIVATE src)
+    if(NOT MSVC)
+        target_compile_options(memories_ui_text_test PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    endif()
+    add_test(NAME pc_ui_text COMMAND memories_ui_text_test)
     # The duel results screens' names (View > Opponent's name for COM) when a
     # translation has result strings of its own: translation.c is included,
     # with the rest stubbed.
@@ -1977,6 +2066,35 @@ if(Python3_Interpreter_FOUND)
         add_test(NAME pc_build_mod_toolchain
             COMMAND "${Python3_EXECUTABLE}" tools/pc/test_build_mod_toolchain.py
             WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+        # The tournament's decks and drops (tools/pc/torneio): the mods on disk are
+        # what the tables make, and the balance they promise holds.
+        add_test(NAME pc_torneio
+            COMMAND "${Python3_EXECUTABLE}" tools/pc/torneio/gerar.py --conferir
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+        # The whole tournament, played by the program built with
+        # tools/pc/build_game32.py on a stand-in disc: the order, a loss, saves
+        # and Free Duel. 77: no such program here.
+        add_test(NAME pc_torneio_jogado
+            COMMAND "${Python3_EXECUTABLE}" tools/pc/torneio/testes/jogar.py
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+        set_tests_properties(pc_torneio_jogado PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 600)
+        # The web page that makes mods (tools/pc/editor_facil): its sums are the
+        # generator's, a mod it writes is read back the same, and its screens work
+        # in a browser (Playwright). 77: no Node.
+        add_test(NAME pc_editor_facil
+            COMMAND "${Python3_EXECUTABLE}" tools/pc/editor_facil/testes/testar.py
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+        set_tests_properties(pc_editor_facil PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)
+        # Every text the port's menus and windows show has its Portuguese
+        # (src/pc/text/ui_pt.c), and every pair is of a text still there.
+        add_test(NAME pc_ui_words
+            COMMAND "${Python3_EXECUTABLE}" tools/pc/pt/check_ui.py
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+        # The Portuguese text of the game (languages/pt.txt) has every string, code
+        # and branch of the English it was made from.
+        add_test(NAME pc_pt_listing
+            COMMAND "${Python3_EXECUTABLE}" tools/pc/pt/check_listing.py languages/en-eu.txt languages/pt.txt
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
         # Every function the SDK's C library declares is lent to a mod of the
         # translated game (Android, macOS), not only to the Windows ones.
         add_test(NAME pc_mod_libc_lent
@@ -2166,6 +2284,33 @@ if(BUILD_TESTING)
                    memories_cards_refresh_test memories_cards_identity_test memories_card_notes_test memories_card_types_test)
         if(TARGET ${target})
             target_sources(${target} PRIVATE src/pc/guest/low_memory.c)
+        endif()
+    endforeach()
+endif()
+
+# Units with words for the screen ask for them in the player's language
+# (src/pc/text/ui_text.h): every test may, and links the two units of it only
+# when it does. A 32-bit test has a library of its own.
+if(BUILD_TESTING)
+    set(memories_ui_text_units src/pc/text/ui_text.c src/pc/text/ui_pt.c)
+    add_library(memories_ui_text STATIC ${memories_ui_text_units})
+    target_include_directories(memories_ui_text PRIVATE src)
+    get_property(memories_test_programs DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
+    foreach(target IN LISTS memories_test_programs)
+        get_target_property(kind ${target} TYPE)
+        if(NOT kind STREQUAL "EXECUTABLE")
+            continue()
+        endif()
+        get_target_property(options ${target} COMPILE_OPTIONS)
+        if("-m32" IN_LIST options)
+            if(NOT TARGET memories_ui_text_m32)
+                add_library(memories_ui_text_m32 STATIC ${memories_ui_text_units})
+                target_include_directories(memories_ui_text_m32 PRIVATE src)
+                target_compile_options(memories_ui_text_m32 PRIVATE -m32)
+            endif()
+            target_link_libraries(${target} PRIVATE memories_ui_text_m32)
+        else()
+            target_link_libraries(${target} PRIVATE memories_ui_text)
         endif()
     endforeach()
 endif()

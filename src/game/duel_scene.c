@@ -417,6 +417,7 @@ static s32 Duel_DealFixedDeck(u8 *out16, u8 *out8)
 #endif
 #ifdef MEMORIES_PC
 #include "pc/cards/drops.h"
+#include "pc/cards/ai_brain.h"
 #include "pc/free_duel/duelists.h"
 #include "pc/mods/mods.h"
 #include "pc/cards/tables.h"
@@ -2077,16 +2078,19 @@ void Duel_InitSideStates(void) {
         sp[1] = gDuel_wTwoPlayerSide1LifePoints;
     } else {
 #ifdef MEMORIES_PC
+        AiBrain_DuelStart();
         /* Game > Cheats > Starting LP when the player picked one; else a
            tower floor's "life_points" (tower.h), else a mod's "limits" (per
            side, per duelist), else the console's 8000 (tables.h). */
         if (Cheats_StartingLifePoints() != DUEL_STARTING_LIFE_POINTS) {
             sp[1] = sp[0] = (u16)Cheats_StartingLifePoints();
         } else {
+            /* Game > Difficulty's own number, where none of them has one
+               (ai_brain.h). */
             sp[0] = (u16)Tower_StartingLifePoints(0,
-                Tables_StartingLifePoints(0, gDuel_bOpponentID, DUEL_STARTING_LIFE_POINTS));
+                Tables_StartingLifePoints(0, gDuel_bOpponentID, AiBrain_LifePoints(0)));
             sp[1] = (u16)Tower_StartingLifePoints(1,
-                Tables_StartingLifePoints(1, gDuel_bOpponentID, DUEL_STARTING_LIFE_POINTS));
+                Tables_StartingLifePoints(1, gDuel_bOpponentID, AiBrain_LifePoints(1)));
         }
 #else
         sp[1] = DUEL_STARTING_LIFE_POINTS;

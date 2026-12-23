@@ -1,5 +1,6 @@
 #include "settings.h"
 #include "paths.h"
+#include "pc/cards/ai_levels.h"
 #include <ctype.h>
 #include <errno.h>
 #include <limits.h>
@@ -8,6 +9,7 @@
 #include <string.h>
 #include <sys/stat.h>
 #include "pc/compat/posix.h"
+#include "pc/text/ui_text.h"
 
 #define MAX_UNKNOWN 64
 #define MAX_KEY 256
@@ -32,8 +34,14 @@ static const SettingInfo info[SET_COUNT] = {
     /* Cards a won duel deals; 1 is the console's (src/pc/cards/drops.h). */
     /* Game > Language (src/pc/text/language.h): 0 English (US), 1 English (Europe), 2 French, 3 German,
      * 4 Italian, 5 Spanish, from the player's PAL disc; at the next launch. */
-    [SET_LANGUAGE] = {"language", NULL, "MEMORIES_LANGUAGE", NULL, 0, 0, 5},
+    [SET_LANGUAGE] = {"language", NULL, "MEMORIES_LANGUAGE", NULL, 0, 0, 6},
     [SET_CARD_DROPS] = {"card_drops", NULL, "MEMORIES_CARD_DROPS", NULL, 1, 1, 99},
+    /* Game > Difficulty: a level's number (AI_LEVEL_*, src/pc/cards/ai_levels.h); 0 the KaibaCorp Tournament. Read
+     * when a duel starts. */
+    [SET_DIFFICULTY] = {"difficulty", NULL, "MEMORIES_DIFFICULTY", NULL, 0, 0, AI_LEVEL_COUNT - 1},
+    /* The launcher's "Show this when the game opens" (launch.h; MEMORIES_LAUNCHER also brings it up in a run nobody
+     * is at). Game > Launcher... opens it in any case. */
+    [SET_LAUNCHER] = {"launcher", NULL, "MEMORIES_LAUNCHER", NULL, 1, 0, 1},
     /* 1: the Library lays out every card never seen as a seen one, while it
      * is open; nothing is given or saved (Cards_LibraryPlaceholder, cards.h). */
     [SET_LIBRARY_ALL_CARDS] = {"library_all_cards", NULL, "MEMORIES_LIBRARY_ALL_CARDS", NULL, 0, 0, 1},
@@ -74,8 +82,6 @@ static const SettingInfo info[SET_COUNT] = {
     [SET_JP_BUTTONS] = {"jp_buttons", NULL, "MEMORIES_JP_BUTTONS", NULL, 0, 0, 1},
     /* 1: Up and Down in the card viewer show the list's next card (src/pc/cards/card_browse.h). */
     [SET_CARD_BROWSE] = {"card_browse", NULL, "MEMORIES_CARD_BROWSE", NULL, 0, 0, 1},
-    /* 1: a click or a tap on the card viewer's or the Library's big card, or on a card of the hand, opens the editor on it (sdl.c card_click). */
-    [SET_CARD_CLICK_EDIT] = {"card_click_edit", NULL, "MEMORIES_CARD_CLICK_EDIT", NULL, 0, 0, 1},
     /* 1: every way out (Esc, File > Exit, closing the window) asks first
      * (quit_prompt.c). */
     [SET_CONFIRM_QUIT] = {"confirm_quit", NULL, "MEMORIES_CONFIRM_QUIT", NULL, 1, 0, 1},
@@ -170,6 +176,7 @@ typedef struct { char key[MAX_KEY]; int value; } Named;
 
 static int values[SET_COUNT];
 static int stored[SET_COUNT];
+static unsigned char in_file[SET_COUNT];   /* the last load's file had the key (Settings_InFile) */
 /* A replay's hold (settings.h, Settings_Override): while overridden[id] is set, values[id] is the replay's
  * and base[id] is what the player's own value is under it (the file's, or the environment's, or what the
  * player set since): the one values[id] goes back to. stored[] is never touched by an override, which is
@@ -341,6 +348,7 @@ void Settings_Load(void)
     int id;
     unknown_count = named_count = named_error = 0;
     for (id = 0; id < SET_COUNT; id++) values[id] = stored[id] = info[id].def;
+    memset(in_file, 0, sizeof(in_file));
     memset(pending_set, 0, sizeof(pending_set));   /* what a hold kept back is gone with the values it was to change */
     file = fopen(settings_path(), "r");
     if (file) {
@@ -359,6 +367,7 @@ void Settings_Load(void)
                 id = find_key(key);
                 if (id >= 0 && parse_value(equals, &value)) {
                     values[id] = stored[id] = clamp((SettingId)id, value);
+                    in_file[id] = 1;
                     continue;
                 }
                 if (id < 0 && *key && parse_value(equals, &value) && strlen(key) < MAX_KEY) {
@@ -385,6 +394,33 @@ void Settings_Load(void)
     }
 }
 
+int Settings_Peek(SettingId id, int *value)
+{
+    char line[MAX_LINE];
+    FILE *file;
+    int got = 0;
+    if (id < 0 || id >= SET_COUNT || !info[id].key) return 0;
+    if (env_value(id, value)) {
+        *value = clamp(id, *value);
+        return 1;
+    }
+    if (!(file = fopen(settings_path(), "r"))) return 0;
+    while (fgets(line, sizeof(line), file)) {
+        char *equals = strchr(line, '='), *key = line, *end;
+        int parsed;
+        if (!equals) continue;
+        *equals++ = '\0';
+        while (isspace((unsigned char)*key)) key++;
+        end = key + strlen(key);
+        while (end > key && isspace((unsigned char)end[-1])) *--end = '\0';
+        if (find_key(key) != (int)id || !parse_value(equals, &parsed)) continue;
+        *value = clamp(id, parsed); /* the last one counts, as in Settings_Load */
+        got = 1;
+    }
+    fclose(file);
+    return got;
+}
+
 /* Keeps why a save failed, and says it on stderr (the crash reports' console
  * lines) when it is news -- not again on every save a moved window makes. */
 static int save_failed(const char *text)
@@ -401,7 +437,7 @@ static int save_failed_writing(const char *path)
 {
     char why[1200], text[sizeof(last_error)];
     Paths_WriteError(why, sizeof(why), path);
-    snprintf(text, sizeof(text), "Could not save settings to %s", why);
+    snprintf(text, sizeof(text), Ui_Text("Could not save settings to %s"), why);
     return save_failed(text);
 }
 
@@ -515,7 +551,7 @@ int Settings_InReplay(SettingId id)
     switch (id) {
     /* Class G, what the guest computes or reads, and class P, what is in guest RAM or VRAM
      * (notes/replays.md, "What is not in a replay"). */
-    case SET_CARD_DROPS: case SET_DECK_SLOTS: case SET_CHEAT_LIFE_POINTS: case SET_CHEAT_SHOW_HAND:
+    case SET_CARD_DROPS: case SET_DIFFICULTY: case SET_DECK_SLOTS: case SET_CHEAT_LIFE_POINTS: case SET_CHEAT_SHOW_HAND:
     case SET_CHEAT_FREE_SPENDING: case SET_CARD_BROWSE: case SET_JP_BUTTONS: case SET_LANGUAGE:
     case SET_LIBRARY_ALL_CARDS: case SET_LIBRARY_FOLD_VARIANTS: case SET_BUILD_DECK_FOLD_VARIANTS:
     case SET_CARD_PASSWORDS: case SET_OPPONENT_NAME: case SET_SKIP_INTRO: case SET_CAMPAIGN_DUEL_MUSIC:
@@ -530,6 +566,8 @@ int Settings_Default(SettingId id)
 {
     return id >= 0 && id < SET_COUNT ? info[id].def : 0;
 }
+
+int Settings_InFile(SettingId id) { return id >= 0 && id < SET_COUNT && in_file[id]; }
 
 int Settings_IdForKey(const char *key)
 {

@@ -2,10 +2,11 @@
 #define MEMORIES_PC_PANEL_H
 /* The Mods and Controls windows drawn inside the game's window, for a
  * platform that cannot open a second window (Android; MEMORIES_PANELS=overlay
- * shows them so on a desktop, for testing), and the in-game editor, a panel
- * everywhere. One module draws and handles each (mods_window.c,
- * controls_window.c, as in its own window, and editor_window.c); this is the
- * other host. The panel covers the whole window, opaque, its contents kept
+ * shows them so on a desktop, for testing) and for the start, before there is
+ * a game to put them beside; and the launcher, a panel everywhere. One module
+ * draws and handles each (mods_window.c, controls_window.c, as in its own
+ * window, and launcher_window.c); this is the other host. The panel covers
+ * the whole window, opaque, its contents kept
  * inside the safe area (clear of a phone's cutouts) and the rest filled. It
  * has the pointer, the keys and typed text while it shows.
  *
@@ -24,7 +25,7 @@
  * it); main thread only. */
 #include "menu.h"
 
-enum { PANEL_NONE, PANEL_MODS, PANEL_CONTROLS, PANEL_EDITOR };
+enum { PANEL_NONE, PANEL_MODS, PANEL_CONTROLS, PANEL_LAUNCHER };
 
 /* Shows that panel (one at a time: another one shown closes first) with the
  * module's state fresh, as opening its window does. 1 when it shows. The
@@ -55,18 +56,15 @@ int Panel_Pointer(const MenuEvent *event, int finger);
  * it repeats and the modifiers held (1 Shift, 2 Ctrl/Alt/GUI). 1 when the
  * panel must be drawn again. */
 int Panel_Key(const MenuEvent *event, int control_key, int repeat, int modifiers);
+/* A controller's newly pressed buttons (PS1 bits), for the launcher: the
+ * other two are not played with one. 1 when the panel must be drawn again. */
+int Panel_Pad(uint16_t pressed);
 /* Once per pump while shown: the Controls panel listens for a binding and
  * shows the pad live; the Mods panel takes an import's next step
  * (ModsWindow_Tick). 1 when the panel must be drawn again. */
 int Panel_Tick(void);
 /* A field of the panel takes typing now: show the on-screen keyboard. */
 int Panel_TextFocus(void);
-/* The field of the editor with the focus, as a number (0: none): the backend starts the keyboard again only when it
- * changes. */
-int Panel_TextField(void);
-/* The system took the on-screen keyboard away by itself (a phone's Back): the editor drops the focus as one Escape
- * does. 1 when the panel must be drawn again. */
-int Panel_KeyboardHidden(void);
 /* The pointer's last release was a tap or a click, not the end of a drag
  * (a tap on the focused field shows the on-screen keyboard again). */
 int Panel_Tapped(void);

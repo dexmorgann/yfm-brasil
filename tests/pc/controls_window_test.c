@@ -225,7 +225,7 @@ int main(void)
     assert(ui.row == CTRL_DEST_COUNT + CTRL_HOST_FULLSCREEN);
     ControlsWindow_Key(CTRL_KEY_ARROW_UP, 1, 0, 0);
     ControlsWindow_Key(CTRL_KEY_ARROW_UP, 1, 0, 0);
-    assert(ui.row == CTRL_DEST_COUNT + CTRL_HOST_EDIT_CARD && ui.host_scroll == ui.host_scroll_max);
+    assert(ui.row == CTRL_DEST_COUNT + CTRL_HOST_RECORD_REPLAY && ui.host_scroll == ui.host_scroll_max);
     /* The wheel scrolls the list under the pointer. */
     MenuEvent over = {.type = MENU_EVENT_MOTION, .x = list_rect[1].x + 20, .y = list_rect[1].y + 40};
     MenuEvent up = {.type = MENU_EVENT_WHEEL, .wheel = 1};

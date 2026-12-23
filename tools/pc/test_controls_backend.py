@@ -13,7 +13,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = ["src/pc/compat/fs.c", "tests/pc/controls_backend_test.c",
-           "tests/pc/editor_window_stub.c"] + [
+           "tests/pc/launcher_window_stub.c",
+           "tests/pc/controls_backend_unused.c", "src/pc/text/ui_text.c", "src/pc/text/ui_pt.c"] + [
     f"src/pc/platform/{name}.c" for name in
     ("controls", "controls_config", "controls_runtime", "controls_art",
      "controls_window", "controls_linux", "paths", "panel")]
@@ -41,7 +42,6 @@ def run(target, software=False):
         exe = out / "controls-test.exe"
         command = ["i686-w64-mingw32-clang", *flags, f"-I{deps}/include",
                    f"-I{deps}/sdl/include", *SOURCES, "tests/pc/win32_support.c",
-                   "tests/pc/controls_backend_unused.c",
                    "-Wl,--gc-sections", "-static", f"{deps}/sdl/lib/libSDL3.dll.a",
                    f"{deps}/lib/libpng16.a", f"{deps}/lib/libzs.a", "-lopengl32",
                    "-lwinpthread", "-lshell32", "-o", str(exe)]

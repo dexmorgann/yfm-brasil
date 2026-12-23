@@ -417,10 +417,9 @@ two styles, **View > Touch controls > Style** (`touch_style`,
   triangle pointing down) its File menu, Save state, Load state and the
   state slot (`Menu_OpenAt`); **SPEED** (two triangles and the speed, x1 to
   x4) steps Game speed through 100% to 400% a tap, back to 100% after 400%
-  or from any other speed, and saves it as the menu does. A fourth,
-  **EDIT** (`TouchPad_TakeCard`), opens the editor on the card on the
-  screen while Game > Edit a card by clicking it is on; the Game style has
-  it right of MENU ([in-game editor](in-game-editor.md)).
+  or from any other speed, and saves it as the menu does. (The original
+  project has a fourth, **EDIT**, for its [in-game editor](in-game-editor.md),
+  which this edition leaves out: nothing shows it.)
 
 Either style is laid over the picture at **View > Touch controls >
 Opacity** (`touch_opacity`, `MEMORIES_TOUCH_OPACITY`): 0, the default, is
@@ -1733,7 +1732,7 @@ move, Enter activates, Esc closes (with no menu open it is Exit game, asking fir
 | Audio | Master/music/SFX sliders, mute and focus-loss mute, Gaussian (console) or cubic (sharper) voice interpolation (`audio_interpolation`), Reverb (`audio_reverb`, see [Reverb](#reverb)), Campaign music in Free Duel (`campaign_duel_music`: a duel from the Free Duel grid plays the opponent's campaign song, [notes/bgm-frontend-commands.md](bgm-frontend-commands.md#the-campaigns-duel-song-by-opponent)) |
 | Video | Window scale and Menu size submenus, window mode, scaling/aspect/filter/VSync choices |
 | View | Fusion helper (`fusion_helper`, [notes/fusion-helper.md](fusion-helper.md)), Card passwords, Library: show every card, Free Duel progress (see [View > Free Duel progress](#view--free-duel-progress)); Duel rank submenu: Off, Rank, Rank and score (`rank_meter` 0/1/2, see [Duel rank](#duel-rank)); Opponent's name for COM; Japanese buttons |
-| Game | Editor... and Edit this card ([in-game editor](in-game-editor.md)), Game speed, Frame rate and Cheats submenus (see [Cheats](#cheats)), Card drops, Deck slots, card browsing, Edit a card by clicking it (`card_click_edit`, off by default: [in-game editor](in-game-editor.md#a-click-on-the-card)), Skip the intro movie (`skip_intro`, as a mod's: the title at once, and no intro when it is left alone), Restart game |
+| Game | Launcher... (`launcher_window.h`; `launcher`: whether it comes up at the start), Difficulty ([notes/dificuldade.md](dificuldade.md)), Cards per win ([card drops](card-drops.md)), Game speed, Language, Frame rate and Cheats submenus (see [Cheats](#cheats)), Deck slots, card browsing, Skip the intro movie (`skip_intro`, as a mod's: the title at once, and no intro when it is left alone), Restart game |
 | Mods | opens the mods window, which lists every mod found in `mods/` beside the executable, in the player's mods folder if they chose one, and in the user directory (`notes/modding.md`) |
 | Debug | HUD levels, pause/step, frame and VRAM dumps |
 | Trace | Live frames, disc, SPU, input and state log-channel switches |
@@ -6031,11 +6030,11 @@ What differs from Linux, and why:
 - **Icon.** The window and the taskbar show the game's memory card icon,
   the one its saves carry (Yugi, frame 0 of three), decoded from the save
   header template `gSaveData_aHeaderTemplate` of the game being played
-  (`src/pc/platform/save_icon.c`) and pixel-doubled to 32, 48 and 64. On
-  Windows the executable carries it too: `build_game32.py` (`exe_icon`)
-  makes `icon.ico` from `game/SLUS_014.11` and links it in as a resource
-  through windres. Nothing of the game's is in the repository; without the
-  game files or windres, the executable has no icon.
+  (`src/pc/platform/save_icon.c`) and pixel-doubled to 32, 48 and 64. The
+  Windows executable's own icon, which Explorer shows, is this edition's
+  pyramid (`src/pc/platform/icon.ico`, drawn by
+  `tools/pc/android/draw_icon.py`), linked in as a resource through windres:
+  nothing of the game's is in it, so releases carry it as well.
 - **Link (lld, PE).** C symbols carry a leading underscore; `asm("name")`
   labels are renamed to match. No GNU linker script: pins are absolute
   symbols from `guest_symbols.s`, and the game units' COMMON symbols for
@@ -6546,15 +6545,17 @@ adb install -r tmp/pc/android-x86/memories-x86.apk
   install over a debug-signed one (`INSTALL_FAILED_UPDATE_INCOMPATIBLE`):
   uninstall the test app once first, which deletes its files (disc copy,
   saves). The
-  package is `org.yfmredecomp.game`; the activity is SDL's own
+  package is `org.yfmrecompilado.game`; the activity is SDL's own
   `SDLActivity`. Our own Java is each `src/pc/platform/android/*.java`,
   compiled with SDL's.
 - **Icon.** `src/pc/platform/android/res`, which `aapt2` compiles into the APK.
   `tools/pc/android/make_icon.py <picture>` makes its files from one square
   picture, whose subject has to stay in the middle 60 percent: Android 8 and
   later show the middle two thirds, cut to the phone's shape.
-  The app's is Simon Muran's portrait from the HD pack (Unchiga, X@nder), made
-  with `--portrait portraits-01-simon-muran.png`, which cuts the frame off.
+  The original project's app has Simon Muran's portrait from the HD pack
+  (`--portrait` cuts the frame off); this edition's is the launcher's pyramid
+  at dusk, drawn by `tools/pc/android/draw_icon.py`, so that the two apps, which
+  can be on one phone, are told apart.
 - `--target android-armeabi-v7a` is refused: 32-bit ARM was removed.
 
 **The disc image.** On the first run the game finds no image and shows its
@@ -6569,7 +6570,7 @@ region's disc is named in that refusal ("This is the European disc (English,
 SLES-03947). The game needs the USA disc, SLUS-01411."), by the executable in
 its ISO root (`GameFiles_OtherRegion`). A good image
 is copied into the app's external files folder, `game/rpg-yfm.bin` under
-`/sdcard/Android/data/org.yfmredecomp.game/files/`, since the right to read
+`/sdcard/Android/data/org.yfmrecompilado.game/files/`, since the right to read
 a picked document does not outlast the app, and is remembered as on the
 desktop. A box shows the check and then the copy, "Copying the disc image
 into the game's folder: N of 493 MB" over a bar (`DiscPicker.progress`,
@@ -6655,7 +6656,7 @@ there first, even with no access for the app, is the app's after the first
 ask on Android 15); when it cannot, Java gives no folder, as while the
 storage is not mounted. Otherwise it says "The game could not use its storage
 folder", what a player can try (restart the phone, delete a leftover
-`Android/data/org.yfmredecomp.game`, clear the app's storage, reinstall;
+`Android/data/org.yfmrecompilado.game`, clear the app's storage, reinstall;
 the message says that deleting the folder and reinstalling remove the saves),
 and what is there of the folder (each of `files`, the package folder and
 `Android/data`: there with its owner and mode, or stat's reason; the
@@ -6685,7 +6686,7 @@ can also be pushed straight into the game folder:
 
 ```sh
 adb root
-F=/data/media/0/Android/data/org.yfmredecomp.game/files
+F=/data/media/0/Android/data/org.yfmrecompilado.game/files
 adb shell mkdir -p $F/game && adb push rpg-yfm.bin $F/game/
 adb shell chown -R "$(adb shell stat -c %U $F)":ext_data_rw $F/game
 adb shell chcon -R "$(adb shell ls -dZ $F/reports | cut -d' ' -f1)" $F/game   # the app's SELinux categories
@@ -6820,7 +6821,7 @@ it), a `content://` URI (the disc image the player picked, whose URI names
 their folders and file) becomes `content://<removed>`, and "started" loses
 its time zone. The report's own facts stay (settings, mods, GPU, CPU, the
 start time without its zone). Nothing of the saves, the settings file or
-the disc. The authority `org.yfmredecomp.game.reports` is spelled in the
+the disc. The authority `org.yfmrecompilado.game.reports` is spelled in the
 manifest, `ReportProvider.java` and `android_report.c`;
 `package_android.py` stops if one differs.
 
@@ -6915,8 +6916,8 @@ modules as the desktop's second windows (`mods_window.c`,
 `panel.c` (`panel.h`) is the second host, platform-independent and
 display-free; `sdl.c` uses it where `Platform_OpenMods`/`OpenControls` would
 open a window and `panel_overlay()` says so (always on Android;
-`MEMORIES_PANELS=overlay` tries it on a desktop). The in-game editor
-([in-game editor](in-game-editor.md)) is a panel everywhere. The desktop's windows are
+`MEMORIES_PANELS=overlay` tries it on a desktop). The launcher
+(`launcher_window.c`, `launch.h`) is a panel everywhere. The desktop's windows are
 untouched: with a mouse every path is the old one, pixel for pixel.
 
 - **What shows.** The panel covers the window, opaque, drawn into the

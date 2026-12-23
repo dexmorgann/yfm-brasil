@@ -10,6 +10,7 @@
 #include "pc/cards/fusion_helper.h"
 #include "pc/cards/free_duel_progress.h"
 #include "pc/cards/rank_meter.h"
+#include "pc/cards/level_note.h"
 #include "pc/audio/spu.h"
 #include "pc/mods/modapi.h"
 #include "pc/mods/mods.h"
@@ -270,9 +271,9 @@ static void draw_strip(MenuCanvas *canvas, int *x, int *y, int *w, int *h)
     *h = y1 - y0;
 }
 
-/* The statistics, the fusion helper, duel rank and Free Duel progress, the
- * mods' overlays (unless Hud_DrawMods drew them first), then the save slot or
- * deck menu over them. */
+/* The statistics, the fusion helper, duel rank, the duel's level and Free Duel
+ * progress, the mods' overlays (unless Hud_DrawMods drew them first), then the
+ * save slot or deck menu over them. */
 void Hud_Draw(MenuCanvas *canvas)
 {
     int x, y, w, h, mods_drawn = mods_first.drawn;
@@ -294,6 +295,8 @@ void Hud_Draw(MenuCanvas *canvas)
         FreeDuelProgress_Draw(canvas, &x, &y, &w, &h);
         cover(x, y, w, h);
     }
+    LevelNote_Draw(canvas, &x, &y, &w, &h);
+    cover(x, y, w, h);
     TitleScreen_Draw(canvas, &x, &y, &w, &h);
     cover(x, y, w, h);
     draw_parted(canvas, &x, &y, &w, &h);
@@ -346,7 +349,7 @@ unsigned Hud_OtherSignature(void)
            (hidden & MEMORIES_HUD_RANK ? 0 : RankMeter_Signature()) * 3266489917u ^ hidden * 2654435741u ^
            (hidden & MEMORIES_HUD_FREE_DUEL_PROGRESS ? 0 : FreeDuelProgress_Signature()) * 2654435789u ^
            TitleScreen_Signature() * 2166136261u ^ parted_signature() * 2654435723u ^
-           strip_signature() * 2246822507u;
+           strip_signature() * 2246822507u ^ LevelNote_Signature() * 3266489911u;
 }
 
 unsigned Hud_ModsSignature(void)

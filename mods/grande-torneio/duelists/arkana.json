@@ -1,0 +1,32 @@
+{
+ "copy": "High Mage Martis",
+ "name": "Arkana",
+ "slot": 47,
+ "campaign": {
+  "before": "Isis",
+  "title": {
+   "en": "Challenge Match #8",
+   "pt": "Desafio nº 8"
+  },
+  "intro": {
+   "en": [
+    "Ladies and gentlemen! The\ngreatest magician in all\nof dueling: me!",
+    "Your Dark Magician is just\na cheap copy of mine!"
+   ],
+   "pt": [
+    "Senhoras e senhores! O maior\nmágico de todos os duelos:\neu mesmo!",
+    "O seu Dark Magician é só uma\ncópia barata do meu!"
+   ]
+  },
+  "won": {
+   "en": [
+    "Arkana's trick failed... The\nreal magician here is you!",
+    "The semifinal is against Isis.\nWhat do you want to do?"
+   ],
+   "pt": [
+    "O truque do Arkana falhou...\nO verdadeiro mago é você!",
+    "A semifinal é contra a Isis.\nO que você quer fazer?"
+   ]
+  }
+ }
+}

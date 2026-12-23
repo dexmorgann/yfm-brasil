@@ -31,11 +31,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_android_deps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PACKAGE = "org.yfmredecomp.game"
-LABEL = "YFM Re-Decomp"
+# The app's own identity and name: not the original project's
+# (org.yfmredecomp.game, "YFM Re-Decomp"), whose app is signed with another key
+# and so could be neither replaced by this one nor kept beside it. The Java
+# classes keep the original's package, which only the manifest and android.c name.
+PACKAGE = "org.yfmrecompilado.game"
+LABEL = "YFM Brasil"
 KEYSTORE = os.path.join(ROOT, "tmp", "pc", "android-deps", "debug.keystore")
 # The port's own Java, beside SDL's, one class per file in this folder (all
-# in PACKAGE): Restart (Platform_RestartGame), HdDownload (the HD pack) and
+# in org.yfmredecomp.game): Restart (Platform_RestartGame), HdDownload (the HD pack) and
 # ReportProvider, which hands the crash report to the app the player shares
 # it with (android_report.c).
 JAVA = os.path.join(ROOT, "src", "pc", "platform", "android")
@@ -546,5 +550,5 @@ if __name__ == "__main__":
     variables = os.path.join(build, "symbols", f"{build_id}.vars.txt")
     if os.path.exists(variables):   # the control channel's names; the translated game has none
         assets[f"build/symbols/{build_id}.vars.txt"] = variables
-    assets.update(program_files(build, ("mods", "languages", "editor")))
+    assets.update(program_files(build, ("mods", "languages")))
     package(build, sys.argv[2], os.path.join(build, "libmain.so"), os.path.join(build, "libgame.so"), assets)

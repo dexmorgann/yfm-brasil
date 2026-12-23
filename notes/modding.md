@@ -2252,6 +2252,11 @@ The [FM Editor](../tools/pc/fm_editor/README.md) (`python tools/pc/fm_editor`)
 reads these tables and the cards out of the player's own game files and
 writes a mod folder whose `mod.json` holds only what was changed.
 
+The [easy FM Editor](../tools/pc/editor_facil/README.md) (`FM-Editor.html`
+beside the game, in Portuguese) is one web page for a PC or a phone: decks,
+drops, duelists, the disc's cards, fusions, equips, rituals, the starter deck
+and the rules, with nothing to install and no JSON to write.
+
 ## Card Types: names and new monster types
 
 `card_types` is the type registry. It works like Guardian Stars: it gives a

@@ -508,6 +508,19 @@ game/pal` writes them again; `--check` compares), so a fix to the reading
 below is a fix to the packs once they are exported again. A PAL disc is
 still read when a pack is not there.
 
+**Portuguese (Brazil)** is this edition's own: `languages/pt.txt`, a pack like
+the others for every purpose of the game's (text entries, narrow letters, the
+order under a mod's text), but translated for it from `en-eu.txt` and edited
+by hand. No disc has it, so `export_languages.py` neither writes nor checks it.
+`tools/pc/pt/README.md` has the glossary and what fits in each box, and
+`python3 tools/pc/pt/check_listing.py languages/en-eu.txt languages/pt.txt`
+finds a string, a code or a line that went missing or grew too wide. Names of
+cards and characters stay in English, and so do the words drawn in pictures
+(the title, YOU WIN, the menu's headings). With it on, the port's own
+interface -- the launcher, the menus, the notices, the Mods and Controls
+windows -- is in Portuguese too (`src/pc/text/ui_text.h`, `ui_pt.c`,
+`tools/pc/pt/check_ui.py`); the other languages keep it in English.
+
 **Where the text is.** Unlike the US disc, the PAL discs keep no text in
 the executable. DATA/WA_MRG.MRG has a pack per language (English, French,
 German, Italian, Spanish) from sector 6498, 110 sectors apart; after the
@@ -581,9 +594,10 @@ with a full translation mod.
 | German | NEU | `%d WEITERE KARTE(N)` | `SEITE %d VON %d` | STAPEL |
 | Italian | NUOVA | `%d CARTA/CARTE IN PIÙ` | `PAGINA %d DI %d` | MAZZI |
 | Spanish | NUEVA | `%d CARTA(S) MÁS` | `PÁGINA %d DE %d` | MAZOS |
+| Portuguese | NOVA | `MAIS %d CARTA(S)` | `PÁGINA %d DE %d` | DECKS |
 
-The card packs' words (FE20-FE38) come in all four, the QUIT and END the
-Password screen's own (QUITTER and FIN, BEENDEN, ESCI, SALIR); the list is
+The card packs' words (FE20-FE38) come in all five, the QUIT and END the
+Password screen's own (QUITTER and FIN, BEENDEN, ESCI, SALIR, SAIR); the list is
 `own_words` in `language.c`.
 
 English (EU) says what the port's English says. FE10 is the game's own

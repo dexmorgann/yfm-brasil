@@ -986,7 +986,7 @@ void Tower_Read(const char *mod, const char *directory, const JsonValue *manifes
         const char *word = Json_String(part, NULL);
         if (word && same_word(word, "player")) config.drops = TOWER_DROPS_PLAYER;
         else if (whole(part, 1, TOWER_DROPS_MAX, &number)) config.drops = (int)number;
-        else Mods_Note(mod, "tower: \"drops\" is 1 to %d cards a won duel, or \"player\" (Game > Card drops); "
+        else Mods_Note(mod, "tower: \"drops\" is 1 to %d cards a won duel, or \"player\" (Game > Cards per win); "
                             "%d it is", TOWER_DROPS_MAX, TOWER_DROPS_DEFAULT);
     }
     config.save_states = read_option(mod, "tower", tower, "save_states", 1);

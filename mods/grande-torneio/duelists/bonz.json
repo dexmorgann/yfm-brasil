@@ -1,0 +1,32 @@
+{
+ "copy": "Villager 3",
+ "name": "Bonz",
+ "slot": 42,
+ "campaign": {
+  "before": "Mai Valentine",
+  "title": {
+   "en": "Challenge Match #3",
+   "pt": "Desafio nº 3"
+  },
+  "intro": {
+   "en": [
+    "Heheheh... The graveyard\nis hungry today...",
+    "My zombies never stay\nburied for long!"
+   ],
+   "pt": [
+    "Hihihi... O cemitério está\nfaminto hoje...",
+    "Meus zumbis nunca ficam\nenterrados por muito tempo!"
+   ]
+  },
+  "won": {
+   "en": [
+    "Bonz left looking pale! Well,\npaler than usual...",
+    "Mai Valentine is waiting.\nWhat do you want to do?"
+   ],
+   "pt": [
+    "O Bonz saiu pálido! Bom,\nmais pálido do que já era...",
+    "A Mai Valentine é a próxima.\nO que você quer fazer?"
+   ]
+  }
+ }
+}

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FM Editor</title>
+<meta name="claude:search" content="Editor de mods de Yu-Gi-Oh! Forbidden Memories em português, no estilo do FM Editor. A pessoa escolhe os prêmios (drops) e os decks de cada adversário, cria adversários novos, muda cartas, fusões, equipamentos e regras, e baixa o mod em .zip. Página indigo e dourada, com pirâmides ao pôr do sol na abertura.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d1748'/%3E%3Cpath d='M16 6 28 25H4z' fill='%23e9b949'/%3E%3Cpath d='M16 6 28 25H13z' fill='%238a5e16'/%3E%3C/svg%3E">
+<script>
+{ /* O tema do aparelho, antes de a página aparecer. */
+  const raiz = document.documentElement, noite = matchMedia('(prefers-color-scheme: dark)');
+  const vestir = () => { if (!raiz.dataset.theme || raiz.dataset.doAparelho) raiz.dataset.doAparelho = '1', raiz.dataset.theme = noite.matches ? 'dark' : 'light'; };
+  vestir();
+  noite.addEventListener('change', vestir);
+}
+</script>
+<style>
+/*ESTILO*/
+</style>
+</head>
+<body>
+<svg class="simbolos" aria-hidden="true">
+<!--ICONES-->
+</svg>
+
+<header id="topo">
+  <a class="marca" href="#inicio" aria-label="FM Editor, ir para o começo">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5 29 27H3z" fill="#ffd97a"/><path d="M16 5 29 27H12z" fill="#b57b25"/></svg><span>FM Editor</span></a>
+  <button id="mod" type="button" title="Mudar o nome do mod"><b id="nome-do-mod">Meu mod</b><small id="quantas">nada mudou</small></button>
+  <button id="desfazer" class="icone" type="button" aria-label="Desfazer" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-desfazer"/></svg></button>
+  <button id="refazer" class="icone" type="button" aria-label="Refazer" disabled><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-refazer"/></svg></button>
+  <a id="levar" class="botao forte" href="#levar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-levar"/></svg><span>Levar<i> para o jogo</i></span></a>
+</header>
+
+<nav id="menu" aria-label="Partes do editor">
+  <a href="#inicio" data-lugar="inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-inicio"/></svg><span>Início</span></a>
+  <a href="#adversarios" data-lugar="adversarios"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-adversarios"/></svg><span>Adversários</span></a>
+  <a href="#cartas" data-lugar="cartas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cartas"/></svg><span>Cartas</span></a>
+  <a href="#fusoes" data-lugar="fusoes"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-fusao"/></svg><span>Fusões</span></a>
+  <a href="#mais" data-lugar="mais"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-mais"/></svg><span>Mais</span></a>
+</nav>
+
+<main id="palco"><noscript><p>O FM Editor precisa do JavaScript ligado no navegador.</p></noscript></main>
+
+<!-- A cena do launcher: o sol se pondo atrás das pirâmides. -->
+<template id="cena">
+<svg class="cena" viewBox="0 0 1200 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="ceu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0c2a"/><stop offset=".45" stop-color="#2a1e5e"/><stop offset=".76" stop-color="#7c3566"/><stop offset="1" stop-color="#e07f42"/></linearGradient>
+    <linearGradient id="sol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#f9a63f"/></linearGradient>
+    <radialGradient id="brilho"><stop offset="0" stop-color="#ffcf7d" stop-opacity=".85"/><stop offset=".45" stop-color="#ff9e52" stop-opacity=".32"/><stop offset="1" stop-color="#ff9e52" stop-opacity="0"/></radialGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d98a4e"/><stop offset="1" stop-color="#8c4a3c"/></linearGradient>
+    <linearGradient id="face2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a85a4c"/><stop offset="1" stop-color="#6b3547"/></linearGradient>
+    <linearGradient id="areia" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6e3a3a"/><stop offset="1" stop-color="#2a1630"/></linearGradient>
+  </defs>
+  <rect width="1200" height="440" fill="url(#ceu)"/><path d="M0 400h1200v240H0z" fill="#1c0f26"/>
+  <g fill="#fff6dd"><circle cx="70" cy="46" r="1.6"/><circle cx="162" cy="104" r="1.2"/><circle cx="248" cy="36" r="2"/><circle cx="331" cy="84" r="1.3"/><circle cx="426" cy="30" r="1.5"/><circle cx="508" cy="112" r="1.1"/><circle cx="592" cy="52" r="1.8"/><circle cx="668" cy="98" r="1.2"/><circle cx="744" cy="28" r="1.4"/><circle cx="902" cy="62" r="1.7"/><circle cx="986" cy="112" r="1.1"/><circle cx="1066" cy="40" r="1.9"/><circle cx="1146" cy="88" r="1.3"/><circle cx="118" cy="164" r="1"/><circle cx="1102" cy="156" r="1.1"/></g>
+  <circle cx="742" cy="292" r="250" fill="url(#brilho)"/>
+  <circle cx="742" cy="292" r="70" fill="url(#sol)"/>
+  <path d="M0 352c150-26 270 8 420-10s300-24 440-6 230 12 340-6v110H0z" fill="#8a4350"/>
+  <path d="M1010 176 1190 366H838z" fill="url(#face2)"/><path d="M1010 176 1190 366H962z" fill="#4a2540"/>
+  <path d="M846 118 1096 372H604z" fill="url(#face)"/><path d="M846 118 1096 372H782z" fill="#4d2538"/>
+  <path d="M604 372l242-254" fill="none" stroke="#ffd08a" stroke-opacity=".75" stroke-width="2.5"/>
+  <path d="M0 378c200-34 380 14 610-8s380-22 590 4v66H0z" fill="url(#areia)"/>
+  <path d="M0 412c240-26 430 14 700 0s330-16 500-2v30H0z" fill="#1c0f26"/>
+</svg>
+</template>
+
+<script type="application/json" id="dados">/*DADOS*/</script>
+<script>
+/*PROGRAMA*/
+</script>
+</body>
+</html>

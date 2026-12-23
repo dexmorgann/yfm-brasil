@@ -90,7 +90,12 @@ enum {
     TEXT_OWN_TOWER_LOST = 0xFE7C,   /* YOU LOST. BACK TO FLOOR %d. */
     TEXT_OWN_TOWER_SAVE = 0xFE7D,
     TEXT_OWN_TOWER_YES = 0xFE7E,
-    TEXT_OWN_TOWER_NO = 0xFE7F
+    TEXT_OWN_TOWER_NO = 0xFE7F,
+    /* A round a mod adds to the tournament (free_duel/rivals.h). They come
+     * from the duelist's file, not a translation: these ids only name them
+     * to the listing compiler. */
+    TEXT_OWN_RIVAL_INTRO = 0xFE80,
+    TEXT_OWN_RIVAL_WON = 0xFE81
 };
 /* Ids above the block, which the port composes rather than a translation
  * writing them: FF00-FF57 the name of a duelist a mod added, one each

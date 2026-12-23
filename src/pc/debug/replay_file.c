@@ -7,6 +7,7 @@
 #include "pc/mods/import.h"
 #include "pc/mods/json.h"
 #include "pc/platform/paths.h"
+#include "pc/text/ui_text.h"
 #include <dirent.h>
 #include <ctype.h>
 #include <errno.h>
@@ -251,7 +252,7 @@ int ReplayFile_Begin(const char *file, char *recording, size_t recording_size, c
     if (!access(work, F_OK)) Mods_ImportRemoveTree(work);
     snprintf(to, sizeof(to), "%s/progress", work);
     if (Paths_MakeDirs(to)) {
-        snprintf(why, why_size, "Could not make %s: %s.", to, strerror(errno));
+        snprintf(why, why_size, Ui_Text("Could not make %s: %s."), to, strerror(errno));
         return -1;
     }
     /* The player's progress as it is now: what the start state's game reads
@@ -263,11 +264,11 @@ int ReplayFile_Begin(const char *file, char *recording, size_t recording_size, c
         if (is_directory(from)) {
             CopyInto into = {to};
             if (Paths_MakeDirs(to) || each_file(from, copy_into, &into)) {
-                snprintf(why, why_size, "Could not copy %s into the replay.", from);
+                snprintf(why, why_size, Ui_Text("Could not copy %s into the replay."), from);
                 return -1;
             }
         } else if (is_file(from) && copy_file(from, to)) {
-            snprintf(why, why_size, "Could not copy %s into the replay.", from);
+            snprintf(why, why_size, Ui_Text("Could not copy %s into the replay."), from);
             return -1;
         }
     }
@@ -1059,7 +1060,7 @@ static int pack_files(const char *file, unsigned long long recording_size, char 
     if (!ok) Mods_ZipAbandon(zip);
     if (!Mods_ZipFinish(zip, why, why_size)) return -1; /* it removes the .partial */
     if (rename(partial, file)) {
-        snprintf(why, why_size, "Could not name the replay %s: %s.", file, strerror(errno));
+        snprintf(why, why_size, Ui_Text("Could not name the replay %s: %s."), file, strerror(errno));
         remove(partial);
         return -1;
     }
@@ -1509,13 +1510,13 @@ int ReplayFile_Open(const char *file, char *recording, size_t recording_size, ch
     /* The last play's folder goes first, and a play whose folder cannot be emptied does not start: what is left in
      * it (a mod's data, a save) would be the new play's. */
     if (!access(folder, F_OK) && (Mods_ImportRemoveTree(folder) || !access(folder, F_OK))) {
-        snprintf(why, why_size, "The last replay's folder %s could not be emptied.", folder);
+        snprintf(why, why_size, Ui_Text("The last replay's folder %s could not be emptied."), folder);
         return -1;
     }
     if (snprintf(progress, progress_size, "%s/progress", folder) >= (int)progress_size ||
         snprintf(recording, recording_size, "%s/recording.txt", folder) >= (int)recording_size ||
         snprintf(state, state_size, "%s/start.state", folder) >= (int)state_size || Paths_MakeDirs(progress)) {
-        snprintf(why, why_size, "Could not make %s.", folder);
+        snprintf(why, why_size, Ui_Text("Could not make %s."), folder);
         return -1;
     }
     if (!(import = Mods_ImportOpen(file, why, why_size))) return -1;
@@ -1574,7 +1575,7 @@ int ReplayFile_UnpackModData(const char *file, const char *folder, const char *i
         return -1;
     }
     if (!access(target, F_OK) || Mods_ImportIsLink(target)) {
-        snprintf(why, why_size, "%s is there already.", target);
+        snprintf(why, why_size, Ui_Text("%s is there already."), target);
         return -1;
     }
     if (!(import = Mods_ImportOpen(file, why, why_size))) return -1;
@@ -1595,19 +1596,19 @@ int ReplayFile_UnpackModData(const char *file, const char *folder, const char *i
             continue;
         }
         if (count == REPLAY_DATA_FILES || count >= *files_left) {
-            snprintf(why, why_size, "It holds more files for %s than a replay carries.", id);
+            snprintf(why, why_size, Ui_Text("It holds more files for %s than a replay carries."), id);
             refused = 1;
             break;
         }
         room = *bytes_left > total ? *bytes_left - total : 0;
         if (!room) {
-            snprintf(why, why_size, "Its files for %s are more than a replay carries.", id);
+            snprintf(why, why_size, Ui_Text("Its files for %s are more than a replay carries."), id);
             refused = 1;
             break;
         }
         if (!made) {
             if (Paths_MakeDirs(target)) {
-                snprintf(why, why_size, "Could not make %s.", target);
+                snprintf(why, why_size, Ui_Text("Could not make %s."), target);
                 refused = 1;
                 break;
             }
@@ -1620,7 +1621,7 @@ int ReplayFile_UnpackModData(const char *file, const char *folder, const char *i
         max = room < REPLAY_DATA_FILE_MAX ? room : REPLAY_DATA_FILE_MAX;   /* never 0: the reader takes that for no limit */
         got = Mods_ImportExtract(import, name, path, (unsigned long)max, why, why_size);
         if (got <= 0) {
-            if (!got) snprintf(why, why_size, "%s is not in the file.", name);
+            if (!got) snprintf(why, why_size, Ui_Text("%s is not in the file."), name);
             refused = 1;
             break;
         }
@@ -1741,14 +1742,14 @@ int ReplayFile_Warning(const char *file, int (*installed)(const char *id), int (
     if (size) text[0] = '\0';
     if (ReplayFile_Peek(file, note_missing, &list, &language) || !size) return 0;
     if (list.missing)
-        used += (size_t)snprintf(text, size, "This replay was made with mods you don't have: %s.", names);
+        used += (size_t)snprintf(text, size, Ui_Text("This replay was made with mods you don't have: %s."), names);
     if (language >= 0 && !available(language) && used < size) {
         const char *name = label(language);
-        used += (size_t)snprintf(text + used, size - used, "%sIt was made in %s, which is not installed here.", used ? " " : "",
+        used += (size_t)snprintf(text + used, size - used, Ui_Text("%sIt was made in %s, which is not installed here."), used ? " " : "",
                                  name && *name ? name : "?");
     }
     if (used >= size) used = size - 1;
-    if (used && used + 40 < size) snprintf(text + used, size - used, " It may not play as it was recorded.");
+    if (used && used + 60 < size) snprintf(text + used, size - used, "%s", Ui_Text(" It may not play as it was recorded."));
     return text[0] != '\0';
 }
 

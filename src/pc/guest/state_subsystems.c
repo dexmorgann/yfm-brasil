@@ -26,6 +26,7 @@
 #include "pc/cards/build_deck_fold.h"
 #include "pc/cards/fields.h"
 #include "pc/cards/ai_guard.h"
+#include "pc/cards/ai_brain.h"
 #include "pc/text/language.h"
 #include "pc/text/text.h"
 #include "pc/text/text_state.h"
@@ -43,6 +44,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include "pc/compat/posix.h"
+#include "pc/text/ui_text.h"
 
 typedef struct { MemoriesState *state; int valid; } ModStateCheck;
 static void mod_state_tag(char *tag, size_t size, int owner)
@@ -135,9 +137,9 @@ int Memories_StateCompatibleLanguage(const MemoriesState *state, const char *pat
         if (*at == '/' || *at == '\\') name = at + 1; /* MEMORIES_LOAD_STATE may give a Windows path */
     }
     if (strcmp(saved.code, Language_Code(Language_Current()))) {
-        snprintf(why, why_size, "%s was made with the game in %s%s, and the game is in %s now. Choose %s in Game > Language, "
-               "restart, and load it again.", name, language_label(saved.code),
-               found < 0 ? " (it is older than the language setting)" : "", Language_Label(Language_Current()),
+        snprintf(why, why_size, Ui_Text("%s was made with the game in %s%s, and the game is in %s now. Choose %s in Game > Language, "
+               "restart, and load it again."), name, language_label(saved.code),
+               found < 0 ? Ui_Text(" (it is older than the language setting)") : "", Language_Label(Language_Current()),
                language_label(saved.code));
         return 0;
     }
@@ -145,20 +147,20 @@ int Memories_StateCompatibleLanguage(const MemoriesState *state, const char *pat
         /* No layout to check: only the game's own text (English US, no
          * translation mod) is where it was. */
         if (!now.used) return 1;
-        snprintf(why, why_size, "%s is older than this version's text check, and the game has text of its own compiled now (a "
+        snprintf(why, why_size, Ui_Text("%s is older than this version's text check, and the game has text of its own compiled now (a "
                "language or a translation mod), which the state cannot be checked against. Loading it could show "
-               "the wrong lines or crash.", name);
+               "the wrong lines or crash."), name);
         return 0;
     }
     if (saved.used && !saved.base) {
-        snprintf(why, why_size, "%s was made while the game's text could not be placed at its fixed address, so the text it "
-               "points into is gone.", name);
+        snprintf(why, why_size, Ui_Text("%s was made while the game's text could not be placed at its fixed address, so the text it "
+               "points into is gone."), name);
         return 0;
     }
     if (saved.base != now.base || saved.used != now.used || saved.crc != now.crc) {
-        snprintf(why, why_size, "%s was made with other game text: a language pack, a translation mod's text or this version's "
+        snprintf(why, why_size, Ui_Text("%s was made with other game text: a language pack, a translation mod's text or this version's "
                "own words changed since (%u bytes at 0x%08X, CRC %08X then; %u bytes at 0x%08X, CRC %08X now). "
-               "Loading it would show the wrong lines or crash.",
+               "Loading it would show the wrong lines or crash."),
                name, (unsigned)saved.used, (unsigned)saved.base, (unsigned)saved.crc, now.used, now.base, now.crc);
         return 0;
     }
@@ -314,6 +316,7 @@ void Memories_StateSubsystems(MemoriesState *state)
     if (!Memories_StateLoading(state)) PackShop_State(state);
     Fields_State(state);
     AiGuard_State(state); /* the AI script guard's counts; the game's own script state is in RAM */
+    AiBrain_State(state); /* the difficulty the duel is played at */
     Tower_State(state); /* the other towers' progress lines; the rest is game data */
     TitleJump_State(state);
     TitleScreen_State(state);

@@ -397,10 +397,10 @@ In the GitHub repository: **Settings > Secrets and variables > Actions**,
 
 Optionally, on the **Variables** tab, `ANDROID_CERT_SHA256`: the release
 certificate's full SHA-256. The `android` job checks the signer against it.
-Without it, the job checks the release certificate's full SHA-256, written
-in the workflow
-(`C8DA2D972E42522E9F83139F5D54092F69FB3EE4C0B074FA53F8245DA45A4B8B`). The
-variable is public information, not a secret.
+Without it, any key named by the secrets will do (the original project's
+workflow has its own certificate written in it, which this edition's key, made
+for `org.yfmrecompilado.game`, is not). The variable is public information,
+not a secret.
 
 The base64 text of the keystore, on one line, with no header:
 
@@ -517,7 +517,7 @@ build's own rewrite of `config/pc/guest_addresses.txt` does not count. With no t
 `aapt2 dump badging <apk>` (build-tools) shows both:
 
 ```text
-package: name='org.yfmredecomp.game' versionCode='30041' versionName='0.3.0-preview.1' ...
+package: name='org.yfmrecompilado.game' versionCode='30041' versionName='0.3.0-preview.1' ...
 ```
 
 ### Test APKs signed with the debug key
@@ -527,14 +527,14 @@ An APK built without the release key (every local
 with a debug key. Android refuses to install the release APK over it:
 
 ```text
-adb: failed to install yfm-redecomp-v0.3.0-android-arm64.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package org.yfmredecomp.game signatures do not match newer version; ignoring!]
+adb: failed to install yfm-redecomp-v0.3.0-android-arm64.apk: Failure [INSTALL_FAILED_UPDATE_INCOMPATIBLE: Existing package org.yfmrecompilado.game signatures do not match newer version; ignoring!]
 ```
 
 Uninstall the test app once before the first release APK (`adb uninstall
-org.yfmredecomp.game`, or long-press the icon, then Uninstall). Uninstalling
-deletes the app's folder, `Android/data/org.yfmredecomp.game/files/`. It
+org.yfmrecompilado.game`, or long-press the icon, then Uninstall). Uninstalling
+deletes the app's folder, `Android/data/org.yfmrecompilado.game/files/`. It
 holds the copied disc image, the saves and the settings. Copy it out first if
-they matter (`adb pull /sdcard/Android/data/org.yfmredecomp.game/files`).
+they matter (`adb pull /sdcard/Android/data/org.yfmrecompilado.game/files`).
 From then on each release installs over the last.
 
 ## Local commands

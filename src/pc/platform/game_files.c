@@ -5,6 +5,7 @@
 #include "game_files.h"
 #include "paths.h"
 #include "platform.h"
+#include "pc/text/ui_text.h"
 #include <dirent.h>
 #include <limits.h>
 #include <stdio.h>
@@ -141,8 +142,8 @@ const char *GameFiles_OtherRegion(FILE *file)
         char executable[16];
         snprintf(executable, sizeof(executable), "SLES_039.%02d", EUROPEAN_FIRST + serial);
         if (has_executable(file, executable)) {
-            snprintf(description, sizeof(description), "the European disc (%s, SLES-039%02d)",
-                     european_languages[serial], EUROPEAN_FIRST + serial);
+            snprintf(description, sizeof(description), Ui_Text("the European disc (%s, SLES-039%02d)"),
+                     Ui_Text(european_languages[serial]), EUROPEAN_FIRST + serial);
             return description;
         }
     }
@@ -202,11 +203,11 @@ const char *GameFiles_Disc(char *why, size_t why_size)
         }
         region = other_region(named);
         if (region) {
-            snprintf(why, why_size, "MEMORIES_DISC names %s, which is %s. The game needs the USA disc, SLUS-01411.",
-                     named, region);
+            snprintf(why, why_size, Ui_Text("MEMORIES_DISC names %s, which is %s. The game needs the USA disc, SLUS-01411."),
+                     named, Ui_Text(region));
         } else {
-            snprintf(why, why_size, "MEMORIES_DISC names %s, which is not a raw image of the Forbidden Memories "
-                                    "(USA) disc.", named);
+            snprintf(why, why_size, Ui_Text("MEMORIES_DISC names %s, which is not a raw image of the Forbidden Memories "
+                                    "(USA) disc."), named);
         }
         return NULL;
     }
@@ -230,10 +231,10 @@ const char *GameFiles_Disc(char *why, size_t why_size)
     }
 #endif
     snprintf(why, why_size,
-             "The game's disc image was not found.\n\n"
+             Ui_Text("The game's disc image was not found.\n\n"
              "This port needs your own copy of Yu-Gi-Oh! Forbidden Memories (USA, SLUS-01411) as a raw "
              ".bin image (the .bin of a .bin/.cue pair). Put it in the \"game\" folder next to the "
-             "program:\n\n%s\n\nAny file name ending in .bin will do.",
+             "program:\n\n%s\n\nAny file name ending in .bin will do."),
              folder);
     return NULL;
 }
@@ -247,7 +248,7 @@ int GameFiles_SelectDisc(const char *path, char *why, size_t why_size)
     if (length >= sizeof(found) || !is_the_disc(path)) {
         const char *region = length < sizeof(found) ? other_region(path) : NULL;
         if (region) {
-            snprintf(why, why_size, "This is %s. The game needs the USA disc, SLUS-01411.", region);
+            snprintf(why, why_size, Ui_Text("This is %s. The game needs the USA disc, SLUS-01411."), Ui_Text(region));
         } else {
             snprintf(why, why_size, "That file could not be read as a Forbidden Memories (USA, SLUS-01411) disc.\n\n"
                      "Choose the raw .bin file from your .bin/.cue pair, rather than the .cue file.");
@@ -259,7 +260,7 @@ int GameFiles_SelectDisc(const char *path, char *why, size_t why_size)
         Paths_User(temporary, sizeof(temporary), "disc-path.txt.tmp") || !(file = fopen(temporary, "wb"))) {
         char reason[1200];
         snprintf(saved, sizeof(saved), "%s/disc-path.txt", Paths_UserDir());
-        snprintf(why, why_size, "Could not save your ROM location to %s", Paths_WriteError(reason, sizeof(reason), saved));
+        snprintf(why, why_size, Ui_Text("Could not save your ROM location to %s"), Paths_WriteError(reason, sizeof(reason), saved));
         return -1;
     }
     written = fwrite(path, 1, length, file) == length;
@@ -268,7 +269,7 @@ int GameFiles_SelectDisc(const char *path, char *why, size_t why_size)
         char reason[1200];
         Paths_WriteError(reason, sizeof(reason), saved); /* before remove() changes the reason */
         remove(temporary);
-        snprintf(why, why_size, "Could not save your ROM location to %s", reason);
+        snprintf(why, why_size, Ui_Text("Could not save your ROM location to %s"), reason);
         return -1;
     }
     snprintf(found, sizeof(found), "%s", path);

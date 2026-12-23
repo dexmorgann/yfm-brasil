@@ -19,6 +19,7 @@
 #ifdef MEMORIES_PC
 #include "pc/cards/cards.h"
 #include "pc/free_duel/duelists.h"
+#include "pc/free_duel/rivals.h"
 #include "pc/text/text.h"
 #include "pc/text/number_width.h"
 #include "pc/cards/stars.h"
@@ -71,6 +72,7 @@ static void sort_glyph_sprite(GsSPRITE *spr, GsOT *ot, s32 pri)
 #ifdef MEMORIES_PC
 #include "pc/cards/cards.h"
 #include "pc/free_duel/duelists.h"
+#include "pc/free_duel/rivals.h"
 #include "pc/text/glyphs.h"
 #include "pc/text/number_width.h"
 #include "pc/text/menu_cut.h"
@@ -3371,6 +3373,9 @@ void Text_StartCampaignDuel(DuelEffectChannel *o)
     gDuel_wBgmId = TextStream_ReadU16LE(o);
     gDuel_wAnimatedBattleBgmCommand = 0x72A0;
     x = (u8)gDuel_bOpponentID;
+#ifdef MEMORIES_PC
+    x = Rivals_StandsFor(x);   /* a mod's duelist in the tournament has its songs (rivals.h) */
+#endif
     if ((u32)(x - 9) < 8) gDuel_wAnimatedBattleBgmCommand = 0x7280;
     if ((s8)x == 0x11) gDuel_wAnimatedBattleBgmCommand = 0x7290;
     if ((s8)x == 0x26) gDuel_wAnimatedBattleBgmCommand = 0x72B0;
@@ -4191,6 +4196,8 @@ void TextBox_BuildStep(DuelEffectChannel *object)
         text = (u8 *)Cards_Text((u16)object->status.f.initial_string_id,
                                  Text_Resolve((u16)object->status.f.initial_string_id, text));
         text = (u8 *)Duelists_Text((u16)object->status.f.initial_string_id, text);
+        /* and the tournament's new rounds, in place of the disc's (rivals.h). */
+        text = (u8 *)Rivals_Text((u16)object->status.f.initial_string_id, text);
 #endif
         object->streams[0] = text;
 #ifdef MEMORIES_PC

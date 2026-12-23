@@ -342,6 +342,21 @@ Chaining works: gate B behind A, and C behind B.
 would normally decide, not beside it. That is how you make a disc duelist
 available from the start, or hold one back.
 
+### `campaign` — a round of the KaibaCorp tournament
+
+An added duelist with a `campaign` also stands in the campaign's tournament,
+before one of the disc's nine opponents (`before`), with what it says in it
+(`title`, `intro`, `won`). Without an `unlock` it reaches Free Duel once it is
+beaten there. The Grande Torneio KaibaCorp mod is made of nine of them. The
+keys, in Portuguese, are in [the tournament's notes](torneio.md); the code is
+`src/pc/free_duel/rivals.c`, whose header says it in English.
+
+```json
+{ "id": "mokuba", "copy": "Seto", "name": "Mokuba Kaiba",
+  "campaign": { "before": "Rex Raptor", "title": "Challenge Match #1",
+                "intro": ["So you're the famous Yugi?"], "won": ["You beat Mokuba!"] } }
+```
+
 ---
 
 ### `ai` — how it plays

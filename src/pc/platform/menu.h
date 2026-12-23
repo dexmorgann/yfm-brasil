@@ -236,6 +236,9 @@ void Menu_CloseNotice(void);
  * and one notice says so. The saved setting is left as it was. */
 void Menu_ScaleRefused(int refused, int fallback, int why);
 int Menu_NoticeShown(void);
+/* The notice alone, over what `canvas` holds: the launcher (launcher_window.h),
+ * which covers the bar and the rest of the menu. */
+void Menu_DrawNotice(MenuCanvas *canvas);
 /* A controller's newly pressed pad buttons (PS1 bits) for the notice shown:
  * the D-pad moves the focus, Cross presses the focused button and Circle the
  * last one, exchanged with View > Japanese buttons. Returns 1 when the
@@ -244,6 +247,10 @@ int Menu_NoticePad(uint16_t pressed, int *quit);
 /* Nonzero once after a notice appeared, changed or closed other than by an
  * event: the backend repaints the menu then. */
 int Menu_TakeChanged(void);
+
+/* What a row of Game > Language does, for the launcher: saved at once, and a
+ * notice asks about the restart that takes it up. */
+void Menu_ChooseLanguage(int language);
 
 /* Provided by the platform for the Video menu. */
 int Platform_Scale(void);

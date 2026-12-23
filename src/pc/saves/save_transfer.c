@@ -7,6 +7,7 @@
 #include "pc/platform/paths.h"
 #include "pc/mods/import.h"
 #include "pc/guest/sha256.h"
+#include "pc/text/ui_text.h"
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
@@ -269,11 +270,11 @@ static int export_file(Export *export, const char *path, const char *name)
             export->left_out++;
             return 1;
         }
-        snprintf(export->why, export->why_size, "Your progress is too large for one file (%s).", name);
+        snprintf(export->why, export->why_size, Ui_Text("Your progress is too large for one file (%s)."), name);
         return 0;
     }
     if (!(data = read_file(path, SAVE_TRANSFER_ENTRY_MAX, &size))) {
-        snprintf(export->why, export->why_size, "Could not read %s.", path);
+        snprintf(export->why, export->why_size, Ui_Text("Could not read %s."), path);
         return 0;
     }
     /* The bytes hashed are the bytes written, whatever happens to the file. */
@@ -298,7 +299,7 @@ static int export_path(Export *export, const char *path, const char *name, int d
     if (depth && is_link(path)) return 1;
     if (stat(path, &info)) {
         if (errno == ENOENT) return 1;
-        snprintf(export->why, export->why_size, "Could not read %s: %s.", path, strerror(errno));
+        snprintf(export->why, export->why_size, Ui_Text("Could not read %s: %s."), path, strerror(errno));
         return 0;
     }
     if (S_ISREG(info.st_mode)) return export_file(export, path, name);
@@ -309,7 +310,7 @@ static int export_path(Export *export, const char *path, const char *name, int d
         return 1;
     }
     if (!(folder = opendir(path))) {
-        snprintf(export->why, export->why_size, "Could not read %s: %s.", path, strerror(errno));
+        snprintf(export->why, export->why_size, Ui_Text("Could not read %s: %s."), path, strerror(errno));
         return 0;
     }
     while (ok && (item = readdir(folder)) != NULL) {
@@ -367,7 +368,7 @@ int SaveTransfer_Export(const char *user, const char *file, const char *mods, ch
     fprintf(stderr, "memories-pc: saves: %d files exported to %s\n", export.count, file);
     why[0] = '\0';
     if (export.left_out)
-        snprintf(why, why_size, "%d file%s of your mods could not go in it (the size or the name).", export.left_out,
+        snprintf(why, why_size, Ui_Text("%d file%s of your mods could not go in it (the size or the name)."), export.left_out,
                  export.left_out == 1 ? "" : "s");
     if (join(exports, sizeof(exports), user, "exports/") && !strncmp(file, exports, length = strlen(exports))) {
         exports[length - 1] = '\0';
@@ -396,7 +397,7 @@ static char *next_line(char **text)
 
 static int damaged(char *why, size_t why_size, const char *detail)
 {
-    snprintf(why, why_size, "That saves file is damaged, so nothing was changed (%s).", detail);
+    snprintf(why, why_size, Ui_Text("That saves file is damaged, so nothing was changed (%s)."), Ui_Text(detail));
     return 0;
 }
 
@@ -470,7 +471,7 @@ static int unpack(ModsImport *import, const char *checking, char *mods, size_t m
         make_parent(path);
         if (Mods_ImportExtract(import, entry, path, SAVE_TRANSFER_ENTRY_MAX, why, why_size) != 1) goto failed;
         if (!(data = read_file(path, SAVE_TRANSFER_ENTRY_MAX, &size))) {
-            snprintf(why, why_size, "Could not read %s.", path);
+            snprintf(why, why_size, Ui_Text("Could not read %s."), path);
             goto failed;
         }
         hex_hash(data, size, hash);
@@ -526,7 +527,7 @@ static void describe(const char *folder, int (*slot_check)(unsigned char *state)
         if (state && name[0] && used + sizeof(name) + 2 < sizeof(names))
             snprintf(names + used, sizeof(names) - used, "%s%s", used ? ", " : "", name);
     }
-    snprintf(out, size, "%d save%s%s%s%s", slots, slots == 1 ? "" : "s", names[0] ? " (" : "", names,
+    snprintf(out, size, Ui_Text("%d save%s%s%s%s"), slots, slots == 1 ? "" : "s", names[0] ? " (" : "", names,
              names[0] ? ")" : "");
 }
 
@@ -564,7 +565,7 @@ int SaveTransfer_Prepare(const char *user, const char *file, int (*slot_check)(u
     Mods_ImportRemoveTree(checking);
     Mods_ImportRemoveTree(staged);
     if (Paths_MakeDirs(checking)) {
-        snprintf(why, why_size, "Could not make %s: %s.", checking, strerror(errno));
+        snprintf(why, why_size, Ui_Text("Could not make %s: %s."), checking, strerror(errno));
         return 0;
     }
     if (!(import = Mods_ImportOpen(file, why, why_size))) {
@@ -763,11 +764,12 @@ int SaveTransfer_Apply(const char *user)
            have yet leaves nothing there). */
         if (!moved && !rmdir(backup)) {
             SaveTransfer_Cancel(user);
-            snprintf(notice, sizeof(notice), "Nothing was imported. %.600s Your progress is as it was.", why);
+            snprintf(notice, sizeof(notice), Ui_Text("Nothing was imported. %.600s Your progress is as it was."),
+                     Ui_Text(why));
         } else {
             snprintf(notice, sizeof(notice),
-                     "Only a part of your saves could be imported. %.600s Close the game and open it again to finish. "
-                     "Your earlier progress is safe in backups/%s, in the game's folder.", why, marker.stamp);
+                     Ui_Text("Only a part of your saves could be imported. %.600s Close the game and open it again to finish. "
+                     "Your earlier progress is safe in backups/%s, in the game's folder."), Ui_Text(why), marker.stamp);
         }
         return -1;
     }
@@ -783,7 +785,7 @@ int SaveTransfer_Apply(const char *user)
     else {
         prune(backups, "", marker.stamp);
         snprintf(notice, sizeof(notice),
-                 "Your saves were imported. The progress you had before is in backups/%s, in the game's folder.",
+                 Ui_Text("Your saves were imported. The progress you had before is in backups/%s, in the game's folder."),
                  marker.stamp);
     }
     snprintf(notice_mods, sizeof(notice_mods), "%s", marker.mods);

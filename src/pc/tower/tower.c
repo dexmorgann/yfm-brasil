@@ -16,6 +16,7 @@
 #include "pc/platform/menu.h"
 #include "types.h"
 #include "game/campaign_flags.h"
+#include "pc/text/ui_text.h"
 #include <dirent.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -139,7 +140,7 @@ int Tower_Guard(int what, int tell, char *why, size_t size)
                                           "finish the duel, then leave the tower from its own screen."
                                         : "This tower's mod turns the Cheats menu off while you are in it.";
     }
-    if (why && size) snprintf(why, size, "%s", text);
+    if (why && size) snprintf(why, size, "%s", Ui_Text(text));
     LOG(LOG_MODS, "tower: refused (%s)", titles[what]);
     fprintf(stderr, "memories-pc: %s\n", text);
     if (tell) Menu_ShowNotice(titles[what], text, ok, 1, 0, NULL);

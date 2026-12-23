@@ -1,0 +1,33 @@
+{
+ "copy": "Teana",
+ "name": "Téa Gardner",
+ "slot": 41,
+ "campaign": {
+  "before": "Weevil Underwood",
+  "title": {
+   "en": "Challenge Match #2",
+   "pt": "Desafio nº 2"
+  },
+  "intro": {
+   "en": [
+    "Surprise, Yugi! My shift is\nover, so I signed up too!",
+    "We're friends, but don't think\nI'm going easy on you!"
+   ],
+   "pt": [
+    "Surpresa, Yugi! Meu turno na\nloja acabou e eu me inscrevi!",
+    "Somos amigos, mas não pense\nque vou pegar leve com você!"
+   ]
+  },
+  "won": {
+   "en": [
+    "Phew! You got me, Yugi.\nI'll be cheering for you\nfrom here!",
+    "Now it's Weevil Underwood.\nWhat do you want to do?"
+   ],
+   "pt": [
+    "Ufa! Você me pegou, Yugi.\nAgora vou torcer por você\ndaqui da loja!",
+    "Agora é o Weevil Underwood.\nO que você quer fazer?"
+   ]
+  },
+  "character": 22
+ }
+}

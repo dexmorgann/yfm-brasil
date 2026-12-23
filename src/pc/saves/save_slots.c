@@ -11,6 +11,7 @@
 #include <sys/stat.h>
 #include <time.h>
 #include "pc/compat/posix.h"
+#include "pc/text/ui_text.h"
 
 /* Offsets in the save state (src/game/save_data.h). */
 #define STATE_DECK 0x0
@@ -724,19 +725,19 @@ int SaveSlots_ImportFolder(SaveSlotCheck check, char *message, size_t size)
     }
     if (size && files) {
         if (done.no_room)
-            snprintf(message, size, "No empty slot for %d save%s in %s. Free a slot to import %s.", done.no_room,
-                     done.no_room == 1 ? "" : "s", with_saves, done.no_room == 1 ? "it" : "them");
+            snprintf(message, size, Ui_Text("No empty slot for %d save%s in %s. Free a slot to import %s."), done.no_room,
+                     done.no_room == 1 ? "" : "s", with_saves, Ui_Text(done.no_room == 1 ? "it" : "them"));
         else if (done.copied == 1)
-            snprintf(message, size, "Imported the save in %s into slot %d.", done.from, done.first + 1);
+            snprintf(message, size, Ui_Text("Imported the save in %s into slot %d."), done.from, done.first + 1);
         else if (done.copied)
-            snprintf(message, size, "Imported %d saves from memory card files, the first into slot %d.",
+            snprintf(message, size, Ui_Text("Imported %d saves from memory card files, the first into slot %d."),
                      done.copied, done.first + 1);
         else if (done.present)
-            snprintf(message, size, "The save in %s is already in slot %d.", with_saves, done.already + 1);
+            snprintf(message, size, Ui_Text("The save in %s is already in slot %d."), with_saves, done.already + 1);
         else if (unreadable)
-            snprintf(message, size, "Could not read %s.", unreadable);
+            snprintf(message, size, Ui_Text("Could not read %s."), unreadable);
         else if (empty_file)
-            snprintf(message, size, "No save of this game found in %s.", empty_file);
+            snprintf(message, size, Ui_Text("No save of this game found in %s."), empty_file);
     }
     return done.copied ? done.first : -1;
 }
@@ -748,17 +749,18 @@ int SaveSlots_ImportCard(const char *path, SaveSlotCheck check, char *message, s
     if (size) message[0] = '\0';
     if (found <= 0 || !size) return found < 0 ? -1 : found;
     if (done.no_room && !done.copied)
-        snprintf(message, size, "There is no empty slot for %s. Delete a save you do not need and import the file again.",
-                 done.no_room == 1 ? "the save in that file" : "the saves in that file");
+        snprintf(message, size, Ui_Text("There is no empty slot for %s. Delete a save you do not need and import the file again."),
+                 Ui_Text(done.no_room == 1 ? "the save in that file" : "the saves in that file"));
     else if (done.no_room)
-        snprintf(message, size, "Imported %d of that file's saves, the first into slot %d; there was no empty slot for "
-                 "%d more. Free one and import the file again.", done.copied, done.first + 1, done.no_room);
+        snprintf(message, size, Ui_Text("Imported %d of that file's saves, the first into slot %d; there was no empty slot for "
+                 "%d more. Free one and import the file again."), done.copied, done.first + 1, done.no_room);
     else if (done.copied == 1)
-        snprintf(message, size, "Imported the save into slot %d. Choose LOAD on the title screen to play it.", done.first + 1);
+        snprintf(message, size, Ui_Text("Imported the save into slot %d. Choose LOAD on the title screen to play it."),
+                 done.first + 1);
     else if (done.copied)
-        snprintf(message, size, "Imported %d saves, the first into slot %d. Choose LOAD on the title screen to play one.",
+        snprintf(message, size, Ui_Text("Imported %d saves, the first into slot %d. Choose LOAD on the title screen to play one."),
                  done.copied, done.first + 1);
     else
-        snprintf(message, size, "The save in that file is already in slot %d.", done.already + 1);
+        snprintf(message, size, Ui_Text("The save in that file is already in slot %d."), done.already + 1);
     return found;
 }

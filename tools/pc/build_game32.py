@@ -785,71 +785,28 @@ def guest_addresses():
     return tables["SLUS_014.11"], {name: tables[name] for name, _, _, _ in MODULES}, text
 
 
-def exe_icon(build, windres):
-    """The executable's icon on Windows: the game's memory card icon (the
-    save header template, src/pc/platform/save_icon.h), made here from the
-    game's own game/SLUS_014.11 and never kept in the repository. The .ico's
-    path, or None without the game, the template, or a resource compiler."""
-    try:
-        with open("config/pc/guest_addresses.txt") as table:
-            address = next(int(line.split()[1], 16) for line in table
-                           if line.split()[:1] == ["gSaveData_aHeaderTemplate"])
-        with open("game/SLUS_014.11", "rb") as executable:
-            image = executable.read()
-    except (OSError, StopIteration, ValueError, IndexError):
-        return None
-    # A PS-X EXE: its text loads at t_addr (+0x18) from file offset 0x800.
-    at = address - struct.unpack_from("<I", image, 0x18)[0] + 0x800
-    header = image[at:at + 0x200] if 0x800 <= at <= len(image) - 0x200 else b""
-    if not windres or header[:2] != b"SC" or not 0x11 <= header[2] <= 0x13:
-        return None
-    clut = [struct.unpack_from("<H", header, 0x60 + 2 * i)[0] for i in range(16)]
-
-    def bgra(x, y):  # frame 0, 16x16 at 4 bits, the low nibble first
-        byte = header[0x80 + (y * 16 + x) // 2]
-        color = clut[byte >> 4 if x & 1 else byte & 15]
-        return ((color >> 10 & 31) * 255 // 31, (color >> 5 & 31) * 255 // 31, (color & 31) * 255 // 31,
-                255 if color else 0)
-
-    entries = []
-    for size in (16, 32, 48, 64):  # pixel-doubled, bottom-up 32-bit DIBs with an empty AND mask
-        k = size // 16
-        rows = bytes(v for y in range(size - 1, -1, -1) for x in range(size) for v in bgra(x // k, y // k))
-        mask = bytes((size + 31) // 32 * 4 * size)
-        entries.append(struct.pack("<IiiHHIIiiII", 40, size, size * 2, 1, 32, 0, len(rows) + len(mask), 0, 0, 0, 0)
-                       + rows + mask)
-    icon = struct.pack("<HHH", 0, 1, len(entries))
-    offset = 6 + 16 * len(entries)
-    for size, dib in zip((16, 32, 48, 64), entries):
-        icon += struct.pack("<BBBBHHII", size, size, 0, 0, 1, 32, len(dib), offset)
-        offset += len(dib)
-    ico = os.path.abspath(f"{build}/icon.ico").replace("\\", "/")
-    with open(ico, "wb") as out:
-        out.write(icon + b"".join(entries))
-    return ico
-
-
 def exe_resources(build, release):
     """The Windows executable's resources: version information (product,
     description, version), which virus scanners' heuristics hold against a
-    program that has none, and outside releases the icon above. A release
-    fails without a resource compiler; other builds go without."""
+    program that has none, and the icon (tools/pc/android/draw_icon.py, the
+    Android app's too; nothing of the game's). A release fails without a
+    resource compiler; other builds go without."""
     windres = shutil.which(CC.replace("clang", "windres"))
     if not windres:
         if release:
             sys.exit(f"{CC.replace('clang', 'windres')} not found: a release carries version information")
         return []
-    ico = None if release else exe_icon(build, windres)
+    ico = os.path.abspath("src/pc/platform/icon.ico").replace("\\", "/")
     label = release_version()
     numbers = [int(n) for n in re.match(r"v(\d+)\.(\d+)\.(\d+)", label).groups()] if label else [0, 0, 0]
     number = ",".join(str(n) for n in numbers + [0])
     text = label or "development build"
-    strings = {"CompanyName": "Yu-Gi-Oh! Forbidden Memories Recompiled",
-               "FileDescription": "Yu-Gi-Oh! Forbidden Memories Recompiled",
+    strings = {"CompanyName": "YFM Brasil",
+               "FileDescription": "Yu-Gi-Oh! Forbidden Memories, YFM Brasil",
                "FileVersion": text, "InternalName": "memories-pc", "OriginalFilename": "memories-pc.exe",
-               "ProductName": "Yu-Gi-Oh! Forbidden Memories Recompiled", "ProductVersion": text,
-               "Comments": "https://github.com/Unchiga/Yu-Gi-Oh-Forbidden-Memories-Recompiled"}
-    rc = [f'1 ICON "{ico}"'] if ico else []
+               "ProductName": "Yu-Gi-Oh! Forbidden Memories, YFM Brasil", "ProductVersion": text,
+               "Comments": "Made from https://github.com/krystalgamer/Yu-Gi-Oh-Forbidden-Memories-Recompiled"}
+    rc = [f'1 ICON "{ico}"']
     rc += ["1 VERSIONINFO", f"FILEVERSION {number}", f"PRODUCTVERSION {number}", "FILEOS 0x40004", "FILETYPE 0x1",
            "BEGIN", '  BLOCK "StringFileInfo"', "  BEGIN", '    BLOCK "040904B0"', "    BEGIN",
            *[f'      VALUE "{key}", "{value}"' for key, value in strings.items()],
@@ -968,19 +925,6 @@ def copy_languages(build, release=False):
         print(f"{out_root}: " + ", ".join(os.path.splitext(os.path.basename(path))[0] for path in packs))
 
 
-def copy_editor(build, release=False):
-    """editor/*.lua, the in-game editor's scripts (src/pc/platform/editor_window.h),
-    into <build>/editor beside the game. A release takes only those git tracks."""
-    out_root = f"{build}/editor"
-    scripts = sorted(glob.glob("editor/*.lua"))
-    if release:
-        tracked = set(subprocess.check_output(["git", "ls-files", "-z", "editor"], text=True).split("\0"))
-        scripts = [path for path in scripts if path.replace(os.sep, "/") in tracked]
-    shutil.rmtree(out_root, ignore_errors=True)
-    for path in scripts:
-        copy_if_changed(path, os.path.join(out_root, os.path.basename(path)))
-
-
 def copy_if_changed(source, destination):
     """Copy when the destination is missing or its bytes differ. Not by
     date: a build folder in tmp is shared by every worktree (a junction),
@@ -1002,9 +946,12 @@ def write_sdk(build, target="i386"):
         if relative == os.path.join("pc", "audio", "fifo.h"):
             continue   # the host's audio FIFO (threads, nanosleep): it needs a system libc, which a mod's has not
         if relative.startswith((os.path.join("pc", "third_party", "lua"), os.path.join("pc", "mods", "lua_"),
-                                os.path.join("pc", "platform", "editor_"),
+                                os.path.join("pc", "platform", "editor_"), os.path.join("pc", "platform", "launch"),
+                                os.path.join("pc", "text", "ui_text"), os.path.join("pc", "cards", "ai_"),
+                                os.path.join("pc", "cards", "level_note"),
+                                os.path.join("pc", "free_duel", "rivals"),
                                 os.path.join("pc", "mods", "json_write"), os.path.join("pc", "mods", "mod_project"))):
-            continue   # the game's Lua, for script mods
+            continue   # the game's Lua, for script mods, and what else is not lent (build_config.py, LUA_NAME)
         if relative.startswith(os.path.join("pc", "mods", "sdk")):
             relative = os.path.join("libc", os.path.relpath(header, "src/pc/mods/sdk"))
         copy_if_changed(header, os.path.join(sdk, "include", relative))
@@ -1128,7 +1075,7 @@ def package_android_build(build, game, build_id):
               f"build/symbols/{build_id}.txt": f"{build}/symbols/{build_id}.txt"}
     if os.path.exists(f"{build}/symbols/{build_id}.vars.txt"):   # the control channel's names (not the translated game)
         assets[f"build/symbols/{build_id}.vars.txt"] = f"{build}/symbols/{build_id}.vars.txt"
-    assets.update(package_android.program_files(build, ("mods", "languages", "editor")))
+    assets.update(package_android.program_files(build, ("mods", "languages")))
     if ANDROID_ABI in ANDROID_PACKAGED:
         package_android.package(build, ANDROID_ABI, f"{build}/libmain.so", game, assets)
     else:
@@ -1153,7 +1100,6 @@ def build_android_translated(options):
     link_android_loader(options.build, output, translated=True)
     build_mods(options.build, options.release, target="aarch64-translated")
     copy_languages(options.build, options.release)
-    copy_editor(options.build, options.release)
     build_id = write_build_identity(options.build, output, lambda kind, address: kind in "TtDdBbRr")
     # The table the app ships is version 2: offsets into libgame.so (linked
     # at 0) with content hashes and unit-qualified statics, which crash
@@ -1194,9 +1140,19 @@ def release_version():
             version = ""
     return version if re.fullmatch(VERSION_PATTERN, version) else ""
 
+def release_repository():
+    """The GitHub repository, "owner/name", whose releases the update check
+    looks at (notes/updates.md): MEMORIES_REPOSITORY, else the one a GitHub
+    Actions run is of, so that the releases a fork builds look for the fork's
+    own. "" without one: such a build does not check."""
+    import re
+    name = os.environ.get("MEMORIES_REPOSITORY", os.environ.get("GITHUB_REPOSITORY", ""))
+    return name if re.fullmatch(r"[0-9A-Za-z-]+/[0-9A-Za-z._-]+", name) else ""
+
 def write_version(build, force=False):
-    """version.c: Memories_Version, rewritten only when it changes."""
-    text = f'const char Memories_Version[] = "{release_version()}";\n'
+    """version.c: Memories_Version and Memories_Repository, rewritten only when they change."""
+    text = (f'const char Memories_Version[] = "{release_version()}";\n'
+            f'const char Memories_Repository[] = "{release_repository()}";\n')
     path = f"{build}/version.c"
     if not os.path.exists(path) or open(path).read() != text:
         with open(path, "w") as handle:
@@ -1263,7 +1219,7 @@ def linux_clang():
 
 
 def link_linux(options, output, fixed, objects):
-    """The Linux executable against its Debian 11 sysroot: the 32-bit one
+    """The Linux executable against its Debian 11 (or Ubuntu 20.04) sysroot: the 32-bit one
     with gcc, linux-x64 with clang.
 
     Mods bind through mod_exports.o, so nothing needs -rdynamic. FreeType,
@@ -1277,7 +1233,10 @@ def link_linux(options, output, fixed, objects):
     function addresses in 4-byte guest slots and a PIE could load above
     4 GB."""
     start = [CC, "-Wl,-Ttext-segment=0x08000000"] if LINUX_X64 else [CC, "-m32"]
-    fonts = ["-Wl,-Bstatic", "-lfontconfig", "-lfreetype", "-lpng16", "-lbrotlidec", "-lbrotlicommon", "-lbz2",
+    # Ubuntu 20.04's FreeType, which build_linux_sysroot.py falls back to, is built without Brotli.
+    brotli = ["-lbrotlidec", "-lbrotlicommon"] if os.path.exists(
+        os.path.join(LINUX_ARCH.sysroot, "usr/lib", LINUX_ARCH.multiarch, "libbrotlidec.a")) else []
+    fonts = ["-Wl,-Bstatic", "-lfontconfig", "-lfreetype", "-lpng16", *brotli, "-lbz2",
              "-lexpat", "-luuid", "-lz", "-Wl,-Bdynamic"]
     system = ["-ldl", "-lpthread", "-lrt", *SYSROOT_LINK]   # glibc < 2.34 keeps timers in librt
     libraries = ["-lm", f"{SDL_BUILD}/libSDL3.a", *fonts, "-lGL", *system]
@@ -1816,7 +1775,6 @@ def main():
     build_mods(options.build, options.release, target="x86_64-windows" if X64 else "aarch64" if A64 else
                "x86_64-linux" if LINUX_X64 else "i386")
     copy_languages(options.build, options.release)
-    copy_editor(options.build, options.release)
     in_game = lambda address: any(start <= address < start + 0x00400000 for start in fixed.values())
     build_id = write_build_identity(options.build, output, lambda kind, address: kind in "Tt" or
                                     (kind in "DdBb" and in_game(address)),

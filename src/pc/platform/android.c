@@ -45,6 +45,7 @@
 #ifdef __ANDROID__
 #include "pc/compat/fs.h"
 #include "platform.h"
+#include "launch.h"
 #include "paths.h"
 #include "game_files.h"
 #include "mods_window.h"
@@ -81,8 +82,9 @@
 #include "pc/mods/hd_pack.h"
 #include "pc/mods/import.h"
 #include "pc/mods/mods.h"
-#include "pc/cards/picture_import.h"
 #include "update.h"
+#include "pc/text/language.h"
+#include "pc/text/ui_text.h"
 #include "jni_guard.h" /* last: after SDL's own headers */
 
 #define LOG_TAG "memories"
@@ -343,7 +345,7 @@ static int disc_call(int what, const char *text, int done, int total)
 {
     DiscCall call;
     call.what = what;
-    call.text = text ? text : "";
+    call.text = text ? Ui_Text(text) : "";
     call.done = done;
     call.total = total;
     call.ok = 0;
@@ -371,22 +373,22 @@ static int copy_disc(FILE *from, Sint64 size, Sint64 image, const char *to, char
      * leaves its file: not counted against the free space, nor kept. */
     if (!remove(temporary)) fprintf(stderr, "memories-pc: removed %s, left by a copy that did not finish\n", temporary);
     if (!statvfs(folder, &space) && (Sint64)space.f_bavail * (Sint64)space.f_frsize < need + (16 << 20)) {
-        snprintf(why, why_size, "There is not enough free space for the disc image: it needs %lld MB, and %lld MB "
-                 "are free.", (long long)(need >> 20), (long long)((Sint64)space.f_bavail * space.f_frsize >> 20));
+        snprintf(why, why_size, Ui_Text("There is not enough free space for the disc image: it needs %lld MB, and %lld MB "
+                 "are free."), (long long)(need >> 20), (long long)((Sint64)space.f_bavail * space.f_frsize >> 20));
         return 0;
     }
     /* is_the_disc read it out of order: back to its start, which a document
      * that cannot seek refuses (rewind would not say). */
     if (fseek(from, 0, SEEK_SET)) {
-        snprintf(why, why_size, "The file you chose could not be read from its start again (%s). "
-                 "Copy it to the phone's Download folder and choose it there.", strerror(errno));
+        snprintf(why, why_size, Ui_Text("The file you chose could not be read from its start again (%s). "
+                 "Copy it to the phone's Download folder and choose it there."), strerror(errno));
         return 0;
     }
     if (!(out = fopen(temporary, "wb"))) {
-        snprintf(why, why_size, "Could not write the disc image to %s: %s", folder, strerror(errno));
+        snprintf(why, why_size, Ui_Text("Could not write the disc image to %s: %s"), folder, strerror(errno));
         return 0;
     }
-    snprintf(line, sizeof(line), "Copying the disc image into the game's folder: 0 of %lld MB",
+    snprintf(line, sizeof(line), Ui_Text("Copying the disc image into the game's folder: 0 of %lld MB"),
              (long long)(need >> 20));
     disc_call(DISC_PROGRESS, line, 0, (int)(need >> 20));
     for (;;) {
@@ -395,7 +397,7 @@ static int copy_disc(FILE *from, Sint64 size, Sint64 image, const char *to, char
         if (fwrite(buffer, 1, got, out) != got) break;
         done += (Sint64)got;
         if (!(done & ((8 << 20) - 1))) {
-            snprintf(line, sizeof(line), "Copying the disc image into the game's folder: %lld of %lld MB",
+            snprintf(line, sizeof(line), Ui_Text("Copying the disc image into the game's folder: %lld of %lld MB"),
                      (long long)(done >> 20), (long long)(need >> 20));
             disc_call(DISC_PROGRESS, line, (int)(done >> 20), (int)(need >> 20));
         }
@@ -409,12 +411,12 @@ static int copy_disc(FILE *from, Sint64 size, Sint64 image, const char *to, char
     if (fclose(out)) ok = 0;
     if (!ok || rename(temporary, to)) {
         if (ok)
-            snprintf(why, why_size, "Could not copy the disc image into %s (%s).", folder, strerror(errno));
+            snprintf(why, why_size, Ui_Text("Could not copy the disc image into %s (%s)."), folder, strerror(errno));
         else if (!complete && !ferror(from) && !ferror(out))
-            snprintf(why, why_size, "Could not copy the disc image into %s: the file you chose ended after %lld of "
-                     "%lld MB.", folder, (long long)(done >> 20), (long long)(need >> 20));
+            snprintf(why, why_size, Ui_Text("Could not copy the disc image into %s: the file you chose ended after %lld of "
+                     "%lld MB."), folder, (long long)(done >> 20), (long long)(need >> 20));
         else
-            snprintf(why, why_size, "Could not copy the disc image into %s (a read or a write failed after %lld MB).",
+            snprintf(why, why_size, Ui_Text("Could not copy the disc image into %s (a read or a write failed after %lld MB)."),
                      folder, (long long)(done >> 20));
         remove(temporary);
         return 0;
@@ -572,12 +574,12 @@ static int take_disc(const char *uri, char *target, size_t target_size, char *wh
     if (!file || !is_the_disc(file, &image)) {
         if (!stream) {
             fprintf(stderr, "memories-pc: the chosen document could not be opened: %s\n", said);
-            snprintf(why, why_size, "That file could not be opened.\n\nChoose it again, or copy it to the phone's "
-                     "Download folder first and choose it there.\n\n(%s)", said);
+            snprintf(why, why_size, Ui_Text("That file could not be opened.\n\nChoose it again, or copy it to the phone's "
+                     "Download folder first and choose it there.\n\n(%s)"), said);
         } else {
             const char *region = GameFiles_OtherRegion(file);
             if (region) {
-                snprintf(why, why_size, "This is %s. The game needs the USA disc, SLUS-01411.", region);
+                snprintf(why, why_size, Ui_Text("This is %s. The game needs the USA disc, SLUS-01411."), Ui_Text(region));
             } else {
                 snprintf(why, why_size, "That file could not be read as a Forbidden Memories (USA, SLUS-01411) disc.\n\n"
                          "Choose the raw .bin file from your .bin/.cue pair, rather than the .cue file.");
@@ -594,8 +596,8 @@ static int take_disc(const char *uri, char *target, size_t target_size, char *wh
         char folder[1100], reason[1300];
         snprintf(folder, sizeof(folder), "%s/game", Paths_UserDir());
         Paths_WriteError(reason, sizeof(reason), folder); /* mkdir's reason (Paths_MakeDirs) */
-        snprintf(why, why_size, "The game could not use its storage folder, so the disc image cannot be copied.\n\n"
-                 "Try again, or close the game and open it again.\n\n%s", reason);
+        snprintf(why, why_size, Ui_Text("The game could not use its storage folder, so the disc image cannot be copied.\n\n"
+                 "Try again, or close the game and open it again.\n\n%s"), reason);
         SDL_CloseIO(stream);
         disc_call(DISC_CLOSE, NULL, 0, 0);
         disc_call(DISC_RELEASE, uri, 0, 0);
@@ -639,7 +641,7 @@ static int select_disc(int what, char *text, const char *record, char *target, s
             char id[64];
             int button = 0;
             if (!Android_ShowMessageBox(&welcome, &button)) {
-                snprintf(why, why_size, "Could not open ROM setup: %s", SDL_GetError());
+                snprintf(why, why_size, Ui_Text("Could not open ROM setup: %s"), SDL_GetError());
                 return -1;
             }
             if (button != 1 || drain_events()) return 0;
@@ -661,7 +663,7 @@ static int select_disc(int what, char *text, const char *record, char *target, s
             fprintf(stderr, "memories-pc: no disc image chosen (%s)\n", text ? text : "");
         } else if (what == PICK_FAILED) {
             fprintf(stderr, "memories-pc: the picker gave no document: %s\n", text ? text : "");
-            snprintf(why, why_size, "The file picker gave back no file.\n\n%s", text ? text : "");
+            snprintf(why, why_size, Ui_Text("The file picker gave back no file.\n\n%s"), text ? Ui_Text(text) : "");
             Platform_ShowError("Unable to use this ROM", why);
         } else if (take_disc(text, target, target_size, why, why_size)) {
             free(text);
@@ -699,7 +701,7 @@ int Platform_SelectDisc(char *path, size_t size, char *why, size_t why_size)
     char record[1024], target[1024];
     int result = 0;
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) {
-        snprintf(why, why_size, "Could not open ROM setup: %s", SDL_GetError());
+        snprintf(why, why_size, Ui_Text("Could not open ROM setup: %s"), SDL_GetError());
         return -1;
     }
     if (!pick_record(record, sizeof(record))) {
@@ -844,153 +846,12 @@ int Platform_PickedModZip(char *why, size_t why_size)
     if (!mod_picking || !SDL_GetAtomicInt(&mod_pick.done)) return 0;
     mod_picking = 0;
     if (mod_pick.result < 0) {
-        snprintf(why, why_size, "Could not open the file picker: %s", SDL_GetError());
+        snprintf(why, why_size, Ui_Text("Could not open the file picker: %s"), SDL_GetError());
         return -2;
     }
     if (!mod_pick.result) return -1;
     fprintf(stderr, "memories-pc: mod chosen: a URI of %u characters\n", (unsigned)strlen(mod_pick.uri));
     return 1;
-}
-
-/* --- a picture for a card's art, through the same picker ------------ */
-
-/* The modder picks a picture from the gallery or the files: it is made a PNG
- * (PictureFile.java) in the app's own cache folder and imported into the mod
- * (picture_import.h). The document is copied before the import, as a mod's
- * .zip is: a cloud drive may hand over a stream that cannot seek, and the
- * right to read it does not outlast the app. */
-static Picked picture_pick;
-static int picture_picking;
-
-int Platform_PickPicture(char *why, size_t why_size)
-{
-    /* Any picture, as for the disc: what the document holds is checked by
-     * PictureFile, not by the provider's type. */
-    static const SDL_DialogFileFilter filters[] = {{"Picture", "*"}};
-    const char *test = getenv("MEMORIES_PICK_PICTURE");
-    (void)why;
-    (void)why_size;
-    if (picture_picking) return 0;
-    memset(&picture_pick, 0, sizeof(picture_pick));
-    picture_picking = 1;
-    if (test && *test) {
-        snprintf(picture_pick.uri, sizeof(picture_pick.uri), "%s", test);
-        picture_pick.result = 1;
-        SDL_SetAtomicInt(&picture_pick.done, 1);
-        return 0;
-    }
-    SDL_ShowOpenFileDialog(picked, &picture_pick, NULL, filters, 1, NULL, false);
-    return 0;
-}
-
-int Platform_PickedPicture(char *path, size_t size, char *why, size_t why_size)
-{
-    if (!picture_picking || !SDL_GetAtomicInt(&picture_pick.done)) return 0;
-    picture_picking = 0;
-    if (picture_pick.result < 0) {
-        snprintf(why, why_size, "Could not open the file picker: %s", SDL_GetError());
-        return -2;
-    }
-    if (!picture_pick.result) return -1;
-    if (strlen(picture_pick.uri) >= size) {
-        snprintf(why, why_size, "The address of that picture is too long to open.");
-        return -2;
-    }
-    snprintf(path, size, "%s", picture_pick.uri);
-    fprintf(stderr, "memories-pc: picture chosen: a URI of %u characters\n", (unsigned)strlen(picture_pick.uri));
-    return 1;
-}
-
-/* PictureFile.toPng, on the host stack: the URI into `file` as a PNG, `why`
- * empty when it was written, else its few plain words. */
-typedef struct {
-    const char *uri;
-    const char *file;
-    char why[400];
-} PictureCall;
-
-static void picture_java(void *argument)
-{
-    PictureCall *call = argument;
-    JNIEnv *env = (JNIEnv *)SDL_GetAndroidJNIEnv();
-    jobject activity = env ? (jobject)SDL_GetAndroidActivity() : NULL;
-    jclass activity_class = NULL, loader_class = NULL, found = NULL;
-    jmethodID get_loader = NULL, load = NULL, method = NULL;
-    jobject loader = NULL;
-    jstring name = NULL, uri = NULL, file = NULL, answer = NULL;
-    call->why[0] = '\0';
-    if (!activity) {
-        snprintf(call->why, sizeof(call->why), "the picture could not be read");
-        return;
-    }
-    if ((*env)->PushLocalFrame(env, 16) < 0) {
-        java_failed(env);
-        (*env)->DeleteLocalRef(env, activity);
-        snprintf(call->why, sizeof(call->why), "the picture could not be read");
-        return;
-    }
-    /* PictureFile is the app's: through the activity's class loader, as
-     * SystemBars and DiscPicker are. */
-#define CHECKED(value) java_ok(env, (const void *)(value))
-    if (CHECKED(activity_class = (*env)->GetObjectClass(env, activity)) &&
-        CHECKED(get_loader = (*env)->GetMethodID(env, activity_class, "getClassLoader",
-                                                 "()Ljava/lang/ClassLoader;")) &&
-        CHECKED(loader = (*env)->CallObjectMethod(env, activity, get_loader)) &&
-        CHECKED(loader_class = (*env)->GetObjectClass(env, loader)) &&
-        CHECKED(load = (*env)->GetMethodID(env, loader_class, "loadClass", "(Ljava/lang/String;)Ljava/lang/Class;")) &&
-        CHECKED(name = (*env)->NewStringUTF(env, "org.yfmredecomp.game.PictureFile")) &&
-        CHECKED(found = (jclass)(*env)->CallObjectMethod(env, loader, load, name)) &&
-        CHECKED(method = (*env)->GetStaticMethodID(env, found, "toPng",
-                                                  "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)"
-                                                  "Ljava/lang/String;")) &&
-        CHECKED(uri = (*env)->NewStringUTF(env, call->uri)) &&
-        CHECKED(file = (*env)->NewStringUTF(env, call->file))) {
-        answer = (jstring)(*env)->CallStaticObjectMethod(env, found, method, activity, uri, file);
-        if (!java_failed(env) && answer) {
-            const char *chars = (*env)->GetStringUTFChars(env, answer, NULL);
-            if (chars) {
-                snprintf(call->why, sizeof(call->why), "%s", chars);
-                (*env)->ReleaseStringUTFChars(env, answer, chars);
-            } else {
-                java_failed(env);
-                snprintf(call->why, sizeof(call->why), "the picture could not be read");
-            }
-        } else if (!call->why[0]) {
-            /* the method gave nothing, or threw: the exception is cleared */
-            snprintf(call->why, sizeof(call->why), "the picture could not be read");
-        }
-    } else {
-        snprintf(call->why, sizeof(call->why), "the picture could not be read");
-    }
-#undef CHECKED
-    (*env)->PopLocalFrame(env, NULL);
-    (*env)->DeleteLocalRef(env, activity);
-}
-
-int Platform_FetchPicture(const char *mod_directory, const char *stem, const char *path, char *relative,
-                          size_t relative_size, char *why, size_t why_size)
-{
-    const char *cache = SDL_GetAndroidCachePath();
-    char file[1100];
-    PictureCall call;
-    int ok;
-    if (!cache || !*cache || snprintf(file, sizeof(file), "%s/.picked-picture.png", cache) >= (int)sizeof(file)) {
-        snprintf(why, why_size, "Could not make the app's cache folder.");
-        return 0;
-    }
-    remove(file); /* one an import cut short left */
-    call.uri = path;
-    call.file = file;
-    call.why[0] = '\0';
-    Memories_OnHostStack(picture_java, &call); /* JNI: never from the game stack */
-    if (call.why[0]) {
-        snprintf(why, why_size, "That picture could not be taken in: %s.", call.why);
-        remove(file);
-        return 0;
-    }
-    ok = PictureImport_CopyFile(mod_directory, stem, file, relative, relative_size, why, why_size);
-    remove(file); /* in every case: the mod has its own copy */
-    return ok;
 }
 
 /* A document copied, as Import mod... and a replay taken in do it: `uri` (a
@@ -1001,7 +862,8 @@ int Platform_FetchPicture(const char *mod_directory, const char *stem, const cha
  * no call here needs the game thread's JNIEnv. It must start as a .zip does
  * and hold at most `most` bytes (`too_big` says so), or be of another kind
  * and hold at most `most_other` (0: only a .zip is taken); `what` and `where` name
- * the copy and the folder in the reasons ("the .zip", "the mods folder").
+ * the copy and the folder in the reasons ("the .zip", "the mods folder"), in
+ * English: they are put in the player's language here.
  * *done grows by the bytes copied and *total_size is the provider's size
  * when it gives one (atomics, for the caller's progress), and a nonzero
  * *cancel stops it. `buffer` (`buffer_size` bytes) is the caller's own: two
@@ -1026,7 +888,7 @@ static int fetch_document(const char *uri, const char *path, const char *folder,
         return 0;
     }
     if (!stream) {
-        snprintf(why, why_size, "Could not read that file: %s", SDL_GetError());
+        snprintf(why, why_size, Ui_Text("Could not read that file: %s"), SDL_GetError());
         return 0;
     }
     {
@@ -1043,15 +905,15 @@ static int fetch_document(const char *uri, const char *path, const char *folder,
             __atomic_store_n(total_size, (unsigned)known, __ATOMIC_RELEASE);
         if (known > 0 && !statvfs(folder, &space) &&
             (Sint64)space.f_bavail * (Sint64)space.f_frsize < known + (16 << 20)) {
-            snprintf(why, why_size, "There is not enough free space to copy %s: it needs %lld MB, and %lld MB "
-                     "are free.", what, (long long)(known >> 20) + 1,
+            snprintf(why, why_size, Ui_Text("There is not enough free space to copy %s: it needs %lld MB, and %lld MB "
+                     "are free."), Ui_Text(what), (long long)(known >> 20) + 1,
                      (long long)((Sint64)space.f_bavail * (Sint64)space.f_frsize >> 20));
             SDL_CloseIO(stream);
             return 0;
         }
     }
     if (!(out = fopen(path, "wb"))) {
-        snprintf(why, why_size, "Could not write in %s: %s.", where, strerror(errno));
+        snprintf(why, why_size, Ui_Text("Could not write in %s: %s."), Ui_Text(where), strerror(errno));
         SDL_CloseIO(stream);
         return 0;
     }
@@ -1076,14 +938,14 @@ static int fetch_document(const char *uri, const char *path, const char *folder,
             break;
         }
         if (fwrite(buffer, 1, got, out) != got) {
-            snprintf(why, why_size, "Could not copy %s into %s: %s.", what, where, strerror(errno));
+            snprintf(why, why_size, Ui_Text("Could not copy %s into %s: %s."), Ui_Text(what), Ui_Text(where), strerror(errno));
             ok = 0;
             break;
         }
         __atomic_add_fetch(done, (unsigned)got, __ATOMIC_RELEASE);
     }
     if (ok && SDL_GetIOStatus(stream) == SDL_IO_STATUS_ERROR) {
-        snprintf(why, why_size, "Could not read that file: %s", SDL_GetError());
+        snprintf(why, why_size, Ui_Text("Could not read that file: %s"), SDL_GetError());
         ok = 0;
     }
     if (ok && !total) {
@@ -1092,7 +954,7 @@ static int fetch_document(const char *uri, const char *path, const char *folder,
     }
     SDL_CloseIO(stream);
     if (fclose(out) && ok) {
-        snprintf(why, why_size, "Could not copy %s into %s: %s.", what, where, strerror(errno));
+        snprintf(why, why_size, Ui_Text("Could not copy %s into %s: %s."), Ui_Text(what), Ui_Text(where), strerror(errno));
         ok = 0;
     }
     if (!ok) {
@@ -1115,7 +977,7 @@ int Platform_FetchModZip(char *path, size_t size, char *why, size_t why_size, un
         return 0;
     }
     Mods_ImportCleanup(folder); /* what an import cut short left */
-    snprintf(too_big, sizeof(too_big), "That file is too large for a mod (more than %lu MB).",
+    snprintf(too_big, sizeof(too_big), Ui_Text("That file is too large for a mod (more than %lu MB)."),
              (unsigned long)(MODS_IMPORT_ZIP_BYTES >> 20) + 1);
     return fetch_document(mod_pick.uri, path, folder, MODS_IMPORT_ZIP_BYTES, 0, too_big, "the .zip", "the mods folder",
                           buffer, sizeof(buffer), why, why_size, done, total_size, cancel);
@@ -1148,13 +1010,13 @@ static int SDLCALL receive_thread(void *unused)
     (void)unused;
     snprintf(folder, sizeof(folder), "%s", receive.path);
     if ((slash = strrchr(folder, '/')) != NULL) *slash = '\0';
-    snprintf(too_big, sizeof(too_big), "That file is too large for a replay (more than %lu MB).",
+    snprintf(too_big, sizeof(too_big), Ui_Text("That file is too large for a replay (more than %lu MB)."),
              (unsigned long)(REPLAY_RECEIVED_BYTES >> 20));
     ok = fetch_document(receive.source, receive.partial, folder, REPLAY_RECEIVED_BYTES, 0, too_big, "the replay",
                         "the game's replays folder", buffer, sizeof(buffer), receive.why, sizeof(receive.why),
                         &receive.done, &receive.total, &receive.cancel);
     if (ok && rename(receive.partial, receive.path)) {
-        snprintf(receive.why, sizeof(receive.why), "Could not put the replay in the game's replays folder: %s.",
+        snprintf(receive.why, sizeof(receive.why), Ui_Text("Could not put the replay in the game's replays folder: %s."),
                  strerror(errno));
         remove(receive.partial);
         ok = 0;
@@ -1252,7 +1114,7 @@ static int receive_start(const char *source, const char *display, int remove_sou
     SDL_SetAtomicInt(&receive.state, RECEIVE_COPYING);
     if (!(receive.thread = SDL_CreateThread(receive_thread, "replay-receive", NULL))) {
         SDL_SetAtomicInt(&receive.state, RECEIVE_IDLE);
-        snprintf(why, why_size, "Could not start copying the replay: %s", SDL_GetError());
+        snprintf(why, why_size, Ui_Text("Could not start copying the replay: %s"), SDL_GetError());
         return 0;
     }
     fprintf(stderr, "memories-pc: replay: copying %s into %s\n", display && *display ? display : "a document",
@@ -1286,7 +1148,7 @@ int Platform_ChosenReplay(char *path, size_t size, char *why, size_t why_size)
     if (replay_picking && SDL_GetAtomicInt(&replay_pick.done)) {
         replay_picking = 0;
         if (replay_pick.result < 0) {
-            snprintf(why, why_size, "Could not open the file picker: %s", SDL_GetError());
+            snprintf(why, why_size, Ui_Text("Could not open the file picker: %s"), SDL_GetError());
             return -2;
         }
         if (!replay_pick.result) return -1;
@@ -1337,7 +1199,7 @@ int Platform_ReceiveReplayFile(const char *path, char *why, size_t why_size)
     }
     /* The mod import's own cap is far larger: a replay's is checked here, as the picker's copy checks it. */
     if (!stat(path, &seen) && (unsigned long long)seen.st_size > REPLAY_RECEIVED_BYTES) {
-        snprintf(why, why_size, "That file is too large for a replay (more than %lu MB).",
+        snprintf(why, why_size, Ui_Text("That file is too large for a replay (more than %lu MB)."),
                  (unsigned long)(REPLAY_RECEIVED_BYTES >> 20));
         remove(path);
         return 0;
@@ -1357,7 +1219,7 @@ int Platform_ReceiveReplayFile(const char *path, char *why, size_t why_size)
         snprintf(slash + 1, sizeof(moved) - (size_t)(slash + 1 - moved), ".replay-handover") >=
             (int)(sizeof(moved) - (size_t)(slash + 1 - moved)) ||
         rename(path, moved)) {
-        snprintf(why, why_size, "Could not take the replay out of the mods folder: %s.", strerror(errno));
+        snprintf(why, why_size, Ui_Text("Could not take the replay out of the mods folder: %s."), strerror(errno));
         remove(path);
         return 0;
     }
@@ -1414,7 +1276,7 @@ int Platform_ChosenSavesImport(char *path, size_t size, char *why, size_t why_si
     if (saves_picking && SDL_GetAtomicInt(&saves_pick.done)) {
         saves_picking = 0;
         if (saves_pick.result < 0) {
-            snprintf(why, why_size, "Could not open the file picker: %s", SDL_GetError());
+            snprintf(why, why_size, Ui_Text("Could not open the file picker: %s"), SDL_GetError());
             return -2;
         }
         if (!saves_pick.result) return -1;
@@ -1422,7 +1284,7 @@ int Platform_ChosenSavesImport(char *path, size_t size, char *why, size_t why_si
         SDL_SetAtomicInt(&saves_copy.state, RECEIVE_COPYING);
         if (!(saves_copy.thread = SDL_CreateThread(saves_copy_thread, "saves-copy", NULL))) {
             SDL_SetAtomicInt(&saves_copy.state, RECEIVE_IDLE);
-            snprintf(why, why_size, "Could not copy that file: %s", SDL_GetError());
+            snprintf(why, why_size, Ui_Text("Could not copy that file: %s"), SDL_GetError());
             return -2;
         }
     }
@@ -1783,16 +1645,16 @@ int Platform_GuestMemoryHelp(char *why, size_t size)
         /* A range that something holds, or another failure (no shared
          * memory for the game's RAM, a refused mapping), told as it is. */
         if (parsed && strstr(failed, "already holds"))
-            snprintf(lead, sizeof(lead), "%s already uses memory this game needs (%s).",
-                     strstr(occupants, "dalvik") ? "Android's Java runtime" : "Something else in the app", range);
+            snprintf(lead, sizeof(lead), Ui_Text("%s already uses memory this game needs (%s)."),
+                     Ui_Text(strstr(occupants, "dalvik") ? "Android's Java runtime" : "Something else in the app"), range);
         else
-            snprintf(lead, sizeof(lead), "The game could not set up its memory: %s.",
-                     *failed ? failed : "the reason is in the report");
+            snprintf(lead, sizeof(lead), Ui_Text("The game could not set up its memory: %s."),
+                     *failed ? failed : Ui_Text("the reason is in the report"));
         snprintf(facts, sizeof(facts), "%s %s, Android %s, Linux %s, heap %s\nHeld by %s",
                  PROPERTY("ro.product.manufacturer", maker), PROPERTY("ro.product.model", model),
                  PROPERTY("ro.build.version.release", release), version, PROPERTY("dalvik.vm.heapsize", heap),
                  holder[0] ? holder : "nothing found there now");
-        snprintf(message, sizeof(message), "%s\nPlease tap Share and send the report to us on Discord or GitHub.\n\n%s",
+        snprintf(message, sizeof(message), Ui_Text("%s\nPlease tap Share to keep or send the report.\n\n%s"),
                  lead, facts);
         add_detail(&details, &used, &room, "failed step: %s\n", *failed ? failed : "(none recorded)");
         add_detail(&details, &used, &room, "kernel: %s %s; MAP_FIXED_NOREPLACE %s\n", kernel.release,
@@ -1816,7 +1678,7 @@ int Platform_GuestMemoryHelp(char *why, size_t size)
         if (shown) return 0;
         /* No box with buttons (a scripted run, or none could be shown):
          * the caller's error box, whose text is all there is. */
-        snprintf(why, size, "%s\nPlease send a screenshot of this to us on Discord or GitHub.\n\n%s", lead, facts);
+        snprintf(why, size, Ui_Text("%s\nPlease take a screenshot of this to show whoever helps you.\n\n%s"), lead, facts);
     }
     return 1;
 }
@@ -1910,7 +1772,9 @@ int Platform_RestartGame(void)
     int result = 0;
     Recorder_BeforeRestart(); /* the activity ends this process, atexit never runs: the recording's E line and its file */
     ModsWindow_StopJobs(); /* the activity ends this process: atexit never runs */
+    Launch_BeforeRestart(); /* straight back to the game, past the launcher */
     Memories_OnHostStack(restart_on_host, &result); /* JNI: never from the game stack */
+    if (result) Launch_RestartFailed();
     return result;
 }
 
@@ -1998,6 +1862,21 @@ static void java_box(void *argument)
 int Android_ShowMessageBox(const SDL_MessageBoxData *data, int *button)
 {
     JavaBox box;
+    SDL_MessageBoxData local = *data;
+    SDL_MessageBoxButtonData buttons[3];
+    int i;
+    /* Every box of the app is made here, so here it is put in the player's
+     * language (ui_text.h): what its caller has already, comes back as it is. */
+    local.title = Ui_Text(data->title);
+    local.message = Ui_Text(data->message);
+    if (data->numbuttons >= 1 && data->numbuttons <= 3) { /* as java_box takes */
+        for (i = 0; i < data->numbuttons; i++) {
+            buttons[i] = data->buttons[i];
+            buttons[i].text = Ui_Text(data->buttons[i].text);
+        }
+        local.buttons = buttons;
+    }
+    data = &local;
     box.data = data;
     box.button = -1;
     box.shown = 0;
@@ -2166,7 +2045,7 @@ static int hd_net_fetch(const char *url, const char *path, long long *id)
     jlong got = HD_NET_FAILED;
     if (!env) return HD_NET_FAILED;
     if (hd_ok(env, text = (*env)->NewStringUTF(env, url)) && hd_ok(env, file = (*env)->NewStringUTF(env, path)) &&
-        hd_ok(env, title = (*env)->NewStringUTF(env, "YFM Re-Decomp: HD pack"))) {
+        hd_ok(env, title = (*env)->NewStringUTF(env, Ui_Text("YFM Brasil: HD pack")))) {
         got = (*env)->CallStaticLongMethod(env, hd_class, hd_fetch, hd_context, text, file, title);
         if (java_failed(env)) got = HD_NET_FAILED;
     }
@@ -2526,12 +2405,12 @@ static void remove_tree(const char *path)
 }
 
 /* The files the desktop games have beside them (the shipped mods, the
- * language packs, the in-game editor), listed in build/files.txt and packed under build/files/
+ * language packs), listed in build/files.txt and packed under build/files/
  * (package_android.py): the folders of an earlier build go first, so a mod
  * the new build no longer ships does not linger. 1 when every one was. */
 static int unpack_files(const char *directory)
 {
-    static const char *const folders[] = {"mods", "languages", "editor"};
+    static const char *const folders[] = {"mods", "languages"};
     char path[1100], asset[1100], *list, *line, *next, *slash;
     size_t size = 0, i;
     int ok = 1, count = 0;
@@ -2556,7 +2435,7 @@ static int unpack_files(const char *directory)
         else ok = 0;
     }
     SDL_free(list);
-    fprintf(stderr, "memories-pc: %d shipped files (mods, languages, editor) unpacked\n", count);
+    fprintf(stderr, "memories-pc: %d shipped files (mods, languages) unpacked\n", count);
     return ok;
 }
 
@@ -2573,7 +2452,7 @@ static void load_line(const char *path, char *line, size_t size)
 /* The build's files out of the APK into <internal>/program, when these are
  * not the ones unpacked last: build/stamp is the sum of them all
  * (package_android.py). The buildid is not enough: it is the program's
- * symbols, the same when only a mod, a language or the editor changed.
+ * symbols, the same when only a mod or a language changed.
  * Symbol tables of earlier builds stay: a state saved by one of them is
  * carried over by name (state.c). The asset paths (build/...) are not the
  * unpacked ones, since SDL looks in the internal folder before the assets. */
@@ -2792,14 +2671,15 @@ int Memories_AndroidMain(int argc, char **argv)
             if (named && *named)
                 fprintf(stderr, "memories-pc: nor the MEMORIES_USER_DIR environment.txt names: %s: %s\n", named,
                         strerror(errno));
-            snprintf(message, sizeof(message), "The game could not use its storage folder.\n\n"
+            Ui_SetLanguage(LANGUAGE_PT); /* the player's choice is in that folder: this edition's own language */
+            snprintf(message, sizeof(message), Ui_Text("The game could not use its storage folder.\n\n"
                      "Close the game and open it again. If this comes back:\n"
                      "- restart the phone;\n"
-                     "- if a file manager shows the folder Android/data/org.yfmredecomp.game, delete it and open "
+                     "- if a file manager shows the folder Android/data/org.yfmrecompilado.game, delete it and open "
                      "the game again (the saves in it go with it: copy them out first if you can);\n"
                      "- if you never played, Settings > Apps > the game > Storage > Clear storage;\n"
                      "- last, uninstall the game and install it again (this too removes the saves; a game of the "
-                     "same name signed by someone else must go first).\n\n(%s)", why);
+                     "same name signed by someone else must go first).\n\n(%s)"), why);
             Platform_ShowError("Yu-Gi-Oh! Forbidden Memories", message);
             return 1;
         }

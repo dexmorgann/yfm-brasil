@@ -1,11 +1,12 @@
 # Updates
 
-A release build can ask GitHub for the project's releases when it starts
-and, when a newer one is out, say so in a notice over the picture:
+A release build can ask GitHub for the releases of the repository it was
+built in ([Whose releases](#whose-releases)) when it starts and, when a newer
+one is out, say so in a notice over the picture:
 
 - **Release page** opens the release on GitHub in the browser (only a
-  `github.com/Unchiga/Yu-Gi-Oh-Forbidden-Memories-Recompiled/releases/tag/...`
-  address from the answer; anything else opens the releases page).
+  `github.com/<that repository>/releases/tag/...` address from the answer;
+  anything else opens the releases page).
 - **Skip this version** is remembered: that version, and any older one, is
   not offered again at start (a newer one still is).
 - **Later** (Esc) asks again next start.
@@ -43,6 +44,22 @@ The last row shows this build's version, or "Development build".
 A pre-release is only offered when **Include pre-releases** is on, or when
 the running version is itself a pre-release (someone on `v0.2.0-preview.1`
 hears of `-preview.2`, `-rc.1` and `v0.2.0`).
+
+## Whose releases
+
+This edition never looks at the original project's releases: they are another
+game's, without the tournament, the levels, the Portuguese and the drops of
+this one, and taking one as an update would lose them.
+`build_game32.py` writes `Memories_Repository` in `version.c`: the
+`owner/name` in `MEMORIES_REPOSITORY` or, in a GitHub Actions run,
+`GITHUB_REPOSITORY`, which is the repository the workflow runs in. So releases
+made by `.github/workflows/pc-release.yml` in any fork look for that fork's own
+newer releases, with nothing to set.
+
+A build made anywhere else has no repository. It never checks, and the Help
+menu has none of the four rows above; **Original project's page** is there in
+every build. The HD pack still comes from the original project's releases
+(`src/pc/mods/hd_pack.h`), the only ones that have it.
 
 ## Which version a build is
 
@@ -85,13 +102,14 @@ touch the network:
 - `MEMORIES_HEADLESS` is set;
 - the input is scripted (`MEMORIES_INPUT`, `MEMORIES_SDL_SCRIPT`) and
   `MEMORIES_UPDATE_URL` is not set;
-- the build is a development build.
+- the build is a development build, or has no repository.
 
 For testing the notice end to end:
 
 - `MEMORIES_UPDATE_URL` names another release list (the same JSON as
-  `https://api.github.com/repos/Unchiga/Yu-Gi-Oh-Forbidden-Memories-Recompiled/releases`),
-  for example one a local `python3 -m http.server` serves;
+  `https://api.github.com/repos/<owner>/<name>/releases`), for example one a
+  local `python3 -m http.server` serves; a build with no repository then checks
+  too, and has the rows;
 - `MEMORIES_UPDATE_CURRENT` pretends the running version is another one;
 - `MEMORIES_USER_DIR` keeps `updates/skip.txt` and settings away from the
   player's own.

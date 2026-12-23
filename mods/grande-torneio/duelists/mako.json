@@ -1,0 +1,32 @@
+{
+ "copy": "Ocean Mage",
+ "name": "Mako Tsunami",
+ "slot": 43,
+ "campaign": {
+  "before": "Bandit Keith",
+  "title": {
+   "en": "Challenge Match #4",
+   "pt": "Desafio nº 4"
+  },
+  "intro": {
+   "en": [
+    "Can you smell the sea, Yugi?\nThe tide is coming in!",
+    "The ocean is my duel field,\nand I'll drag you down\nto the bottom of it!"
+   ],
+   "pt": [
+    "Sente o cheiro do mar, Yugi?\nÉ a maré subindo!",
+    "O oceano é o meu campo de\nduelo, e eu vou te levar\npro fundo!"
+   ]
+  },
+  "won": {
+   "en": [
+    "Mako says you duel\nlike a storm at sea!",
+    "Bandit Keith comes next.\nWhat do you want to do?"
+   ],
+   "pt": [
+    "O Mako disse que você duela\ncomo uma tempestade!",
+    "Agora vem o Bandit Keith.\nO que você quer fazer?"
+   ]
+  }
+ }
+}

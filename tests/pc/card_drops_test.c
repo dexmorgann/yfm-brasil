@@ -34,6 +34,9 @@ int Settings_Get(SettingId id) { return id == SET_CARD_DROPS ? card_drops : 0; }
 /* A tower duel's "drops" (tower.h): -1 not in one. */
 static int tower_drops = -1;
 int Tower_CardDrops(int wanted) { return tower_drops >= 0 ? tower_drops : wanted; }
+/* The luck a harder level of Game > Difficulty gives (ai_brain.h). */
+static int luck;
+int AiBrain_Luck(void) { return luck; }
 int Memories_Rand(void)
 {
     draws++;
@@ -287,12 +290,45 @@ static void tower(void)
     card_drops = 1;
 }
 
+/* Luck rolls again and keeps the rarer card: the pool's cards and no other,
+ * the 5% ones about twice as often at its most, and halfway there halfway. */
+static void lucky(void)
+{
+    const int runs = 40000;
+    int run, rare[3], i;
+    card_drops = 1;
+    for (i = 0; i < 3; i++) {
+        reset();
+        luck = i * 50;
+        seed = 0x4321;
+        draws = 0;
+        for (rare[i] = run = 0; run < runs; run++) {
+            const int card = CardDrops_Roll(0);
+            CHECK(in_pool(card));
+            rare[i] += card >= 9;
+        }
+        if (!luck) CHECK(draws == (unsigned)runs);
+        if (luck == 100) CHECK(draws == (unsigned)runs * 3u);
+    }
+    CHECK(rare[0] > runs * 9 / 100 && rare[0] < runs * 11 / 100);
+    CHECK(rare[1] > runs * 13 / 100 && rare[1] < runs * 16 / 100);
+    CHECK(rare[2] > runs * 17 / 100 && rare[2] < runs * 20 / 100);
+    /* Several cards: each has its own chance. */
+    reset();
+    card_drops = 5;
+    CHECK(in_pool(CardDrops_Roll(0)) && gCardDrops.count == 4);
+    for (i = 0; i < gCardDrops.count; i++) CHECK(in_pool(gCardDrops.cards[i]));
+    card_drops = 1;
+    luck = 0;
+}
+
 int main(void)
 {
     rolls();
+    lucky();
     tower();
     same_as_the_game();
     mod_lock();
-    puts("card drops: rolls and a mod's lock passed");
+    puts("card drops: rolls, luck and a mod's lock passed");
     return 0;
 }

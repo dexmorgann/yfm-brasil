@@ -99,6 +99,18 @@ int Busts_Read(const char *mod, const char *directory, const JsonValue *value, c
 }
 void Busts_Make(void) {}
 void Busts_Clear(void) { busts_read = 0; }
+/* Nor a round of the tournament (rivals.c has its own cases): each
+ * "campaign" read is the next number, and the case says who is met. */
+static int rivals_read, rivals_placed[4], rival_met, rival_wins;
+int Rivals_Read(const char *mod, const JsonValue *value, const char *where)
+{
+    (void)mod; (void)where;
+    return Json_TypeOf(value) == JSON_OBJECT ? rivals_read++ : -1;
+}
+void Rivals_Place(int rival, int duelist) { if (rival >= 0) rivals_placed[rival] = duelist; }
+void Rivals_Clear(void) { rivals_read = 0; memset(rivals_placed, 0, sizeof rivals_placed); }
+void Rivals_BuildText(void) {}
+int Rivals_Met(int rival, int count) { rival_wins = count; return rival == rival_met; }
 /* The rules a duelist's file gave, by duelist and rule. */
 static short set_rows[DUELIST_TABLE_COUNT][TABLES_RANK_RULE_COUNT][TABLES_RANK_STEPS * 2];
 static int set_count;
@@ -292,6 +304,23 @@ int main(void)
     memset(save, 0, sizeof save);
     build("{\"duelists\":[{\"id\":\"x\",\"copy\":\"Heishin\"}]}", NULL);
     assert(Duelists_Unlocked(save, 40) && !Duelists_HasUnlock(40));
+
+    /* One with a round in the campaign's tournament is shown once the
+     * tournament says it was met (rivals.h), unless it says when itself;
+     * the disc's own have their rounds and get no other. */
+    build("{\"duelists\":[{\"id\":\"x\",\"copy\":\"Heishin\",\"campaign\":{\"before\":\"Kaiba\"}},"
+          "{\"id\":\"y\",\"copy\":\"Teana\",\"slot\":44,\"campaign\":{\"before\":\"Kaiba\"}},"
+          "{\"id\":\"z\",\"copy\":\"Teana\",\"campaign\":{},\"unlock\":{\"beat\":\"Simon Muran\"}},"
+          "{\"replace\":\"Heishin\",\"campaign\":{\"before\":\"Kaiba\"}}]}", NULL);
+    assert(notes == 1 && rivals_read == 3);
+    assert(rivals_placed[0] == 40 && rivals_placed[1] == 44 && rivals_placed[2] == 41);
+    rival_met = 1;
+    wins(44, 3);
+    assert(!Duelists_Unlocked(save, 40) && Duelists_Unlocked(save, 44) && rival_wins == 3);
+    assert(!Duelists_Unlocked(save, 41));
+    wins(1, 1);
+    assert(Duelists_Unlocked(save, 41));
+    memset(save, 0, sizeof save);
 
     /* Beaten once by default, and the count when one is given. */
     build("{\"duelists\":[{\"id\":\"x\",\"copy\":\"Heishin\",\"unlock\":{\"beat\":\"Simon Muran\"}},"

@@ -3,6 +3,7 @@
 #include "pc/platform/paths.h"
 #include "pc/platform/menu.h"
 #include "pc/debug/log.h"
+#include "pc/text/ui_text.h"
 #include <errno.h>
 #include <limits.h>
 #include <stdio.h>
@@ -76,6 +77,7 @@ int Memories_StateSaveFailure(const char *path, int tell)
     Paths_WriteError(why, sizeof(why), path);
     snprintf(text, sizeof(text), "Could not save the state to %s", why);
     fprintf(stderr, "memories-pc: %s\n", text);
+    snprintf(text, sizeof(text), Ui_Text("Could not save the state to %s"), why);
     if (tell) Menu_ShowNotice("Save state not saved", text, ok, 1, 0, NULL);
     return -1;
 }

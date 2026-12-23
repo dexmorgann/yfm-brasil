@@ -16,6 +16,11 @@ reads ([modding](../../../notes/modding.md), [more cards](../../../notes/more-ca
 lays its `mod.json` over retail, so a saved mod can be opened and edited
 again. It writes mod folders only: never the disc, never `game/`.
 
+> **Em português e no celular:** o [FM Editor fácil](../editor_facil/README.md)
+> (`FM-Editor.html`, ao lado do jogo) muda prêmios, decks, adversários, cartas,
+> fusões e regras por toque, sem instalar nada. This one, in English, does the
+> rest: new cards, frames, the map, packs, the title screen.
+
 This guide is also `fm-editor-README.md` beside the program, and
 **Help > FM Editor guide** opens it [on GitHub](https://github.com/Unchiga/Yu-Gi-Oh-Forbidden-Memories-Recompiled/blob/master/tools/pc/fm_editor/README.md),
 where the pictures and links below work.
@@ -1161,7 +1166,7 @@ keeps), **Rank** (the score a duel starts at, what an Exodia win and a win
 by the opponent's empty deck add), **Rewards** (the starchips a win gives at
 S to D, 0 to 1000 each: past 8 the results screen shows one starchip with
 "xN" beside it; a new game's starchips, the most the save holds; **Cards a
-win deals**, 1 to 99, which locks the player's Game > Card drops at that
+win deals**, 1 to 99, which locks the player's Game > Cards per win at that
 number while the mod is applied, its grey value `player` the player's own
 choice, [card drops](../../../notes/card-drops.md#a-mod-that-sets-it), mod
 API 13) and **Records and
@@ -1311,7 +1316,7 @@ the options below says what each does.
 - **The rules of the run:** **Leaving** (**resume**: come back where you
   were; **checkpoint** or **restart**: the climb goes back, and no save keeps
   a floor past it), **Cards a win** (1-99 cards a won tower duel gives,
-  whatever Game > Card drops says; **player** follows that setting), **Allow
+  whatever Game > Cards per win says; **player** follows that setting), **Allow
   save states in the tower** and **Allow cheats in the tower** (unticked: none
   of them while the player is in it).
 - **Stage:** writes a story's bracketed lines (`[scene: ...]`, `[left:
@@ -1751,7 +1756,7 @@ mod's own code and tables (the addresses of its code move from mod to mod):
 | `Duel_CheckEquip` steps 94 bytes and tests a bit per monster (A6) | every equip card's monsters from the bitmaps, with the records per monster some add and the monsters no equip takes. Records of monsters or magic used as equips are reported: the port's equips take equip cards only |
 | a ritual table that is mostly not recipes (A13) | rituals removed |
 | `Duel_ShuffleDeck` deals counts of copies up to 40 (A4) | `decks` with `"fixed": true`: what that shuffle deals from each pool |
-| the prize draw jumps to a loop that calls `addiu -bias; sra shift` (A1, A2) | the drop pools decoded; the number of prizes is written as `"limits": {"card_drops": n}` (1 to 99), which locks Game > Card drops at it while the mod is applied, and goes to the report and the mod's `README.txt` |
+| the prize draw jumps to a loop that calls `addiu -bias; sra shift` (A1, A2) | the drop pools decoded; the number of prizes is written as `"limits": {"card_drops": n}` (1 to 99), which locks Game > Cards per win at it while the mod is applied, and goes to the report and the mod's `README.txt` |
 | `Duel_AwardCard` caps the chest and pays starchips (A3) | `chest_overflow` |
 | the terrain table, or `Duel_GetTerrainBoost` reading a table of its own (A9) | `terrain_bonus` with `"replace"` |
 | `Duel_SelectAttackTrap` rewritten, thresholds as u16 (A8) | `trap_thresholds` |

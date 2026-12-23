@@ -142,7 +142,7 @@ follows the finger. Search and the profile name show the on-screen keyboard
 (its Enter ends the typing); Back is Escape. There is no Open mods folder
 (an app has no folder window to open; `Platform_OpenFolder` fails on
 Android): the player's mods go in `mods/` in the app's files folder
-(`Android/data/org.yfmredecomp.game/files`), and **Import mod...** (in the
+(`Android/data/org.yfmrecompilado.game/files`), and **Import mod...** (in the
 footer left of Close, on the list's page) puts one there from its `.zip`,
 below. Apply & restart starts the app again in a new process. The game is
 paused while the panel shows.
@@ -157,7 +157,10 @@ refused before the copy), read
 list, off, without a restart (`Mods_Discover`): the first one is selected,
 and the message line says "Imported <name>." (or "Imported 3 mods: A, B and
 C."). Turning one on is then like any other mod's change (Apply, a restart
-when the mod needs one). The copy, the reading and the unpacking run on a
+when the mod needs one). A new mod without code whose manifest says
+`"enabled": true` (what the easy FM Editor writes, `tools/pc/editor_facil`)
+comes with that change staged, and the message goes on "Press Apply changes
+to turn it on.": it is off, at the next launch too, until the player does. The copy, the reading and the unpacking run on a
 thread of their own (`src/pc/mods/import_job.c`), so the panel keeps
 drawing, says how far the step is ("Copying the .zip: 40% of 1200 MB.", then
 "Unpacking the mod: 40% of 3000 MB.", or only the megabytes so far when the
@@ -278,9 +281,13 @@ file that is no mod gets the usual refusal ("That file is not a .zip.",
   cancels too). Replace moves the old folder aside, puts the new one in and
   then deletes the old one. A folder of that name that holds another mod, or
   no mod, is never replaced: the new mod goes in `<folder>-2` (`-3`, ...),
-  a name no other mod of the same `.zip` has either (letter case aside). A
-  mod that is (or was) in place this launch is not replaced at all, since
-  its data, pictures and code are read from its folder while it runs: "<name>
+  a name no other mod of the same `.zip` has either (letter case aside). The
+  data, pictures and code of a mod that is (or was) in place this launch are
+  read from its folder while it runs. Without code (the old one and the new
+  one), the question is then "Replace <name> with what is in this .zip? The
+  game restarts right after, and unsaved game progress will be lost." with
+  Replace & restart, so that a mod being tried out is changed and imported
+  again in one go; with code it is not replaced at all: "<name>
   is in use, so its files cannot be replaced now. Turn it off, Apply &
   restart, then import it again." A new mod with the `id` of one the release
   ships goes in beside it and replaces it from the next launch, as on a

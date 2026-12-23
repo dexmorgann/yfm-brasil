@@ -38,8 +38,8 @@ typedef enum {
     /* No pad bit, each tap taken by its TouchPad_Take*; STATES and SPEED
      * are Simple's only. */
     TOUCH_MENU, TOUCH_STATES, TOUCH_SPEED,
-    /* CARD edits the card on the screen, only while TouchPad_SetCardButton
-     * asks for it */
+    /* CARD, the in-game editor's, shows only while TouchPad_SetCardButton
+     * asks for it: nothing does in this edition (notes/in-game-editor.md) */
     TOUCH_CARD,
     TOUCH_BUTTONS
 } TouchButton;

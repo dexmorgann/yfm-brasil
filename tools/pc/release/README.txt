@@ -1,8 +1,17 @@
-YFM Re-Decomp
-=============
+YFM Re-Decomp, recompiled edition in Portuguese
+===============================================
+
+(Em português: LEIA-ME.txt)
 
 A native PC version of Yu-Gi-Oh! Forbidden Memories (PlayStation, USA),
 rebuilt from the decompiled game. It is a work in progress.
+
+This is a fan edition of the Yu-Gi-Oh! Forbidden Memories Recompiled project
+(https://github.com/krystalgamer/Yu-Gi-Oh-Forbidden-Memories-Recompiled). It
+adds Brazilian Portuguese, a launcher with difficulty levels, a choice of 1,
+3 or 5 cards per win and of the game's speed, a tournament of 18 opponents
+who play their strongest card, balanced drops, and FM-Editor.html, a page
+that makes mods in any browser (in Portuguese). It has no in-game editor.
 
 You need your own copy of the game: no part of its disc comes with it,
 apart from the text of the European releases' translations (below).
@@ -22,7 +31,11 @@ Getting started
 
 4. On the welcome screen, choose "Choose ROM..." and select your .bin.
    The game remembers its location; the ROM stays where you keep it.
-   Next time, the game starts directly. Cancel or Quit closes normally.
+   Cancel or Quit closes normally.
+
+5. The launcher comes up before the game: choose the difficulty, the cards
+   per win, the speed and the language, and press Play. Clear "Show at start"
+   to go straight to the game; Game > Launcher... opens it again.
 
 If you move or remove your ROM, setup asks you to locate it again. Choosing
 an unsupported or unreadable file shows an error and lets you try again.
@@ -61,19 +74,9 @@ in your user folder, not next to the program:
 Updates
 -------
 
-The game tells you when a new version is released. "Check for updates at
-start" in Help on the menu bar (F10) turns this off. A few seconds after the
-game starts it asks GitHub for the list of
-releases (without a connection it stays silent), and a newer one shows a
-notice with three choices:
-
-  Release page       open the release on GitHub in your browser
-  Skip this version  do not mention this version again
-  Later              ask again next time
-
-Help also has "Include pre-releases" (off) and "Check for updates now",
-which asks right away. The game never downloads or installs anything
-itself; you do that.
+A build made in a GitHub repository tells you when that repository has a newer
+release (Help > Check for updates at start turns it off). Do not update with
+the original project's releases: they do not have what this edition adds.
 
 To update, extract the new release into a fresh folder and launch it.
 Your ROM selection, settings and memory-card saves stay in your user
@@ -92,18 +95,28 @@ off. The release includes:
                hand is up
   AI Hard Mode optional opponent AI changes
   Yamyi Mods   optional gameplay adjustments
+  Grande Torneio KaibaCorp
+               nine more duelists in the KaibaCorp tournament, 18 in all;
+               they join the Free Duel too
+  Prêmios equilibrados
+               every duelist gives the cards of its deck, by their rarity,
+               and all 722 cards can be won
   Drop missing cards
-               the 82 cards no duelist gives can be won
+               the 82 cards no duelist of the disc gives can be won (not
+               needed with Prêmios equilibrados)
   Reward Pool Selector
                choose which card pool a won duel gives from
 
-3D Monsters and Hand Camera start enabled. The others start disabled. If
+3D Monsters, Hand Camera, Grande Torneio KaibaCorp and Prêmios equilibrados
+start enabled. The others start disabled. If
 you install the Forbidden Memories HD texture pack, it starts enabled when
 the game finds it. Your saved choices take priority: a mod you turn off
 stays off on later launches and after updates.
 
-To change cards yourself, Game > Editor... makes a mod from inside the game:
-name it, change a card, then Play it.
+To make a mod yourself, open FM-Editor.html, in this folder, in a browser: it
+changes drops, decks, duelists, fusions, cards and rules, works offline and on
+a phone, and gives you a .zip to put in the mods folder. The project's advanced
+FM Editor (tools/pc/fm_editor in the source) reaches the rest.
 
 To install someone else's mod, put its folder in the "mods" folder of your
 user folder. A mod that contains code runs as part of the game, so only
@@ -126,9 +139,10 @@ built for the Android game before it (<name>.aarch64.o) needs building again.
 Languages
 ---------
 
-Game > Language plays the game in the European releases' own text:
-English (Europe), French, German, Italian or Spanish, from the "languages"
-folder beside the program. It takes effect when the game starts again.
+Game > Language plays the game in Brazilian Portuguese (this edition's own
+translation, the menus too) or in the European releases' text: English
+(Europe), French, German, Italian or Spanish, from the "languages" folder
+beside the program. It takes effect when the game starts again.
 Pictures with words in them (the main menu, the results screen) stay in
 English.
 

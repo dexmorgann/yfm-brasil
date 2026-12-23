@@ -56,12 +56,13 @@
 #include <sys/system_properties.h>
 #include <time.h>
 #include <unistd.h>
+#include "pc/text/ui_text.h"
 #include "jni_guard.h" /* last: after SDL's own headers */
 
 /* The release this build is ("" for a development build): build_game32.py. */
 extern const char Memories_Version[];
 
-#define AUTHORITY "org.yfmredecomp.game.reports" /* ReportProvider.AUTHORITY, the manifest's provider */
+#define AUTHORITY "org.yfmrecompilado.game.reports" /* ReportProvider.AUTHORITY, the manifest's provider */
 #define REPORT_LIMIT (512 * 1024)            /* of the game's report read; one is a few KB */
 #define DOWNLOADS_API 29                     /* MediaStore.Downloads */
 
@@ -293,7 +294,7 @@ static int failed(Java *java, const char *what, int empty)
     if (java->bad) return 1;
     if (!(*env)->ExceptionCheck(env)) {
         if (!empty) return 0;
-        snprintf(java->why, sizeof(java->why), "%s failed.", what);
+        snprintf(java->why, sizeof(java->why), Ui_Text("%s failed."), Ui_Text(what));
     } else {
         error = (*env)->ExceptionOccurred(env);
         (*env)->ExceptionClear(env);
@@ -308,7 +309,7 @@ static int failed(Java *java, const char *what, int empty)
         }
         if (message && !(chars = (*env)->GetStringUTFChars(env, message, NULL)) && (*env)->ExceptionCheck(env))
             (*env)->ExceptionClear(env); /* out of memory for the text: the step still failed */
-        snprintf(java->why, sizeof(java->why), "%s failed: %s", what, chars ? chars : "unknown error");
+        snprintf(java->why, sizeof(java->why), Ui_Text("%s failed: %s"), Ui_Text(what), chars ? chars : Ui_Text("unknown error"));
         if (chars) (*env)->ReleaseStringUTFChars(env, message, chars);
     }
     fprintf(stderr, "memories-pc: %s: %s\n", java->what ? java->what : "crash report", java->why);
@@ -704,9 +705,9 @@ static void chosen(int button, int *quit)
         /* With the offer off, one not retired comes back only once it is
          * turned on again: worth a word, not a warning. */
         snprintf(text, sizeof(text),
-                 "No crash report will be offered from now on. Help > Offer crash reports at start turns this "
-                 "back on.%s",
-                 retired ? "" : "\n\nThis report could not be put away: it is offered again if you turn this back on.");
+                 Ui_Text("No crash report will be offered from now on. Help > Offer crash reports at start turns this "
+                         "back on.%s"),
+                 retired ? "" : Ui_Text("\n\nThis report could not be put away: it is offered again if you turn this back on."));
         Menu_ShowNotice("Crash reports off", text, ok, 1, 0, NULL);
         return;
     } else {
@@ -721,10 +722,10 @@ static void chosen(int button, int *quit)
                 call.saved[0] ? call.saved : offer.file_name);
         if (!call.share) {
             if (call.saved[0])
-                snprintf(text, sizeof(text), "It is in your Downloads folder as %s.%s", call.saved,
-                         retired ? "" : AGAIN);
+                snprintf(text, sizeof(text), Ui_Text("It is in your Downloads folder as %s.%s"), call.saved,
+                         retired ? "" : Ui_Text(AGAIN));
             else
-                snprintf(text, sizeof(text), "It is in your Downloads folder.%s", retired ? "" : AGAIN);
+                snprintf(text, sizeof(text), Ui_Text("It is in your Downloads folder.%s"), retired ? "" : Ui_Text(AGAIN));
             Menu_ShowNotice("Report saved", text, ok, 1, 0, NULL);
         } else if (!retired) {
             /* Under the share sheet, for when the player comes back. */
@@ -732,8 +733,8 @@ static void chosen(int button, int *quit)
         }
         return;
     }
-    snprintf(text, sizeof(text), "%s\n\nIt is offered again the next time the game starts.",
-             call.why[0] ? call.why : "Something went wrong.");
+    snprintf(text, sizeof(text), Ui_Text("%s\n\nIt is offered again the next time the game starts."),
+             Ui_Text(call.why[0] ? call.why : "Something went wrong."));
     Menu_ShowNotice(call.share ? "Report not shared" : "Report not saved", text, ok, 1, 0, NULL);
 }
 
@@ -866,13 +867,13 @@ int Android_OfferStartupReport(const char *title, const char *message, const cha
          * (what to do), so the box keeps its height and its buttons stay
          * where they were (MessageBox.java scrolls a taller one). */
         if (call.bad)
-            snprintf(shown, shown_size, "%s %s%s", call.share ? "Not shared:" : "Not saved:",
-                     call.why[0] ? call.why : "something went wrong.", facts);
+            snprintf(shown, shown_size, "%s %s%s", Ui_Text(call.share ? "Not shared:" : "Not saved:"),
+                     Ui_Text(call.why[0] ? call.why : "something went wrong."), facts);
         else if (call.share)
-            snprintf(shown, shown_size, "The report went to the share sheet. Close this once it is sent.%s",
+            snprintf(shown, shown_size, Ui_Text("The report went to the share sheet. Close this once it is sent.%s"),
                      facts);
         else
-            snprintf(shown, shown_size, "The report is in your Downloads folder as %s.%s",
+            snprintf(shown, shown_size, Ui_Text("The report is in your Downloads folder as %s.%s"),
                      call.saved[0] ? call.saved : offer.file_name, facts);
         fprintf(stderr, "memories-pc: start-up report %s: %s\n", offer.file_name,
                 call.bad ? call.why : call.share ? "shared" : "saved to Downloads");

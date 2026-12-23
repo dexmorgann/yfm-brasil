@@ -22,6 +22,7 @@
 #include "pc/mods/mods.h"
 #include "pc/mods/overlap.h"
 #include "pc/debug/recorder.h"
+#include "pc/text/ui_text.h"
 #include "paths.h"
 #include "platform.h"
 #include "settings.h"
@@ -101,6 +102,9 @@ static ModsImport *import_waiting;
  * or not: import_outside while the import is under way, import_plain while
  * the question is not a Replace one. */
 static int import_outside, import_plain;
+/* The waiting import replaces a mod this launch runs from (import_target):
+ * the game starts again as soon as the new files are in place. */
+static int import_restart;
 /* A replay that reached the import goes here, where the platform plays one (ModsWindow_SetReplayHandOver). */
 static int (*import_hand_over)(const char *zip, char *why, size_t why_size);
 /* Remove (touch panels with Import mod...): the mod its question (pending
@@ -129,7 +133,10 @@ static void folder_launch(void);
 static const char *access_hint(void);
 static void put(char *out, size_t size, const char *format, ...);
 /* Where a mod comes from, as the details say it (Mods_Origin). */
-static const char *origin_text(const char *origin) { return !strcmp(origin, "folder") ? "from your mods folder" : origin; }
+static const char *origin_text(const char *origin)
+{
+    return !strcmp(origin, "folder") ? "from your mods folder" : !strcmp(origin, "shipped") ? "shipped with the game" : "imported";
+}
 /* HD pack... (hd_pack.h, where the platform has a network for it): what
  * the window did with the job (0 nothing, 1 asked GitHub, 2 asks the
  * player (pending 4), 3 downloads, 4 unpacks), and the share of the step
@@ -144,7 +151,12 @@ static const char *pad_names[] = {"Select", "L3", "R3", "Start", "Up",       "Ri
 /* The list's row pitch, and the settings' - value + buttons. */
 #define PITCH (touch ? max(58 * unit, touch + 2 * unit) : 58 * unit)
 #define CONTROL (touch ? max(28 * unit, touch) : 28 * unit)
-static int width_text(const char *s) { return Menu_TextWidthScaled(s, unit); }
+/* What the window says goes through Ui_Text (ui_text.h): a whole text where it
+ * is measured or drawn (width_text, text, button, centred, wrap), a format
+ * before its values go in. What the player types, and a part of a line, are
+ * measured and drawn as they are (width_of, text_as_is). */
+static int width_of(const char *s) { return Menu_TextWidthScaled(s, unit); }
+static int width_text(const char *s) { return width_of(Ui_Text(s)); }
 static Rect rect(int x, int y, int w, int h)
 {
     Rect r = {x, y, w, h};
@@ -459,7 +471,7 @@ void ModsWindow_Init(void)
     if (Mods_ModpackProblem()[0])
         put(status, sizeof(status), "%s", Mods_ModpackProblem());
     else if (Mods_ModpackLocked())
-        put(status, sizeof(status), "Modpack %s: its author locked its settings.", Mods_ModpackLaunched());
+        put(status, sizeof(status), Ui_Text("Modpack %s: its author locked its settings."), Mods_ModpackLaunched());
     if (import_waiting && import_step != 3) { /* a Replace question the last showing left open */
         Mods_ImportClose(import_waiting);
         import_waiting = NULL;
@@ -510,7 +522,7 @@ static void fill(MenuCanvas *c, Rect r, unsigned color)
         for (int x = x0; x < x1; x++)
             c->pixels[y * c->stride + x] = 0xff000000u | color;
 }
-static void text(MenuCanvas *c, int x, int y, int w, const char *s, unsigned color)
+static void text_as_is(MenuCanvas *c, int x, int y, int w, const char *s, unsigned color)
 {
     char line[512];
     size_t n = strlen(s);
@@ -520,13 +532,17 @@ static void text(MenuCanvas *c, int x, int y, int w, const char *s, unsigned col
         n = Menu_TextFit(s, sizeof(line) - 1);
     memcpy(line, s, n);
     line[n] = 0;
-    if (width_text(line) > w) {
-        while (n && width_text(line) + width_text("...") > w)
+    if (width_of(line) > w) {
+        while (n && width_of(line) + width_of("...") > w)
             line[n = Menu_TextBack(line, n)] = 0;
         if (n + 3 < sizeof(line))
             strcat(line, "...");
     }
     Menu_DrawTextScaled(c, x, y, line, color, unit);
+}
+static void text(MenuCanvas *c, int x, int y, int w, const char *s, unsigned color)
+{
+    text_as_is(c, x, y, w, Ui_Text(s), color);
 }
 static void button(MenuCanvas *c, Rect r, const char *label, int accent)
 {
@@ -546,14 +562,15 @@ static int wrap(MenuCanvas *c, int x, int y, int w, const char *s, unsigned colo
 {
     char line[512];
     int n = 0;
+    s = Ui_Text(s);
     while (*s) {
         /* A whole character at a time, so no line ends inside one. */
         do
             line[n++] = *s++;
         while (n < (int)sizeof(line) - 1 && ((unsigned char)*s & 0xC0) == 0x80); /* bad UTF-8: a long tail */
         line[n] = 0;
-        if (n >= 500 || *s == '\n' || !*s || width_text(line) > w) {
-            if (width_text(line) > w && Menu_TextBack(line, (size_t)n) > 0) {
+        if (n >= 500 || *s == '\n' || !*s || width_of(line) > w) {
+            if (width_of(line) > w && Menu_TextBack(line, (size_t)n) > 0) {
                 int split = n - 1;
                 while (split > 0 && line[split] != ' ')
                     split--;
@@ -563,7 +580,7 @@ static int wrap(MenuCanvas *c, int x, int y, int w, const char *s, unsigned colo
                 n = split;
                 line[n] = 0;
             }
-            text(c, x, y + LINE / 2, w, line, color);
+            text_as_is(c, x, y + LINE / 2, w, line, color);
             y += LINE;
             n = 0;
             while (*s == ' ' || *s == '\n')
@@ -691,13 +708,13 @@ static int overlaps(MenuCanvas *c, int w, int y)
         return wrap(c, 0, y, w, "Nothing it changes is changed by another enabled mod.", GREEN);
     if (total) {
         snprintf(line, sizeof(line),
-                 "Also changed by other enabled mods: %d thing%s, %d where only one mod's change is used.", total,
+                 Ui_Text("Also changed by other enabled mods: %d thing%s, %d where only one mod's change is used."), total,
                  total == 1 ? "" : "s", warnings);
         y = wrap(c, 0, y, w, line, warnings ? WARN : TEXT);
     } else
         y = wrap(c, 0, y, w, "Nothing it changes is changed by another enabled mod.", GREEN);
     if (alone) {
-        snprintf(line, sizeof(line), "Left out by the game with these mods enabled: %d thing%s of its own.", alone,
+        snprintf(line, sizeof(line), Ui_Text("Left out by the game with these mods enabled: %d thing%s of its own."), alone,
                  alone == 1 ? "" : "s");
         y = wrap(c, 0, y, w, line, WARN);
     }
@@ -713,7 +730,7 @@ static int overlaps(MenuCanvas *c, int w, int y)
         }
         if (!count)
             continue;
-        snprintf(line, sizeof(line), "%s: %d (%d warning%s)", Mods_OverlapKindName(kind), count, kind_warnings,
+        snprintf(line, sizeof(line), Ui_Text("%s: %d (%d warning%s)"), Ui_Text(Mods_OverlapKindName(kind)), count, kind_warnings,
                  kind_warnings == 1 ? "" : "s");
         y = wrap(c, 0, y + 10 * unit, w, line, TEXT);
         for (int j = first; j < i && shown < limit; j++)
@@ -725,10 +742,10 @@ static int overlaps(MenuCanvas *c, int w, int y)
             }
         if (count > shown || opened[kind]) {
             if (count > shown && opened[kind])
-                snprintf(line, sizeof(line), "...and %d more, in the log (MEMORIES_TRACE=mods). Show fewer", count - shown);
+                snprintf(line, sizeof(line), Ui_Text("...and %d more, in the log (MEMORIES_TRACE=mods). Show fewer"), count - shown);
             else if (count > shown)
-                snprintf(line, sizeof(line), "...and %d more: show %s", count - shown,
-                         count - shown > OVERLAPS_OPEN - OVERLAPS_SHOWN ? "the next ones" : "them");
+                snprintf(line, sizeof(line), Ui_Text("...and %d more: show %s"), count - shown,
+                         Ui_Text(count - shown > OVERLAPS_OPEN - OVERLAPS_SHOWN ? "the next ones" : "them"));
             else
                 snprintf(line, sizeof(line), "Show fewer");
             more_top[kind] = y;
@@ -744,7 +761,7 @@ static int body(MenuCanvas *c, int w, int y)
     char line[512];
     if (tab == 0) {
         y = wrap(c, 0, y, w, Mods_Metadata(selected, "description"), TEXT) + 16 * unit;
-        snprintf(line, sizeof(line), "ID: %s", Mods_Id(selected));
+        snprintf(line, sizeof(line), Ui_Text("ID: %s"), Mods_Id(selected));
         y = wrap(c, 0, y, w, line, DIM);
         y = wrap(c, 0, y, w, Mods_Directory(selected), DIM) + 16 * unit;
         y = wrap(c, 0, y, w,
@@ -762,7 +779,7 @@ static int body(MenuCanvas *c, int w, int y)
             return wrap(c, 0, y, w, "This mod does not declare configurable settings.", DIM);
         if (toolbar_in_body()) {
             if (c) {
-                snprintf(line, sizeof(line), "%d setting%s", counts[selected], counts[selected] == 1 ? "" : "s");
+                snprintf(line, sizeof(line), Ui_Text("%d setting%s"), counts[selected], counts[selected] == 1 ? "" : "s");
                 text(c, 0, y + touch / 2, w - defaults_width() - 12 * unit, line, DIM);
                 button(c, rect(w - defaults_width(), y, defaults_width(), touch), "Restore defaults", 0);
             }
@@ -784,7 +801,7 @@ static int body(MenuCanvas *c, int w, int y)
             const JsonValue *list = Json_Member(Mods_Manifest(selected), keys[k]);
             for (int j = 0; j < Json_Count(list); j++) {
                 const JsonValue *v = Json_At(list, j);
-                snprintf(line, sizeof(line), "%s%s", labels[k], Json_String(v, str(v, "id", "")));
+                snprintf(line, sizeof(line), "%s%s", Ui_Text(labels[k]), Json_String(v, str(v, "id", "")));
                 y = wrap(c, 0, y, w, line, TEXT);
             }
         }
@@ -839,25 +856,25 @@ static void counts_line(char *line, size_t size, int room)
             overlap_warnings += Mods_OverlapSeverity(found, i) == MODS_OVERLAP_WARNING;
     }
     if (overlap_count)
-        snprintf(line, size, "%d installed  /  %d enabled  /  %d overlap%s, %d warning%s%s", listed,
+        snprintf(line, size, Ui_Text("%d installed  /  %d enabled  /  %d overlap%s, %d warning%s%s"), listed,
                  enabled, overlap_count, overlap_count == 1 ? "" : "s", overlap_warnings,
-                 overlap_warnings == 1 ? "" : "s", changed() ? "  /  Unsaved changes" : "");
+                 overlap_warnings == 1 ? "" : "s", changed() ? Ui_Text("  /  Unsaved changes") : "");
     if (overlap_count && width_text(line) > room) /* a small window: the tab has the warnings */
-        snprintf(line, size, "%d installed  /  %d enabled  /  %d overlap%s%s", listed, enabled,
-                 overlap_count, overlap_count == 1 ? "" : "s", changed() ? "  /  Unsaved" : "");
+        snprintf(line, size, Ui_Text("%d installed  /  %d enabled  /  %d overlap%s%s"), listed, enabled,
+                 overlap_count, overlap_count == 1 ? "" : "s", changed() ? Ui_Text("  /  Unsaved") : "");
     else if (!overlap_count)
-        snprintf(line, size, "%d installed  /  %d enabled%s", listed, enabled,
-                 changed() ? "  /  Unsaved changes" : "");
+        snprintf(line, size, Ui_Text("%d installed  /  %d enabled%s"), listed, enabled,
+                 changed() ? Ui_Text("  /  Unsaved changes") : "");
 }
 /* The search, filter and profile fields with Save and Load. */
 static void draw_fields(MenuCanvas *c, const Layout *l)
 {
     fill(c, l->search, focus == 1 ? EDGE : PANEL);
-    text(c, l->search.x + 10 * unit, l->search.y + l->search.h / 2, l->search.w - 20 * unit,
-         *query ? query : "Search mods, IDs or authors...", *query ? TEXT : DIM);
+    text_as_is(c, l->search.x + 10 * unit, l->search.y + l->search.h / 2, l->search.w - 20 * unit,
+               *query ? query : Ui_Text("Search mods, IDs or authors..."), *query ? TEXT : DIM);
     button(c, l->filter, filters[filter], 0);
     fill(c, l->profile, focus == 2 ? EDGE : PANEL);
-    text(c, l->profile.x + 10 * unit, l->profile.y + l->profile.h / 2, l->profile.w - 20 * unit, profile, TEXT);
+    text_as_is(c, l->profile.x + 10 * unit, l->profile.y + l->profile.h / 2, l->profile.w - 20 * unit, profile, TEXT);
     button(c, l->save, "Save", 0);
     button(c, l->load, "Load", 0);
     if (l->hd.w)
@@ -880,11 +897,12 @@ static void draw_list(MenuCanvas *c, const Layout *l)
              wanted[mod] ? GREEN : DIM);
         text(c, row.x + 44 * unit, row.y + lift + 18 * unit, w, Mods_Name(mod), TEXT);
         snprintf(line, sizeof(line), "%s%s%s",
-                 Mods_Failed(mod)      ? "Error"
-                 : Mods_Status(mod)[0] || Mods_ModuleMips(mod) ? "Warning"
-                 : Mods_Active(mod)    ? "Active"
-                                       : "Inactive",
-                 wanted[mod] != Mods_Active(mod) ? " / pending" : "", Mods_RequiresRestart(mod) ? " / restart" : "");
+                 Ui_Text(Mods_Failed(mod)                                ? "Error"
+                         : Mods_Status(mod)[0] || Mods_ModuleMips(mod) ? "Warning"
+                         : Mods_Active(mod)                            ? "Active"
+                                                                       : "Inactive"),
+                 wanted[mod] != Mods_Active(mod) ? Ui_Text(" / pending") : "",
+                 Mods_RequiresRestart(mod) ? Ui_Text(" / restart") : "");
         text(c, row.x + 44 * unit, row.y + lift + 39 * unit, w, line, Mods_Failed(mod) ? RED : DIM);
     }
     if (!shown_count())
@@ -907,9 +925,9 @@ static void draw_details(MenuCanvas *c, const Layout *l)
         if (l->back.w)
             button(c, l->back, "Back", 0);
         text(c, name_x, l->name_y, (touch ? order_x : l->toggle.x) - 12 * unit - name_x, Mods_Name(selected), TEXT);
-        button(c, l->toggle, wanted[selected] ? "Enabled" : "Disabled", wanted[selected]);
+        button(c, l->toggle, wanted[selected] ? "On" : "Off", wanted[selected]);
         snprintf(line, sizeof(line), "%s  /  %s  /  %s", Mods_Metadata(selected, "version"),
-                 Mods_Metadata(selected, "author"), origin_text(Mods_Origin(selected)));
+                 Mods_Metadata(selected, "author"), Ui_Text(origin_text(Mods_Origin(selected))));
         text(c, name_x, l->meta_y, order_x - 12 * unit - name_x, line, DIM);
         if (label)
             text(c, order_x, touch ? l->order[0].y + l->order[0].h / 2 : l->meta_y, width_text("Load order") + unit,
@@ -924,7 +942,7 @@ static void draw_details(MenuCanvas *c, const Layout *l)
         button(c, l->tabs[1], "Settings", tab == 1);
         button(c, l->tabs[2], "Compatibility", tab == 2);
         if (tab == 1 && counts[selected] && !toolbar_in_body()) {
-            snprintf(line, sizeof(line), "%d setting%s", counts[selected], counts[selected] == 1 ? "" : "s");
+            snprintf(line, sizeof(line), Ui_Text("%d setting%s"), counts[selected], counts[selected] == 1 ? "" : "s");
             text(c, l->view.x, l->defaults.y + l->defaults.h / 2, l->defaults.x - l->view.x - 12 * unit, line, DIM);
             button(c, l->defaults, "Restore defaults", 0);
             fill(c, rect(l->view.x, l->view.y - 7 * unit, l->view.w, 1), EDGE);
@@ -957,7 +975,7 @@ static void draw_modsdir(MenuCanvas *c, const Layout *l)
 }
 static const char *apply_label(void)
 {
-    return pending == 7 ? "Allow" : pending == 6 ? "Choose folder..." : pending == 5 ? "Remove" : pending == 4 ? "Download" : pending == 3 ? (import_plain ? "Import" : "Replace") : pending == 2 ? "Discard changes" : pending == 1 ? "Apply & restart" : "Apply changes";
+    return pending == 7 ? "Allow" : pending == 6 ? "Choose folder..." : pending == 5 ? "Remove" : pending == 4 ? "Download" : pending == 3 ? (import_plain ? "Import" : import_restart ? "Replace & restart" : "Replace") : pending == 2 ? "Discard changes" : pending == 1 ? "Apply & restart" : "Apply changes";
 }
 /* With a finger: the fields and the list, the details (side by side or the
  * page shown), and the footer: the message (or the counts) beside Close and
@@ -1235,7 +1253,7 @@ static void *pack_import_step(void *unused)
         if (stat(temp, &info)) break;
     }
     if (Paths_MakeDirs(temp)) {
-        snprintf(why, sizeof(why), "Could not make a folder in %.300s.", dir);
+        snprintf(why, sizeof(why), Ui_Text("Could not make a folder in %.300s."), dir);
         goto done;
     }
     made = 1;
@@ -1270,7 +1288,7 @@ static void *pack_import_step(void *unused)
         }
     }
     if (rename(temp, dest)) {
-        snprintf(why, sizeof(why), "Could not name the modpack's folder %.300s.", dest);
+        snprintf(why, sizeof(why), Ui_Text("Could not name the modpack's folder %.300s."), dest);
         goto done;
     }
     ok = 1;
@@ -1312,7 +1330,7 @@ static void pack_import(const char *zip)
         return;
     }
     import_job.running = 1;
-    put(status, sizeof(status), "Importing %s", zip);
+    put(status, sizeof(status), Ui_Text("Importing %s"), zip);
 }
 /* Each tick: 1 when the bar moved or the import ended (a redraw). */
 static int import_poll(void)
@@ -1335,7 +1353,7 @@ static int import_poll(void)
     packs_scan();
     for (int i = 0; i < pack_count; i++)
         if (!strcmp(pack_names[i], import_job.name)) pack_sel = i + 1;
-    put(status, sizeof(status), "Modpack \"%s\" imported: %d mod(s). Click Activate modpack to use it.",
+    put(status, sizeof(status), Ui_Text("Modpack \"%s\" imported: %d mod(s). Click Activate modpack to use it."),
         import_job.name, import_job.count);
     return 1;
 }
@@ -1354,7 +1372,7 @@ static void import_bar(MenuCanvas *c, Rect r)
         const char *base = import_job.zip;
         for (const char *s = import_job.zip; *s; s++)
             if (*s == '/' || *s == '\\') base = s + 1;
-        put(line, sizeof(line), "Importing %s...", *base ? base : "the modpack");
+        put(line, sizeof(line), Ui_Text("Importing %s..."), *base ? base : Ui_Text("the modpack"));
     }
     text(c, r.x + 10 * unit, r.y + r.h / 2, r.w - pw - 16 * unit, line, TEXT);
 }
@@ -1386,7 +1404,7 @@ static void export_scan_folder(const char *directory)
         for (i = 0; i < export_count && strcmp(export_mods[i].id, id); i++);
         if (i == MODS_MAX) {
             Json_Free(doc);
-            put(status, sizeof(status), "Only the first %d mods can be listed for export.", MODS_MAX);
+            put(status, sizeof(status), Ui_Text("Only the first %d mods can be listed for export."), MODS_MAX);
             continue;
         }
         if (i == export_count) export_count++;
@@ -1538,7 +1556,7 @@ static int export_tree(ModsZipOut *zip, Text *files, const char *directory, cons
     DIR *d = opendir(directory);
     struct dirent *e;
     int ok = 1;
-    if (!d) { snprintf(why, size, "Could not read %s.", directory); return 0; }
+    if (!d) { snprintf(why, size, Ui_Text("Could not read %s."), directory); return 0; }
     while (ok && (e = readdir(d))) {
         char path[1200], name[1200], hex[65];
         struct stat info;
@@ -1553,13 +1571,13 @@ static int export_tree(ModsZipOut *zip, Text *files, const char *directory, cons
             ok = 0;
         } else if ((size_t)snprintf(path, sizeof(path), "%s/%s", directory, e->d_name) >= sizeof(path) ||
             (size_t)snprintf(name, sizeof(name), "%s/%s", prefix, e->d_name) >= sizeof(name) || stat(path, &info)) {
-            snprintf(why, size, "Could not read %s.", path);
+            snprintf(why, size, Ui_Text("Could not read %s."), path);
             ok = 0;
         } else if (S_ISDIR(info.st_mode)) {
             ok = export_tree(zip, files, path, name, why, size);
         } else if (!Mods_Sha256FileProgress(path, hex, &export_job.done, &export_job.cancel)) {
             if (__atomic_load_n(&export_job.cancel, __ATOMIC_RELAXED)) snprintf(why, size, "Export stopped.");
-            else snprintf(why, size, "Could not read %s.", path);
+            else snprintf(why, size, Ui_Text("Could not read %s."), path);
             ok = 0;
         } else {
             if ((ok = Mods_ZipAddFile(zip, name, path, why, size))) {
@@ -1693,7 +1711,7 @@ static void pack_export(const char *chosen)
         return;
     }
     export_job.running = 1;
-    put(status, sizeof(status), "Exporting %s to %s", pack_name, export_job.path);
+    put(status, sizeof(status), Ui_Text("Exporting %s to %s"), pack_name, export_job.path);
 }
 /* Each tick: 1 when the bar moved or the export ended (a redraw). */
 static int export_poll(void)
@@ -1712,7 +1730,7 @@ static int export_poll(void)
     memset(&export_job.json, 0, sizeof(export_job.json));
     if (export_job.ok) {
         pack_form = 0;
-        put(status, sizeof(status), "Exported %d mod(s) to %s", export_job.count, export_job.path);
+        put(status, sizeof(status), Ui_Text("Exported %d mod(s) to %s"), export_job.count, export_job.path);
     } else
         put(status, sizeof(status), "%s", export_job.why);
     return 1;
@@ -1727,7 +1745,7 @@ static void export_bar(MenuCanvas *c, Rect r)
     fill(c, rect(r.x, r.y, (int)((long long)r.w * min(percent, 100) / 100), r.h), 0x2f6f4fu);
     put(line, sizeof(line), "%d%%", percent);
     text(c, r.x + r.w - pw, r.y + r.h / 2, pw, line, TEXT);
-    put(line, sizeof(line), "Exporting %s...", export_job.name);
+    put(line, sizeof(line), Ui_Text("Exporting %s..."), export_job.name);
     text(c, r.x + 10 * unit, r.y + r.h / 2, r.w - pw - 16 * unit, line, TEXT);
 }
 static void pack_set_poster(const char *path)
@@ -1939,7 +1957,7 @@ static int pack_description_draw(MenuCanvas *c, int x, int y, int w, const char 
             if (*s == '\n') { y += LINE; at = x; s++; continue; }
             do { glyph[n++] = *s++; } while (n < 4 && ((unsigned char)*s & 0xc0) == 0x80);
             glyph[n] = 0;
-            advance = width_text(glyph);
+            advance = width_of(glyph);
             if (at > x && at + advance > x + w) { y += LINE; at = x; }
             if (c && y + LINE > 0 && y < c->height) text(c, at, y + LINE / 2, advance + unit, glyph, TEXT);
             at += advance;
@@ -1969,7 +1987,7 @@ static int pack_description_draw(MenuCanvas *c, int x, int y, int w, const char 
                 if (*p == '\r') { p++; continue; }
                 do { glyph[n++] = *p++; } while (n < 4 && p < end && ((unsigned char)*p & 0xc0) == 0x80);
                 glyph[n] = 0;
-                advance = width_text(glyph);
+                advance = width_of(glyph);
                 if (at > x + 8 * unit && at + advance > x + w - 8 * unit) {
                     y += lh;
                     at = x + 8 * unit;
@@ -2019,7 +2037,7 @@ static int pack_description_draw(MenuCanvas *c, int x, int y, int w, const char 
                 } else
                     fill(c, rect(left - 11 * unit, y + lh / 2 - d / 2, d, d), color);
             } else
-                text(c, left - 4 * unit - width_text(marker), y + lh / 2, width_text(marker) + unit, marker, DIM);
+                text_as_is(c, left - 4 * unit - width_of(marker), y + lh / 2, width_of(marker) + unit, marker, DIM);
         }
         line_flags = bold_line ? MD_BOLD : 0;
         /* --- its characters --- */
@@ -2138,7 +2156,7 @@ static void description_paint(MenuCanvas *c, int offset, int w)
         char glyph[8];
         if (n > 4) n = 4;
         memcpy(glyph, pack_description + i, n); glyph[n] = 0;
-        int advance = pack_description[i] == '\n' ? 0 : width_text(glyph);
+        int advance = pack_description[i] == '\n' ? 0 : width_of(glyph);
         if (x && x + advance > w) { x = 0; y += LINE; }
         if (pack_focus == 4 && i >= lo && i < hi)
             fill(c, rect(x, y, max(advance, 5 * unit), LINE), ACCENT);
@@ -2259,7 +2277,7 @@ static int pack_view_draw(MenuCanvas *c, int x, int y, int w, const PackView *v)
     text(c, x, y + 10 * unit, w, v->name, TEXT);
     y += 24 * unit;
     if (*v->version || *v->author) {
-        put(line, sizeof(line), "%s%s%s%s", *v->version ? "Version " : "", v->version,
+        put(line, sizeof(line), "%s%s%s%s", *v->version ? Ui_Text("Version ") : "", v->version,
             *v->version && *v->author ? "  /  " : "", v->author);
         text(c, x, y + 8 * unit, w, line, DIM);
         y += 22 * unit;
@@ -2276,7 +2294,7 @@ static int pack_view_draw(MenuCanvas *c, int x, int y, int w, const PackView *v)
         /* A card per mod: its name on the left, its author in a chip on
          * the right. */
         int card = 24 * unit, gap = 4 * unit;
-        put(line, sizeof(line), "Mods (%d)", v->mods);
+        put(line, sizeof(line), Ui_Text("Mods (%d)"), v->mods);
         text(c, x, y + 10 * unit, w, line, DIM);
         y += 22 * unit;
         for (int i = 0; i < v->mods; i++) {
@@ -2354,7 +2372,7 @@ static void draw_form(MenuCanvas *c, const PackLayout *k)
     char *values_[4] = {pack_name, pack_version, pack_author, pack_description};
     char line[sizeof(pack_description) + 2];
     int x = k->detail.x + 16 * unit;
-    put(line, sizeof(line), "%d of %d mods selected. Tick the mods to include in this export.", export_selected(), export_count);
+    put(line, sizeof(line), Ui_Text("%d of %d mods selected. Tick the mods to include in this export."), export_selected(), export_count);
     text(c, x, k->detail.y + 24 * unit - pack_form_scroll, k->detail.w - 32 * unit, line, DIM);
     for (int i = 0; i < 4; i++) {
         Rect f = k->fields[i];
@@ -2374,9 +2392,9 @@ static void draw_form(MenuCanvas *c, const PackLayout *k)
             description_paint(&field, f.y + 6 * unit - top - description_scroll, field.width);
             continue;
         }
-        while (*shown_ && width_text(shown_) > f.w - 20 * unit) /* a long one shows its end, where the typing is */
+        while (*shown_ && width_of(shown_) > f.w - 20 * unit) /* a long one shows its end, where the typing is */
             do shown_++; while (((unsigned char)*shown_ & 0xC0) == 0x80);
-        text(c, f.x + 10 * unit, f.y + f.h / 2, f.w - 20 * unit, shown_, TEXT);
+        text_as_is(c, f.x + 10 * unit, f.y + f.h / 2, f.w - 20 * unit, shown_, TEXT);
     }
     text(c, x, k->poster.y + k->poster.h / 2, 86 * unit, "Poster", TEXT);
     button(c, k->poster, pack_picking && pack_kind == 1 ? "Choosing..." : "Choose .png (optional)...", 0);
@@ -2424,8 +2442,9 @@ static void draw_packs(MenuCanvas *c, const Layout *l)
     pack_layout(l, &k);
     fill(c, l->search, pack_focus == 5 ? 0x2b3a52u : PANEL);
     snprintf(line, sizeof(line), "%s%s", pack_query, pack_focus == 5 ? "_" : "");
-    text(c, l->search.x + 10 * unit, l->search.y + l->search.h / 2, l->search.w - 20 * unit,
-         line[0] ? line : pack_form ? "Search mods, IDs or authors..." : "Search modpacks...", line[0] ? TEXT : DIM);
+    text_as_is(c, l->search.x + 10 * unit, l->search.y + l->search.h / 2, l->search.w - 20 * unit,
+               line[0] ? line : Ui_Text(pack_form ? "Search mods, IDs or authors..." : "Search modpacks..."),
+               line[0] ? TEXT : DIM);
     button(c, l->filter, pack_filter == 1 ? "Selected" : pack_filter == 2 ? "Not selected" :
            pack_form ? "All mods" : "All modpacks", 0);
     fill(c, k.list, PANEL);
@@ -2476,7 +2495,7 @@ static void draw_packs(MenuCanvas *c, const Layout *l)
         text(c, row.x + 12 * unit, row.y + 14 * unit, 24 * unit, chosen ? "(o)" : pack_confirm == i + 1 ? "(?)" : "( )",
              chosen ? GREEN : pack_confirm == i + 1 ? WARN : DIM);
         text(c, row.x + 44 * unit, row.y + 14 * unit, row.w - 56 * unit, name, TEXT);
-        if (i) snprintf(line, sizeof(line), "%d mod(s)%s", pack_mods[i - 1], running ? " / running now" : "");
+        if (i) snprintf(line, sizeof(line), Ui_Text("%d mod(s)%s"), pack_mods[i - 1], running ? Ui_Text(" / running now") : "");
         else snprintf(line, sizeof(line), "%s", running ? "running now" : "the mods folder's mods");
         text(c, row.x + 44 * unit, row.y + 32 * unit, row.w - 56 * unit, line, running ? GREEN : DIM);
     }
@@ -2507,12 +2526,12 @@ static void draw_packs(MenuCanvas *c, const Layout *l)
         y = pack_view_draw(c, x, y, w, &v);
         if (v.mods) {
         } else if (pack_sel) {
-            put(line, sizeof(line), "%d mod(s), all on at the first launch with this modpack.", pack_mods[pack_sel - 1]);
+            put(line, sizeof(line), Ui_Text("%d mod(s), all on at the first launch with this modpack."), pack_mods[pack_sel - 1]);
             y = wrap(c, x, y, w, line, DIM);
         }
         if (pack_sel && pack_code_count) {
             /* Information, not a question: activating it is the player's choice. */
-            put(line, sizeof(line), "%d code mod(s), which run native code in the game: %s.", pack_code_count,
+            put(line, sizeof(line), Ui_Text("%d code mod(s), which run native code in the game: %s."), pack_code_count,
                 pack_code_names);
             y = wrap(c, x, y + 4 * unit, w, line, WARN);
         } else if (!pack_sel)
@@ -2586,7 +2605,7 @@ static void prep_start(void)
         return;
     }
     prep.running = 1;
-    put(status, sizeof(status), "Loading %s: reading and checking its files before the restart.", prep.name);
+    put(status, sizeof(status), Ui_Text("Loading %s: reading and checking its files before the restart."), prep.name);
 }
 /* Each tick: 1 when the bar moved or the reading ended (a redraw). */
 static int prep_poll(void)
@@ -2605,13 +2624,13 @@ static int prep_poll(void)
     pthread_join(prep.thread, NULL);
     prep.running = 0;
     if (!prep.ok)
-        put(status, sizeof(status), "%s was not activated: %s", prep.name, prep.why);
+        put(status, sizeof(status), Ui_Text("%s was not activated: %s"), prep.name, Ui_Text(prep.why));
     else if (Mods_ModpackSelect(prep.name))
         put(status, sizeof(status), "Could not save the choice of modpack.");
     else {
         snprintf(pack_chosen, sizeof(pack_chosen), "%s", prep.name);
-        put(status, sizeof(status), pack_restart() ? "%s is loaded. Restart to activate it." : "%s is the one running now.",
-            prep.name);
+        put(status, sizeof(status), Ui_Text(pack_restart() ? "%s is loaded. Restart to activate it."
+                                                           : "%s is the one running now."), prep.name);
     }
     return 1;
 }
@@ -2637,12 +2656,12 @@ static void draw_activate(MenuCanvas *c, const PackLayout *k, int x)
         put(line, sizeof(line), "%d%%", percent);
         int pw = width_text("100%") + 12 * unit; /* the share keeps its place at the bar's right */
         text(c, bar.x + bar.w - pw, bar.y + bar.h / 2, pw, line, TEXT);
-        put(line, sizeof(line), "Loading %s...", prep.name);
+        put(line, sizeof(line), Ui_Text("Loading %s..."), prep.name);
         text(c, bar.x + 10 * unit, bar.y + bar.h / 2, bar.w - pw - 16 * unit, line, TEXT);
         button(c, k->activate, "Cancel", 0);
         return;
     }
-    put(line, sizeof(line), "Next launch: %s", pack_chosen[0] ? pack_chosen : "no modpack (normal mods)");
+    put(line, sizeof(line), Ui_Text("Next launch: %s"), pack_chosen[0] ? pack_chosen : Ui_Text("no modpack (normal mods)"));
     text(c, x, k->detail.y + k->detail.h - 22 * unit, kind ? k->activate.x - x - 10 * unit : k->detail.w - 32 * unit, line,
          pack_restart() ? WARN : GREEN);
     if (kind == 1) button(c, k->activate, pack_sel ? "Activate modpack" : "Use normal mods", 1);
@@ -2678,8 +2697,8 @@ static void pack_restart_press(void)
 {
     if (import_job.running || export_job.running || prep.running) {
         pack_ask = 0;
-        put(status, sizeof(status), "Wait for the %s to finish, or stop it, before restarting.",
-            import_job.running ? "import" : export_job.running ? "export" : "modpack's check");
+        put(status, sizeof(status), Ui_Text("Wait for the %s to finish, or stop it, before restarting."),
+            Ui_Text(import_job.running ? "import" : export_job.running ? "export" : "modpack's check"));
         return;
     }
     if (!pack_restart()) {
@@ -2760,7 +2779,7 @@ static void pack_row_choose(int i)
         pack_confirm = i + 1;
         if (i)
             put(status, sizeof(status),
-                "Activate the modpack \"%s\"? Click its ( ) or press Enter again, or Activate modpack, to confirm.", name);
+                Ui_Text("Activate the modpack \"%s\"? Click its ( ) or press Enter again, or Activate modpack, to confirm."), name);
         else
             put(status, sizeof(status),
                 "Use the normal mods (no modpack)? Click its ( ) or press Enter again, or Use normal mods, to confirm.");
@@ -3008,8 +3027,8 @@ static void apply(void)
     }
     if (restart && (import_job.running || export_job.running || prep.running)) {
         pending = 0; /* the Modpack tab's job would be cut off (pack_restart_press) */
-        put(status, sizeof(status), "Wait for the modpack %s to finish, or stop it, before applying changes.",
-            import_job.running ? "import" : export_job.running ? "export" : "check");
+        put(status, sizeof(status), Ui_Text("Wait for the modpack %s to finish, or stop it, before applying changes."),
+            Ui_Text(import_job.running ? "import" : export_job.running ? "export" : "check"));
         return;
     }
     if (restart && pending != 1) {
@@ -3025,7 +3044,7 @@ static void apply(void)
     for (int i = 0; i < Mods_Count(); i++)
         for (int j = 0; j < counts[i]; j++) {
             if (!Mods_Failed(i) && !Mods_OptionValid(i, j, values[i][j])) {
-                snprintf(status, sizeof(status), "Invalid setting: %s / %s", Mods_Name(i),
+                snprintf(status, sizeof(status), Ui_Text("Invalid setting: %s / %s"), Mods_Name(i),
                          str(Mods_Option(i, j), "key", ""));
                 return;
             }
@@ -3113,7 +3132,7 @@ static void import_done(void)
 {
     Mods_ImportClose(import_waiting);
     import_waiting = NULL;
-    import_plain = 0;
+    import_plain = import_restart = 0;
     Mods_ImportRemoveTree(import_zip);
 }
 /* The names of the mods of `import` that `pick` picks, "A", "A and B",
@@ -3129,7 +3148,7 @@ static int import_names(ModsImport *import, int (*pick)(const ModsImportMod *), 
         size_t used = strlen(out);
         if (!pick(mod))
             continue;
-        put(out + used, size - used, "%s%s", n == 0 ? "" : n == total - 1 ? " and " : ", ", mod->name);
+        put(out + used, size - used, "%s%s", n == 0 ? "" : n == total - 1 ? Ui_Text(" and ") : ", ", mod->name);
         n++;
     }
     return n;
@@ -3160,15 +3179,23 @@ static int replacing(const ModsImportMod *mod) { return mod->replace[0] != 0; }
  * what came, what waits for a restart and what cannot run here. */
 /* Every mod of `import`, in the mods folder `folder` now, into the list
  * (Mods_Discover), off: the first one's index (else -1), whether one waits
- * for a restart (*later) and how many could not be added (*lost). */
-static int import_discover(ModsImport *import, const char *folder, int *later, int *lost)
+ * for a restart (*later) and how many could not be added (*lost).
+ * A new mod without code whose manifest asks to be on ("enabled") is staged
+ * on (*staged, how many; NULL: none is): Apply changes is all that is left
+ * to press. It is still the player's word: until then it is off, at the next
+ * launch too. */
+static int import_discover(ModsImport *import, const char *folder, int *later, int *lost, int *staged)
 {
     int first = -1, old_count = Mods_Count();
     *later = *lost = 0;
+    if (staged)
+        *staged = 0;
     for (int i = 0; i < Mods_ImportCount(import); i++) {
         const ModsImportMod *mod = Mods_ImportMod(import, i);
         char path[1200];
-        int waits = 0, index;
+        int waits = 0, index, known = 0;
+        for (int j = 0; j < Mods_Count(); j++)
+            known |= !Mods_Removed(j) && !strcmp(Mods_Id(j), mod->id);
         put(path, sizeof(path), "%s/%s", folder, mod->folder);
         index = Mods_Discover(path, &waits);
         if (index < 0) {
@@ -3182,6 +3209,11 @@ static int import_discover(ModsImport *import, const char *folder, int *later, i
         if (index >= old_count || !waits)
             adopt(index);
         wanted[index] = Mods_Enabled(index); /* nothing staged for it stays */
+        if (staged && !known && !Mods_HasCode(index) && !Mods_Failed(index) &&
+            Json_Bool(Json_Member(Mods_Manifest(index), "enabled"), 0)) {
+            wanted[index] = 1;
+            (*staged)++;
+        }
         if (first < 0)
             first = index;
     }
@@ -3203,6 +3235,12 @@ static void import_show(int first)
         at += visible(i);
     if (at < scroll || at >= scroll + rows())
         scroll = max(0, min(at, shown_count() - rows()));
+}
+/* Whether a reason says itself that nothing was imported, in English or in the player's language (import.c). */
+static int says_nothing(const char *why)
+{
+    const char *local = Ui_Text("Nothing was");
+    return !strncmp(why, "Nothing was", 11) || !strncmp(why, local, strlen(local));
 }
 /* A step of the import ended in IMPORT_JOB_FAILED: why, in the words the
  * player always had (what a Stop left out, and what the unpacking refused,
@@ -3233,7 +3271,7 @@ static void import_failed(void)
     if (ImportJob_Cancelled())
         put(status, sizeof(status), "The import was stopped. Nothing was imported.");
     else if (import_waiting) /* the unpacking */
-        put(status, sizeof(status), "%s%s", strncmp(why, "Nothing was", 11) ? "Nothing was imported. " : "", why);
+        put(status, sizeof(status), "%s%s", says_nothing(why) ? "" : Ui_Text("Nothing was imported. "), Ui_Text(why));
     else
         put(status, sizeof(status), "%s", why);
     ImportJob_Reset();
@@ -3246,7 +3284,7 @@ static void import_failed(void)
 static void import_finish(void)
 {
     char folder[1024], names[300], line[512];
-    int first, later, n, several, lost;
+    int first, later, n, several, lost, staged, again = import_restart;
     ImportJob_Reset();
     import_step = 0;
     if (Mods_InstallDirectory(folder, sizeof(folder))) { /* it was made for the unpacking */
@@ -3255,36 +3293,41 @@ static void import_finish(void)
         import_done();
         return;
     }
-    first = import_discover(import_waiting, folder, &later, &lost);
+    first = import_discover(import_waiting, folder, &later, &lost, &staged);
     n = import_names(import_waiting, any_mod, names, sizeof(names));
     if (n == 1 && replacing(Mods_ImportMod(import_waiting, 0)))
-        put(line, sizeof(line), "Replaced %s.", names);
+        put(line, sizeof(line), Ui_Text("Replaced %s."), names);
     else if (n == 1)
-        put(line, sizeof(line), "Imported %s.", names);
+        put(line, sizeof(line), Ui_Text("Imported %s."), names);
     else {
         char replaced[300];
         int k = import_names(import_waiting, replacing, replaced, sizeof(replaced));
-        put(line, sizeof(line), "Imported %d mods: %s.", n, names);
+        put(line, sizeof(line), Ui_Text("Imported %d mods: %s."), n, names);
         if (k)
-            put(line + strlen(line), sizeof(line) - strlen(line), " %d of them replaced the installed ones.", k);
+            put(line + strlen(line), sizeof(line) - strlen(line), Ui_Text(" %d of them replaced the installed ones."), k);
     }
     if (later) /* a mod with that id in place this launch (the release's own) */
-        put(line + strlen(line), sizeof(line) - strlen(line), " It is used after a restart.");
+        put(line + strlen(line), sizeof(line) - strlen(line), "%s", Ui_Text(" It is used after a restart."));
     if (lost)
-        put(line + strlen(line), sizeof(line) - strlen(line), " %d could not be added to the list.", lost);
+        put(line + strlen(line), sizeof(line) - strlen(line), Ui_Text(" %d could not be added to the list."), lost);
+    if (staged)
+        put(line + strlen(line), sizeof(line) - strlen(line), "%s",
+            Ui_Text(staged == 1 ? " Press Apply changes to turn it on." : " Press Apply changes to turn them on."));
     several = import_names(import_waiting, code_off, names, sizeof(names)) > 1;
     if (*names && n == 1)
-        put(status, sizeof(status), "%s This mod has code, which the game cannot run %s yet. It stays off and "
-            "changes nothing in the game.", line, HERE);
+        put(status, sizeof(status), Ui_Text("%s This mod has code, which the game cannot run %s yet. It stays off and "
+            "changes nothing in the game."), line, Ui_Text(HERE));
     else if (*names)
-        put(status, sizeof(status), "%s %s %s code, which the game cannot run %s yet. %s off and change%s nothing "
-            "in the game.", line, names, several ? "have" : "has", HERE, several ? "They stay" : "It stays",
+        put(status, sizeof(status), Ui_Text("%s %s %s code, which the game cannot run %s yet. %s off and change%s nothing "
+            "in the game."), line, names, Ui_Text(several ? "have" : "has"), Ui_Text(HERE), Ui_Text(several ? "They stay" : "It stays"),
             several ? "" : "s");
     else
         put(status, sizeof(status), "%s", line);
     fprintf(stderr, "memories-pc: import: %s\n", status);
     import_done();
     import_show(first);
+    if (again && Platform_RestartGame() < 0)
+        put(status, sizeof(status), "Restart failed; relaunch the game.");
 }
 /* The mods go into the mods folder, on the job's thread: after the reading
  * when no mod is installed already, else after Replace. */
@@ -3345,7 +3388,7 @@ static int import_target(ModsImport *import, int index, const char *folder)
                     break;
             }
             if (k == 100) {
-                put(status, sizeof(status), "Nothing was imported: the mods folder has no free name for %s.", mod->name);
+                put(status, sizeof(status), Ui_Text("Nothing was imported: the mods folder has no free name for %s."), mod->name);
                 return -1;
             }
             put(mod->folder, sizeof(mod->folder), "%s", name);
@@ -3358,10 +3401,17 @@ static int import_target(ModsImport *import, int index, const char *folder)
             Mods_ImportTaken(Mods_Directory(j), ".", path, sizeof(path)))
             put(mod->replace, sizeof(mod->replace), "%s", Mods_Directory(j));
         /* Its code, data or pictures are this launch's files: they must
-         * not change under it. */
+         * not change under it. Without code, the game can start again right
+         * after they do (import_finish), which the question then says: a mod
+         * being tried out is changed and imported many times. Not for the HD
+         * pack, whose download has no such question. */
         if (mod->replace[0] && Mods_InUse(j)) {
-            put(status, sizeof(status), "%s is in use, so its files cannot be replaced now. Turn it off, Apply "
-                "& restart, then import it again.", Mods_Name(j));
+            if (import == import_waiting && !mod->code && !Mods_HasCode(j)) {
+                import_restart = 1;
+                continue;
+            }
+            put(status, sizeof(status), Ui_Text("%s is in use, so its files cannot be replaced now. Turn it off, Apply "
+                "& restart, then import it again."), Mods_Name(j));
             return -1;
         }
     }
@@ -3401,7 +3451,7 @@ static void import_opened(void)
         fresh += !known;
     }
     if (Mods_Count() + fresh > MODS_MAX) {
-        put(status, sizeof(status), "Nothing was imported: the game takes at most %d mods.", MODS_MAX);
+        put(status, sizeof(status), Ui_Text("Nothing was imported: the game takes at most %d mods."), MODS_MAX);
         import_done();
         return;
     }
@@ -3409,18 +3459,28 @@ static void import_opened(void)
         import_install();
         return;
     }
+    if (import_restart && (import_job.running || export_job.running || prep.running)) {
+        /* the Modpack tab's job would be cut off (apply) */
+        put(status, sizeof(status), Ui_Text("Wait for the modpack %s to finish, or stop it, before applying changes."),
+            Ui_Text(import_job.running ? "import" : export_job.running ? "export" : "check"));
+        import_done();
+        return;
+    }
     pending = 3;
     if (!taken) {
         import_plain = 1;
         import_names(import_waiting, any_mod, names, sizeof(names));
-        put(status, sizeof(status), "Import %s from the .zip you opened with the game?", names);
+        put(status, sizeof(status), Ui_Text("Import %s from the .zip you opened with the game?"), names);
         return;
     }
     import_names(import_waiting, replacing, names, sizeof(names));
-    if (taken == 1)
-        put(status, sizeof(status), "%s is already installed. Replace it with the one in this .zip?", names);
+    if (import_restart)
+        put(status, sizeof(status), Ui_Text("Replace %s with what is in this .zip? The game restarts right after, and "
+            "unsaved game progress will be lost."), names);
+    else if (taken == 1)
+        put(status, sizeof(status), Ui_Text("%s is already installed. Replace it with the one in this .zip?"), names);
     else
-        put(status, sizeof(status), "%s are already installed. Replace them with the ones in this .zip?", names);
+        put(status, sizeof(status), Ui_Text("%s are already installed. Replace them with the ones in this .zip?"), names);
 }
 static void import_start(void)
 {
@@ -3497,26 +3557,25 @@ static void remove_start(void)
         return;
     }
     if (!strcmp(Mods_Origin(selected), "folder")) {
-        put(status, sizeof(status), "%s is in your own mods folder, which the game does not delete from. "
-            "Delete it there.", name);
+        put(status, sizeof(status), Ui_Text("%s is in your own mods folder, which the game does not delete from. "
+            "Delete it there."), name);
         return;
     }
     if (strcmp(Mods_Origin(selected), "installed")) {
-        put(status, sizeof(status), "%s came with the game, so it cannot be removed.", name);
+        put(status, sizeof(status), Ui_Text("%s came with the game, so it cannot be removed."), name);
         return;
     }
     if (Mods_InUse(selected)) {
-        put(status, sizeof(status), Mods_Active(selected)
+        put(status, sizeof(status), Ui_Text(Mods_Active(selected)
             ? "%s is on, so the game is using its files. Turn it off, apply, restart the game, then remove it."
             : "%s was tried since the game started, so the game may still hold its files. Turn it off, apply, "
-              "restart the game, then remove it.",
-            name);
+              "restart the game, then remove it."), name);
         return;
     }
     remove_target = selected;
     pending = 5;
-    put(status, sizeof(status), "Remove %s? Its folder is deleted from the mods folder, with everything in it. "
-        "This cannot be undone.", name);
+    put(status, sizeof(status), Ui_Text("Remove %s? Its folder is deleted from the mods folder, with everything in it. "
+        "This cannot be undone."), name);
 }
 /* Remove's answer was yes: the folder goes, the mod leaves the list now
  * (Mods_Forget keeps its slot, so no other mod's index moves), and the
@@ -3541,12 +3600,12 @@ static void remove_confirm(void)
         return;
     }
     if (Mods_ImportRemoveInstalled(folder, Mods_Directory(mod), why, sizeof(why))) {
-        put(status, sizeof(status), "%s It stays in the list.", why);
+        put(status, sizeof(status), Ui_Text("%s It stays in the list."), Ui_Text(why));
         fprintf(stderr, "memories-pc: remove: %s\n", why);
         return;
     }
     if (Mods_Forget(mod)) {
-        put(status, sizeof(status), "%s was removed, but it leaves the list after a restart.", name);
+        put(status, sizeof(status), Ui_Text("%s was removed, but it leaves the list after a restart."), name);
         return;
     }
     adopt(mod); /* what was staged for it (a rank, a setting, On) goes with it: no "Unsaved changes" for a mod that is gone */
@@ -3567,7 +3626,7 @@ static void remove_confirm(void)
     if (compact)
         page = 0;
     scroll = max(0, min(scroll, shown_count() - rows()));
-    put(status, sizeof(status), "Removed %s.", name);
+    put(status, sizeof(status), Ui_Text("Removed %s."), name);
     fprintf(stderr, "memories-pc: remove: %s\n", status);
 }
 /* --- Mods folder... (ModsWindow_SetFolderPicker) ------------------------- */
@@ -3641,9 +3700,9 @@ static const char *access_hint(void)
 {
     static char hint[256];
     if (!access_possible())
-        put(hint, sizeof(hint), "This device cannot give the game %s. Use Import mod... instead.", access_name());
+        put(hint, sizeof(hint), Ui_Text("This device cannot give the game %s. Use Import mod... instead."), access_name());
     else
-        put(hint, sizeof(hint), "Without %s the game cannot read it. Allow it in this app's settings.",
+        put(hint, sizeof(hint), Ui_Text("Without %s the game cannot read it. Allow it in this app's settings."),
             access_name());
     return hint;
 }
@@ -3659,8 +3718,8 @@ static int access_came(void)
      * and the line says nothing of the right that it would have to push out. */
     if (Mods_Folder(path, sizeof(path)) || pending || hd_step || import_step || import_waiting)
         return 1;
-    put(status, sizeof(status), "%s is on.%s", access_name(),
-        folder_restart() ? " The game reads the folder after a restart: Apply changes." : "");
+    put(status, sizeof(status), Ui_Text("%s is on.%s"), access_name(),
+        folder_restart() ? Ui_Text(" The game reads the folder after a restart: Apply changes.") : "");
     return 1;
 }
 /* While a folder is chosen that the game cannot read: whether the right came
@@ -3691,10 +3750,10 @@ static void folder_ask(void)
         put(status, sizeof(status), "Mods folder: none. Choose a folder to read its mods as well as the game's own?");
     else
         /* in a few lines on a phone: the reason was said when the window opened */
-        put(status, sizeof(status), "Mods folder: %.300s %s Choose another folder, or use none?", path,
-            !access_now ? (touch ? "The game cannot read it yet." : access_hint())
-            : *Mods_FolderProblem() ? (touch ? "It was not read this time." : Mods_FolderProblem())
-                                    : "It is read when the game starts.");
+        put(status, sizeof(status), Ui_Text("Mods folder: %.300s %s Choose another folder, or use none?"), path,
+            Ui_Text(!access_now ? (touch ? "The game cannot read it yet." : access_hint())
+                    : *Mods_FolderProblem() ? (touch ? "It was not read this time." : Mods_FolderProblem())
+                                            : "It is read when the game starts."));
 }
 /* The folder was chosen on a phone that has not given the right to read it:
  * the question (pending 7) says why it is asked, with one sentence. */
@@ -3706,8 +3765,8 @@ static void folder_offer_access(const char *path)
         return;
     }
     pending = 7;
-    put(status, sizeof(status), "To read %.300s the game needs %s, which Android asks for on its next screen. "
-        "Allow it?", path, access_name());
+    put(status, sizeof(status), Ui_Text("To read %.300s the game needs %s, which Android asks for on its next screen. "
+        "Allow it?"), path, access_name());
 }
 /* Allow was answered yes: Android's page, and the answer at the next ticks. */
 static void folder_allow(void)
@@ -3719,7 +3778,7 @@ static void folder_allow(void)
         return;
     }
     folder_step = 2;
-    put(status, sizeof(status), "Allow %s for the game, then come back.", access_name());
+    put(status, sizeof(status), Ui_Text("Allow %s for the game, then come back."), access_name());
 }
 /* The folder the player chose, or none (path NULL): saved now, read at the
  * next launch (Apply & restart). */
@@ -3734,12 +3793,12 @@ static void folder_set(const char *path)
     if (Mods_Folder(now, sizeof(now)))
         put(status, sizeof(status), "Mods folder: none.");
     else
-        put(status, sizeof(status), "Mods folder: %.300s", now);
+        put(status, sizeof(status), Ui_Text("Mods folder: %.300s"), now);
     if (*why)
         put(status + strlen(status), sizeof(status) - strlen(status), " %s", why);
     else if (folder_restart())
-        put(status + strlen(status), sizeof(status) - strlen(status),
-            " The game reads it after a restart: Apply changes.");
+        put(status + strlen(status), sizeof(status) - strlen(status), "%s",
+            Ui_Text(" The game reads it after a restart: Apply changes."));
     if (path && access_ask && !access_have()) {
         access_now = 0;
         folder_offer_access(now);
@@ -3839,13 +3898,13 @@ static void hd_found(void)
     long long room = HdPack_FreeBytes(Paths_UserDir()); /* the downloads folder's and the mods folder's */
     UpdateVersion have, latest;
     if (known && !strcmp(tag, release->tag)) {
-        put(status, sizeof(status), "The HD pack is already installed (%s).", tag);
+        put(status, sizeof(status), Ui_Text("The HD pack is already installed (%s)."), tag);
         hd_end();
         return;
     }
     if (known && Update_ParseVersion(tag, &have) && Update_ParseVersion(release->tag, &latest) &&
         Update_CompareVersions(&have, &latest) > 0) {
-        put(status, sizeof(status), "The installed HD pack (%s) is newer than the latest release (%s).", tag,
+        put(status, sizeof(status), Ui_Text("The installed HD pack (%s) is newer than the latest release (%s)."), tag,
             release->tag);
         hd_end();
         return;
@@ -3857,25 +3916,25 @@ static void hd_found(void)
         return;
     }
     if (j < 0 && Mods_Count() >= MODS_MAX) {
-        put(status, sizeof(status), "The game takes at most %d mods: remove one to add the HD pack.", MODS_MAX);
+        put(status, sizeof(status), Ui_Text("The game takes at most %d mods: remove one to add the HD pack."), MODS_MAX);
         hd_end();
         return;
     }
     if (room >= 0 && (unsigned long long)room < need) {
-        put(status, sizeof(status), "Not enough free space for the HD pack: it needs about %lu MB, and %lu MB are "
-            "free.", megabytes(need), megabytes((unsigned long long)room));
+        put(status, sizeof(status), Ui_Text("Not enough free space for the HD pack: it needs about %lu MB, and %lu MB are "
+            "free."), megabytes(need), megabytes((unsigned long long)room));
         hd_end();
         return;
     }
     if (j < 0)
-        put(status, sizeof(status), "Download the HD pack (%s)? %lu MB; Wi-Fi recommended. Needs ~%lu MB free.",
+        put(status, sizeof(status), Ui_Text("Download the HD pack (%s)? %lu MB; Wi-Fi recommended. Needs ~%lu MB free."),
             release->tag, megabytes(release->size), megabytes(need));
     else if (known)
-        put(status, sizeof(status), "Update the HD pack from %s to %s? %lu MB; Wi-Fi recommended. Needs ~%lu MB "
-            "free.", tag, release->tag, megabytes(release->size), megabytes(need));
+        put(status, sizeof(status), Ui_Text("Update the HD pack from %s to %s? %lu MB; Wi-Fi recommended. Needs ~%lu MB "
+            "free."), tag, release->tag, megabytes(release->size), megabytes(need));
     else
-        put(status, sizeof(status), "Download the HD pack (%s) over the installed one? %lu MB; Wi-Fi recommended. "
-            "Needs ~%lu MB free.", release->tag, megabytes(release->size), megabytes(need));
+        put(status, sizeof(status), Ui_Text("Download the HD pack (%s) over the installed one? %lu MB; Wi-Fi recommended. "
+            "Needs ~%lu MB free."), release->tag, megabytes(release->size), megabytes(need));
     pending = 4;
     hd_step = 2;
 }
@@ -3901,7 +3960,7 @@ static void hd_confirm(void)
     }
     hd_step = 3;
     hd_shown = -1;
-    put(status, sizeof(status), "Downloading the HD pack (%s)...", HdPack_Release()->tag);
+    put(status, sizeof(status), Ui_Text("Downloading the HD pack (%s)..."), HdPack_Release()->tag);
 }
 /* The .zip is checked: where it goes (a copy there is replaced, as Import
  * replaces the same mod), then its unpacking on the job's thread. */
@@ -3935,14 +3994,15 @@ static void hd_done(void)
     const ModsImportMod *mod = Mods_ImportMod(HdPack_Import(), 0);
     int replaced = mod->replace[0] != 0, first = -1, later = 0, lost = 0;
     if (!Mods_InstallDirectory(folder, sizeof(folder)))
-        first = import_discover(HdPack_Import(), folder, &later, &lost);
+        first = import_discover(HdPack_Import(), folder, &later, &lost, NULL);
     if (first < 0)
-        put(status, sizeof(status), "The HD pack (%s) is in the mods folder, but could not be added to the list. "
-            "Restart the game to see it.", HdPack_Release()->tag);
+        put(status, sizeof(status), Ui_Text("The HD pack (%s) is in the mods folder, but could not be added to the list. "
+            "Restart the game to see it."), HdPack_Release()->tag);
     else
-        put(status, sizeof(status), "HD pack %s (%s). %s", replaced ? "updated" : "installed", HdPack_Release()->tag,
-            later ? "It is used after a restart." : Mods_Enabled(first) ? "Apply to use it."
-                                                                         : "Tick it and apply to use it.");
+        put(status, sizeof(status), Ui_Text("HD pack %s (%s). %s"), Ui_Text(replaced ? "updated" : "installed"),
+            HdPack_Release()->tag, Ui_Text(later                 ? "It is used after a restart."
+                                           : Mods_Enabled(first) ? "Apply to use it."
+                                                                 : "Tick it and apply to use it."));
     fprintf(stderr, "memories-pc: HD pack: %s\n", status);
     hd_end();
     import_show(first);
@@ -3956,10 +4016,10 @@ static int hd_progress(const char *what)
         return 0;
     hd_shown = shown * 3 + waiting;
     if (waiting) /* the download manager waits for a connection (or retries), or for Wi-Fi */
-        put(status, sizeof(status), "Waiting for %s to go on with the HD pack (%s): %d%% of %lu MB.",
-            waiting == 2 ? "Wi-Fi" : "the network", HdPack_Release()->tag, shown, megabytes(total));
+        put(status, sizeof(status), Ui_Text("Waiting for %s to go on with the HD pack (%s): %d%% of %lu MB."),
+            waiting == 2 ? "Wi-Fi" : Ui_Text("the network"), HdPack_Release()->tag, shown, megabytes(total));
     else
-        put(status, sizeof(status), "%s the HD pack (%s): %d%% of %lu MB.", what, HdPack_Release()->tag, shown,
+        put(status, sizeof(status), Ui_Text("%s the HD pack (%s): %d%% of %lu MB."), Ui_Text(what), HdPack_Release()->tag, shown,
             megabytes(total));
     return 1;
 }
@@ -4043,9 +4103,9 @@ static int import_progress(const char *what)
         return 0;
     import_shown = shown;
     if (total)
-        put(status, sizeof(status), "%s: %d%% of %lu MB.", what, shown, megabytes(total));
+        put(status, sizeof(status), Ui_Text("%s: %d%% of %lu MB."), Ui_Text(what), shown, megabytes(total));
     else
-        put(status, sizeof(status), "%s: %lu MB.", what, megabytes(done));
+        put(status, sizeof(status), Ui_Text("%s: %lu MB."), Ui_Text(what), megabytes(done));
     return 1;
 }
 /* Once per tick while the import's thread has a step (import_step 2, 3):
@@ -4630,9 +4690,9 @@ static int window_event(const MenuEvent *e)
             if (Mods_InstallDirectory(path, sizeof(path)))
                 snprintf(status, sizeof(status), "Could not create the mods folder.");
             else if (Platform_OpenFolder(path))
-                snprintf(status, sizeof(status), "Could not open %.400s", path);
+                snprintf(status, sizeof(status), Ui_Text("Could not open %.400s"), path);
             else
-                snprintf(status, sizeof(status), "Opened %.400s. New mods appear after a restart.", path);
+                snprintf(status, sizeof(status), Ui_Text("Opened %.400s. New mods appear after a restart."), path);
         } else if (!pending) {
             focus = inside(l.search, e->x, e->y) ? 1 : inside(l.profile, e->x, e->y) ? 2 : 0;
             if (inside(l.filter, e->x, e->y)) {
@@ -4664,7 +4724,7 @@ static int window_event(const MenuEvent *e)
                 else if (Mods_ProfileSave(profile))
                     snprintf(status, sizeof(status), "Profile saved.");
                 else if (*Mods_ProfileSaveError())
-                    snprintf(status, sizeof(status), "Could not save the profile to %s", Mods_ProfileSaveError());
+                    snprintf(status, sizeof(status), Ui_Text("Could not save the profile to %s"), Mods_ProfileSaveError());
                 else
                     snprintf(status, sizeof(status), "Could not save profile; use a simple name.");
             }

@@ -5,6 +5,7 @@
  * the game thread's). */
 #define _POSIX_C_SOURCE 200809L
 #include "import_job.h"
+#include "pc/text/ui_text.h"
 #include <pthread.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -155,8 +156,8 @@ static int start(int state, void *(*step)(void *), unsigned long total)
     job.why[0] = 0;
     publish(state);
     if (pthread_create(&job.thread, NULL, step, NULL)) {
-        snprintf(job.why, sizeof(job.why), "Could not start %s.",
-                 state == IMPORT_JOB_UNPACKING ? "unpacking the .zip" : "importing the .zip");
+        snprintf(job.why, sizeof(job.why), Ui_Text("Could not start %s."),
+                 Ui_Text(state == IMPORT_JOB_UNPACKING ? "unpacking the .zip" : "importing the .zip"));
         publish(IMPORT_JOB_FAILED);
         return 0;
     }

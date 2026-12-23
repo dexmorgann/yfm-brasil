@@ -39,6 +39,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include "pc/compat/posix.h"
+#include "pc/text/ui_text.h"
 #ifdef _WIN32
 #include "pc/platform/win32.h"
 #elif !defined(__ANDROID__)
@@ -434,8 +435,14 @@ static void refuse(const char *format, ...)
     vsnprintf(text, sizeof(text), format, arguments);
     va_end(arguments);
     fprintf(stderr, "memories-pc: %s\n", text);
-    if (refusal) snprintf(refusal, refusal_size, "%s", text);
-    else Menu_ShowNotice("Save state not loaded", text, ok, 1, 0, NULL);
+    if (refusal) {
+        snprintf(refusal, refusal_size, "%s", text);
+        return;
+    }
+    va_start(arguments, format); /* the log is in English, the notice in the player's language */
+    vsnprintf(text, sizeof(text), Ui_Text(format), arguments);
+    va_end(arguments);
+    Menu_ShowNotice("Save state not loaded", text, ok, 1, 0, NULL);
 }
 
 static int compatible_language(const MemoriesState *state, const char *path)

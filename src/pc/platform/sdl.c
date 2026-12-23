@@ -21,8 +21,8 @@
 #include "controls_window.h"
 #include "controls_linux.h"
 #include "panel.h"
-#include "editor_window.h"
-#include "editor_data.h"
+#include "launch.h"
+#include "launcher_window.h"
 #include "quit_prompt.h"
 #include "host_actions.h"
 #include "loading.h"
@@ -31,7 +31,6 @@
 #include "pc/audio/late_callback.h"
 #include "pc/debug/cheats.h"
 #include "pc/cards/cards.h"
-#include "pc/cards/picture_import.h"
 #include "pc/tower/tower.h"
 #include "pc/free_duel/duelists.h"
 #include "pc/cards/fusion_helper.h"
@@ -42,13 +41,16 @@
 #include "pc/debug/crash_test.h"
 #include "pc/debug/control.h"
 #include "pc/debug/hud.h"
-#include "pc/cards/cards_on_screen.h"
 #include "pc/debug/recorder.h"
 #include "pc/debug/replay_remote.h"
 #include "pc/guest/state.h"
 #include "save_icon.h"
 #include "touch_pad.h"
 #include "touch_pad_art.h"
+#include "pc/text/ui_text.h"
+#ifdef _WIN32
+#include "win32.h"
+#endif
 #include <SDL3/SDL.h>
 /* Android: SDL reaches Java (JNI) for events and joysticks, message boxes,
  * the clipboard, URLs, the cursor, the window's mode and audio devices,
@@ -179,11 +181,6 @@ static unsigned mouse_held;
  * the game's window, no menu, notice or panel up, is its, kept here until
  * its next host->mouse (claim_exit). */
 static int escape_claimed, escape_pressed;
-/* When a mod last asked for the pointer (pointer_read), in SDL's milliseconds: 0 for never. */
-static uint64_t pointer_asked;
-/* The card the button went down on (card_click), 0 for none: every press starts it again, whoever takes it. */
-static int card_pressed;
-static void card_click(int down, int window_x, int window_y);
 /* The wheel for a mod that points with the mouse (mod API 24, Mods_SetPointer):
  * the notches since it was last read, kept while a mod has taken the wheel,
  * which then makes no D-pad press. */
@@ -239,6 +236,18 @@ static int window_shot_pending;
  * Cleared when a frame is shown from picture_pixels instead. */
 static struct { int valid; unsigned texture; int x, y, w, h; } pass_shown;
 
+#ifdef MEMORIES_TEST_HOOKS
+/* MEMORIES_TEST_WINDOW="2400x1080@2.75": a window of that size, touched as a phone's screen of that density
+ * (without "@", a desktop's): the launcher, the menus and the panels as a phone has them, on any computer
+ * (tools/pc/test_launcher.py). 1 when it is asked for. */
+static int test_window(int *w, int *h, float *density)
+{
+    const char *asked = getenv("MEMORIES_TEST_WINDOW");
+    *density = 0.0f;
+    return asked && sscanf(asked, "%dx%d@%f", w, h, density) >= 2 && *w > 0 && *h > 0;
+}
+#endif
+
 /* Window pixels per density-independent pixel where the screen is touched
  * (Android: the display's densityDpi / 160, as the system has it now; SDL's
  * content scale is the density at the start, and stays so after Display
@@ -252,6 +261,11 @@ static float touch_density(void)
     if (density <= 0.0f) density = display ? SDL_GetDisplayContentScale(display) : 0.0f;
     return density > 0.0f ? density : 1.0f;
 #else
+#ifdef MEMORIES_TEST_HOOKS
+    float density;
+    int w, h;
+    if (test_window(&w, &h, &density)) return density;
+#endif
     return 0.0f;
 #endif
 }
@@ -424,7 +438,7 @@ static int picked_folder(char *path, size_t size, char *why, size_t why_size)
     if (!folder_picking || !SDL_GetAtomicInt(&folder_pick.done)) return 0;
     folder_picking = 0;
     if (folder_pick.result < 0) {
-        snprintf(why, why_size, "Could not open the folder picker: %s", folder_pick.error);
+        snprintf(why, why_size, Ui_Text("Could not open the folder picker: %s"), folder_pick.error);
         return -2;
     }
     if (!folder_pick.result) return -1;
@@ -475,81 +489,14 @@ static int picked_zip(char *path, size_t size, char *why, size_t why_size)
     if (!zip_picking || !SDL_GetAtomicInt(&zip_pick.done)) return 0;
     zip_picking = 0;
     if (zip_pick.result < 0) {
-        snprintf(why, why_size, "Could not open the file picker: %s", zip_pick.error);
+        snprintf(why, why_size, Ui_Text("Could not open the file picker: %s"), zip_pick.error);
         return -2;
     }
     if (!zip_pick.result) return -1;
     snprintf(path, size, "%s", zip_pick.path);
     return 1;
 }
-/* The editor's yfm.ui.choose_picture (editor_window.c, EditorWindow_SetPicturePicker):
- * the system's file dialog for a PNG, answered on its own thread as the zip one
- * is. MEMORIES_PICK_PICTURE=<path> takes that file instead of opening the dialog. */
-static struct {
-    SDL_AtomicInt done;
-    int result;
-    char path[1024], error[256];
-} picture_pick;
-static int picture_picking;
-static void SDLCALL picture_selected(void *userdata, const char *const *list, int filter)
-{
-    (void)userdata;
-    (void)filter;
-    if (!list) {
-        snprintf(picture_pick.error, sizeof(picture_pick.error), "%s", SDL_GetError());
-        picture_pick.result = -1;
-    } else if (list[0] && strlen(list[0]) < sizeof(picture_pick.path)) {
-        snprintf(picture_pick.path, sizeof(picture_pick.path), "%s", list[0]);
-        picture_pick.result = 1;
-    } else if (list[0]) {
-        snprintf(picture_pick.error, sizeof(picture_pick.error), "That file's name is too long.");
-        picture_pick.result = -1;
-    }
-    SDL_SetAtomicInt(&picture_pick.done, 1); /* last: the thread that asks reads the rest after it */
-}
-static int pick_picture(char *why, size_t why_size)
-{
-    static const SDL_DialogFileFilter pngs[] = {{"Picture (.png)", "png"}};
-    const char *test = getenv("MEMORIES_PICK_PICTURE");
-    (void)why;
-    (void)why_size;
-    if (picture_picking) return 0;
-    memset(&picture_pick, 0, sizeof(picture_pick));
-    picture_picking = 1;
-    if (test && *test) {
-        snprintf(picture_pick.path, sizeof(picture_pick.path), "%s", test);
-        picture_pick.result = 1;
-        SDL_SetAtomicInt(&picture_pick.done, 1);
-        return 0;
-    }
-    SDL_ShowOpenFileDialog(picture_selected, NULL, window, pngs, 1, NULL, false);
-    return 0;
-}
-static int picked_picture(char *path, size_t size, char *why, size_t why_size)
-{
-    if (!picture_picking || !SDL_GetAtomicInt(&picture_pick.done)) return 0;
-    picture_picking = 0;
-    if (picture_pick.result < 0) {
-        snprintf(why, why_size, "Could not open the picture picker: %s", picture_pick.error);
-        return -2;
-    }
-    if (!picture_pick.result) return -1;
-    snprintf(path, size, "%s", picture_pick.path);
-    return 1;
-}
-/* The chosen PNG becomes the card's picture in the mod: its name inside it is given back. */
-static int fetch_picture(const char *mod_directory, const char *stem, const char *path, char *relative,
-                         size_t relative_size, char *why, size_t why_size)
-{
-    return PictureImport_CopyFile(mod_directory, stem, path, relative, relative_size, why, why_size);
-}
 #endif
-/* A picture this run copied, taken back when the choice changes or the edit is thrown
- * away: the same on a desktop and on a phone (PictureImport_Drop, picture_import.h). */
-static int drop_picture(const char *mod_directory, const char *relative)
-{
-    return PictureImport_Drop(mod_directory, relative);
-}
 
 #ifndef SDL_PLATFORM_ANDROID
 /* File > Play replay... (menu.c): the system's file dialog, from the
@@ -596,7 +543,7 @@ int Platform_ChosenReplay(char *path, size_t size, char *why, size_t why_size)
     if (!replay_picking || !SDL_GetAtomicInt(&replay_pick.done)) return 0;
     replay_picking = 0;
     if (replay_pick.result < 0) {
-        snprintf(why, why_size, "Could not open the file picker: %s", replay_pick.error);
+        snprintf(why, why_size, Ui_Text("Could not open the file picker: %s"), replay_pick.error);
         return -2;
     }
     if (!replay_pick.result) return -1;
@@ -645,7 +592,7 @@ static int saves_answer(SavesPick *pick, char *path, size_t size, char *why, siz
 {
     if (!pick->open || !SDL_GetAtomicInt(&pick->done)) return 0;
     pick->open = 0;
-    if (pick->result < 0) snprintf(why, why_size, "Could not choose a file: %s.", pick->error);
+    if (pick->result < 0) snprintf(why, why_size, Ui_Text("Could not choose a file: %s."), pick->error);
     if (pick->result != 1) return pick->result < 0 ? -2 : -1;
     snprintf(path, size, "%s", pick->path);
     return 1;
@@ -702,14 +649,7 @@ static int mods_read_clipboard(char *out, size_t capacity)
     return ok;
 }
 static int mods_write_clipboard(const char *text) { return SDL_SetClipboardText(text); }
-void HERE(Platform_OpenEditor)(void) { open_panel(PANEL_EDITOR); }
-/* While a replay plays the screen is the recording's (card_click): the editor then opens as Game > Editor... does. */
-void HERE(Platform_EditCard)(void)
-{
-    EditorData_SetEditNow(!Recorder_PlayingReplay());
-    open_panel(PANEL_EDITOR);
-    EditorData_SetEditNow(0);
-}
+void HERE(Platform_OpenLauncher)(void) { open_panel(PANEL_LAUNCHER); }
 void HERE(Platform_OpenMods)(void)
 {
     sigset_t previous;
@@ -845,13 +785,14 @@ void HERE(Platform_OpenControls)(void)
  * desktop too, for testing. The game is paused while one shows (its picture
  * is covered and the panel has the input) and goes on at its speed after. */
 static int panel_paused, panel_clock_rate, panel_typing;
-/* We started the on-screen keyboard for the panel's field (panel_after), and the field it was started for: the system
- * may drop it by itself (Android's Back hides the IME, SDL's DummyEdit says so with SDL_StopTextInput), and the panel
- * has to hear of that once (Panel_KeyboardHidden). */
-static int panel_text_started;
-static int panel_text_field;
+/* The launcher before the game (Platform_RunLauncher): `starting` while it is
+ * up, `start_answer` what it ended with. `launcher_next`: the panel shown was
+ * opened from the launcher, and gives way to it when it closes. */
+static int starting, launcher_next;
+static LauncherAction start_answer;
 static int panel_overlay(void)
 {
+    if (starting) return 1; /* no game to put a window beside yet */
 #ifdef SDL_PLATFORM_ANDROID
     return 1;
 #else
@@ -859,6 +800,9 @@ static int panel_overlay(void)
     return wanted && !strcmp(wanted, "overlay");
 #endif
 }
+/* A notice covers the launcher, which is part of the menu, and takes its
+ * input; the other panels cover the notice until they close. */
+static int notice_over_panel(void) { return Panel_Shown() == PANEL_LAUNCHER && Menu_NoticeShown(); }
 /* The window's size, and the part clear of a phone's cutouts: across, the
  * safe area; down, the whole height, since the system bars it also leaves
  * out are hidden over the game (a fullscreen, immersive window) and a
@@ -900,13 +844,6 @@ static void open_panel(int kind)
 {
     if (kind == PANEL_CONTROLS) controls_key_labels();
 #ifdef SDL_PLATFORM_ANDROID
-    /* The editor's picture chooser: any picture of the phone, made a PNG. */
-    if (kind == PANEL_EDITOR)
-        EditorWindow_SetPicturePicker(Platform_PickPicture, Platform_PickedPicture, Platform_FetchPicture, drop_picture);
-#else
-    if (kind == PANEL_EDITOR) EditorWindow_SetPicturePicker(pick_picture, picked_picture, fetch_picture, drop_picture);
-#endif
-#ifdef SDL_PLATFORM_ANDROID
     /* An app has no mods folder the player can open: Import mod... takes a
      * mod's .zip through the system's file picker instead. */
     if (kind == PANEL_MODS) {
@@ -938,7 +875,7 @@ static void open_panel(int kind)
     wheel_notches = 0;
     wheel_frames = 0;
     menu_dirty = 1;
-    LOG(LOG_WINDOW, "panel %s shown in the window, game paused (was %d%%)", kind == PANEL_MODS ? "Mods" : kind == PANEL_EDITOR ? "Editor" : "Controls",
+    LOG(LOG_WINDOW, "panel %s shown in the window, game paused (was %d%%)", kind == PANEL_MODS ? "Mods" : kind == PANEL_LAUNCHER ? "Launcher" : "Controls",
         panel_clock_rate);
 }
 /* After every event the panel took: the on-screen keyboard follows the
@@ -946,13 +883,9 @@ static void open_panel(int kind)
 static void panel_after(int tapped)
 {
     int typing = Panel_TextFocus();
-    /* The field focused, as the editor's widgets count them (editor/main.lua's text_field): a change of it is what
-     * starts the keyboard again after the system dropped it, never the same field every frame. */
-    int field = Panel_TextField();
-    if (typing && (!panel_typing || tapped || field != panel_text_field)) {
-        SDL_StartTextInput(window); /* a tap on the field, or another field, shows it again */
-        panel_text_started = 1;
-        panel_text_field = field;
+    LauncherAction action;
+    if (typing && (!panel_typing || tapped)) {
+        SDL_StartTextInput(window); /* a tap on the field shows it again */
     } else if (!typing && panel_typing) {
         if (text_taken) SDL_StartTextInput(window);   /* a mod's field still has the keyboard: back to it */
         else SDL_StopTextInput(window);
@@ -962,12 +895,31 @@ static void panel_after(int tapped)
         layout_panel(); /* the side keys' strip: left out while typing, back after */
         menu_dirty = 1;
     }
-    if (!typing) {
-        panel_text_started = 0;
-        panel_text_field = 0;
-    }
     panel_typing = typing;
+    /* A speed chosen in the launcher started the clock (menu.c): the game
+     * goes on at it, but when the panel closes. */
+    if (Panel_Shown() && panel_paused && Platform_ClockRate()) {
+        panel_clock_rate = Platform_ClockRate();
+        Platform_SetClockRate(0);
+    }
     if (Panel_Shown()) return;
+    /* The launcher steps aside for what was chosen in it, and is back once
+     * that closes, where it is a panel too. */
+    action = LauncherWindow_TakeAction();
+    if (action == LAUNCHER_NOTHING && launcher_next) {
+        launcher_next = 0;
+        open_panel(PANEL_LAUNCHER);
+        return;
+    }
+    if (action == LAUNCHER_MODS || action == LAUNCHER_CONTROLS) {
+        if (panel_overlay()) {
+            launcher_next = 1;
+            if (action == LAUNCHER_MODS) HERE(Platform_OpenMods)();
+            else HERE(Platform_OpenControls)();
+            if (Panel_Shown()) return;
+            launcher_next = 0; /* not to be opened now: what is left is the game */
+        }
+    } else if (starting && action != LAUNCHER_NOTHING) start_answer = action;
     if (panel_paused) {
         panel_paused = 0;
         if (panel_clock_rate && Platform_ClockRate() == 0 && !background_paused) Platform_SetClockRate(panel_clock_rate);
@@ -979,6 +931,10 @@ static void panel_after(int tapped)
     ControlsRuntime_ResetKeys();
     menu_dirty = 1;
     LOG(LOG_WINDOW, "panel closed, game at %d%%", Platform_ClockRate());
+    /* In windows of their own, beside the game, which goes on. */
+    if (action == LAUNCHER_MODS && !panel_overlay()) HERE(Platform_OpenMods)();
+    else if (action == LAUNCHER_CONTROLS && !panel_overlay()) HERE(Platform_OpenControls)();
+    else if (action == LAUNCHER_QUIT && !starting) QuitPrompt_Request(&quit);
 }
 
 static void pump(void);
@@ -1223,7 +1179,7 @@ static void screenshot_not_saved(const char *why)
 {
     static const char *const ok[] = {"OK"};
     char text[1300];
-    snprintf(text, sizeof(text), "Could not save the screenshot to %s", why);
+    snprintf(text, sizeof(text), Ui_Text("Could not save the screenshot to %s"), why);
     fprintf(stderr, "memories-pc: %s\n", text);
     Menu_ShowNotice("Screenshot not saved", text, ok, 1, 0, NULL);
 }
@@ -1952,6 +1908,12 @@ static void apply_display_settings(void)
         SDL_SetWindowFullscreen(window, false);
         SDL_SetWindowBordered(window, true);
         update_menu_scale(ph * fitted + 26 * Menu_AutoScale(ph * fitted));
+#ifdef MEMORIES_TEST_HOOKS
+        float density;
+        int w, h;
+        if (test_window(&w, &h, &density)) SDL_SetWindowSize(window, w, h);
+        else
+#endif
         SDL_SetWindowSize(window, pw * fitted, ph * fitted + Menu_Height());
         place_window();
     }
@@ -2150,6 +2112,7 @@ static void draw_overlay(int *x, int *y, int *w, int *h)
                     Platform_Widescreen() ? 426 : 320);
     if (Panel_Shown()) { /* the panel covers the window: nothing else shows */
         Panel_Draw(&canvas);
+        if (notice_over_panel()) Menu_DrawNotice(&canvas);
         *x = *y = 0;
         *w = layout.win_w;
         *h = layout.win_h;
@@ -2764,7 +2727,6 @@ static void pump(void)
     while (SDL_PollEvent(&event)) {
         MenuEvent menu_event;
         translate(&event, &menu_event);
-        if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) card_pressed = 0;
         if(event.type==SDL_EVENT_KEYMAP_CHANGED){controls_key_labels();continue;}
         if (event.type == SDL_EVENT_FINGER_DOWN || event.type == SDL_EVENT_FINGER_MOTION ||
             event.type == SDL_EVENT_FINGER_UP || event.type == SDL_EVENT_FINGER_CANCELED) {
@@ -2834,7 +2796,7 @@ static void pump(void)
                 continue;
             }
         }
-        if (Panel_Shown() && dispatch_panel(&event, &menu_event)) continue;
+        if (Panel_Shown() && !notice_over_panel() && dispatch_panel(&event, &menu_event)) continue;
         if (text_taken && !Menu_IsOpen() && !Menu_NoticeShown() && !Panel_Shown() && !controls_window &&
             window && SDL_GetWindowFromEvent(&event) == window) {
             if (text_event(&event)) continue;
@@ -2916,7 +2878,10 @@ static void pump(void)
         switch (event.type) {
         /* Closing the main window (its button, Alt+F4) asks, like File >
          * Exit; SDL_EVENT_QUIT is left to signals and the session ending. */
-        case SDL_EVENT_WINDOW_CLOSE_REQUESTED: QuitPrompt_Request(&quit); break;
+        case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+            if (starting) quit = 1; /* nothing to lose yet */
+            else QuitPrompt_Request(&quit);
+            break;
         case SDL_EVENT_QUIT: quit = 1; break;
         case SDL_EVENT_WINDOW_EXPOSED: show(); break;
         case SDL_EVENT_RENDER_DEVICE_RESET:
@@ -2985,8 +2950,6 @@ static void pump(void)
                                  ? (uint16_t)(mouse_bits | mouse_buttons[menu_event.button])
                                  : (uint16_t)(mouse_bits & ~mouse_buttons[menu_event.button]);
             }
-            if (event.button.button == SDL_BUTTON_LEFT && SDL_GetWindowFromEvent(&event) == window)
-                card_click(event.type == SDL_EVENT_MOUSE_BUTTON_DOWN, menu_event.x, menu_event.y);
             break;
         case SDL_EVENT_MOUSE_WHEEL:
             if (wheel_taken) {
@@ -3068,15 +3031,13 @@ static void pump(void)
     /* A pad set to hide shows while its layout is edited. */
     if (TouchPad_SetMode(TouchPad_Editing() ? TOUCH_PAD_SHOW : Settings_Get(SET_TOUCH_PAD))) menu_dirty = 1;
     if (TouchPad_SetStyle(Settings_Get(SET_TOUCH_STYLE))) menu_dirty = 1;
-    if (TouchPad_SetCardButton(Settings_Get(SET_CARD_CLICK_EDIT))) menu_dirty = 1;
     /* Once per pump, after every event of it: SDL delivers a tap as finger
      * events and mouse events made of them, and the pad yielding or coming
      * back between the two would hand one half to the menu and the other to
      * the pad. MENU opens the first menu (Game's style) or the Game menu
      * (Simple's), and STATES the File menu (save and load a state, its
      * slot); SPEED steps Game speed through x1 to x4, back to x1 after x4 or
-     * from any other speed, and saves it as the menu does; EDIT opens the editor
-     * on the card on the screen. While a menu, a notice or the bar drawn over the picture is up, the pad steps aside
+     * from any other speed, and saves it as the menu does. While a menu, a notice or the bar drawn over the picture is up, the pad steps aside
      * (touch_pad.h). While the layout is edited nothing else fires: the pad is
      * the edit's, and the game is paused under it. */
     if (!TouchPad_Editing() && TouchPad_TakeMenu()) {
@@ -3086,10 +3047,6 @@ static void pump(void)
     }
     if (!TouchPad_Editing() && TouchPad_TakeStates()) {
         Menu_OpenAt(MENU_BAR_FILE);
-        menu_dirty = 1;
-    }
-    if (!TouchPad_Editing() && TouchPad_TakeCard()) {
-        HERE(Platform_EditCard)();
         menu_dirty = 1;
     }
     if (!TouchPad_Editing() && TouchPad_TakeSpeed()) {
@@ -3128,29 +3085,22 @@ static void pump(void)
     }
     /* Done or Cancel (the controls, a key, Back): the clock back, and the layout kept if Done. */
     touch_edit_settle();
-    /* A notice answers a controller and keeps the game's input at rest. */
-    ControlsRuntime_Hold(Menu_NoticeShown());
-    if (Menu_NoticePad(ControlsRuntime_TakePadPresses() | TouchPad_TakePresses(), &quit)) menu_dirty = 1;
+    /* A notice and the launcher answer a controller, and keep the game's
+     * input at rest. The other panels cover a notice: no press answers what
+     * cannot be seen. */
+    ControlsRuntime_Hold(Menu_NoticeShown() || Panel_Shown() == PANEL_LAUNCHER);
+    {
+        const uint16_t pressed = (uint16_t)(ControlsRuntime_TakePadPresses() | TouchPad_TakePresses());
+        if (Panel_Shown() && !notice_over_panel()) {
+            if (Panel_Pad(pressed)) menu_dirty = 1;
+            if (pressed) panel_after(0);
+        } else if (Menu_NoticePad(pressed, &quit)) menu_dirty = 1;
+    }
 #ifdef SDL_PLATFORM_ANDROID
     open_with();
 #endif
     if (Panel_Shown()) {
         run_event_script(current_frame);
-        /* The system may hide the on-screen keyboard by itself (a phone's Back: SDL's Java stops text input):
-         * the panel hears of it once, so that field is left as one Escape leaves it. Only where there is such
-         * a keyboard (a desktop's alt-tab may stop text input too, and must leave no field), and only for the
-         * field we started it for. */
-        /* A field focused in the same event that drew it first (a picker's search, focused as it opens) had
-         * no place yet when panel_after took it (0): it is taken now, once drawn. */
-        if (panel_text_started && panel_text_field == 0 && Panel_TextFocus()) panel_text_field = Panel_TextField();
-        if (panel_text_started && Panel_TextFocus() && Panel_TextField() == panel_text_field && window &&
-            SDL_HasScreenKeyboardSupport() && !SDL_TextInputActive(window)) {
-            panel_text_started = 0;
-            if (Panel_KeyboardHidden()) {
-                menu_dirty = 1;
-                panel_after(0); /* no longer typing: the panel takes its whole width again at once */
-            }
-        }
         if (Panel_Tick()) menu_dirty = 1;
 #ifdef SDL_PLATFORM_ANDROID
         /* A replay the Mods import handed over (replay_hand_over): its question is the game's notice, over the
@@ -3294,6 +3244,13 @@ static void create_window(const char *title)
         }
         if (!window) window = SDL_CreateWindow(title, 320 * fitted, 240 * fitted + Menu_Height(), flags);
     }
+#ifdef MEMORIES_TEST_HOOKS
+    {
+        float density;
+        int w, h;
+        if (window && test_window(&w, &h, &density)) SDL_SetWindowSize(window, w, h);
+    }
+#endif
 #ifdef SDL_PLATFORM_ANDROID
     if (window) Android_ClearSystemBars();
 #endif
@@ -3422,7 +3379,7 @@ static void SDLCALL disc_selected(void *userdata, const char *const *files, int 
     (void)filter;
     if (!files) {
         snprintf(selection->why, selection->why_size,
-                 "Could not open the ROM picker: %s\n\nYou can also put your .bin file in the game folder beside the program.",
+                 Ui_Text("Could not open the ROM picker: %s\n\nYou can also put your .bin file in the game folder beside the program."),
                  SDL_GetError());
         selection->result = -1;
     } else if (files[0]) {
@@ -3441,29 +3398,29 @@ static void SDLCALL disc_selected(void *userdata, const char *const *files, int 
 
 int Platform_SelectDisc(char *path, size_t size, char *why, size_t why_size)
 {
-    static const SDL_MessageBoxButtonData buttons[] = {
-        {SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, "Quit"},
-        {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, "Choose ROM..."}
+    const SDL_MessageBoxButtonData buttons[] = {
+        {SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT, 0, Ui_Text("Quit")},
+        {SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT, 1, Ui_Text("Choose ROM...")}
     };
-    static const SDL_DialogFileFilter filters[] = {{"PlayStation disc image (.bin)", "bin;BIN"}};
+    const SDL_DialogFileFilter filters[] = {{Ui_Text("PlayStation disc image (.bin)"), "bin;BIN"}};
     const SDL_MessageBoxData welcome = {
-        SDL_MESSAGEBOX_INFORMATION, NULL, "Welcome to Forbidden Memories Recompiled",
-        "Choose your copy of Yu-Gi-Oh! Forbidden Memories to begin.\n\n"
-        "Select the .bin ROM from your USA disc (SLUS-01411).\n"
-        "Your ROM stays where it is. We'll remember its location for next time.\n\n"
-        "If you moved a previously selected ROM, choose its new location.",
+        SDL_MESSAGEBOX_INFORMATION, NULL, Ui_Text("Welcome to Forbidden Memories Recompiled"),
+        Ui_Text("Choose your copy of Yu-Gi-Oh! Forbidden Memories to begin.\n\n"
+                "Select the .bin ROM from your USA disc (SLUS-01411).\n"
+                "Your ROM stays where it is. We'll remember its location for next time.\n\n"
+                "If you moved a previously selected ROM, choose its new location."),
         2, buttons, NULL
     };
     DiscSelection selection = {0};
     int button = 0;
     Monitor_Modal(1);
     if (!SDL_InitSubSystem(SDL_INIT_VIDEO)) {
-        snprintf(why, why_size, "Could not open ROM setup: %s", SDL_GetError());
+        snprintf(why, why_size, Ui_Text("Could not open ROM setup: %s"), SDL_GetError());
         Monitor_Modal(0);
         return -1;
     }
     if (!SDL_ShowMessageBox(&welcome, &button)) {
-        snprintf(why, why_size, "Could not open ROM setup: %s", SDL_GetError());
+        snprintf(why, why_size, Ui_Text("Could not open ROM setup: %s"), SDL_GetError());
         selection.result = -1;
     } else if (button == 1) {
         selection.path = path;
@@ -3486,6 +3443,8 @@ void HERE(Platform_ShowError)(const char *title, const char *message)
 {
     const char *headless = getenv("MEMORIES_HEADLESS");
     fprintf(stderr, "memories-pc: %s\n", message);
+    title = Ui_Text(title);
+    message = Ui_Text(message);
     Monitor_Shared()->error_shown = 1;
     if (!headless || !*headless || !strcmp(headless, "0")) {
         Monitor_Modal(1);
@@ -3537,32 +3496,6 @@ static int picture_place(int window_x, int window_y, int *x, int *y)
     return 1;
 }
 
-/* Game > Edit a card by clicking it: the left button (or a finger) down and up on the big card of the card
- * viewer or the Library, or on a card of the hand in a duel, opens the in-game editor on it. What the menu, a panel, the touch controls or a mod that has
- * the mouse took never comes here (pump), and the button must have gone down here too: a menu, a notice or a panel that
- * opened or closed over the card in between is no click on it. A mod that asks where the pointer is keeps its clicks,
- * one second after it last asked, and while a replay plays the screen is the recording's. */
-static void card_click(int down, int window_x, int window_y)
-{
-    const int pressed = card_pressed;
-    int x, y, on = 0;
-    card_pressed = 0;
-    if (Settings_Get(SET_CARD_CLICK_EDIT) && !Menu_IsOpen() && !Menu_NoticeShown() && !Panel_Shown() &&
-        !DeckMenu_Active() && !TouchPad_Editing() && !mouse_relative && !text_taken && !Recorder_PlayingReplay() &&
-        (!pointer_asked || SDL_GetTicks() - pointer_asked > 1000) &&
-        (!menu_visible || window_y >= Menu_Height()) && /* the bar may lie over the picture */
-        picture_place(window_x, window_y, &x, &y))
-        on = Cards_OnScreenAt(x, y);
-    if (down) card_pressed = on;
-    else if (on && on == pressed) {
-        LOG(LOG_MENU, "the card on screen was clicked: the editor opens on it");
-        show_cursor();
-        Cards_SetClicked(on); /* the editor reads its card while it opens (editor_data.c EditorData_Install) */
-        open_panel(PANEL_EDITOR);
-        Cards_SetClicked(0);
-    }
-}
-
 /* host->pointer (API 24): the mouse's place in the game's picture
  * coordinates, 0..319 across and 0..239 down for the 4:3 picture, with the
  * wider frame's extra width on both sides in widescreen (x from -53 to 372),
@@ -3573,7 +3506,6 @@ static int pointer_read(int *x, int *y, unsigned *buttons)
     int gx, gy;
     unsigned held;
 
-    pointer_asked = SDL_GetTicks();
     if (Control_Pointer(&gx, &gy, &held)) {
         *x = gx;
         *y = gy;
@@ -4276,6 +4208,74 @@ void HERE(Platform_PumpEvents)(void)
     }
 }
 
+#ifdef MEMORIES_TEST_HOOKS
+/* MEMORIES_TEST_MENUS=1: in the launcher's place, the game's window with an empty picture, until it is closed: the
+ * menus, their notices and the windows they open, looked at with no disc (a translation's words, a phone's sizes). */
+static void test_menus(void)
+{
+    while (!quit) {
+        begin_present(320, 240, 1);
+        for (int at = 0; picture_pixels && at < 320 * 240; at++) picture_pixels[at] = 0xff203040u;
+        finish_present(320, 240);
+        if (!Panel_Shown()) run_event_script(current_frame); /* the pump does while one is up */
+        SDL_Delay(15);
+    }
+}
+#endif
+
+/* The launcher before the game (platform.h). What a panel is drawn on (the
+ * picture, the window's layout and the canvas over it) comes with a first
+ * frame, so it shows over a black one; then the game's own pump does the
+ * rest, as while the game is paused. On main's stack, before the game has
+ * one: the entry points are called as the pump calls them. */
+int Platform_RunLauncher(void)
+{
+    int stay;
+    if (!window || (!renderer && !use_gl)) return 0;
+    Loading_Finish();
+    pumped = 1; /* no event before there is a place for it */
+    begin_present(320, 240, 1);
+    if (!picture_pixels) return 0;
+    memset(picture_pixels, 0, 320 * 240 * sizeof(*picture_pixels));
+    finish_present(320, 240);
+#ifdef MEMORIES_TEST_HOOKS
+    if (getenv("MEMORIES_TEST_MENUS")) {
+        test_menus();
+        return 1;
+    }
+#endif
+    starting = 1;
+    start_answer = LAUNCHER_NOTHING;
+    LauncherWindow_SetBeforeGame(1);
+    open_panel(PANEL_LAUNCHER);
+    fprintf(stderr, "memories-pc: launcher: shown before the game\n");
+    while (start_answer == LAUNCHER_NOTHING && !quit) {
+        HERE(Platform_PumpEvents)();
+        if (!Panel_Shown() && start_answer == LAUNCHER_NOTHING) open_panel(PANEL_LAUNCHER);
+#ifdef _WIN32
+        Win32_Heartbeat(); /* waiting, not hung */
+#endif
+        SDL_Delay(4);
+    }
+    stay = !quit && start_answer != LAUNCHER_QUIT;
+    if (Panel_Shown()) { /* the window was closed over it */
+        Panel_Close();
+        LauncherWindow_TakeAction();
+        launcher_next = 0;
+        start_answer = LAUNCHER_QUIT;
+        panel_after(0);
+    }
+    starting = 0;
+    LauncherWindow_SetBeforeGame(0);
+    fprintf(stderr, "memories-pc: launcher: %s\n", stay ? "play" : "quit");
+    if (!stay) return 1;
+    Launch_Played();
+    loading_quit = 0;
+    loading_watch = 1;
+    Loading_Begin(&loading_sink); /* what is left of the start */
+    return 0;
+}
+
 uint16_t Platform_Pad(int port)
 {
     return port == 0 ? (uint16_t)(ControlsRuntime_Keyboard() | (ControlsRuntime_Blocked()?0:(mouse_bits | wheel_now | touch_bits)) | scripted_bits | Gamepad_Bits(0))
@@ -4303,8 +4303,9 @@ int Platform_PadConnected(int port) { return port == 0 || Gamepad_Connected(port
  * "key" presses and releases at once; "keydown" and "keyup" hold a key
  * between two frames, so the game sees it ("600:keydown:s,606:keyup:s").
  * "tap:x:y", "fdown:x:y" and "fup:x:y" do the same with a finger, for the
- * touch controls. "300:shot" saves the composed window (menu included)
- * like Shift+F12.
+ * touch controls; "touch:x:y" is a finger's tap as the menus and the panels
+ * have it, by the mouse events SDL makes of one. "300:shot" saves the composed window (menu included)
+ * like Shift+F12; "300:quit" ends the program.
  * "300:text:abc" types that text, for a field.
  * "500:rel:40:-5" moves the mouse by 40,-5 over the middle of the picture,
  * as a mod that steers with it sees motion (mod API 23), and "mdown",
@@ -4337,6 +4338,8 @@ static void run_event_script(unsigned frame)
         memset(&event, 0, sizeof(event));
         if (strcmp(kind, "shot") == 0) {
             Platform_Screenshot(1);
+        } else if (strcmp(kind, "quit") == 0) {
+            quit = 1;
         } else if (strcmp(kind, "key") == 0 || strcmp(kind, "keydown") == 0 || strcmp(kind, "keyup") == 0 ||
                    strcmp(kind, "down") == 0 || strcmp(kind, "up") == 0) {
             /* "key" presses and releases in one go, a tap the game sees for
@@ -4446,14 +4449,17 @@ static void run_event_script(unsigned frame)
             x = (int)strtol(script + 1, &end, 10);
             y = (int)strtol(end + 1, &end, 10);
             script = end;
+            const SDL_MouseID which = strcmp(kind, "touch") == 0 ? SDL_TOUCH_MOUSEID : 0;
             event.type = SDL_EVENT_MOUSE_MOTION;
+            event.motion.which = which;
             event.motion.x = (float)x;
             event.motion.y = (float)y;
             event.motion.windowID = SDL_GetWindowID(window);
             SDL_PushEvent(&event);
-            if (strcmp(kind, "click") == 0) {
+            if (which || strcmp(kind, "click") == 0) {
                 memset(&event, 0, sizeof(event));
                 event.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
+                event.button.which = which;
                 event.button.button = SDL_BUTTON_LEFT;
                 event.button.down = true;
                 event.button.clicks = 1;
@@ -4585,8 +4591,7 @@ static void open_folder_on_host(void *call)
 }
 static void copy_text_on_host(void *call) { ((HostCall *)call)->result = Platform_CopyText_here(((HostCall *)call)->text); }
 static void open_mods_on_host(void *call) { (void)call; Platform_OpenMods_here(); }
-static void open_editor_on_host(void *call) { (void)call; Platform_OpenEditor_here(); }
-static void open_edit_on_host(void *call) { (void)call; Platform_EditCard_here(); }
+static void open_launcher_on_host(void *call) { (void)call; Platform_OpenLauncher_here(); }
 static void open_controls_on_host(void *call) { (void)call; Platform_OpenControls_here(); }
 static void present_on_host(void *call)
 {
@@ -4643,8 +4648,7 @@ int Platform_CopyText(const char *text)
     return call.result;
 }
 void Platform_OpenMods(void) { Memories_OnHostStack(open_mods_on_host, NULL); }
-void Platform_OpenEditor(void) { Memories_OnHostStack(open_editor_on_host, NULL); }
-void Platform_EditCard(void) { Memories_OnHostStack(open_edit_on_host, NULL); }
+void Platform_OpenLauncher(void) { Memories_OnHostStack(open_launcher_on_host, NULL); }
 void Platform_OpenControls(void) { Memories_OnHostStack(open_controls_on_host, NULL); }
 
 void Platform_Present(const uint16_t *vram, int stride, int x, int y, int w, int h, int rgb24)

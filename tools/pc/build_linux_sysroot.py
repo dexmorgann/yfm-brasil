@@ -11,6 +11,10 @@ sums. It then lays them out so the host's gcc -m32 finds them with
 --sysroot, and builds SDL3 (the pinned release the Windows build ships as
 well) against them into tmp/pc/sdl-m32-portable.
 
+Where no Debian mirror answers (a network that allows only some hosts),
+Ubuntu 20.04's packages take their place: the same glibc 2.31, the same
+gcc 10 and the same places for the files.
+
 --arch amd64 is the same for the 64-bit game (build_game32.py --target
 linux-x64): tmp/pc/linux64-sysroot and tmp/pc/sdl-x64-portable.
 
@@ -37,8 +41,11 @@ ARCHES = {arch.name: arch for arch in (
          os.path.join(ROOT, "tmp", "pc", "linux64-sysroot-downloads"),
          os.path.join(ROOT, "tmp", "pc", "sdl-x64-portable"), "x86_64-linux-gnu", "usr/lib/gcc/x86_64-linux-gnu/10",
          "-m64", "x86_64"))}
-MIRRORS = ["https://deb.debian.org/debian", "https://archive.debian.org/debian"]
-SUITE = "bullseye"
+# Tried in this order; the first that answers gives every package.
+Distribution = collections.namedtuple("Distribution", "name suite mirrors components")
+DISTRIBUTIONS = [
+    Distribution("Debian 11", "bullseye", ["https://deb.debian.org/debian", "https://archive.debian.org/debian"], ["main"]),
+    Distribution("Ubuntu 20.04", "focal", ["https://archive.ubuntu.com/ubuntu"], ["main", "universe"])]
 # What the game links (libc, GL, FreeType, fontconfig, libpng) and the
 # headers SDL3 compiles its backends against. SDL loads every backend's
 # library at run time, so only the headers matter for those.
@@ -76,36 +83,44 @@ def sha256(path):
 
 
 def index(arch):
-    """The suite's package list, checked against its Release file."""
-    for mirror in MIRRORS:
+    """The first distribution that answers, its mirror and its package list,
+    checked against its Release file."""
+    for distribution, mirror in [(d, m) for d in DISTRIBUTIONS for m in d.mirrors]:
         try:
-            release = fetch(f"{mirror}/dists/{SUITE}/Release", os.path.join(arch.downloads, "Release"))
+            release = fetch(f"{mirror}/dists/{distribution.suite}/Release",
+                            os.path.join(arch.downloads, f"{distribution.suite}-Release"))
             break
         except OSError:
             continue
     else:
-        sys.exit("build_linux_sysroot: no Debian mirror answered")
+        sys.exit("build_linux_sysroot: no Debian or Ubuntu mirror answered")
     with open(release) as handle:
         text = handle.read()
-    wanted = re.search(rf"^ ([0-9a-f]{{64}})\s+\d+ main/binary-{arch.name}/Packages\.xz$", text, re.M)
-    if not wanted:
-        sys.exit(f"build_linux_sysroot: the Release file lists no main/binary-{arch.name}/Packages.xz")
-    packages = fetch(f"{mirror}/dists/{SUITE}/main/binary-{arch.name}/Packages.xz", os.path.join(arch.downloads, "Packages.xz"))
-    if sha256(packages) != wanted.group(1):
-        os.remove(packages)
-        sys.exit("build_linux_sysroot: Packages.xz does not match the Release file; run again")
     found = {}
-    with lzma.open(packages, "rt", encoding="utf-8") as handle:
-        for stanza in handle.read().split("\n\n"):
-            fields = dict(re.findall(r"^([A-Za-z0-9-]+): (.*)$", stanza, re.M))
-            if "Package" in fields:
-                found[fields["Package"]] = fields
-            for provided in re.findall(r"[a-z0-9.+-]+", fields.get("Provides", "")):
-                found.setdefault(provided, fields)
-    return mirror, found
+    for component in distribution.components:
+        name = f"{component}/binary-{arch.name}/Packages.xz"
+        wanted = re.search(rf"^ ([0-9a-f]{{64}})\s+\d+ {re.escape(name)}$", text, re.M)
+        if not wanted:
+            sys.exit(f"build_linux_sysroot: the Release file lists no {name}")
+        packages = fetch(f"{mirror}/dists/{distribution.suite}/{name}",
+                         os.path.join(arch.downloads, f"{distribution.suite}-{component}-Packages.xz"))
+        if sha256(packages) != wanted.group(1):
+            os.remove(packages)
+            sys.exit(f"build_linux_sysroot: {name} does not match the Release file; run again")
+        provides = {}
+        with lzma.open(packages, "rt", encoding="utf-8") as handle:
+            for stanza in handle.read().split("\n\n"):
+                fields = dict(re.findall(r"^([A-Za-z0-9-]+): (.*)$", stanza, re.M))
+                if "Package" in fields:
+                    found.setdefault(fields["Package"], fields)
+                for provided in re.findall(r"[a-z0-9.+-]+", fields.get("Provides", "")):
+                    provides.setdefault(provided, fields)
+        for provided, fields in provides.items():
+            found.setdefault(provided, fields)
+    return distribution, mirror, found
 
 
-def resolve(found):
+def resolve(found, suite):
     """The seeds and everything they depend on, first alternative of each."""
     chosen, queue = {}, list(SEEDS)
     while queue:
@@ -114,7 +129,7 @@ def resolve(found):
             continue
         fields = found.get(name)
         if not fields:
-            print(f"build_linux_sysroot: {name} is not in {SUITE}; skipped")
+            print(f"build_linux_sysroot: {name} is not in {suite}; skipped")
             continue
         chosen[fields["Package"]] = fields
         for group in (fields.get("Depends", "") + "," + fields.get("Pre-Depends", "")).split(","):
@@ -261,24 +276,24 @@ set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
         handle.write(wanted)
 
 
-def sysroot_stamp():
+def sysroot_stamp(suite):
     """The .complete marker's first line: the packages asked for. A sysroot
     laid out for another list (an older checkout's, before libgcc-10-dev
     joined it) is laid out again; the .debs stay in DOWNLOADS."""
-    return f"{SUITE} {' '.join(SEEDS)}\n"
+    return f"{suite} {' '.join(SEEDS)}\n"
 
 
 def prepare(arch):
     """The sysroot and SDL3 for `arch`, made when they are not there."""
     stamp = os.path.join(arch.sysroot, ".complete")
-    wanted = sysroot_stamp()
-    current = None
+    wanted = None
     if os.path.exists(stamp):
         with open(stamp) as handle:
-            current = handle.readline()
-    if current != wanted:
-        mirror, found = index(arch)
-        chosen = resolve(found)
+            wanted = handle.readline()
+    if wanted not in [sysroot_stamp(distribution.suite) for distribution in DISTRIBUTIONS]:
+        distribution, mirror, found = index(arch)
+        wanted = sysroot_stamp(distribution.suite)
+        chosen = resolve(found, distribution.suite)
         shutil.rmtree(arch.sysroot, ignore_errors=True)
         os.makedirs(arch.sysroot)
         for name, fields in sorted(chosen.items()):
@@ -291,7 +306,7 @@ def prepare(arch):
         with open(stamp, "w") as handle:
             handle.write(wanted)
             handle.writelines(f"{name} {fields['Version']}\n" for name, fields in sorted(chosen.items()))
-        print(f"{arch.sysroot}: {len(chosen)} packages from Debian {SUITE}")
+        print(f"{arch.sysroot}: {len(chosen)} packages from {distribution.name}")
     build_sdl(arch, wanted)
     print(f"{arch.sdl_build}/libSDL3.a")
 

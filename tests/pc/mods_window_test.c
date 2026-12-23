@@ -327,6 +327,8 @@ static void test_import(void)
     ModsWindow_Resize(1600, 900);
     said = import_zip(good, 2);
     assert(picks == 1 && strstr(said, "Imported New mod."));
+    /* It asks to be on: staged so, for Apply changes, and off until then. */
+    assert(strstr(said, "Press Apply changes to turn it on."));
     assert(Mods_Count() == count + 1 && (mod = find("newmod")) == count);
     assert(!Mods_Enabled(mod) && Settings_GetNamed("mod.newmod", 1) == 0); /* off, and off at the next launch */
     assert(folder_has("mods/newmod/name.txt") && !folder_has("picked.zip"));
@@ -340,6 +342,7 @@ static void test_import(void)
     import_pump();
     draw(1600, 900);
     assert(strstr(drawn, "Replaced New mod.") && Mods_Count() == count + 1);
+    assert(!strstr(drawn, "Press Apply changes")); /* known: as the player has it */
     /* Code: imported, off; where the game has no code mod loader
      * (MEMORIES_NO_CODE_MODS, which no game build sets now) said so whatever
      * objects it has, an arm64 one or not; with the loader, nothing to say.
@@ -368,13 +371,46 @@ static void test_import(void)
     /* Several at once; none at all; a name that leaves the folder. */
     said = import_zip(two, 2);
     assert(strstr(said, "Imported 2 mods: First and Second.") && find("m1") >= 0 && find("m2") >= 0);
-    /* One of them in place: its files are this launch's, so no Replace. */
+    assert(!strstr(said, "Press Apply changes")); /* neither asks to be on */
+    /* One of them in place: its files are this launch's, so Replace starts
+     * the game again, and says so first. */
     Mods_SetEnabled(find("m1"), 1);
     assert(Mods_Active(find("m1")));
     count = Mods_Count();
-    said = import_zip(two, 2);
-    assert(strstr(said, "First is in use, so its files cannot be replaced now.") && Mods_Count() == count);
-    assert(folder_has("mods/m1/mod.json") && !folder_has("picked.zip"));
+    {
+        static const ZipItem newer[] = {{"m1/mod.json", "{\"name\": \"First\"}", 0, 0, 0, 0, 0, 0},
+                                        {"m1/new.txt", "new", 0, 0, 0, 0, 0, 0},
+                                        {"m2/mod.json", "{\"name\": \"Second\"}", 0, 0, 0, 0, 0, 0}};
+        int before = restarts;
+        said = import_zip(newer, 3);
+        assert(strstr(said, "Replace First and Second with what is in this .zip? The game restarts right after"));
+        assert(strstr(said, "Replace & restart") && Mods_Count() == count);
+        tap_widget(MODS_UI_CLOSE); /* Cancel */
+        assert(restarts == before && folder_has("mods/m1/mod.json") && !folder_has("mods/m1/new.txt"));
+        assert(!folder_has("picked.zip"));
+        import_zip(newer, 3);
+        tap_widget(MODS_UI_APPLY);
+        import_pump();
+        draw(1600, 900);
+        assert(restarts == before + 1 && folder_has("mods/m1/new.txt") && Mods_Count() == count);
+        assert(strstr(drawn, "Restart failed; relaunch the game.")); /* Platform_RestartGame, which fails here */
+        assert(Mods_Enabled(find("m1")));
+    }
+    {
+        /* Code is the running game's: a mod with it has to be off first. */
+        static const ZipItem lua[] = {{"luamod/mod.json", "{\"id\": \"luamod\", \"name\": \"Lua mod\", \"api_version\": 3, "
+                                                          "\"enabled\": true, \"script\": \"main.lua\"}", 0, 0, 0, 0, 0, 0},
+                                      {"luamod/main.lua", "local n = 1\n", 0, 0, 0, 0, 0, 0}};
+        int before = restarts;
+        said = import_zip(lua, 2);
+        assert(strstr(said, "Imported Lua mod.") && !strstr(said, "Press Apply changes")); /* the player's to turn on */
+        Mods_SetEnabled(find("luamod"), 1);
+        assert(Mods_InUse(find("luamod")));
+        said = import_zip(lua, 2);
+        assert(strstr(said, "Lua mod is in use, so its files cannot be replaced now.") && restarts == before);
+        assert(folder_has("mods/luamod/mod.json") && !folder_has("picked.zip"));
+        Mods_SetEnabled(find("luamod"), 0);
+    }
     /* A folder of that name with another mod in it: never replaced, the new
      * one gets a free name. */
     {

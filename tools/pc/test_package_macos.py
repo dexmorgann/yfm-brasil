@@ -18,7 +18,7 @@ import uuid
 from build_game32 import VERSION_PATTERN
 from package_macos import APP, EXECUTABLE, MINIMUM, ROOT, inspect_binary, inspect_icon, shipped_mod_files
 
-LANGUAGES = {f'{name}.txt' for name in ('en-eu', 'fr', 'de', 'it', 'es')}
+LANGUAGES = {f'{name}.txt' for name in ('en-eu', 'fr', 'de', 'it', 'es', 'pt')}
 LICENSES = {'SDL3.txt', 'libpng.txt', 'zlib.txt', 'FreeType.txt'}
 REQUIRED_EXPORTS = {'Duel_DrawFieldCards', 'gMain_apFrameServiceCallbacks', 'SoftGpu_Bank'}
 
@@ -76,14 +76,13 @@ def check_archive(path):
         icon_name = info.get('CFBundleIconFile')
         assert icon_name in (None, 'Memories.icns'), 'unexpected bundle icon resource'
         expected = {
-            'README.txt', 'LICENSE.txt', f'{root}/Contents/PkgInfo', info_rel,
+            'README.txt', 'LEIA-ME.txt', 'FM-Editor.html', 'LICENSE.txt', f'{root}/Contents/PkgInfo', info_rel,
             executable_rel, build_rel, f'{root}/Contents/Resources/LICENSE.txt',
             f'{root}/Contents/_CodeSignature/CodeResources',
         }
         if icon_name:
             expected.add(f'{root}/Contents/Resources/{icon_name}')
         expected |= {f'{root}/Contents/Resources/languages/{name}' for name in LANGUAGES}
-        expected |= {f'{root}/Contents/Resources/editor/{path.name}' for path in (ROOT / 'editor').glob('*.lua')}
         expected |= {f'{root}/Contents/Resources/licenses/{name}' for name in LICENSES}
         mod_files = shipped_mod_files()
         mod_paths = {str(path) for path in mod_files}
@@ -101,6 +100,10 @@ def check_archive(path):
             f'archive contents differ; missing={sorted(expected - set(names))}, '
             f'unexpected={sorted(set(names) - expected)}'
         )
+
+        page = archive.read('FM-Editor.html')
+        assert page.startswith(b'<!DOCTYPE html>') and b'/*DADOS*/' not in page, 'FM-Editor.html is not the page montar.py makes'
+        assert 'Para começar' in archive.read('LEIA-ME.txt').decode('utf-8'), 'LEIA-ME.txt is not the Portuguese guide'
 
         assert info.get('CFBundleExecutable') == EXECUTABLE, 'Info.plist names the wrong executable'
         assert info.get('CFBundleIdentifier') == 'org.yfm-redecomp.memories', 'unexpected bundle identifier'

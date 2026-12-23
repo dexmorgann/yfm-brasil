@@ -1027,7 +1027,7 @@ GUIDE = (
      "characters (or your own PNGs) on top: click a story, then a button."),
     ("6. The rules of the run", "On leaving: \"resume\" comes back where the player was, \"checkpoint\" or "
      "\"restart\" take the climb back (no save keeps a floor past it). A loss goes back to the checkpoint or "
-     "to floor 1. Cards a won duel gives: 1 by default, whatever the player's Card drops setting says; "
+     "to floor 1. Cards a won duel gives: 1 by default, whatever the player's Cards per win says; "
      "\"player\" follows it. Untick save states or cheats to keep them out of the tower."),
     ("7. Try it", "Save the mod, turn it on in the game's Mods window and climb. The status line above lists "
      "anything the game would read otherwise than you meant."),

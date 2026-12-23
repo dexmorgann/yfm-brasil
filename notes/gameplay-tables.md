@@ -407,7 +407,7 @@ room for worth starchips instead:
 The Wicked Gods keeps the 250 and pays 1 starchip (`{"starchips": 1}`); the
 Remaster keeps 3 and pays 3. The balance stops at 999999, as the game's own
 prize does (or at a mod's `"limits": {"starchips": n}`). It holds wherever the game gives the player a card
-(`Duel_AwardCard`): a duel's drop, the extra drops of Game > Card drops, and
+(`Duel_AwardCard`): a duel's drop, the extra drops of Game > Cards per win, and
 a card bought in the password shop. The shop sells no copy the chest has no
 room for: EXCHANGE is red and only QUIT can be chosen, as when the starchips
 fall short, and neither the price nor the password is spent. A chest that
@@ -548,7 +548,7 @@ no mod sets it, so without one nothing changes:
 | `rank_score` `deck_out` | what a win by the opponent's empty deck adds | -40 | -99-99 |
 | `starchip_prize` `S` to `D` | the starchips a win against the CPU gives at that rank, POW or TEC; the results show a starchip each, or past 8 one starchip with "xN" beside it | 5, 4, 3, 2, 1 | 0-1000 |
 | `new_game_starchips` | the starchips a new game's save starts with (at most the `starchips` cap) | 0 | 0-99999999 |
-| `card_drops` | the cards every won duel deals, locked: the player's Game > Card drops shows this number, greyed and named after the mod, and comes back as it was when the mod is removed ([card drops](card-drops.md#a-mod-that-sets-it); `min_api` 13) | the player's (1 on the console) | 1-99 |
+| `card_drops` | the cards every won duel deals, locked: the player's Game > Cards per win shows this number, greyed and named after the mod, and comes back as it was when the mod is removed ([card drops](card-drops.md#a-mod-that-sets-it); `min_api` 13) | the player's (1 on the console) | 1-99 |
 
 **What holds them back.** Build Deck counts a card's copies up to the forty
 a deck holds. The field's card bar shows the Swords' turns as one digit.
@@ -565,7 +565,7 @@ after it as one halfword on the PC, and is added to the save's starchips up
 to the `starchips` cap (999999, or the mod's). A value past its
 range is noted in the Mods window and held at the most the game shows; a
 rank value past its range means nothing and is left out with a note, and so
-is a `card_drops` past 1 to 99 (Game > Card drops' own range).
+is a `card_drops` past 1 to 99 (Game > Cards per win' own range).
 
 The rank's end tags stay the disc's (40 for Exodia and -40 for an empty
 deck in `DuelSideState.rank.result_adjustment`): the duel's end and the

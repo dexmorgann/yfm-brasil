@@ -1,0 +1,10107 @@
+# Yu-Gi-Oh! Forbidden Memories text listing (notes/translation.md).
+# Português do Brasil (PT), US string ids. Card and character names stay in
+# English; tools/pc/pt/README.md has the glossary and the rules, and
+# tools/pc/pt/check_listing.py languages/en-eu.txt languages/pt.txt checks it.
+
+@bank dialog
+
+[0000 0013 0014 0015 0016 0017 001D 001E 001F 0027 002B 002C 002D 0032 0033 0034 0035 0036 0037 0038 0039 003A 003B 003C 0046 0047 0048 0049 004A 004B 004C 004D 004E 004F 0056 0057 0058 0059 005A 005B 005C 005D 005E 005F 0062 0063 0064 0065 0066 0067 0068 0069 006A 006B 006C 006D 006E 006F 0070 0071 0072 0073 0074 0075 0076 0077 0078 0079 007A 007B 007C 007D 007E 007F 0080 0081 0082 0083 0084 0085 0086 0087 0088 0089 008A 008B 008C 008D 008E 008F 00B3 00B4 00B5 00B6 00E6 00E7 00E8 00E9 00EA 00EB 00EC 00F9 00FA 00FB 00FC]  {:LF000}
+{end}
+
+{:LF001}
+{f8 0B 22}{cont}
+{:LF002}
+Botão{end}
+
+{:LF003}
+{f8 0B 25}{jump LF002}
+
+[0001]
+{end}
+
+[0002]
+NOME:{call L125A}{f8 16}{end}
+
+[0003]  {:LF004}
+{f8 04 02}{f8 05 08 10}{f8 00 00}{f8 02 04}{f8 00 80}{f8 01 18}{f8 0A 05}ESTRELA GUARDIÃ
+{f8 0A 00} {f8 00 01} {f8 00 81}
+ {f8 00 02} {f8 00 82}{f8 01 18}{cont}
+{:LF005}
+{f8 04 02}{f8 05 08 0C}{f8 00 40}{end}
+
+[0004]  {:LF006}
+{f8 04 02}{f8 05 08 10}{f8 00 00}{f8 02 04}{f8 00 80}{f8 01 50}{jump LF005}
+
+{:LF007}
+{f8 06 00 00}{f8 07 10 00}{f8 00 20}{end}
+
+[0007]
+{f8 06 AF 00}{f8 00 00}{f8 02 04}{f8 00 01}{jump LF007}
+
+[0008]  {:LF008}
+{f8 0A 01} SEU DECK NÃO ESTÁ PRONTO!{end}
+
+[0009]
+{choice 53}{call LF008}
+{f8 0A 00} MONTAR DECK
+ SAIR
+{choose 80 LF000 LF000}
+
+[000A]
+{f8 17 LF00A LF009}
+
+{:LF009}
+{f8 06 A0 00}{cont}
+{:LF00A}
+PRONTO!{end}
+
+[000B]
+{f8 02 08}ESCOLHA O QUE TROCAR
+
+
+ {call LF001}   OK
+
+ {call LF003}   CANCELAR
+
+ {f8 0B 24}Botão   CONCLUIR SELEÇÃO
+
+{f8 02 80}{f8 0B 22}{f8 0B 25}{f8 0B 24}{f8 0A 02}ESCOLHER{end}
+
+[000C]
+{f8 09}
+{f8 01 04}{f8 06 68 00}{f8 0A 02}Vit. {f8 03 08 56 1D 80 03}{f8 06 C8 00}{f8 0A 06}Der. {f8 03 0C 56 1D 80 03}{end}
+
+[000D]
+  Escolha o rival!{end}
+
+[000F]
+{f8 0A 05}{f8 01 F0}Português
+{f8 0A 00}{f8 04 02}{f8 05 08 10}3D{f8 06 80 00}NOME
+Campanha{f8 06 80 00}Senha
+DUELO{f8 06 80 00}FILME
+Detalhe{f8 06 80 00}Carregar
+Som{f8 06 80 00}Salvar
+Busto{f8 06 80 00}Trocar
+MAPA 3D{f8 06 80 00}Opções
+EditDeck{f8 06 80 00}PERDER
+DueloLivre{f8 06 80 00}do HIRATA
+TÍTULO{f8 06 80 00}Sair{end}
+
+[0011]
+{choice 4C 8F}{f8 02 2C}SALVAR
+{f8 02 14}MONTAR DECK
+TELA DE TÍTULO
+{f8 02 14}SAIR DA LOJA
+{choose 80 LF000 LF000 LF000 LF000}
+
+[0012]
+{choice 42}{f8 02 04}NÃO
+SIM
+{choose 80 LF000 LF000}
+
+[001A]
+{f8 0A 05}{f8 03 08 56 1D 80 C3}{f8 0A 84}{f8 04 01}{f8 06 1C 00}♂
+{f8 06 1C 00}♀{f8 01 F8}{f8 06 49 00}{f8 00 00}{f8 02 04}{f8 00 01}{f8 02 04}{f8 00 02}{cont}
+{:LF00B}
+{f8 04 02}{f8 06 83 00}{f8 03 0C 56 1D 80 83}{end}
+
+[001B]
+{f8 0A 05}{f8 03 08 56 1D 80 C3}{f8 0A 84}{f8 06 49 00}{f8 00 00}{f8 02 04}{f8 00 01}{jump LF00B}
+
+[001C]
+{f8 0A 01}{f8 02 24}MONTE UM DECK ANTES DE
+{f8 02 18}JOGAR O MODO CAMPANHA!{end}
+
+[0020]
+
+{f8 0A 80}{f8 02 14}FAZER A TROCA
+
+{f8 0A 81}{f8 02 24}REFAZER
+
+{f8 0A 82}{f8 02 0C}TELA DE TÍTULO{end}
+
+[0021]
+{choice 5B 8F}QUAL ESTRELA GUARDIÃ?
+      {f8 00 01} {f8 00 81}
+      {f8 00 02} {f8 00 82}
+{choose 80 LF000 LF000}
+
+[0022]
+{choice 53}DESISTIR?
+ NÃO
+ SIM
+{choose 80 LF000 LF000}
+
+[0023]
+Nº secreto {f8 03 08 56 1D 80 C4}{f8 03 0C 56 1D 80 C4}{end}
+
+[0024]
+{f8 0A 01}    DECK DO J{f8 03 48 56 1D 80 01}
+
+{f8 02 38}INCOMPLETO!{end}
+
+[0025]
+{f8 0B 27}{f8 0B 28}Botão  INICIAR DUELO
+{f8 01 04} {f8 0B 25} Botão  TELA DE TÍTULO{end}
+
+[0026]
+{f8 0A 06}{call L122B}{f8 01 1A}{f8 0A 02}{jump L1238}
+
+[0028]
+NÃO SE PODE DUELAR COM
+CÓDIGOS DE DUELISTA IGUAIS!{end}
+
+[0029]
+NÃO SE PODE TROCAR COM
+CÓDIGOS DE DUELISTA IGUAIS!{end}
+
+[002A 002E 002F 0030 0031]
+{end}
+
+[003D]
+{f8 18 LF00C LF00E LF00D LF00F}
+
+[003E]
+{f8 0A 80}{f8 17 LF00C LF00D}
+
+{:LF00C}
+VOCÊ{end}
+
+{:LF00D}
+ J1{end}
+
+[003F]
+{f8 0A 81}{f8 17 LF00E LF00F}
+
+{:LF00E}
+CPU{end}
+
+{:LF00F}
+ J2{end}
+
+{:LF010}
+{f8 04 01}{f8 06 C3 00}♂{f8 03 08 56 1D 80 84}
+{f8 06 C3 00}♀{f8 03 0C 56 1D 80 84}{f8 01 F8}{f8 06 ED 00}{f8 00 00}{end}
+
+{:LF011}
+{f8 17 LF015 LF012 LF017 LF016}
+
+{:LF012}
+{call LF010}{f8 02 02}{f8 00 01}{f8 02 02}{f8 00 02}{cont}
+{:LF013}
+{f8 07 18 00}{cont}
+{:LF014}
+{f8 04 02}{f8 06 00 00}{f8 00 20}{cont}
+{:LF015}
+{end}
+
+{:LF016}
+{f8 06 07 01}{f8 08}{end}
+
+{:LF017}
+{call LF010}{f8 02 0A}{f8 08}{jump LF013}
+
+[0051]  {:LF018}
+{f8 17 LF015 LF019 LF019 LF015}
+
+{:LF019}
+{f8 06 ED 00}{f8 00 00}{f8 02 02}{f8 00 01}{f8 07 1C 00}{jump LF014}
+
+{:LF01A}
+{f8 18 LF01E LF01B LF01C LF01D}
+
+{:LF01B}
+{f8 01 0C}{f8 06 4C 00}Swords of Revealing Light {f8 04 02}{f8 05 08 10}{f8 0A 05}{f8 03 10 56 1D 80 01}{f8 0A 00}{f8 04 02}{end}
+
+{:LF01C}
+{f8 06 B8 00}{f8 00 10}ESTR. GUARDIÃ{f8 0A 00}{end}
+
+{:LF01D}
+{call LF01C}{call LF01B}{cont}
+{:LF01E}
+{end}
+
+[0052]
+{f8 01 E4}{call LF01A}{f8 01 1C}{jump LF011}
+
+[0053]
+{f8 01 1C}{call LF01A}{f8 01 E4}{jump LF018}
+
+[0054]
+{f8 01 1C}{call LF01A}{f8 01 E4}{jump LF011}
+
+[0055]
+{f8 01 1C}{call LF01A}{f8 01 E4}{jump LF018}
+
+[0060]
+{call LF004}{cont}
+{:LF01F}
+{f8 06 78 FF} {f8 0A 05}{f8 03 08 56 1D 80 C3}{f8 01 12}{f8 0A 00}{f8 06 78 FF}{f8 00 20}{end}
+
+[0061]
+{call LF006}{jump LF01F}
+
+[0090]
+{f8 01 20}Personagens originais
+ Monstros originais
+     Esboço do roteiro
+
+{f8 0A 00}    Kazuki TAKAHASHI{end}
+
+[0091]
+{f8 01 20}Planejamento e
+    Especificações
+Direção geral
+{f8 0A 00}
+  Morikuni KUBO{end}
+
+[0092]
+{f8 01 30}Roteiro
+
+{f8 0A 00}  Masaaki KARUBE{end}
+
+[0093]
+{f8 01 30}Direção de programação
+{f8 0A 00}
+  GUN{end}
+
+[0094]
+{f8 01 30}Lógica da IA
+{f8 0A 00}
+  Hidehiro HIRATA
+  Morikuni KUBO{end}
+
+[0095]
+{f8 01 30}Direção de 3D e efeitos
+{f8 0A 00}
+  JUN{end}
+
+[0096]
+Equipe de efeitos visuais
+{f8 0A 00}
+  Makoto ITAKURA
+  TRUTH
+  Takuya HASHIMOTO
+  UKIN{end}
+
+[0097]
+{f8 01 30}Direção de arte
+{f8 0A 00}
+  Masafumi KAMIO{end}
+
+[0098]
+
+
+{f8 0A 03} Esboço das cartas
+
+{f8 0A 00}    Koji NAMIKOSHI(16)
+    Takeshi URABE{end}
+
+[0099]
+
+
+{f8 0A 03} Pintura das cartas
+
+{f8 0A 00}    Yukiko HATANAKA
+    Tetsuya KADONO
+    Tomoji OMOTANI
+    Masafumi KAMIO
+    Koji NAMIKOSHI(16){end}
+
+[009A]
+
+
+{f8 0A 03} Esboço da campanha
+
+{f8 0A 00}    Takeshi URABE
+    Kenji INOUE
+
+{f8 0A 03} Pintura da campanha
+
+{f8 0A 00}    Yukiko HATANAKA{end}
+
+[009B]
+
+
+{f8 0A 03} Gráficos dos componentes
+
+{f8 0A 00}    Yukiko HATANAKA
+    Koji NAMIKOSHI(16)
+    Kanako KOHYAMA{end}
+
+[009C]
+
+
+{f8 0A 03} Cenários da campanha
+
+{f8 0A 00}    Ikuro ISHIHARA{end}
+
+[009D]
+
+
+{f8 0A 03} Monstros 3D e animação
+
+{f8 0A 00}  Naoki KUMAGAI
+  Takeshi URABE
+  Mitsuko SAKAMOTO
+  Kenji INOUE
+  Tomoji OMOTANI
+  Masafumi KAMIO
+  Tetsuya KADONO
+  Noriyuki SUGIMOTO
+  Koji NAMIKOSHI(16){end}
+
+[009E]
+
+
+{f8 0A 03} Materiais dos efeitos
+
+{f8 0A 00}    Tetsuya KADONO
+    Masafumi KAMIO
+
+{f8 0A 03} Filme de abertura
+
+{f8 0A 00}    Yasuhiko TANAKA{end}
+
+[009F]
+{f8 01 20}Música
+
+{f8 0A 00}  Naoko ISHII
+  Hiroshi(nabeyan)TANABE
+  Waichiro OZAKI{end}
+
+[00A0]
+{f8 01 30}Efeitos sonoros
+
+{f8 0A 00}  ARY{end}
+
+[00A1]
+{f8 01 30}Programação de som
+
+{f8 0A 00}  Naomitsu TSUGIIWA{end}
+
+[00A2]
+Equipe de localização
+
+{f8 0A 03} Programação
+
+{f8 0A 00}    Tsutomu WATANABE
+    Makoto ITAKURA
+
+
+{f8 0A 03} Gráficos
+
+{f8 0A 00}    Yasuhiko TANAKA{end}
+
+[00A3]
+{f8 01 30}Design do produto
+
+{f8 0A 00}  Akio MASUDA
+  Shizuko SUZUKI{end}
+
+[00A4]
+{f8 01 30}Coautoria das regras
+
+{f8 0A 00}  Nobuhiro YAMADA
+  Takuri CHIDA{end}
+
+[00A5]
+
+
+{f8 0A 00}  Kazuhiko TORISHIMA
+  Toshimasa TAKAHASHI
+  Yoshihisa HEISHI
+  Tomoyuki SHIMA
+  Masana TAKAHASHI{end}
+
+[00A6]
+
+
+{f8 0A 00}  Hideo YOSHIKURA
+  Takeshi NOMURA
+  Muneharu MACHIDA{end}
+
+[00A7]
+
+
+{f8 0A 00}  Seiichi SHIMIZU{end}
+
+[00A8]
+
+
+{f8 0A 00}  Kazumi KITAUE
+  Masaki YAMADA
+  Takashi NUMAZAWA
+  Tetsuya HIYOSHI{end}
+
+[00A9]
+
+
+{f8 0A 00}  Scott DOLPH
+
+  Takao HIYOSHI
+  Hiroaki KAMATA
+  Masaya AIHARA
+  Momoko MIZUSHIMA
+  Kanako NAKAHARA{end}
+
+[00AA]
+
+
+{f8 0A 00}  4KIDS Entertainment
+  ASATSU-DK Inc.
+  XAX Entertainment
+  INTAC{end}
+
+[00AB]
+{f8 01 30}Produtor
+
+{f8 0A 00}  Satoshi SHIMOMURA{end}
+
+[00AC]
+{f8 01 30}Produtor executivo
+
+{f8 0A 00}  Motoyuki YOSHIOKA{end}
+
+[00AD]
+{f8 01 30}{f8 0A 00}{f8 04 02} Criado por
+
+ Konami Computer Entertainment {f8 0A 06}J{f8 0A 00}apan{end}
+
+[00AE 00AF 00B0]
+Gráficos 2{cont}
+{:LF020}
+D{end}
+
+[00B1]
+Gráficos 3{jump LF020}
+
+[00B2]
+Agradecimentos especiais{end}
+
+[00B8]
+{end}
+
+[00B9]
+{end}
+
+[00BA]
+{jump LF026}
+
+[00BB]
+{jump LF025}
+
+[00BC]
+{choice 53}CARREGAR BACKUP?
+ INICIAR
+ SAIR
+{choose 80 LF000 LF000}
+
+[00BD]
+
+{f8 0A 06}{f8 02 4C}DADOS INVÁLIDOS!{end}
+
+[00BE]
+{f8 02 3C}{f8 0A 01}  FORMATANDO...
+{f8 0A 00}{jump LF026}
+
+[00BF]
+
+{f8 02 40}CARTÃO FORMATADO{jump LF024}
+
+[00B7]
+{f8 02 20}{f8 0A 01}ACESSANDO MEMORY CARD...
+{f8 0A 00}{f8 02 08}   NÃO RETIRE NEM TROQUE OS
+{f8 02 1C}   MEMORY CARDS 1 E 2{end}
+
+[00C0]
+{f8 02 20}{f8 0A 01}ACESSANDO MEMORY CARD...
+{f8 0A 00}{f8 02 08}   NÃO RETIRE NEM TROQUE O
+{f8 02 2C}MEMORY CARD DO SLOT {f8 03 48 56 1D 80 01}{end}
+
+[00C1]
+{f8 02 24}MEMORY CARD NÃO INSERIDO
+{f8 02 28}      NO SLOT {f8 03 48 56 1D 80 01}!{end}
+
+[00C2]
+{f8 02 2A}{f8 0A 06}J1{f8 0A 00} MEMORY CARD SLOT 1
+{f8 02 2A}{f8 0A 02}J2{f8 0A 00} MEMORY CARD SLOT 2
+{f8 0A 05}     {f8 0B 22}CARREGAR  {f8 0B 25}CANCELAR{end}
+
+[00C3]
+{f8 01 08}{f8 0A 01}{f8 02 38}MEMORY CARD DO SLOT {f8 03 48 56 1D 80 01}
+{f8 02 38}    FOI TROCADO!
+{f8 0A 00}{end}
+
+[00C4]
+{f8 02 34}{f8 0A 01}TROCANDO CARTAS...
+{f8 0A 00}{f8 02 08}   NÃO RETIRE NEM TROQUE OS
+{f8 02 1C}   MEMORY CARDS 1 E 2{end}
+
+[00C5]
+
+{f8 02 4C}A TROCA FALHOU!{end}
+
+[00C6]
+
+{f8 02 44}TROCA CONCLUÍDA!{end}
+
+[00C7]
+
+{f8 02 40}ERRO AO CARREGAR{jump LF022}
+
+[00C8]
+{choice 53}{f8 0A 01}CARREGAR{cont}
+{:LF021}
+{f8 0A 00}?
+{jump LF023}
+
+[00C9]
+{choice 53}{f8 0A 01}SALVAR{jump LF021}
+
+[00CA]
+{choice 53}{f8 0A 01}BAIXAR{jump LF021}
+
+[00CB]
+
+ERRO AO BAIXAR!{end}
+
+[00CC]
+
+{f8 02 18}     DADOS BAIXADOS{jump LF024}
+
+[00CD]
+
+{f8 02 40}ERRO AO SALVAR{cont}
+{:LF022}
+!{end}
+
+[00CE]
+{f8 0A 01}{f8 02 14}NENHUM DADO PARA CARREGAR!
+{f8 0A 00}{f8 02 20}INSIRA O MEMORY CARD COM
+{f8 02 54}JOGO SALVO!{end}
+
+[00CF]
+{choice 53}{f8 0A 01}SOBRESCREVER?
+{f8 0A 00}{cont}
+{:LF023}
+ SIM
+ NÃO
+{choose 80 LF000 LF000}
+
+[00D0]
+
+{f8 02 48}DADOS CARREGADOS{cont}
+{:LF024}
+!{end}
+
+[00D1]
+
+{f8 02 48}DADOS SALVOS{jump LF024}
+
+[00D2]
+{f8 02 30}INSIRA UM MEMORY CARD
+{f8 02 28}      NO SLOT {f8 03 48 56 1D 80 01}!{end}
+
+{:LF025}
+{end}
+
+[00D3]
+
+{f8 02 60}SEM DADOS!{end}
+
+[00D4]
+{f8 02 2C}{f8 0A 01}ACESSANDO MEMORY CARD
+{f8 0A 00}{cont}
+{:LF026}
+{f8 02 08}   NÃO RETIRE NEM TROQUE O
+{f8 02 2C}MEMORY CARD DO SLOT {f8 03 48 56 1D 80 01}{end}
+
+[00D5]
+{f8 02 58}{f8 0A 01}CARREGANDO...
+{f8 0A 00}{jump LF026}
+
+[00D6]
+{f8 02 58}{f8 0A 01}SALVANDO...
+{f8 0A 00}{jump LF026}
+
+[00D7]
+{f8 02 48}{f8 0A 01}  BAIXANDO...
+{f8 0A 00}{jump LF026}
+
+[00D8]
+
+{f8 02 40}ERRO AO CARREGAR{cont}
+{:LF027}
+!{end}
+
+[00D9]
+
+{f8 02 40}ERRO AO SALVAR{jump LF027}
+
+[00DA]
+{f8 02 40}ERRO AO ACESSAR O
+{f8 02 50}MEMORY CARD!{end}
+
+[00DB]
+{f8 0A 01}  FALTA ESPAÇO NO MEMORY CARD!
+{f8 0A 00}{f8 02 48}{f8 03 08 56 1D 80 82} BLOCOS USADOS
+{f8 02 38}{f8 03 0C 56 1D 80 02} BLOCO NECESSÁRIO{end}
+
+[00DC]
+
+{f8 02 30}  ERRO AO BAIXAR{jump LF027}
+
+[00DD]
+
+{f8 02 38} ERRO AO FORMATAR{jump LF027}
+
+[00DE]
+
+{f8 02 18}MEMORY CARD NÃO FORMATADO!{end}
+
+[00DF]
+{choice 53}{f8 0A 01}FORMATAR?
+{f8 0A 00} NÃO
+ SIM
+{choose 80 LF000 LF000}
+
+[00E0]
+{end}
+
+[00E1]
+{f8 0A 01}STARCHIP
+{f8 0A 00}{f8 04 03} {f8 0B 26}x{f8 03 08 56 1D 80 06}{end}
+
+[00E2]
+Digite a
+'SENHA'
+
+    {f8 0B 22}OK {f8 0B 25}FIM{end}
+
+{:LF028}
+Nº DA CARTA {f8 03 0C 56 1D 80 C3}
+{f8 0B 26}x{f8 03 08 56 1D 80 06}{end}
+
+[00E3]
+{choice 64}{call LF028}{cont}
+{:LF029}
+
+ TROCAR
+{f8 0A 00} SAIR
+{choose 80 LF000 LF000}
+
+[00E4]
+{choice 6C 02}{call LF028}{f8 0A 04}{jump LF029}
+
+[00E5]
+{call LF028}
+{f8 0A 01}  Esta 'SENHA'
+     já foi
+   digitada!{end}
+
+[00ED]
+{f8 03 08 56 1D 80 83}
+{f8 00 20}{end}
+
+[00F2]
+ABCDEFGHIJK
+LMNOPQRSTUV
+WXYZ
+abcdefghijk
+lmnopqrstuv
+wxyz
+0123456789
++-*/&$%!?.:{end}
+
+[00F4]
+{f8 01 18}{f8 02 28}Digite seu NOME!{end}
+
+[00F5]
+{choice 53}Seu NOME é {f8 0A 01}{call L125A}{f8 0A 00}-
+ SIM
+ NÃO
+{choose 80 LF02B LF02A}
+
+{:LF02A}
+{f8 16}{end}
+
+{:LF02B}
+{f8 1A}{f8 04 02}Seu código de duelista
+foi registrado.{page}Não é possível DUELAR ou TROCAR
+com o mesmo CÓDIGO DE DUELISTA.{end}
+
+[00F6]
+{choice 53}RESULTADO
+VITÓRIA
+DERROTA
+{choose 80 LF000 LF000}
+
+[00F8]
+<{f8 03 08 56 1D 80 83}/722>{end}
+
+[00FD]
+{buffer}
+
+[00FE]
+{buffer}
+
+[00FF]
+{buffer}
+
+
+@bank dialog
+
+{:L0004}
+{fx 2B 80}{fx 2C 80}{fx 2D 80}{fx 3C 80}{fx 3D 80}{fx 3E 80}{end}
+
+[0546]
+{state 05 00 41}{f8 10 03 80 87 00}{f8 15 A0}{page}{jump L0028}
+
+[0500]  {:L0028}
+{state 05 01 01}É aqui...{page}Finalmente encontrei...{page}O tesouro proibido dos
+antigos feiticeiros...{page}{state 05 00 02}{state 0B C0 00 00 00 2C 01}Hahahahaha!{page}Hahahahaha...
+Hahahahaha!!!
+{state 0A}{f8 0E 20 70}{state 0F 3C 00}{f8 16}{end}
+
+[0501]
+Meu caro príncipe!
+Vai à cidade jogar
+cartas de novo!?{page}Você tem sangue real!
+Andando pelas ruas da cidade
+vestido como um plebeu...{page}...Não tem vergonha!?
+Francamente, eu é que fico
+envergonhado!{page}{choice 02}«Fugir»
+«Continuar ouvindo»
+{choose 80 L037B L01AC}
+
+{:L01AC}
+O Faraó ficou sabendo
+das suas andanças...
+E está muito preocupado!{page}{choice 02}«Fugir»
+«Continuar ouvindo»
+{choose 80 L037B L021C}
+
+{:L021C}
+Sei que a culpa é minha, por
+ter ensinado o jogo de cartas...
+Mas você exagera, meu príncipe!{page}{choice 02}«Fugir»
+«Continuar ouvindo»
+{choose 80 L037B L0299}
+
+{:L0299}
+Já passou da hora de deixar
+esse passatempo ridículo de lado
+e se dedicar aos estudos.{page}{choice 02}«Fugir»
+«Continuar ouvindo»
+{choose 80 L037B L030E}
+
+{:L030E}
+Não é certo preocupar tanto
+o Faraó e a Rainha!{page}Por favor, caro príncipe...
+Volte para o seu quarto.{page}{fx 01 80}{set 406E}{jump L31EE}
+
+{:L037B}
+{fx 01 41}Espere! Pare, meu príncipe!{page}{fx 01 40}Ora bolas!
+Ele se foi...{end}
+
+[0502]
+{fx 01 00}Príncipe {call L125A}.
+Você voltou...{page}A noite já vai alta...
+Volte ao palácio, por favor.{page}Caro príncipe...
+Se ainda quer
+jogar cartas...{page}...tente a sorte
+contra mim.{page}Se perder, terá de voltar
+para o seu quarto.{page}Garanto que serei
+um adversário à altura.{page}{choice 02}«Duelar»
+«Recusar»
+{choose 80 L04C6 L054B}
+
+{:L04C6}
+Ho ho ho. Meu caro príncipe...
+Fui eu que lhe ensinei o jogo.{page}Não acha mesmo que vai
+ganhar, acha?{page}Prepare-se!{page}{f8 11 00}{f8 0D 01 60 61 00 00 72}{end}
+
+{:L054B}
+{if 006F L05A1}Ora, meu jovem...
+Já para o quarto!{page}Ahem... por favor.{page}{choice 02}«Não ir»
+«Ir»
+{choose 80 L0608 L05B5}
+
+{:L05A1}
+{fx 01 41}Espere!
+Volte aqui!{end}
+
+{:L05B5}
+Hmph...
+Fez bem em me ouvir.{page}Já é tarde.
+Durma bem, meu príncipe.{page}{fx 01 80}{set 406E}{jump L31EE}
+
+{:L0608}
+{fx 01 41}Espere!
+Volte já aqui!{end}
+
+[0503]
+Você venceu...{page}Parece que eu lhe
+ensinei muito bem...
+Você ficou forte.{page}Foi uma vitória justa.
+Como prometido, pode ir.
+Não tenho mais nada a dizer...{page}{f8 19 01}{f8 16}{end}
+
+[0504]
+Hmmm...
+Parece que eu venci.{page}Faz muitos dias que lhe
+ensinei o jogo... Mas você
+ainda tem muito a aprender.{page}Agora, por favor...
+Volte ao palácio!{end}
+
+[0505]
+{fx 01 00}Já jogou o bastante,
+meu príncipe?{page}Nunca lhe contei, mas existe
+uma história por trás
+dessas cartas...{page}Gostaria de
+ouvi-la?{page}{choice 02}«Sim»
+«Não»
+{choose 80 L0803 L0ADE}
+
+{:L0803}
+Então ouça bem...{page}Hoje, o deck de cartas
+Yu-Gi-Oh é usado apenas
+como um passatempo divertido.{page}Mas, há muito tempo, as cartas
+eram um auxílio valioso para
+despertar poderes mágicos.{page}{f8 15 A1}{fx 01 82}{state 05 02 82 32 00 00}{f8 15 A0}{fx 41 00}{state 0B C0 00 32 00 58 02}Os usuários de magia usavam
+seus poderes e invocavam as
+forças retratadas nas cartas.{page}Alguns ergueram reinos.
+Outros travaram guerras.{page}Mas as batalhas entre
+os místicos foram ficando
+cada vez mais intensas...{page}...até que, por fim, o uso
+da magia foi proibido.{page}Agora, só as cartas restam
+em nosso reino.{page}São uma lembrança daqueles
+dias de magia que se foram...
+{state 0A}{page}{fx 41 80}{state 05 01 00}{fx 01 00}E assim,
+príncipe {call L125A}...{page}Lembre-se desta história quando
+for enfrentar o próximo
+adversário com o seu deck.{page}Nunca se esqueça de que um dia
+a humanidade passou dos limites
+e trilhou o caminho da ruína.{page}{set 4048}{f8 16}{end}
+
+{:L0ADE}
+Entendo...{page}Pode ir, então, mas procure
+voltar numa hora decente...{page}{fx 01 80}{f8 16}{end}
+
+[0506]
+Não há ninguém por aqui...{end}
+
+[0507]
+{if 006F L165B}{fx 03 00}Eu estava te esperando...
+{call L125A}.{page}O Jono também estava aqui
+agora há pouco.
+Mas já foi embora...{page}Que tal um duelo?{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L1317 L0BE1 L1287}
+
+{:L0BE1}
+Tudo bem...
+A gente se vê depois.{page}{fx 03 80}{jump L0CCC}
+
+[0508]  {:L0C03}
+{call L0004}{if 0021 L0C5A}{jump L0C0E}
+
+[0509]  {:L0C0E}
+{fx 03 00}Que tal uma partida?{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L1317 L0CA5 L1287}
+
+[050A]  {:L0C5A}
+{fx 03 00}Ainda não está pronto para ir?{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L0CA5 L1287}
+
+[050B]  {:L0CA5}
+Até mais tarde.{page}{fx 03 80}{fx 31 80}{if 0023 L0E15}{if 0049 L0DAF}{jump L0CCC}
+
+[050C]  {:L0CCC}
+{fx 2B 00}Sabia que tá rolando um
+festival lá na praça da cidade?{page}Mas a gente prefere jogar
+aqui mesmo, como sempre.{page}Quer me encarar?{page}Vamos lá... vamos jogar!{page}{set 4049}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L1437 L0E98 L11EE}
+
+[050D]  {:L0DAF}
+{fx 2B 00}Quer me encarar?{page}Vamos lá... vamos jogar!{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L1437 L0E98 L11EE}
+
+[050E]  {:L0E15}
+{fx 2B 00}De novo?{page}Acabei de perder pra você...
+Me dá um tempo pra bolar
+uma estratégia.{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L0E98 L11EE}
+
+[050F]  {:L0E98}
+{call L0004}{if 0024 L101E}{if 004A L0F99}{jump L0EA8}
+
+[0510]  {:L0EA8}
+{fx 2C 00}Ei. Achou alguma
+carta rara?{page}Eu consegui uma carta
+bem boa!{page}Se quiser ela, vai ter
+que me vencer.{page}Mas, se perder, vai ter
+que me dar uma das suas.{page}{set 404A}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L14CB L1096 L11EE}
+
+[0511]  {:L0F99}
+{fx 2C 00}Se você ganhar, eu te dou
+a minha carta.{page}Se perder, você me dá
+uma das suas.{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L14CB L1096 L11EE}
+
+[0512]  {:L101E}
+{fx 2C 00}Opa...
+Por hoje chega.{page}Se eu perder de novo,
+fico sem cartas.{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L1096 L11EE}
+
+[0513]  {:L1096}
+{call L0004}{if 0025 L1187}{if 004B L1134}{jump L10A6}
+
+[0514]  {:L10A6}
+{fx 2D 00}Falou comigo, moleque?
+Tenho mais o que fazer.{page}A não ser que queira
+me desafiar...{page}{set 404B}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L157D L0C03 L11EE}
+
+[0515]  {:L1134}
+{fx 2D 00}Quer jogar cartas?{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L157D L0C03 L11EE}
+
+[0516]  {:L1187}
+{fx 2D 00}Acho que pra mim já deu,
+moleque...{page}Perder não tem
+graça nenhuma!{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L0C03 L11EE}
+
+{:L11EE}
+{call L0004}{fx 31 80}{fx 03 00}Ei, você sabia que está
+tendo um festival na
+praça da cidade?{page}Vem! Vamos lá ver!{page}Aposto que o Jono
+está lá!{page}{f8 15 A1}{f8 11 82}{state 0F 3C 00}{jump L260C}
+
+{:L1287}
+Ei, você sabia que está
+tendo um festival na
+praça da cidade?{page}Vem! Vamos lá ver!{page}Aposto que o Jono
+está lá!{page}{f8 15 A1}{f8 11 82}{state 0F 3C 00}{jump L260C}
+
+{:L1317}
+Certo, vamos jogar!
+Espero que saiba perder!{page}{f8 11 00}{f8 0D 02 62 63 00 00 72}{end}
+
+[0517]
+Ai!
+Parece que eu perdi.
+Paciência...{page}Jogo com você de novo
+quando eu melhorar um pouco.{page}{f8 19 02}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L0CA5 L11EE}
+
+[0518]
+Ganhei! Ganhei!
+Acho que é a primeira vez
+que venço você, {call L125A}!{page}Espero que não tenha
+me deixado ganhar...{end}
+
+{:L1437}
+Beleza, vamos jogar!{page}{f8 11 00}{f8 0D 04 64 65 00 00 72}{end}
+
+[0519]
+Puxa vida...
+Vamos jogar de novo outro dia...{page}{f8 19 04}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L0E98 L11EE}
+
+[051A]
+E aí, o que achou?
+Nada mal, hein?{end}
+
+{:L14CB}
+Certo, vamos jogar!{page}{f8 11 00}{f8 0D 05 66 67 00 00 72}{end}
+
+[051B]
+Você ganhou...
+Acho que te devo uma carta.{page}{f8 19 05}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L1096 L11EE}
+
+[051C]
+Isso!!! Ganhei!!! Quer dizer
+que eu fico com uma
+das suas cartas! Certo?{end}
+
+{:L157D}
+Tá bom, moleque. Vamos jogar!{page}{f8 11 00}{f8 0D 06 68 69 00 00 72}{end}
+
+[051D]
+Hmph! É, parece que perdi...{page}Hoje não é mesmo
+o meu dia...{page}{f8 19 06}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L0C03 L11EE}
+
+[051E]
+É, moleque...
+Parece que eu ganhei.{page}Pode deixar uma das suas
+cartas bem aí...{end}
+
+[0523]  {:L165B}
+{fx 02 00}Caramba... Quem aquele mago
+pensa que é!?{page}Mas tenho que admitir...
+O cara era bom mesmo...{page}Ei, {call L125A},
+que tal uma partida até
+aquele cara voltar?{page}{choice 02}«Duelar»
+«Recusar»
+{choose 80 L170C L182F}
+
+[0524]  {:L170C}
+É isso aí! Vamos nessa!{page}Posso ter perdido a última...
+Mas não perdi o jeito!{page}{f8 11 00}{f8 0D 03 6A 6B 00 00 72}{end}
+
+[0525]
+Caramba, {call L125A}!
+Você acabou comigo!
+Olha... você é bom mesmo!{page}Faz um favor: ganha
+daquele mago, vai?{page}{f8 19 03}{jump L19C0}
+
+[0526]
+Qual é, {call L125A}?
+Você joga melhor que isso!{page}Se esse é o seu melhor,
+nunca vai vencer aquele mago!{end}
+
+[0527]  {:L182F}
+Tá com medo de começar
+com o pé esquerdo, é?
+Dá pra entender.{page}Vamos esperar o mago.{page}Olha, o cara é fera mesmo...{page}Escuta. Eu jogo aqui
+todo santo dia. E você sabe
+que eu sou muito bom...{page}A verdade é que quase não tem
+duelista que eu não vença.{page}Mas aquele mago...
+Cara...! Ele é bom!{page}Não tive a menor chance!{page}Escuta, {call L125A}...
+Não subestima o cara.{page}Sei que você é bom.
+Mas não dá mole...{page}{jump L19C0}
+
+[0528]  {:L19C0}
+Lá vem ele...
+Ele voltou.{page}{fx 02 80}{fx 30 80}Olha só aquilo...
+{state 05 03 82 3C 00 00}{state 0B 00 00 00 00 87 00}{fx 02 80}{fx 42 00}Ele tem até fã-clube...{page}Faz um favor e
+acaba com esse cara.{page}{fx 42 80}{fx 43 00}Vai lá, {call L125A}!{page}{fx 43 80}{state 0A}{state 05 02 00}{fx 04 00}Não sei se você é bom...
+Mas espero que me divirta.{page}Saiba que eu aprecio
+uma boa partida...{page}Não me decepcione!{page}{f8 11 00}{f8 0D 07 6C 6D 00 40 72}{end}
+
+[0529]
+Eu...
+Não acredito que perdi...{page}{fx 32 80}{fx 04 00}Mas... espere um momento.
+Você... você é...{page}Hmmm... Entendo...{page}Basta.
+Por hoje é só.{page}Tenho a sensação de que
+ainda vamos nos cruzar...{page}Até lá... eu me despeço.{page}{fx 32 80}{fx 04 80}{f8 19 07}{jump L1C1E}
+
+[052A]
+Você perdeu, garoto!{page}Vai precisar de cartas
+melhores que essas
+para me vencer!{end}
+
+[052B]  {:L1C1E}
+{fx 02 12}Você conseguiu,
+{call L125A}!{page}Viu só a cara dele!?
+Você foi demais!!!{page}{fx 02 21}{fx 03 13}{call L125A}...
+Você é bom demais!{page}{fx 02 20}{fx 03 21}"Eu me despeço"...
+Hah! Que mané!{page}{jump L1CBA}
+
+{:L1CBA}
+{call L125A},
+e agora?{page}Ainda tem um tempinho?{page}{choice 02}«Jogar»
+«Sair»
+{choose 80 L1D03 L1D52}
+
+{:L1D03}
+{fx 03 80}Beleza!
+Que tal uma partida rápida?{page}{choice 02}«Duelar»
+«Falar com outra pessoa»
+{choose 80 L22D5 L1E70}
+
+{:L1D52}
+É? Então apareça
+quando quiser...{page}A gente vai estar aqui.{end}
+
+[052C]
+{fx 02 00}E aí, {call L125A}! Voltou!
+Quer jogar?{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L22D5 L1F29 L1E58}
+
+{:L1DE5}
+{call L0004}{fx 02 00}Já tá ficando tarde,
+{call L125A}.{page}Quer jogar mais uma?{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L22D5 L1F29 L1E58}
+
+{:L1E58}
+Certo. A gente se vê...{end}
+
+[052D]  {:L1E70}
+Tá. Até mais...{page}{jump L1E8B}
+
+{:L1E8B}
+{call L0004}{fx 02 80}{fx 30 80}{fx 03 00}Você foi muito bem
+naquele duelo, {call L125A}.{page}Talvez um dia eu seja
+tão boa quanto você,
+{call L125A}.{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L1FD3 L1F1B}
+
+{:L1F1B}
+Até logo!{end}
+
+{:L1F29}
+Certo. A gente se vê...{page}{call L0004}{fx 02 80}{fx 30 80}{fx 03 00}Acho que vou para casa...{page}Com o festival e tudo mais,
+perdi a noção do tempo.{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L1FD3 L1F1B}
+
+[052E]  {:L1FD3}
+{fx 03 80}{if 004E L208C}{fx 2B 00}Que duelo foi aquele...{page}Nunca vi nada
+igual antes!{page}Que tal me dar uma chance?
+Vamos lá, vamos jogar...{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L238C L20FA L20EA}
+
+[052F]  {:L208C}
+{fx 2B 00}Olha... preciso descansar.
+Vamos jogar amanhã.{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L20FA L20EA}
+
+{:L20EA}
+A gente se vê...{end}
+
+[0530]  {:L20FA}
+{call L0004}{if 004F L2234}{fx 2C 00}Conseguiu alguma
+carta rara?{page}Posso jogar valendo elas,
+se você quiser.{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L2448 L219A L2187}
+
+{:L2187}
+Até a próxima!{end}
+
+[0531]  {:L219A}
+{call L0004}{fx 2D 00}Quer jogar comigo?{page}Escuta, moleque. Da última vez
+eu já vi como você é bom.{page}Eu não gosto de perder!{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L1DE5 L22CD}
+
+[0532]  {:L2234}
+{call L0004}{fx 2D 00}Se tá procurando o garoto que
+você venceu, ele foi pra casa.{page}Eu não jogo mais.
+Por que não vai pra casa...{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L1DE5 L22CD}
+
+{:L22CD}
+Tchau.{end}
+
+{:L22D2}
+{f8 16}{end}
+
+[0533]  {:L22D5}
+Certo, vamos lá!{page}{f8 11 00}{f8 0D 03 6E 6F 00 00 72}{end}
+
+[0534]
+Caramba...
+Você é bom demais!{page}...ou eu é que sou ruim mesmo.{page}{f8 19 03}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L1E8B L22D2}
+
+[0535]
+Uau!{page}Parece que hoje é
+o meu dia de sorte,
+{call L125A}!{end}
+
+[0536]  {:L238C}
+Certo... Vamos jogar!{page}{f8 11 00}{f8 0D 04 70 71 00 00 72}{end}
+
+[0537]
+Hm...
+Parece que não consigo ganhar.{page}Acho que está na hora de
+bolar outra estratégia.{page}{f8 19 04}{set 404E}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L20FA L22D2}
+
+[0538]
+E aí, o que achou?
+Nada mal, hein?{end}
+
+[0539]  {:L2448}
+Certo, vamos jogar!{page}{f8 11 00}{f8 0D 05 72 73 00 00 72}{end}
+
+[053A]
+Caramba...
+Você é bom demais...{page}Vou para casa...
+A gente se vê.{page}{fx 3D 80}{f8 19 05}{set 404F}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L219A L22D2}
+
+[053B]
+Consegui! Ganhei!{page}Vou ficar com essa carta!{end}
+
+[051F]
+{if 006F L25C3}Há muita gente reunida
+na praça da cidade...{page}...mas nada de interessante.{end}
+
+[05F8]  {:L2565}
+Parece que o festival acabou.
+Não há muita gente por aqui...{page}...nem nada de interessante.{end}
+
+{:L25C3}
+{if 0026 L2565}O festival está a todo vapor...{page}...mas nada de interessante.{end}
+
+[0520]  {:L260C}
+{state 05 36 00}{f8 0E 40 73}{f8 15 A0}Uau... quanta
+gente por aqui.{page}Olha, os magos já vão
+começar a procissão...{page}{f8 15 A1}{fx 03 82}{state 05 37 01}{f8 15 A0}{fx 43 00}Incrível...{page}...mas meio sinistro também.{page}Isso deve ser obra
+daquele Sumo Mago
+detestável, o Heishin.{page}Quando eu era criança,
+a festa era mais alegre.{page}Até a atitude dos magos
+mudou para pior...{page}Aonde este mundo
+vai parar...?{page}{fx 43 80}{state 05 36 00}{fx 03 00}Quer ir a outro lugar?{page}{f8 15 A1}{fx 03 82}{state 05 00 00}{f8 15 C0}{fx 43 00}Olha! É o Jono!
+Não dá para acreditar,
+ele está duelando ali!{page}{fx 43 80}{f8 15 A0}{state 05 38 01}{fx 42 00}Eu...
+Eu perdi...{page}{fx 42 80}{fx 44 00}Creio que desperdicei
+meus esforços com
+um verme insignificante.{page}{fx 44 80}{fx 42 00}Como é que é!?{page}{fx 42 80}{fx 44 00}Perdoe minhas palavras.
+Você foi... razoavelmente
+divertido.{page}{fx 44 80}{fx 43 00}Ei! Jono!{page}{fx 43 80}{fx 42 00}Teana e {call L125A}...{page}{fx 42 80}{state 05 37 00}{fx 02 00}{fx 43 00}{fx 02 21}O que está acontecendo?{page}{fx 43 80}{fx 02 20}O que você acha?
+Não tá na cara?{page}{fx 02 21}{fx 43 00}Você perdeu...{page}{fx 43 80}{fx 02 20}Não precisa ser tão direta! Eu
+não perdi... foi um tropeço...{page}{fx 02 80}{fx 04 00}Estou me cansando
+deste inseto...{page}Não há entre vocês alguém
+digno da minha atenção?{page}{fx 04 21}{fx 42 00}Cara!
+Mas que sujeito folgado!{page}{fx 42 80}{fx 43 00}Ei, {call L125A}...
+Por que você não desafia ele?{page}Afinal, você é o melhor
+duelista que eu já vi!{page}Aposto que você vence ele!{page}{fx 43 80}{fx 42 00}É, {call L125A}!
+Vai lá! Mostra quem é
+que manda aqui!{page}{fx 42 80}{fx 04 20}Olá...
+É você a próxima vítima?{page}{choice 02}«Duelar»
+«Recusar»
+{choose 80 L2ACF L2CFF}
+
+[0521]  {:L2ACF}
+Espero que seja melhor
+do que o último.
+Venha! Vamos duelar.{page}{fx 04 21}{fx 45 00}Mestre Seto! O mestre Heishin
+está chamando.{page}{fx 45 80}{fx 04 20}Entendo...{page}Que seja. O duelo fica adiado.{page}Suponho que vocês frequentem
+a arena de duelos da cidade?{page}{fx 04 21}{fx 42 00}É isso mesmo.{page}{fx 42 80}{fx 04 20}Então esperem lá...
+Eu lhes darei a honra
+da minha visita.{page}Meu nome é Seto.
+Não se esqueça...{page}{fx 04 80}{fx 02 00}Dá pra acreditar nesse cara!?
+Um mago cheio de marra!!!{page}{fx 02 21}{fx 43 00}É... Um doce de pessoa.{page}{fx 43 80}{fx 02 20}Algo me diz que {call L125A}
+vai botar ele no lugar dele.
+Não vai, parceiro?{page}Vamos dar uma volta e depois
+ir pra arena de duelos.{page}{fx 02 80}{set 406F}{f8 11 00}{f8 14 0A}{end}
+
+[0522]  {:L2CFF}
+Ah! O covarde mostra
+quem realmente é...
+Por que não me surpreendo?{page}Vocês, insetos, são
+todos iguais...{page}{fx 04 21}{fx 42 00}Peraí! {call L125A}
+só não quer te enfrentar
+aqui!{page}{fx 42 80}{fx 04 20}É mesmo...{page}{fx 04 21}{fx 42 00}Tem uma arena de duelos onde
+a gente costuma jogar. Lá sim
+dá pra ter um duelo de verdade!{page}{fx 42 80}{fx 04 20}A arena de duelos da cidade...{page}{fx 04 21}{fx 45 00}Mestre Seto! O mestre Heishin
+está chamando!{page}{fx 45 80}{fx 04 20}Entendo... Que seja.
+O dever me chama...{page}Na arena de duelos, não é?
+Espere lá e eu lhe darei
+a honra da minha presença.{page}Meu nome é Seto.
+Não se esqueça...{page}{fx 04 80}{fx 02 00}Dá pra acreditar nesse cara!?
+Um mago cheio de marra!!!{page}{fx 02 21}{fx 43 00}É... Um doce de pessoa.{page}{fx 43 80}{fx 02 20}Foi mal, {call L125A}...
+Eu sei que você não queria
+duelar com o cara.{page}Mas ele te chamou de covarde,
+{call L125A}! Eu não podia
+deixar barato!{page}Vamos lá pra arena de duelos
+esperar o cara!{page}{fx 02 80}{set 406F}{f8 11 00}{f8 14 0A}{end}
+
+[053C]
+{fx 06 00}Este salão sagrado é protegido
+pelo Sumo Mago Heishin!
+Plebeus não podem entrar!{page}Suma daqui!{end}
+
+[053D]
+{fx 4E 00}Onde está Seto?{page}{fx 4E 80}{fx 4F 00}Vão nos deixar esperando!?{page}{fx 4F 80}{fx 50 00}Onde ele se meteu
+numa hora destas!?{page}Parece que o favorito do
+mestre Heishin resolveu
+zombar de nós...{page}{fx 50 80}{fx 51 00}O mestre Heishin dá muito valor
+às habilidades de Seto...{page}...embora ele não passe
+de uma criança.{page}{fx 51 80}{fx 52 00}Acho que já esperamos demais.
+Vamos. O mestre Heishin
+nos aguarda...{page}{fx 52 80}{set 404D}{f8 16}{end}
+
+[053E]
+Olá!{end}
+
+[053F]
+{fx 01 00}Ora, já não era sem tempo!{page}Vamos, vamos! Já para
+o seu quarto!{page}{fx 01 80}{jump L31EE}
+
+[0540]  {:L31EE}
+{state 05 05 00}{fx 01 00}Espero que esteja mesmo
+pronto para encerrar o dia...{page}{f8 15 A1}{fx 01 82}{f8 11 00}{jump L3230}
+
+[0541]  {:L3230}
+{state 05 02 01}{f8 15 A0}{fx 41 00}Às vezes acho que o príncipe
+faz isso só para me irritar...{page}{fx 41 80}{fx 53 00}Senhor Simon Muran!
+Temos problemas!{page}O-O Sumo Mago...
+O Sumo Mago Heishin
+e seus homens...{page}Eles têm um poder estranho...
+Estão invadindo o palácio!!!{page}{fx 53 80}{fx 01 20}{fx 41 00}{f8 0E B0 71}O quê!?{page}{fx 41 80}{fx 01 21}{fx 53 00}Acho que é feitiçaria, senhor!
+Receio que não possamos
+fazer nada para detê-los...{page}{fx 53 80}{fx 01 20}{fx 41 00}Onde está o Sumo Mago agora!?{page}{fx 41 80}{fx 53 00}No salão do palácio, senhor!{page}{fx 53 80}{state 05 00 00}{fx 41 00}Heishin... Heishin!
+O que aquele cão está tramando?{page}{fx 41 80}{fx 01 80}{state 05 04 82 60 00 00}{fx 41 00}{state 0B 5C 00 00 00 B4 00}Mas... Mas o que...{page}{state 0A}{fx 41 80}{fx 07 00}Que bom revê-lo,
+Simon Muran...{page}{fx 07 21}{fx 41 00}Você ousa se rebelar...
+Enlouqueceu!?{page}{fx 41 80}{fx 07 20}Enlouqueci...?
+Eu?{page}Creio que não...
+Só vim reivindicar
+o meu trono.{page}{fx 07 21}{fx 41 00}Seu trono!?{page}{fx 41 80}{fx 07 20}Sim, meu trono. Pois agora
+eu tenho o 'Poder'...{page}{fx 07 21}{fx 41 00}O 'Poder'...
+Não... Não pode ser...{page}{fx 41 80}{fx 07 20}Vejo em seus olhos que entendeu.
+Afinal, nós dois descendemos
+dos antigos feiticeiros...{page}{fx 07 21}{fx 41 00}O poder das trevas...!?{page}{fx 41 80}{fx 07 20}Isso mesmo. Eu descobri
+o tesouro proibido...{page}{f8 15 A1}{fx 07 82}{state 05 03 01}{f8 15 A0}Tome! Prove o poder
+proibido das trevas!!!{page}{jump L365F}
+
+[0542]  {:L365F}
+{state 05 05 00}{f8 10 27 00}{state 10 28 00}{state 0F 3C 00}{f8 16}!?{page}{fx 09 00}Príncipe {call L125A}!{page}O Sumo Mago Heishin
+invadiu o palácio!{page}Este lugar é perigoso demais!
+Temos de sair daqui já!{page}{fx 09 80}{f8 15 A1}{f8 11 83}{state 0F 0A 00}{f8 0E 80 71}{state 05 04 01}{f8 15 A0}{fx 47 00}Não...{page}{fx 47 80}{fx 44 00}Príncipe {call L125A}...
+Pensou que escaparia de mim?{page}{if 006E L374C}Nos encontramos de novo...{page}{jump L374C}
+
+{:L374C}
+Muito bem, homens...
+Levem este criado daqui!{page}Quero falar com o príncipe.{page}{fx 44 80}{fx 04 21}{fx 45 00}Às suas ordens!{page}{fx 45 80}{fx 47 00}Príncipe {call L125A}!{page}{fx 47 80}{fx 45 00}Calado! Venha conosco!{page}{fx 45 80}{fx 04 20}{state 05 06 00}{fx 04 00}Por que foge,
+{call L125A}?{page}Heishin já tem o Rei
+e a Rainha como reféns.{page}Fugir só provocaria Heishin
+a dar fim à vida deles...{page}É isso que você quer?{page}Pois vou dizer o que eu quero.
+Algo que só alguém de
+sangue real saberia...{page}...o lugar onde está
+o Item do Milênio.{page}Diga onde ele está e eu
+pouparei o Rei e a Rainha!{page}Você sabe onde está!
+Então... diga!{page}{choice 02}«Recusar»
+«Contar»
+{choose 80 L3995 L397F}
+
+{:L397F}
+Ótimo... Agora fale!{page}{jump L39CA}
+
+{:L3995}
+Não me tome por tolo!
+Você sabe onde ele está!!!{page}{jump L39CA}
+
+{:L39CA}
+{fx 04 21}{fx 48 00}Meu príncipe...!{page}{fx 48 80}{fx 04 20}Simon Muran!{page}{fx 04 80}{state 05 05 01}{fx 48 00}Caro príncipe...
+Aqui está o Item do Milênio...{page}Pegue... pegue e fuja!!!{page}{fx 48 80}{call L125A} recebe o
+Enigma do Milênio!{page}{state 05 06 00}{fx 0A 00}Você não pode deixar este
+tesouro cair nas mãos
+destes vermes!!!{page}O tesouro é a última chave para
+romper o selo do grande poder.{page}Se cair nas mãos dos maus,
+será o fim do mundo...{page}{fx 0A 21}{fx 44 00}Ora, ora... Você não poderia
+tê-lo trazido em melhor hora.{page}Entregue-me a chave agora mesmo
+e talvez eu ajude vocês dois
+a escapar de Heishin.{page}{fx 44 80}{fx 0A 21}Ignore esse cão! Ele abana o
+rabo a mando de Heishin!
+Não confie nele!{page}Deixe-o comigo, meu príncipe!
+Você precisa fugir!{page}{fx 0A 21}{fx 44 00}Saia da frente, velho!{page}{fx 44 80}{fx 0A 21}Vá, meu príncipe! Corra!{page}{choice 02}«Fugir»
+«Ficar»
+{choose 80 L3CAD L3CBA}
+
+{:L3CAD}
+{f8 15 A1}{f8 11 00}{state 0F 3C 00}{jump L3CF8}
+
+{:L3CBA}
+Ouça o que eu digo...
+Saia daqui!{page}{choice 02}«Fugir»
+«Ficar»
+{choose 80 L3CAD L3CBA}
+
+{:L3CF8}
+{f8 0E B0 71}{fx 0A 82}{state 05 06 00}{f8 15 A0}{fx 07 00}Parado! Você é meu!{page}Vejo que os encontrou, Seto.
+Muito bem.{page}{fx 07 21}{fx 44 00}Sim, meu senhor...{page}{fx 44 80}{fx 07 20}Não achou que fosse
+escapar de mim, achou?{page}Não adianta resistir.
+Admita a derrota...{page}...e entregue-o.
+Dê-me o Item do Milênio!!!{page}{fx 07 21}{fx 48 00}Só resta uma opção,
+meu príncipe.{page}Você precisa lutar com Heishin.
+Desafie-o para um duelo com suas
+cartas e o Item do Milênio!{page}{fx 48 80}{choice 02}«Duelar»
+«Recusar»
+{choose 80 L3EA2 L3EE8}
+
+[0543]  {:L3EA2}
+{fx 07 20}É inútil, garoto!
+Você não tem poder
+para me derrotar!{page}{f8 11 00}{f8 0D 08 74 75 06 30 72}{end}
+
+{:L3EE8}
+{fx 48 00}Meu caro príncipe!
+Você precisa enfrentá-lo!{page}O Item do Milênio libertará
+os poderes das trevas
+das suas cartas.{page}Enfrente-o!
+Você precisa derrotar Heishin!{page}{fx 48 80}{choice 02}«Duelar»
+«Recusar»
+{choose 80 L3EA2 L3EE8}
+
+[0544]
+Criança tola!
+Você me fez perder tempo!{page}Se insiste em ficar com o Enigma
+do Milênio, vou arrancá-lo
+dos seus dedos sem vida!{page}{f8 15 C1}{f8 19 08}{fx 07 82}{state 05 06 01}{f8 0E A0 71}{f8 15 C0}{fx 46 00}!!!{page}Saia da frente, velho!
+Senão...{page}{fx 46 80}{fx 48 00}Meu príncipe!
+Quebre o Enigma do Milênio...{page}Não o entregue a essa
+criatura vil!{page}{fx 48 80}{fx 46 00}Saia da frente, velho!
+Tire as mãos de mim!{page}{fx 46 80}{fx 48 00}Príncipe...
+O Enigma...{page}...não entregue
+o Enigma a eles...{page}{fx 48 80}{choice 02}«Não quebrar o Enigma»
+«Quebrar o Enigma»
+{choose 80 L4182 L4161}
+
+{:L4161}
+{f8 11 03}{state 05 07 01}{f8 10 2A 00}{fx 46 00}Não!!!{page}{fx 46 80}{f8 15 91}{state 0F 78 00}{f8 16}{end}
+
+{:L4182}
+{fx 48 00}Eu lhe imploro...
+o Enigma...{page}...quebre-o...{page}{fx 48 80}{choice 02}«Não quebrar»
+«Quebrar»
+{choose 80 L4182 L4161}
+
+[0545]
+Nada mal, garoto.{page}Mas está enganado se acha
+que fui derrotado!{page}{f8 0D 08 74 75 06 30 72}{end}
+
+[0547]
+{f8 15 90}{fx 01 08}{call L125A}...{page}{fx 01 21}!?{page}{fx 01 20}Ainda bem! Você acordou!
+Estamos dentro do Enigma
+do Milênio.{page}Para ser exato, sua alma está
+selada dentro do Enigma.{page}Sinto muito, meu príncipe. Mas
+era o único jeito de salvar
+você e o Enigma.{page}Eu não podia deixar que você
+entregasse o Enigma a alguém
+como Heishin.{page}O poder das trevas que
+Heishin buscava desvendar
+só levaria à destruição.{page}Um dia, quando alguém montar
+o Enigma de novo, você voltará
+a viver entre os homens.{page}Até esse dia chegar...
+Durma, meu príncipe.{page}Tenho certeza de que há alguém
+por aí destinado a
+montar o Enigma.{page}No fim, essa pessoa e
+o Enigma do Milênio guiarão
+você de volta ao nosso mundo.{page}Agora descanse, caro príncipe...
+Feche os olhos...{page}{f8 11 00}{f8 15 91}{fx 01 82}{jump L44EE}
+
+[0548]  {:L44EE}
+{state 0F 0F 00}{state 05 00 00}{f8 15 90}{fx 4B 00}Ei! Yugi!{page}Acorda, Yugi!{page}{fx 4B 80}{fx 49 00}Hã...?{page}{fx 49 80}{state 05 08 00}{f8 0E 40 70}{fx 0D 00}Você cochilou, cara!{page}{fx 0D 21}{fx 49 00}É mesmo...? Desculpa...{page}{fx 49 80}{fx 0D 20}O que foi? Ficou tão nervoso
+que nem dormiu ontem à noite?{page}{fx 0D 21}{fx 49 00}Eu... tive...
+um sonho...{page}{fx 49 80}{fx 0D 20}Você tava sonhando!? Cara!
+Nada te abala, né?{page}Vamos. Tá na hora da
+cerimônia de abertura. Vem.{page}{fx 0D 80}{fx 49 00}(... ... ... ...){page}{fx 49 80}{jump L4650}
+
+[0549]  {:L4650}
+{f8 15 A1}{f8 11 83}{f8 0E 30 70}{state 05 05 82 00 A2 00}{f8 15 A0}{state 0B A2 00 60 00 78 00}{state 0A}{fx 54 00}Bem-vindos ao Torneio Mundial
+de Yu-Gi-Oh!, patrocinado
+pela Corporação Kaiba!{page}Estamos na CIDADE DOMINÓ,
+onde duelistas selecionados
+vão decidir quem é o melhor!{page}{fx 54 80}{fx 4B 00}É agora, Yugi.{page}{fx 4B 80}{fx 49 00}É...{page}{fx 49 80}{f8 15 81}{state 05 05 82 00 00 00}{fx 2A 00}{f8 15 80}As batalhas já vão
+começar...{page}Mas, antes disso, há algumas
+regras a explicar...{page}As regras do torneio se dividem
+entre as preliminares e as
+finais. Por exemplo...{page}{fx 2A 80}{fx 4B 00}Quem liga pras regras?
+É só continuar vencendo!{page}Certo, Yugi?{page}{fx 4B 80}{fx 49 00}Hã?
+É. Acho que sim...{page}{fx 49 80}{fx 2A 00}...e agora, algumas palavras do
+nosso patrocinador, sr. Kaiba!{page}{fx 2A 80}{fx 0E 00}Agradeço a presença de todos
+nesta disputa para decidir
+o rei dos reis...{page}Hoje duelaremos para decidir{sp}
+quem é o Mestre dos Jogos...
+o duelista supremo!{page}E eu também estou decidido
+a conquistar essa honra...{page}{fx 42 00}{fx 0E 21}Esse Kaiba me dá nos nervos!{page}Se alguém for tirar ele do
+torneio, tomara que seja eu!{page}Yugi, espero te enfrentar
+na final... Tá bom?{page}{fx 4B 80}{fx 49 00}Claro!{page}{fx 49 80}{fx 0E 80}{fx 2A 00}Muito bem, senhoras e senhores!
+Que vença o melhor!
+Que comecem os duelos!!!{page}{f8 15 A1}{fx 2A 82}{f8 16}{end}
+
+[054A 056B]
+Oi, Yugi!{page}Estou fazendo um bico nesta loja
+de cartas durante o torneio.{page}O que você quer fazer?{end}
+
+[054B]
+Boa sorte!{page}{f8 15 A1}{fx 16 82}{f8 11 83}{jump L4AEC}
+
+{:L4AEC}
+{f8 0E 60 70}{state 05 09 00}{fx 54 00}Preliminar nº 1
+Yugi vs Rex Raptor!{page}{fx 54 80}{fx 10 00}Há quanto tempo, Yugi...{page}Pelo visto, você vai me ver
+nas finais... da arquibancada!{page}{f8 11 00}{f8 0D 09 76 77 00 D0 71}{end}
+
+[054C]
+{f8 19 09}Você... Você me venceu!!!{page}Eu não acredito!!!{page}{fx 35 80}{f8 15 21}{state 0F 1E 00}{f8 16}{end}
+
+[054D]
+Hahaha!
+Pelo jeito, o melhor
+venceu... EU!!!{page}Que pena, moleque!!!{end}
+
+[056C]
+Mandou bem, Yugi.
+Mandou muito bem!{page}O que você quer fazer?{end}
+
+[054E]
+{f8 15 A1}{f8 11 83}{fx 16 82}{f8 0E 60 70}{state 05 09 00}{fx 54 00}Preliminar nº 2
+Yugi vs Weevil Underwood!{page}{fx 54 80}{fx 11 00}Hehehe...
+É justo eu te avisar...
+Você não tem a menor chance!{page}Meu exército de insetos vai
+fazer picadinho de você!{page}{f8 11 00}{f8 0D 0A 78 79 00 D0 71}{end}
+
+[054F]
+{f8 19 0A}Eu perdi... EU PERDI!!!{page}Meu exército de insetos...
+Derrotado por alguém
+como você...{page}{fx 36 80}{f8 15 21}{state 0F 1E 00}{f8 16}{end}
+
+[0550]
+Hihihihihi!!!
+Eu venci! Eu venci!{page}E você... Você é um perdedor!
+Cai fora, perdedor!
+Vai zumbir em outra freguesia!!!{end}
+
+[056D]
+Ouvi dizer que você está
+indo muito bem!{page}O que você quer fazer?{end}
+
+[0551]
+{f8 15 A1}{f8 11 83}{fx 16 82}{state 05 09 00}{f8 0E 60 70}{fx 54 00}Preliminar nº 3
+Yugi vs Mai Valentine!{page}{fx 54 80}{fx 12 00}Você devia ter desistido
+antes de me enfrentar.{page}Você vai se arrepender, meu bem!{page}{f8 11 00}{f8 0D 0B 7A 7B 00 D0 71}{end}
+
+[0552]
+{f8 19 0B}Acho que eu perdi...{page}Ah, tudo bem... Só me resta
+te desejar boa sorte!{page}{fx 37 80}{f8 15 21}{state 0F 1E 00}{f8 16}{end}
+
+[0553]
+Nossa...
+Essa foi fácil...{page}E eu achando que você era bom!{end}
+
+[056E]
+Você joga duro, Yugi!{page}O que você quer fazer?{end}
+
+[0554]
+{f8 15 A1}{f8 11 83}{fx 16 82}{f8 0E 60 70}{state 05 09 00}{fx 54 00}Preliminar nº 4
+Yugi vs Bandit Keith!{page}{fx 54 80}{fx 13 00}Quanto tempo, hein...
+Eu vim te enterrar,
+Yugi...{page}Prepare-se pra levar uma surra!{page}{f8 11 00}{f8 0D 0C 7C 7D 00 D0 71}{end}
+
+[0555]
+{f8 19 0C}Eu... Eu... ai... ai...{page}Eu... O Professor das Cartas...
+Vencido por esse... moleque!{page}{fx 38 80}{f8 15 21}{state 0F 1E 00}{f8 16}{end}
+
+[0556]
+Escuta aqui, moleque.
+Você nunca teve chance.{page}Eu sou bom demaaaais!{end}
+
+[056F]
+Soube que você chegou
+às finais! Que demais!
+Continue assim!{page}E agora, o que você quer fazer?{end}
+
+[0557]
+{f8 15 A1}{f8 11 83}{fx 16 82}{f8 0E 40 70}{state 05 11 00}{fx 0D 00}E aí, Yugi!
+Fiquei sabendo que você
+tá ganhando...{page}{fx 0D 21}{fx 49 00}Pois é.
+E você, como está?{page}{fx 49 80}{fx 0D 20}Eu? Bom, ainda não fui
+eliminado!{page}Quem sabe desta vez eu te
+enfrento nas finais!!!{page}{fx 0D 21}{fx 49 00}Tomara!
+Mas...{page}{f8 11 02}!!!{page}{fx 49 80}{fx 0D 20}Ué? O que foi, Yugi?{page}{fx 0D 21}{fx 49 00}Ali...
+É o Shadi...{page}{fx 49 80}{fx 0D 20}O quê!?{page}{fx 0D 80}{f8 0E 41 70}{fx 0F 00}Nos encontramos de novo, Yugi.{page}{fx 0F 21}{fx 4B 00}O que cê tá fazendo aqui?
+Tá procurando alguma coisa?{page}{fx 4B 80}{fx 0F 20}Fui convocado pelo Item do
+Milênio de Yugi...{page}{fx 0F 21}{fx 49 00}O Enigma do Milênio?{page}{fx 49 80}{fx 0F 20}Exatamente.{page}Meu próprio Item do Milênio
+reage como se quisesse estar
+aqui... Aqui e agora.{page}Acredito que todos os Itens do
+Milênio, sem exceção, estejam
+reunidos aqui, neste torneio.{page}Minha missão é descobrir o
+segredo desses Itens.{page}Foi isso que me trouxe aqui.{page}{fx 0F 21}{fx 49 00}Shadi...{page}Eu tive um sonho estranho com
+o Enigma do Milênio.{page}No sonho havia outro cara igual
+a mim, preso no Enigma...
+em outro mundo.{page}Foi um sonho muito esquisito!{page}{fx 49 80}{fx 0F 20}Entendo... Isso pode ter
+alguma ligação com Yami
+Yugi... o seu duplo.{page}{fx 0F 21}{fx 49 00}O meu duplo...{page}{fx 49 80}{fx 0F 20}Yugi... Já pensou em conhecer
+o seu gêmeo sombrio?{page}{fx 0F 21}{fx 49 00}Eu? Conhecer ele?{page}{fx 49 80}{fx 4B 00}E como ele vai fazer isso?{page}{fx 4B 80}{fx 0F 20}Podemos usar minha Chave do
+Milênio para abrir sua mente,
+Yugi.{page}Se mergulharmos em sua mente,
+você provavelmente encontrará
+o outro eu que vive em você.{page}Yami Yugi nasceu do poder do
+Enigma do Milênio. Ele surge
+de dentro de você.{page}O sonho que você teve... talvez
+ele queira lhe dizer algo...{page}Acho que chegou a hora de você
+encontrá-lo e conversar...{page}{fx 0F 21}{fx 49 00}...
+Entendi o que quer dizer.{page}Eu vou falar com ele, se você
+me ajudar.{page}{fx 49 80}{fx 0F 20}{f8 11 01}Muito bem...
+Toque na minha Chave do Milênio.{page}{f8 15 A1}{fx 0F 82}{state 05 08 01}{f8 15 A0}{fx 4C 00}Agora, feche os olhos...{page}Relaxe... Abra sua mente...{page}{fx 4C 80}{f8 15 91}{jump L575E}
+
+[0558]  {:L575E}
+{f8 0E 50 70}{state 05 07 00}{f8 15 90}{fx 49 00}Esta é... a minha mente...{page}{fx 49 80}{fx 0C 08}{fx 0C 21}{fx 49 00}E você... sou eu...{page}É a primeira vez que a gente
+se encontra... É tão...
+estranho...{page}Posso ver dentro da sua mente.{page}Não preciso de palavras...
+Eu consigo entender você...{page}...só de olhar para você...{page}...{page}...{page}Você quer voltar...
+para o seu próprio mundo...{page}...Eu quero ajudar...
+O que eu tenho que fazer...?{page}{fx 49 80}{f8 15 A1}{fx 0C 82}{state 05 09 01}{f8 15 A0}{fx 49 00}Uma... carta...?{page}{f8 15 A1}{fx 0C 00}{state 05 07 00}{f8 15 A0}{fx 0C 21}A carta...
+Está em branco...{page}{fx 0C 81}Espera!
+Que carta é esta!?{page}{fx 49 80}{f8 11 00}{f8 15 91}{jump L591B}
+
+[0559]  {:L591B}
+{f8 0E 40 70}{state 05 11 00}{f8 15 90}{fx 49 00}!!{page}{fx 49 80}{fx 0D 00}Yugi?
+Tá tudo bem?{page}{fx 0D 21}{fx 49 00}Ahn... tá.{page}{fx 49 80}{fx 0D 80}{fx 0F 00}Funcionou? Você o encontrou?{page}{fx 0F 21}{fx 49 00}Encontrei...{page}Mas... a gente só conversou
+um pouquinho...{page}Ele disse que era um príncipe,
+preso no Enigma há muito
+tempo...{page}Disse que precisava voltar para
+o mundo dele...{page}Ele me pediu ajuda
+para voltar.{page}Mas eu não sei como...{page}{fx 49 80}{fx 4B 00}Yugi? O que é isso aí
+na sua mão?{page}{fx 4B 80}{fx 49 00}Hã?{page}{f8 15 A1}{fx 0F 82}{state 05 10 01}{f8 15 A0}Esta carta...!
+Ele me deu esta carta lá no
+mundo da minha mente!{page}Falou para eu usar a carta e
+libertá-lo... e mandá-lo de
+volta ao mundo dele!{page}{fx 49 80}{fx 4B 00}O que é isso, Shadi?{page}{fx 4B 80}{state 05 11 00}{fx 0F 00}Receio não saber...{page}Mas deve ter alguma ligação
+com o Item do Milênio.{page}{fx 0F 21}{fx 49 00}Seis cartas em branco...
+Não estou entendendo...{page}{fx 49 80}{fx 0F 80}{fx 0D 00}Tá na hora de voltar.{page}Depois a gente pensa nisso.
+Temos uns duelos pela frente.{page}{fx 0D 80}{jump L5C34}
+
+[055A]  {:L5C34}
+{f8 15 A1}{f8 11 83}{f8 0E 70 70}{state 05 09 00}{f8 15 A0}{fx 54 00}Final nº 1!
+Yugi vs Shadi!{page}{fx 54 80}{fx 0F 00}Yugi... Nossos Itens do Milênio
+nos trouxeram a esta batalha.{page}Estávamos destinados a duelar!{page}{f8 11 00}{f8 0D 0D 7E 7F 00 E0 71}{end}
+
+[055B]
+{f8 19 0D}Parece que eu perdi...
+Hm?{page}{f8 15 A1}{fx 0F 82}{state 05 11 01}{f8 15 A0}{fx 4C 00}Mas o quê...?! Minha Chave e
+minha Balança do Milênio!!!{page}{fx 4C 80}{f8 10 2D 00}{f8 15 91}{state 05 12 01}{f8 15 90}{fx 4C 00}Foram sugadas pelas cartas...{page}Então é por isso que os Itens do
+Milênio foram atraídos uns
+aos outros neste dia...{page}{fx 4C 80}{state 05 09 00}{fx 0F 00}Yugi, parece que seu amigo
+reuniu os Itens aqui para
+absorvê-los nestas cartas.{page}{fx 0F 80}{f8 15 21}{state 0F 28 00}{f8 16}{end}
+
+[055C]
+O que houve, Yugi?
+Isso é o melhor que sabe fazer?{page}Você não pode perder! Você é o
+Escolhido do Enigma do Milênio!{end}
+
+[0570]
+Soube que você está arrasando!
+Continue assim!{page}O que você quer fazer?{end}
+
+[055D]
+{f8 15 A1}{f8 11 83}{fx 16 82}{f8 0E 70 70}{state 05 09 00}{fx 54 00}Final nº 2!
+Yugi vs Bakura!{page}{fx 54 80}{fx 14 00}Que estranho... Eu não tinha
+a menor intenção de entrar
+neste torneio...{page}Mas o meu Anel do Milênio...
+Ele me chamou para a batalha...{page}...{page}{state 0F 14 00}{fx 14 41}Que bom ver você, Yugi!{page}Já passou da hora de provarmos
+quem é o verdadeiro
+Mestre dos Jogos!!!{page}{f8 11 00}{f8 0D 0E 80 81 00 E0 71}{end}
+
+[055E]
+{f8 19 0E}Acho que não vou levar o título
+de Mestre dos Jogos...{page}{f8 15 A1}{fx 14 82}{state 05 13 01}{f8 15 A0}{fx 55 00}Mas o quê...!?{page}{f8 10 2D 00}{f8 15 91}{state 05 14 01}{f8 15 90}Meu Anel do Milênio! Está sendo
+sugado por uma carta!{page}{fx 55 80}{state 05 09 00}{fx 14 00}O Anel... ele...
+me... usou...{page}Obrigado, Yugi...
+Agora estou livre do
+Anel do Milênio.{page}{fx 14 80}{f8 15 A1}{state 0F 28 00}{f8 16}{end}
+
+[055F]
+Acabou! Fim de jogo!{page}Você simplesmente não tem o
+que é preciso para vencer!{end}
+
+[0571]
+Mantenha o foco, Yugi...
+Pense... como um VENCEDOR!{page}E agora, o que você quer fazer?{end}
+
+[0560]
+{f8 15 A1}{f8 11 83}{fx 16 82}{f8 0E 70 70}{state 05 09 00}{fx 54 00}Quartas de final!
+Yugi vs Pegasus!{page}{fx 54 80}{fx 15 00}Ora, ora... Yugi-boy.
+Você chegou tão longe!
+Mas agora é hora de perder.{page}{f8 11 00}{f8 0D 0F 82 83 00 E0 71}{end}
+
+[0561]
+{f8 19 0F}Ah, como a derrota é amarga...{page}{f8 15 A1}{fx 3A 82}{state 05 15 01}{f8 15 A0}{fx 56 00}Oh, céus!{page}{f8 10 2D 00}{f8 15 91}{state 05 16 01}{f8 15 90}Eu não acredito!
+Meu Olho do Milênio...{page}{fx 56 80}{f8 15 21}{state 0F 28 00}{f8 16}{end}
+
+[0562]
+Yugi-boy...
+Ah, como a vitória é doce!{page}Que tolice a sua
+me desafiar...{end}
+
+[0572]
+Só mais um duelo, Yugi!
+E depois, a batalha final!{page}O que você quer fazer?{end}
+
+[0563]
+{f8 15 A1}{f8 11 83}{fx 16 82}{f8 0E 70 70}{state 05 09 00}{fx 54 00}Semifinal
+Yugi vs Isis!{page}{fx 54 80}{fx 2F 00}É um prazer enfrentá-lo
+em batalha, Yugi.{page}Mas só um sairá daqui
+com a vitória... EU!!!{page}{f8 11 00}{f8 0D 10 84 85 00 E0 71}{end}
+
+[0564]
+{f8 19 10}Como...
+Como eu pude perder...{page}{f8 15 A1}{fx 40 82}{state 05 17 01}{f8 15 A0}{fx 57 00}!!!{page}{f8 10 2D 00}{f8 15 91}{state 05 18 01}{f8 15 90}O quê...?
+Meu Colar do Milênio está sendo
+sugado por uma carta!?{page}{fx 57 80}{f8 15 21}{state 0F 28 00}{f8 16}{end}
+
+[0565]
+Ora, ora!
+Acho que eu venci...
+Não foi?{page}Ouvi dizer que você era forte...
+Mas não o bastante!!!{end}
+
+[0573]
+Você chegou à final!
+Estou torcendo por você!!!{page}O que você quer fazer?{end}
+
+[0566]
+{f8 15 A1}{f8 11 83}{fx 16 82}{f8 0E 80 70}{state 05 09 00}{fx 54 00}Bem, chegou a hora!!!{page}Nossos finalistas são
+o incrível Kaiba...{page}...e o invicto Yugi!!!{page}{fx 54 80}{fx 0E 00}Eu já esperava enfrentar
+você, Yugi...{page}Meu Cetro do Milênio é o
+último Item...{page}Mas o Cetro me sussurra
+que devo derrotar você.{page}Yugi!
+Prepare-se para perder!!!{page}{f8 11 00}{f8 0D 11 86 87 00 F0 71}{end}
+
+[0567]
+{f8 19 11}Não pode ser...
+Eu...? Derrotado...?{page}{fx 49 00}...{page}{fx 49 80}{f8 15 A1}{fx 34 82}{state 05 19 01}{f8 15 A0}{fx 58 00}Mas o que é isso...!?
+Luz...! Tão forte...!{page}{f8 10 2D 00}{f8 15 91}{state 05 20 01}{f8 15 90}Meu Item do Milênio... sugado
+por... por uma carta!?{page}{fx 58 80}{jump L672B}
+
+[0568]
+HAHAHAHAHAHAHA!!!
+Yugi!!!
+Eu esperei por este dia!!!{page}Este é um dia que eu nunca
+vou esquecer!!!{page}HAHAHAHAHAHAHA!!!{end}
+
+[0569]  {:L672B}
+{f8 11 00}{state 05 21 01}{fx 49 00}Agora eu tenho todas as cartas
+com os Itens do Milênio...{page}{fx 49 80}{f8 15 91}{state 05 07 82 60 00 00}{f8 15 90}{f8 10 02 80 1E 00}{state 0B 8C 00 00 00 04 01}{state 0A}{call L125A}...{page}Era isso que você queria...?{page}{f8 15 A1}{f8 16}{end}
+
+[056A]
+{fx 01 08}{call L125A}... Você conseguiu!{page}Agora você pode voltar
+ao seu próprio mundo.{page}Agradeça àquele garoto
+por isso...{page}Yugi... Se me permite a ousadia,
+creio que o garoto representa
+quem você virá a ser.{page}Agora, com os Itens do Milênio
+se atraindo através do tempo...{page}O portal para o nosso mundo
+pode ser aberto.{page}{f8 15 A1}{fx 01 82}{state 05 22 01}{f8 15 A0}{fx 41 00}Heishin agora possui seis dos
+Itens do Milênio e governa
+um vasto reino.{page}Usando seus Itens, conseguiu
+libertar uma parte dos poderes
+das trevas.{page}Pôs cada Item em um templo nas
+regiões que conquistou, para
+proteger seus domínios.{page}Príncipe {call L125A}...
+Você precisa recuperar
+todos os Itens do Milênio...{page}E selá-los de uma vez
+por todas.{page}Os locais dos templos que
+guardam os Itens do Milênio
+podem ser achados nas ruínas...{page}{fx 41 80}{f8 15 A1}{fx 01 00}{state 05 07 00}{f8 15 A0}Minha hora chegou...{page}Já fiz tudo o que
+eu podia fazer.{page}Meu corpo já não existe...
+Estas serão minhas últimas
+palavras a você, {call L125A}.{page}O resto está em suas mãos.{page}Que a vitória seja sua...{page}{f8 11 01}{fx 01 81}{set 4047}{f8 15 91}{f8 16}{state 0F 50 00}{end}
+
+[05F7]
+O que você quer fazer?{end}
+
+[057B]
+Consegui voltar...{page}Parece que estas são as ruínas
+de um templo.{page}Não há ninguém aqui...{end}
+
+[057C]
+Parecem as ruínas
+de um templo...{end}
+
+[057D]
+Não há ninguém aqui...{page}{choice 02}«Entrar»
+«Não entrar»
+{choose 80 L6C18 L6E7A}
+
+{:L6C18}
+{state 05 14 00}{if 0031 L6D6C}Está tudo destruído...{page}{fx 18 00}Quem é você!?
+Ninguém pode entrar aqui!
+Fora! Saia já!{page}{choice 02}«Duelar»
+«Recusar»
+{choose 80 L6C8C L6D4F}
+
+{:L6C8C}
+Você ousa me enfrentar!{page}Vou lhe dar uma lição que
+você nunca vai esquecer!{page}{f8 11 00}{f8 0D 12 88 89 00 10 72}{end}
+
+[057E]
+{f8 19 12}Você conhece bem
+suas cartas, garoto...{page}Eu o subestimei...{page}{fx 18 81}{jump L6D6C}
+
+[057F]
+Tolo!{page}Você não tinha a menor chance
+contra mim, garoto!{end}
+
+{:L6D4F}
+Agora...
+Saia daqui!!!{page}{f8 16}{end}
+
+{:L6D6C}
+Este aposento... era o quarto
+do Simon...{page}{if 0051 L6DA4}{if 0050 L6DC3}{jump L6DA4}
+
+[0580]  {:L6DA4}
+Está tudo destruído...{end}
+
+[0581]  {:L6DC3}
+{choice 02}«Procurar»
+«Não procurar»
+{choose 80 L6DE3 L6E62}
+
+{:L6DE3}
+!{page}{state 05 24 01}{call L125A} encontra
+um antigo papiro!{page}É um mapa para as
+Ruínas Proibidas.{page}Este mapa deve levar até
+as Ruínas Proibidas...{page}{set 4051}{f8 16}{end}
+
+{:L6E62}
+Acho que vou voltar...{end}
+
+{:L6E7A}
+{f8 16}{end}
+
+[0582]
+Está tudo destruído...{page}Não há ninguém por perto...{end}
+
+[0583]
+Não há ninguém aqui...
+Parece abandonado...{page}{fx 42 00}Ei!
+{call L125A}!{page}{fx 42 80}{set 405A}{fx 02 00}Uau!
+Você tá vivo!!!{page}Nunca sonhei que ia ver
+você de novo, {call L125A}!{page}Ainda nem acredito!{page}Sabe, eu levei um baita susto
+quando fiquei sabendo que você
+era um príncipe de verdade!{page}Que bom te ver!
+Nunca imaginei que você ia
+conseguir escapar!!!{page}{call L125A}... Este lugar
+mudou desde que você sumiu.{page}A situação tá triste, mas os
+duelos continuam... num lugar
+secreto aqui perto.{page}Vem, eu te levo lá.{page}Vamos nessa!{page}{fx 02 80}{jump L783E}
+
+[0574 0584]
+Não há ninguém aqui...
+Parece abandonado...{end}
+
+[0575 0585]
+{if 0053 L776F}{if 0051 L7664}{if 0052 L7510}{fx 17 00}Quem está aí!?{page}Ninguém pode entrar no Vale
+dos Reis! Vá embora!{page}{fx 17 41}!?{page}Meu... meu príncipe!
+Está vivo!!!{page}{fx 17 40}Eu sou Sadin! Há gerações, minha
+família guarda este vale!{page}Fique tranquilo, meu príncipe.
+Eu mantive Heishin longe
+deste vale.{page}Sinto muito pelo que aconteceu
+ao Faraó e à Rainha...{page}Aqueles infames tomaram conta
+desta terra.{page}Mas agora...
+Agora que está vivo...{page}...há esperança de novo
+para todos nós.{page}{jump L7473}
+
+{:L7276}
+Os restos mortais do Faraó e da
+Rainha não estão aqui...{page}Lamento dizer que Heishin
+não permitiu.{page}Deseja mais alguma coisa?{page}{jump L7473}
+
+{:L734A}
+{set 4050}As Ruínas Proibidas?{page}Simon Muran disse que
+ficavam aqui?{page}Lamento, mas nunca vi
+tal lugar...{page}São tantas tumbas da realeza que
+ninguém sabe aonde cada
+túnel leva...{page}Se existe uma Tumba Proibida,
+não sei onde ela fica...{page}Perdoe-me, bom príncipe...{page}Mais alguma coisa, meu príncipe?{page}{jump L7473}
+
+{:L7473}
+{choice 03}«Ir à tumba dos pais»
+«Ir às Ruínas Proibidas»
+«Sair deste lugar»
+{choose 80 L7276 L734A L74D1}
+
+{:L74D1}
+Se precisar de mim,
+estarei sempre aqui.{page}{set 4052}{f8 16}{end}
+
+[0576 0586]  {:L7510}
+{fx 17 00}Como posso ajudar, meu príncipe?{page}{choice 02}«Ir às Ruínas Proibidas»
+«Sair deste lugar»
+{choose 80 L7567 L7622}
+
+{:L7567}
+{set 4050}Perdoe-me, bom príncipe.
+Não sei onde ficam
+as Ruínas Proibidas.{page}Talvez com alguma pista
+do mestre Simon...{page}{choice 02}«Ir às Ruínas Proibidas»
+«Sair deste lugar»
+{choose 80 L7567 L7622}
+
+{:L7622}
+Entendo...
+Se precisar de mim,
+estarei sempre aqui.{end}
+
+[0577 0587]  {:L7664}
+{fx 17 00}Posso ser útil?{page}{choice 02}«Dar o mapa»
+«Sair deste lugar»
+{choose 80 L76A2 L7736}
+
+{:L76A2}
+Então o mestre Simon deixou uma
+pista de onde ficam as ruínas...{page}Deixe-me ver...{page}Isso! Eu sei onde fica.
+Siga-me, por favor...{page}{fx 17 80}{f8 11 00}{jump L9932}
+
+{:L7736}
+Se precisar de mim,
+estarei sempre aqui.{end}
+
+[0578 0588]  {:L776F}
+{fx 17 00}Algum problema, meu príncipe?{page}{choice 02}«Ir às Ruínas Proibidas»
+«Voltar»
+{choose 80 L77BA L7736}
+
+{:L77BA}
+Entendo...
+Tome cuidado, meu príncipe.{page}{fx 17 80}{f8 15 A1}{f8 11 83}{f8 0E 90 71}{jump LA302}
+
+[0579 057A 0589]  {:L783E}
+{f8 15 A1}{f8 11 83}{f8 0E F0 70}{state 05 19 00}{f8 15 A0}{fx 02 00}Chegamos... Foi aqui que a gente
+montou a nova arena de duelos.{page}{call L125A}, os magos
+passaram dias tentando descobrir
+onde você tinha se metido.{page}Quando a gente disse que não
+sabia de nada, eles destruíram
+a nossa antiga arena...{page}Por isso, eu e o dono da loja de
+cartas trouxemos a arena
+aqui pra baixo.{page}{fx 02 21}{fx 43 00}{call L125A}!
+Você está vivo!{page}{fx 43 80}{fx 03 01}{fx 03 21}{fx 02 20}O que você esperava!?
+{call L125A} não é bobo
+pra ser pego!{page}{fx 02 21}{fx 03 20}Sabe, foi um milagre você
+ter escapado deles.{page}{fx 03 21}{fx 02 20}É. Aqueles caras dominaram
+o reino inteiro. Fazem o que
+querem... controlam tudo...{page}Eles usam um tipo de magia
+esquisita...{page}Ninguém consegue encarar eles!{page}Do jeito que a coisa tá, a gente
+vai ter que viver aqui embaixo
+pro resto da vida...{page}{call L125A}...{page}Tá a fim de um duelo?{page}É melhor do que ficar por aí
+se remoendo...{page}{choice 03}«Duelar com Jono»
+«Duelar com Teana»
+«Recusar»
+{choose 80 L7B8B L7B8E L7BBC}
+
+[05C0]  {:L7B8B}
+{jump L911C}
+
+[05C1]  {:L7B8E}
+{fx 02 21}{fx 03 20}Acho que vou te surpreender!{page}{f8 11 00}{f8 0D 14 B3 B4 00 00 72}{end}
+
+[05C2]  {:L7BBC}
+{fx 03 21}{fx 02 20}Beleza...
+Fica pra próxima.{page}O velho toca a loja de cartas
+aqui embaixo. Dá uma passada lá
+quando puder.{page}{fx 02 21}{fx 03 20}Até mais!{end}
+
+[05D8]
+{if 005E L7CA9}Faz tempo que não o vejo...{page}Como pode ver, eu continuo
+por aqui...{page}{set 405E}{choice 02}«Loja de cartas»
+«Arena de Duelos»
+{choose 80 LBA07 L7CE6}
+
+{:L7CA9}
+Em que posso ajudar?{page}{choice 02}«Loja de cartas»
+«Arena de Duelos»
+{choose 80 LBA07 L7CE6}
+
+{:L7CE6}
+{f8 15 A1}{fx 08 80}{state 05 19 00}{f8 15 A0}{jump L7D14}
+
+[05F9]
+Olá. Em que posso ajudar?{end}
+
+[05DA]  {:L7D14}
+{fx 02 00}{if 005D L813E}{if 005C L7FBD}{jump L7D24}
+
+{:L7D24}
+{if 0035 L7D40}{if 0037 L7D57}{if 0039 L7D69}{if 003B L7D76}{if 003D L7DFC}{jump L7D97}
+
+{:L7D40}
+{if 0037 L7ECC}{if 0039 L7ECC}{if 003B L7ECC}{if 003D L7ECC}{jump L7DFC}
+
+{:L7D57}
+{if 0039 L7ECC}{if 003B L7ECC}{if 003D L7ECC}{jump L7DFC}
+
+{:L7D69}
+{if 003B L7ECC}{if 003D L7ECC}{jump L7DFC}
+
+{:L7D76}
+{if 003D L7ECC}{jump L7DFC}
+
+{:L7D97}
+E aí, {call L125A}.
+Você tá com uma cara boa...{page}{jump L7DBB}
+
+{:L7DBB}
+Quer duelar?{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L911C L8261 L9118}
+
+{:L7DFC}
+{if 005B L7D97}{set 405B}Ei! Já me contaram tudo!
+Você venceu um Sumo Mago!?{page}Você deixou os magos e os
+soldados deles em estado
+de choque!{page}Isso é muito irado...
+{call L125A}!{page}{choice 03}«Duelar com Jono»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L911C L8261 L9118}
+
+{:L7ECC}
+{set 405B}{call L125A}!
+A coisa ficou feia!{page}O Seto e os magos vieram aqui
+enquanto eu tava fora...
+Eles levaram a Teana!{page}Eles querem você, {call L125A}...
+Acham que a Teana serve de isca
+pra te arrastar até eles!!!{page}Vamos, {call L125A}.
+Temos que ir ao Santuário
+resgatar a Teana!{page}{fx 02 80}{set 405C}{jump LA46D}
+
+{:L7FBD}
+{if 005F L8067}{set 405F}Cara, essa foi dureza!{page}Bom, pelo menos a Teana
+tá de volta...{page}Sabe, aqueles caras tavam
+agindo bem estranho...{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L911C L8261 L9118}
+
+{:L8067}
+{if 8035 L8083}{if 8037 L809A}{if 8039 L80AC}{if 803B L80B9}{if 803D L80C1}{jump L813E}
+
+{:L8083}
+{if 8037 L7D97}{if 8039 L7D97}{if 803B L7D97}{if 803D L7D97}{jump L80C1}
+
+{:L809A}
+{if 8039 L7D97}{if 803B L7D97}{if 803D L7D97}{jump L80C1}
+
+{:L80AC}
+{if 803B L7D97}{if 803D L7D97}{jump L80C1}
+
+{:L80B9}
+{if 803D L7D97}{jump L80C1}
+
+{:L80C1}
+Só falta mais um Sumo Mago, né?{page}{call L125A},
+toma cuidado...
+A gente tá contando com você.{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L911C L8261 L9118}
+
+{:L813E}
+Você conseguiu!!!{page}Você derrotou todos eles!
+Agora é só vencer o Heishin
+e o Seto, né?{page}Eu sabia que você ia conseguir!{page}Quando você virar rei,
+{call L125A}... e as coisas
+voltarem ao normal...{page}Espero que não esqueça que
+a gente é amigo...{page}...amigo de verdade.{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L8261 L9118}
+
+[05DB]  {:L8261}
+{fx 02 80}{fx 30 80}{fx 03 00}{if 005D L84DC}{if 005C L8378}{if 0035 L82E6}{if 0037 L82E6}{if 0039 L82E6}{if 003B L82E6}{if 003D L82E6}{jump L8290}
+
+{:L8290}
+Tudo bem, {call L125A}?{page}Que tal um duelo?{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L9148 L8592 L9118}
+
+{:L82E6}
+{if 0061 L8290}{set 4061}Me contaram que você venceu um
+Sumo Mago... Os outros magos
+estão com medo de você!{page}Muito bem, {call L125A}!{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L9148 L8592 L9118}
+
+{:L8378}
+{if 0062 L83FB}Obrigada por me ajudar...{page}{call L125A}... Eu sabia que
+você viria me salvar.
+{set 4062}{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L9148 L8592 L9118}
+
+{:L83FB}
+{if 8035 L8417}{if 8037 L842E}{if 8039 L8440}{if 803B L844D}{if 803D L8455}{jump L84DC}
+
+{:L8417}
+{if 8037 L8290}{if 8039 L8290}{if 803B L8290}{if 803D L8290}{jump L8455}
+
+{:L842E}
+{if 8039 L8290}{if 803B L8290}{if 803D L8290}{jump L8455}
+
+{:L8440}
+{if 803B L8290}{if 803D L8290}{jump L8455}
+
+{:L844D}
+{if 803D L8290}{jump L8455}
+
+{:L8455}
+Vença mais um Sumo Mago e
+depois será a vez do Heishin.{page}Boa sorte, {call L125A}!{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L9148 L8592 L9118}
+
+{:L84DC}
+Agora só falta o Heishin...{page}Dizem que o Heishin é um
+duelista muito poderoso...
+Tome cuidado.{page}{call L125A}...
+Aposto que você vai sair
+dessa como vencedor!{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L8592 L9118}
+
+[05DC]  {:L8592}
+{fx 03 80}{fx 31 80}{fx 2B 00}{if 8063 L85C1}{if 005D L8909}{if 0035 L8771}{if 0037 L8771}{if 0039 L8771}{if 003B L8771}{if 003D L8771}{jump L8721}
+
+{:L85C1}
+{call L125A}... Que bom que
+você ainda está vivo.{page}Príncipe {call L125A}...
+então você é da realeza, hein?{page}É uma sensação estranha, depois
+de tudo o que passamos...{page}Parece tudo tão irreal...{page}É por isso que a gente continua
+duelando. É só o que nos mantém
+com a cabeça no lugar.{page}Espero que não se importe se
+a gente te tratar como antes.{page}Vem, vamos jogar!
+{set 4063}{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L916B L8A30 L9118}
+
+{:L8721}
+Ei, {call L125A}!
+Que tal uma partida?{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L916B L8A30 L9118}
+
+{:L8771}
+{if 0064 L8819}{set 4064}Já notou que os magos andam
+meio pra baixo?...{page}É tudo por sua causa,
+{call L125A}...
+Vem, vamos jogar!{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L916B L8A30 L9118}
+
+{:L8819}
+{if 8035 L8835}{if 8037 L884C}{if 8039 L885E}{if 803B L886B}{if 803D L8873}{jump L8909}
+
+{:L8835}
+{if 8037 L8721}{if 8039 L8721}{if 803B L8721}{if 803D L8721}{jump L8873}
+
+{:L884C}
+{if 8039 L8721}{if 803B L8721}{if 803D L8721}{jump L8873}
+
+{:L885E}
+{if 803B L8721}{if 803D L8721}{jump L8873}
+
+{:L886B}
+{if 803D L8721}{jump L8873}
+
+{:L8873}
+Hah! Você deu uma surra nos
+Sumos Magos! Fantástico!{page}Ouvi dizer que só falta
+mais um... Boa sorte!{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L916B L8A30 L9118}
+
+{:L8909}
+Aí, sim!!!{page}Soube que você venceu todos
+os Sumos Magos!!!{page}Que notícia boa!!!{page}Opa! Quando você acabar com o
+resto, vou ter que te chamar
+de Rei {call L125A}.{page}Melhor eu medir as palavras, né?{page}Só espero que nunca se esqueça
+da gente quando for o Faraó...{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L8A30 L9118}
+
+[05DD]  {:L8A30}
+{fx 2B 80}{fx 3C 80}{fx 2C 00}{if 8065 L8A5F}{if 005D L8CED}{if 0035 L8B43}{if 0037 L8B43}{if 0039 L8B43}{if 003B L8B43}{if 003D L8B43}{jump L8AF4}
+
+{:L8A5F}
+{set 4065}Hoje em dia é muito difícil
+conseguir cartas raras...
+Difícil mesmo.{page}E então, quer jogar?{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L9198 L8D6D L9118}
+
+{:L8AF4}
+Quer duelar comigo?{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L9198 L8D6D L9118}
+
+{:L8B43}
+{if 0066 L8C1A}{set 4066}Você venceu um Sumo Mago!?{page}Talvez as coisas voltem ao
+normal por aqui!{page}Aí, quem sabe eu possa juntar
+cartas raras como antes!!!{page}Quer duelar?{page}{choice 03}«Duelar»
+«Falar com outra pessoa»
+«Sair»
+{choose 80 L9198 L8D6D L9118}
+
+{:L8C1A}
+{if 8035 L8C36}{if 8037 L8C4D}{if 8039 L8C5F}{if 803B L8C6C}{if 803D L8C74}{jump L8CED}
+
+{:L8C36}
+{if 8037 L8AF4}{if 8039 L8AF4}{if 803B L8AF4}{if 803D L8AF4}{jump L8C74}
+
+{:L8C4D}
+{if 8039 L8AF4}{if 803B L8AF4}{if 803D L8AF4}{jump L8C74}
+
+{:L8C5F}
+{if 803B L8AF4}{if 803D L8AF4}{jump L8C74}
+
+{:L8C6C}
+{if 803D L8AF4}{jump L8C74}
+
+{:L8C74}
+Você conseguiu mesmo!!!{page}Continue assim e talvez tudo
+volte ao normal...{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L8D6D L9118}
+
+{:L8CED}
+Você conseguiu!{page}Deu uma lição naqueles magos!
+Quando virar Faraó, não se
+esqueça da gente, tá?{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L8D6D L9118}
+
+[05DE]  {:L8D6D}
+{fx 2C 80}{fx 3D 80}{fx 2D 00}{if 8067 L8D9C}{if 005D L904C}{if 0035 L8EF7}{if 0037 L8EF7}{if 0039 L8EF7}{if 003B L8EF7}{if 003D L8EF7}{jump L8E9D}
+
+{:L8D9C}
+{set 4067}Quanto tempo, garoto...
+Venho aqui todos os dias.
+Não tenho mais para onde ir.{page}As coisas mudaram por aqui...{page}Sabe, ando sem vontade
+de duelar ultimamente...{page}Agora eu só venho aqui
+para trocar cartas.{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L9106 L9118}
+
+{:L8E9D}
+E então? Quer trocar
+cartas comigo, garoto?{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L9106 L9118}
+
+{:L8EF7}
+{if 0068 L8F60}{set 4068}Nada mal, {call L125A}...{page}Que tal me dar
+aquela carta rara?{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L9106 L9118}
+
+{:L8F60}
+{if 8035 L8F7C}{if 8037 L8F93}{if 8039 L8FA5}{if 803B L8FB2}{if 803D L8FBA}{jump L904C}
+
+{:L8F7C}
+{if 8037 L8E9D}{if 8039 L8E9D}{if 803B L8E9D}{if 803D L8E9D}{jump L8FBA}
+
+{:L8F93}
+{if 8039 L8E9D}{if 803B L8E9D}{if 803D L8E9D}{jump L8FBA}
+
+{:L8FA5}
+{if 803B L8E9D}{if 803D L8E9D}{jump L8FBA}
+
+{:L8FB2}
+{if 803D L8E9D}{jump L8FBA}
+
+{:L8FBA}
+Sabe... Acho que duelar não é só
+ganhar e perder...{page}...colecionar cartas pode ser
+tão divertido quanto.{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L9106 L9118}
+
+{:L904C}
+Parece que há uma chance
+de termos paz de novo...{page}Sabe, se tudo voltar ao normal,
+acho que vou sentir falta da
+minha vida no subsolo...{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L910F L9118}
+
+{:L9106}
+{fx 2D 80}{fx 02 00}{jump L7DBB}
+
+{:L910F}
+{fx 2D 80}{fx 02 00}{jump L813E}
+
+{:L9118}
+{f8 14 0F}{end}
+
+[05DF]  {:L911C}
+Tô sentindo que hoje é
+o meu dia!{page}{f8 11 00}{f8 0D 13 B1 B2 00 00 72}{end}
+
+[05E0]  {:L9148}
+Já vou avisando! Eu sou boa...{page}{f8 11 00}{f8 0D 14 B3 B4 00 00 72}{end}
+
+[05E1]  {:L916B}
+Ganhando ou perdendo...
+sem ressentimentos.{page}{f8 11 00}{f8 0D 04 B5 B6 00 00 72}{end}
+
+[05E2]  {:L9198}
+Não pegue leve... Você vai
+se arrepender se pegar.{page}{f8 11 00}{f8 0D 05 B7 B8 00 00 72}{end}
+
+[05E3]
+{if 0035 L92C8}{if 0037 L92C8}{if 0039 L92C8}{if 003B L92C8}{if 003D L92C8}{jump L920A}
+
+[05E4]
+{if 0035 L936B}{if 0037 L936B}{if 0039 L936B}{if 003B L936B}{if 003D L936B}{jump L929C}
+
+{:L920A}
+Cara! Eu tinha certeza de que
+ia ganhar dessa vez!{page}Pelo jeito, vou ter que
+me esforçar mais...{page}{f8 19 13}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L8261 L9118}
+
+{:L929C}
+Caramba... Ganhei.{page}Você deve estar
+enferrujado...{end}
+
+{:L92C8}
+Ufa! Você é bom demais!
+Eu não consigo ganhar!{page}Mas prometo que não vai ser
+tão fácil me vencer na
+próxima vez...{page}{f8 19 13}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L8261 L9118}
+
+{:L936B}
+Que foi, {call L125A}?
+Você joga melhor que isso!{page}Se jogar assim contra os magos,
+eles vão te dar uma surra!{page}Concentra no jogo!{end}
+
+[05E5]
+{if 0035 L94ED}{if 0037 L94ED}{if 0039 L94ED}{if 003B L94ED}{if 003D L94ED}{jump L942F}
+
+[05E6]
+{if 0035 L9584}{if 0037 L9584}{if 0039 L9584}{if 003B L9584}{if 003D L9584}{jump L94A5}
+
+{:L942F}
+{f8 19 14}Droga! Perdi...{page}E olha que eu joguei melhor
+do que nunca...{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L8592 L9118}
+
+{:L94A5}
+Siiiim!
+Ganhei! Ganhei!{page}Nada mal, né?
+Aposto que você ficou
+surpreso de verdade!{end}
+
+{:L94ED}
+{f8 19 14}Ai! Perdi...{page}Tudo bem... Se eu vencesse o
+grande {call L125A}, aí sim
+eu deveria me preocupar.{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L8592 L9118}
+
+{:L9584}
+Uau!!!
+Eu ganhei!!!{page}{call L125A}...
+Você vai ter que melhorar
+para vencer o Sumo Mago...{end}
+
+[05E7]
+{if 0035 L96B9}{if 0037 L96B9}{if 0039 L96B9}{if 003B L96B9}{if 003D L96B9}{jump L960E}
+
+[05E8]
+{if 0035 L972F}{if 0037 L972F}{if 0039 L972F}{if 003B L972F}{if 003D L972F}{jump L9663}
+
+{:L960E}
+Ufa...
+Não consigo ganhar de você.{page}{f8 19 04}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L8A30 L9118}
+
+{:L9663}
+Até que enfim!
+Finalmente venci você de
+forma justa, {call L125A}!{page}Parece que todo o meu treino
+valeu a pena!{end}
+
+{:L96B9}
+Ufa...
+Não consigo ganhar de você.{page}{f8 19 04}Bom, valeu pelo treino...{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L8A30 L9118}
+
+{:L972F}
+Ora, ora, ora...
+Consegui mesmo... Venci você,
+{call L125A}!{page}Mas, se é assim, quem é que
+vai salvar o mundo?{end}
+
+[05E9]
+{if 0035 L9885}{if 0037 L9885}{if 0039 L9885}{if 003B L9885}{if 003D L9885}{jump L97D5}
+
+[05EA]
+{if 0035 L98F9}{if 0037 L98F9}{if 0039 L98F9}{if 003B L98F9}{if 003D L98F9}{jump L9840}
+
+{:L97D5}
+{f8 19 05}Perdi...{page}Pelo visto, vou precisar
+de cartas mais fortes.{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L8D6D L9118}
+
+{:L9840}
+Ganhei! Ganhei!{page}Nem dá para acreditar!
+Eu ganhei mesmo com
+estas cartas!!!{end}
+
+{:L9885}
+{f8 19 05}Acho que perdi...{page}Com estas minhas cartas,
+nem é tanta surpresa...{page}{choice 02}«Falar com outra pessoa»
+«Sair»
+{choose 80 L8D6D L9118}
+
+{:L98F9}
+Uau! Ganhei!!!{page}Aposto que você não gostou
+nada disso!{end}
+
+[058A]  {:L9932}
+{set 4053}{f8 15 A1}{state 05 00 00}{f8 15 A0}{fx 4D 00}Mais adiante... fica a sala
+marcada no mapa.{page}{f8 0E 90 71}Pelos deuses...{page}{fx 4D 80}{f8 15 A1}{state 05 18 00}{f8 15 A0}{fx 4D 00}Já ouvi histórias sobre
+este lugar...{page}Os antigos feiticeiros...
+esconderam os segredos de sua
+magia na Tumba Real...{page}Dizem que alguns desses
+segredos foram passados
+aos seus descendentes.{page}Então é este o lugar...{page}{fx 4D 80}{fx 17 00}Há um desenho nesta parede
+retratando o passado...{page}E ali...
+...uma espécie de mapa...{page}{choice 02}«Olhar o mapa»
+«Olhar o desenho»
+{choose 80 L9B08 LA0AC}
+
+{:L9B08}
+{if 0054 LA145}{set 4054}{fx 17 80}{state 05 25 01}{fx 4D 00}Este mapa...{page}Há uma espécie de marca...{page}{fx 4D 80}{fx 44 00}O desenho na parede marca
+o lugar dos Itens do Milênio.{page}E agora revela os pontos do
+templo onde Heishin escondeu
+seus Itens do Milênio.{page}Os magos seguirão poderosos
+enquanto os Itens do Milênio
+estiverem no templo...{page}...servindo de fonte
+para a sua magia.{page}{f8 11 02}{fx 44 80}{fx 4D 00}Você!{page}{fx 4D 80}{state 05 18 00}{f8 0E 80 71}{fx 04 00}Eu segui vocês até aqui.
+Também andava em busca
+das Ruínas Proibidas.{page}Creio que Heishin também
+encontrou este lugar.{page}Guiado por aquele desenho
+na parede, ele descobriu
+os Itens do Milênio.{page}Ele pode ser um mago, mas vem
+de uma linhagem de feiticeiros.{page}Ele planeja encontrar todos os
+Itens do Milênio para um dia
+governar o mundo...{page}{fx 04 21}{fx 4D 00}E por que o lacaio de Heishin
+nos contaria tudo isso!?{page}{fx 4D 80}{fx 04 20}Por quê?{page}Vocês logo vão descobrir...{page}Mas antes, vejamos do que o
+príncipe {call L125A} é capaz.{page}Agora você sabe onde encontrar
+os Sumos Magos...{page}Se for metade do mestre das
+cartas que pensa ser, use seu
+Item do Milênio e derrote-os!{page}{fx 04 21}{fx 4D 00}Não temos que dar ouvidos
+a você...{page}{fx 4D 80}{fx 04 20}Não falo com você, guardião da
+tumba! Falo com o seu príncipe!{page}Adeus!{page}{fx 04 80}{fx 4D 00}{f8 11 02}Espere!{page}{f8 0E 90 71}{fx 4D 80}{fx 17 00}Isso não me cheira bem...{page}Seto... É o braço direito de
+Heishin. Por que razão ele
+iria querer ajudá-lo?{page}Meu príncipe, tenha cautela.
+Há mais nisso do que
+aparenta à primeira vista.{page}{jump LA079}
+
+{:LA051}
+{choice 02}«Olhar o mapa»
+«Olhar o desenho»
+{choose 80 L9B08 LA0AC}
+
+{:LA079}
+{choice 03}«Olhar o mapa»
+«Olhar o desenho»
+«Voltar»
+{choose 80 L9B08 LA0AC LA20A}
+
+{:LA0AC}
+{if 0060 LA1B9}{f8 15 A1}{fx 17 80}{state 05 00 82 00 C0 00}{f8 15 A0}{fx 4D 00}Parece o desenho de
+algum tipo de feitiço...{page}Será que descreve um
+dos Itens Proibidos?{page}{fx 4D 80}{set 4060}{f8 15 A1}{fx 17 00}{state 05 18 00}{f8 15 A0}{if 0054 LA079}{jump LA051}
+
+{:LA145}
+{f8 15 A1}{fx 17 82}{state 05 25 01}{f8 15 A0}O mapa marca a localização dos
+Santuários onde estão ocultos
+os Itens do Milênio.{page}{f8 15 A1}{fx 17 00}{state 05 18 00}{f8 15 A0}{if 0054 LA079}{jump LA051}
+
+{:LA1B9}
+{f8 15 A1}{fx 17 82}{state 05 00 82 00 C0 00}{f8 15 A0}Parece o desenho de
+um feitiço antigo...{page}{f8 15 A1}{fx 17 00}{state 05 18 00}{f8 15 A0}{if 0054 LA079}{jump LA051}
+
+{:LA20A}
+Voltemos...{page}{fx 17 80}{f8 11 00}{state 05 17 00}{f8 0E 00 71}{fx 17 00}Sinto que pode haver mais
+segredos ocultos naquela
+câmara...{page}Meu príncipe... Cuidado com os
+planos vis de Heishin e
+seus asseclas.{page}Estarei sempre aqui.
+Se precisar de mim,
+basta me chamar.{end}
+
+[058B]  {:LA302}
+{state 05 18 00}{choice 03}«Olhar o mapa»
+«Olhar o desenho»
+«Voltar»
+{choose 80 LA339 LA393 LA3CE}
+
+{:LA339}
+{state 05 25 01}O mapa marca os lugares
+do templo onde se encontram
+os Itens do Milênio.{page}{jump LA302}
+
+{:LA393}
+{state 05 00 82 00 C0 00}Parece o desenho de
+um feitiço antigo...{page}{jump LA302}
+
+{:LA3CE}
+{f8 15 A1}{f8 11 83}{f8 0E 00 71}{state 05 17 00}{fx 17 00}Estarei aqui se precisar
+de mim, meu príncipe.{end}
+
+[05D9]
+{if 005D LB68C}{fx 18 00}Garoto, este é um templo
+sagrado de Lorde Heishin...{page}Não é lugar para gente
+como você! Fora daqui!{end}
+
+[05EB]
+{end}
+
+[05EC]  {:LA46D}
+{f8 15 A1}{f8 11 83}{f8 0E 60 71}{state 05 21 00}{f8 15 A0}{fx 42 00}É aqui...
+Este lugar me dá arrepios...{page}Pra ser sincero, não gosto
+nem um pouco de estar aqui.{page}Se não tem nenhum mago aqui
+pra barrar a gente, é porque
+estão esperando por nós.{page}Vem, vamos nessa...{page}{fx 42 80}{jump LA54C}
+
+[05ED]  {:LA54C}
+{jump LA54F}
+
+[05F1]  {:LA54F}
+{f8 15 A1}{if 006C LA782}{if 006B LA709}{if 006A LA676}{if 0069 LA5EF}{state 05 38 00}{fx 2E 00}{f8 15 A0}É com grande prazer que dou
+as boas-vindas a vocês, tolos,
+ao seu próprio funeral!{page}{fx 2E 21}{fx 42 00}Sai pra lá!
+A gente tem mais o que fazer!{page}{fx 42 80}{fx 2E 20}{f8 11 00}{f8 0D 1F B9 BA 00 10 72}{end}
+
+{:LA5EF}
+{state 05 38 00}{fx 2E 00}{f8 15 A0}Bem-vindos...
+Espero que estejam prontos para
+encontrar seus ancestrais!{page}{fx 2E 21}{fx 42 00}Vocês de novo!?
+{call L125A}! Mostra pra eles
+quem é que manda!{page}{fx 42 80}{f8 11 00}{f8 0D 1F B9 BA 00 10 72}{end}
+
+{:LA676}
+{state 05 38 00}{fx 2E 00}{f8 15 A0}Bem-vindos...
+Espero que estejam prontos para
+encontrar seus ancestrais!{page}{fx 2E 21}{fx 42 00}Esses caras não desistem!
+O jeito é acabar com ele!{page}{fx 42 80}{f8 11 00}{f8 0D 1F B9 BA 00 10 72}{end}
+
+{:LA709}
+{state 05 38 00}{fx 2E 00}{f8 15 A0}Bem-vindos...
+Espero que estejam prontos para
+encontrar seus ancestrais!{page}{fx 2E 21}{fx 42 00}Sabe... Acho que a gente
+se perdeu...{page}{fx 42 80}{f8 11 00}{f8 0D 1F B9 BA 00 10 72}{end}
+
+{:LA782}
+{state 05 38 00}{fx 2E 00}{f8 15 A0}Bem-vindos...
+Espero que estejam prontos para
+encontrar seus ancestrais!{page}{fx 2E 21}{fx 42 00}De novo não!
+Vem, vamos dar um jeito nele!{page}{fx 42 80}{f8 11 00}{f8 0D 1F B9 BA 00 10 72}{end}
+
+[05F2]
+{if 006C LAA7E}{if 006B LA9EC}{if 006A LA959}{if 0069 LA8DA}{set 4069}Vocês não têm esperança de
+sobreviver a este labirinto...{page}{f8 19 1F}{fx 3F 81}{fx 42 00}Olha, ignora esse cara...
+Vamos em frente!{page}{fx 42 80}{choice 02}«Ir para a direita»
+«Ir para a esquerda»
+{choose 80 LAB0B LA54F}
+
+[05F3]
+Seto e Heishin...
+Meus mestres ficarão contentes!
+Hahahahaha...!{end}
+
+{:LA8DA}
+{set 406A}Vocês não têm esperança de
+sobreviver a este labirinto...{page}{fx 3F 81}{fx 42 00}Vem, vamos logo!
+A Teana tá esperando a gente!{page}{fx 42 80}{choice 02}«Ir para a direita»
+«Ir para a esquerda»
+{choose 80 LAB0B LA54F}
+
+{:LA959}
+{set 406B}Vocês não têm esperança de
+sobreviver a este labirinto...{page}{fx 3F 81}{fx 42 00}Por que eu tô com essa
+sensação de déjà vu...?{page}Pra que lado a gente vai?{page}{fx 42 80}{choice 02}«Ir para a direita»
+«Ir para a esquerda»
+{choose 80 LAB0B LA54F}
+
+{:LA9EC}
+{set 406C}Vocês não têm esperança de
+sobreviver a este labirinto...{page}{fx 3F 81}{fx 42 00}Cara! Esses sujeitos estão
+por toda parte!!!{page}Vem, vamos continuar!{page}{fx 42 80}{choice 02}«Ir para a direita»
+«Ir para a esquerda»
+{choose 80 LAB0B LA54F}
+
+{:LAA7E}
+Vocês não têm esperança de
+sobreviver a este labirinto...{page}{fx 3F 81}{fx 42 00}Olha, vamos tentar um caminho
+que leve a algum lugar...{page}{fx 42 80}{choice 02}«Ir para a direita»
+«Ir para a esquerda»
+{choose 80 LAB0B LA54F}
+
+{:LAB0B}
+{state 05 38 00}{fx 42 00}Não vou aguentar muito mais...{page}{fx 42 80}{choice 02}«Ir para a direita»
+«Ir para a esquerda»
+{choose 80 LAB54 LA54F}
+
+{:LAB54}
+{state 05 38 00}{fx 42 00}E agora, pra que lado?{page}{fx 42 80}{choice 02}«Ir para a direita»
+«Ir para a esquerda»
+{choose 80 LA54F LAB8A}
+
+{:LAB8A}
+{state 05 38 00}{fx 42 00}Todo lugar aqui é igual!
+Onde é que a gente tá, afinal!?{page}{fx 42 80}{choice 02}«Ir para a direita»
+«Ir para a esquerda»
+{choose 80 LABE2 LA54F}
+
+{:LABE2}
+{state 05 39 00}{fx 42 00}Acho que a gente conseguiu
+chegar, finalmente...{page}Vamos...{page}{fx 42 80}{jump LAC1C}
+
+[05EE]  {:LAC1C}
+{if 006D LB2CC}{state 05 40 01}{fx 44 00}Então vocês vieram, enfim...{page}{fx 44 80}{fx 42 00}Viemos buscar a Teana!{page}{fx 42 80}{fx 46 00}Hmmm. Jamais sonhei que
+o príncipe estivesse vivo...{page}Muito se pode dizer do poder
+do Enigma do Milênio...{page}Na verdade, agradeço à minha
+boa estrela: o Enigma ainda
+existe para que eu o tome.{page}Seto... Destrua o príncipe.{page}Derrote-o e farei de você
+o guardião do Enigma.{page}{fx 46 80}{fx 44 00}Eu lhe agradeço, meu senhor.
+Deixe a vida dele em
+minhas mãos...{page}{fx 44 80}{fx 46 00}Assim farei...
+Ele é todo seu!{page}Encontrarei você no
+Santuário das Trevas.{page}{fx 46 80}{f8 15 A1}{state 05 41 01}{f8 15 A0}{fx 44 00}Ora, ora... Que surpresa vocês
+terem vencido as provações
+do labirinto...{page}{fx 44 80}{fx 42 00}Tá brincando? A gente passava
+por essa com as duas mãos
+amarradas nas costas!{page}É só isso que você sabe fazer?!{page}{fx 42 80}{f8 15 A1}{fx 04 00}{state 05 22 00}{f8 15 A0}Ah, a refém...
+Podem levá-la de volta.{page}{if 006E LAF50}{call L125A}...
+Esperei muito pela chance
+de enfrentá-lo outra vez!!!{page}{jump LAF91}
+
+{:LAF50}
+{call L125A}...
+Você não sabe o quanto ansiei
+por enfrentá-lo...{page}{jump LAF91}
+
+{:LAF91}
+Não há prazer em apenas trocar
+a refém pelo seu item...{page}O prazer está na batalha,
+{call L125A}!{page}{f8 11 00}{f8 0D 20 BB BC 00 40 72}{end}
+
+[05EF]
+{end}
+
+[05F4]
+{f8 19 20}Nada mal... Nada mal mesmo.{page}Nesse ritmo, duvido que os
+magos consigam detê-lo...{page}Você venceu...
+Leve a carta e a garota.{page}Até o nosso próximo encontro...{page}{fx 04 80}{jump LB130}
+
+[05F5]
+Que decepção...{page}Você não tem chance contra os
+magos, se isto é o melhor
+que sabe fazer.{page}Seu Item do Milênio...
+Agora é meu!
+Hahaha...{end}
+
+[05F0]  {:LB130}
+{fx 02 00}Teana...
+Você tá bem?{page}{fx 02 21}{fx 43 00}Ah, estou, sim...
+Obrigada, {call L125A}...
+E a você também, Jono.{page}{fx 43 80}{fx 02 20}Olha, já cansei deste lugar.
+Vamos cair fora daqui.{page}{fx 02 80}{f8 11 00}{state 05 19 00}{f8 0E F0 70}{fx 02 00}Sabe, tem alguma coisa estranha
+naquele tal de Seto...{page}{fx 02 21}{fx 43 00}Eu sei...
+Parece que, no fundo, ele nem
+queria vencer {call L125A}.{page}É como se ele tivesse
+outros planos...{page}{fx 43 80}{fx 02 20}Sei do que você tá falando...{page}Escuta, {call L125A}...
+Toma cuidado com aquele cara.{page}Ele é perigoso.{end}
+
+{:LB2CC}
+{state 05 41 01}{f8 15 A0}{fx 42 00}Viemos buscar a Teana!{page}{fx 42 80}{fx 44 00}Ora, ora... Que surpresa vocês
+terem vencido as provações
+do labirinto...{page}{fx 44 80}{fx 42 00}Tá brincando? A gente passava
+por essa com as duas mãos
+amarradas nas costas!{page}É só isso que você sabe fazer?!{page}{fx 42 80}{f8 15 A1}{fx 04 00}{state 05 22 00}{f8 15 A0}Ah, a refém...
+Podem levá-la de volta.{page}Não a usei como isca para
+tomar seu precioso item...{page}Fiz isso para guiá-lo até
+os aposentos de Heishin.{page}Ele está no templo adiante.
+Enfrente-o! Derrote-o!{page}{fx 04 21}{fx 42 00}Não escuta ele, {call L125A}!
+É uma armadilha!!!{page}{fx 42 80}{fx 04 20}Não seja tolo...{page}Estou lhe dando a oportunidade
+de derrotar Heishin... Pode se
+dar ao luxo de ignorá-la?{page}{choice 02}«Seguir em frente»
+«Ignorar a chance»
+{choose 80 LB555 LB629}
+
+{:LB555}
+Fez uma sábia escolha,
+caro príncipe.{page}{fx 04 21}{fx 42 00}Você quer ir, {call L125A}?{page}Se é isso que você quer,
+não vou te impedir...{page}Mas toma cuidado, tá?
+A gente vai te esperar!{page}{fx 42 80}{fx 43 00}Sim. Vamos esperar
+por você...{page}{fx 43 80}{jump LB6FA}
+
+{:LB629}
+Se não for agora, nunca mais
+terá outra chance...{page}{choice 02}«Seguir em frente»
+«Ignorar a chance»
+{choose 80 LB555 LB629}
+
+[05F6]  {:LB68C}
+{choice 02}«Seguir em frente»
+«Ignorar a chance»
+{choose 80 LB6B6 LBA07}
+
+{:LB6B6}
+{state 05 22 00}{fx 04 00}Aqui...
+Esta é uma passagem secreta...{page}Vou abri-la para você.{page}{jump LB6FA}
+
+{:LB6FA}
+{f8 15 A1}{f8 10 00 80 00 00}{fx 04 82}{state 05 26 01}{f8 15 A0}{fx 44 00}O Santuário das Trevas de
+Heishin fica logo adiante...{page}No caminho, você encontrará
+magos que juraram protegê-lo.{page}É sábio ter cautela...{page}{fx 44 80}{f8 15 A1}{jump LCF17}
+
+[058C]
+{if 0034 LB92C}{if 0037 LB843}{if 0039 LB843}{if 003B LB843}{if 003D LB843}Você! Quem é...?{page}Espere! Você... você é...
+o príncipe {call L125A}...!{page}Como chegou até aqui!?{page}Pouco importa...
+Não sairá daqui com vida!{page}{f8 11 00}{f8 0D 15 8A 8B 05 10 72}{end}
+
+{:LB843}
+Enfim você chegou!{page}Lamento, mas não posso deixá-lo
+entrar no Santuário do Mar.{page}É nosso dever proteger os
+Itens do Milênio, a fonte do
+nosso poder místico.{page}Este Santuário do Mar será
+o lugar do seu descanso eterno!{page}Prepare-se para perder!{page}{f8 11 00}{f8 0D 15 8A 8B 05 10 72}{end}
+
+[058E]  {:LB92C}
+Você voltou!?{page}Desta vez, não escapará!{page}{f8 11 00}{f8 0D 15 8A 8B 05 10 72}{end}
+
+[058F]
+Foi tolice sua esperar
+nos derrotar...{page}Hahahaha...!{end}
+
+[0590]
+Não...{page}Não pode ser...
+Você não devia vencer...{page}Secmeton...
+Perdoe-me...{page}{f8 19 15}{fx 19 81}{choice 02}«Prosseguir»
+«Voltar»
+{choose 80 LBA0A LBA07}
+
+[0591]
+{end}
+
+[0592]  {:LBA07}
+{f8 16}{end}
+
+[0593]  {:LBA0A}
+{f8 15 A1}{state 05 24 00}{fx 1A 00}{f8 15 A0}Eu sou o Sumo Mago
+Secmeton...{page}Desde tempos imemoriais, é
+nosso dever proteger os
+Itens do Milênio...{page}E jamais permitiremos que
+caiam em suas mãos!{page}Prepare-se para o meu Deck do
+Mar! Prepare-se para a ruína!{page}Pagará caro por
+sua insensatez!{page}{f8 11 00}{f8 0D 16 8C 8D 05 20 72}{end}
+
+[0594]
+Creio que aprendeu a lição!{page}Pena que tarde demais!{end}
+
+[0595]
+{f8 19 16}Você... é... poderoso...{page}Mas não tem a menor chance
+contra o poder do
+mestre Heishin!{page}{fx 1A 81}{f8 15 A1}{f8 0E 60 73}{state 05 17 01}{f8 15 A0}{call L125A} recebe o
+Colar do Milênio.
+{state 0F 1E 00}{page}{if 8035 LCE4B}{if 8039 LCE4B}{if 803B LCE4B}{if 803D LCE4B}{if 8037 LCE4B}{if 805C LCF11}{state 05 24 00}{jump LCE4E}
+
+[058D]
+Não há ninguém
+neste santuário...{end}
+
+[0596]
+{if 0036 LBD83}{if 0035 LBCD2}{if 0039 LBCD2}{if 003B LBCD2}{if 003D LBCD2}Quem!?{page}Você...!?
+Príncipe {call L125A}!{page}É um espanto que tenha
+chegado tão longe!{page}Que pena...
+Jamais sairá daqui com vida!!!{page}{f8 11 00}{f8 0D 17 8E 8F 01 10 72}{end}
+
+{:LBCD2}
+Bem-vindo ao Santuário
+da Floresta...{page}Infelizmente, você não
+passará deste ponto.{page}Isso mesmo...
+Este será o seu túmulo...{page}Eu cuidarei disso!!!{page}{f8 11 00}{f8 0D 17 8E 8F 01 10 72}{end}
+
+[0598]  {:LBD83}
+Você!
+Hoje você não porá as mãos
+no Item do Milênio...{page}Eu cuidarei disso!!!{page}{f8 11 00}{f8 0D 17 8E 8F 01 10 72}{end}
+
+[0599]
+Meu Deck da Floresta é mesmo
+poderoso! Que tal o gosto
+da derrota!?{page}Hahaha...!!!{end}
+
+[059A]
+Fui derrotado...{page}Mas o nosso Sumo Mago não será
+uma presa tão fácil...{page}{f8 19 17}{fx 1B 81}{choice 02}«Prosseguir»
+«Voltar»
+{choose 80 LBEB6 LBEB3}
+
+[059B]
+{end}
+
+[059C]  {:LBEB3}
+{f8 16}{end}
+
+[059D]  {:LBEB6}
+{f8 15 A1}{state 05 26 00}{fx 1C 00}{f8 15 A0}Sou o soberano da floresta...
+Sou o Sumo Mago Anubisius!{page}Aqui estou para proteger o
+Item do Milênio que me foi
+confiado por Lorde Heishin...{page}Aqui é o lugar do Item do
+Milênio. E é aqui que ele
+permanecerá!!!{page}É nosso destino proteger o item
+que alimenta nossa magia!{page}Prepare-se para enfrentar meu
+Deck da Floresta!
+Prepare-se para lutar!{page}E prepare-se para perder!!!{page}{f8 11 00}{f8 0D 18 90 91 01 20 72}{end}
+
+[059E]
+Criança tola...{page}Cometeu um grave erro quando
+escolheu me enfrentar!!!{end}
+
+[059F]
+{f8 19 18}Não... Não pode ser...{page}O mestre Heishin há de
+me vingar...!{page}Nos... veremos... no... no...{page}{fx 1C 81}{f8 15 A1}{f8 0E 60 73}{state 05 27 01}{f8 15 A0}{call L125A} recebe
+a Chave do Milênio!!!{page}{if 8035 LCE4B}{if 8039 LCE4B}{if 803B LCE4B}{if 803D LCE4B}{if 8037 LCE4B}{if 805C LCF11}{state 05 26 00}{jump LCE4E}
+
+[0597]
+Não há ninguém
+neste santuário...{end}
+
+[05A0]
+{if 0038 LC294}{if 0037 LC1D0}{if 0035 LC1D0}{if 003B LC1D0}{if 003D LC1D0}Quem!?{page}Você...!?
+Príncipe {call L125A}!{page}Espanta-me que tenha chegado
+tão longe!{page}Que pena...
+Jamais sairá daqui com vida!!!{page}{f8 11 00}{f8 0D 19 92 93 03 10 72}{end}
+
+{:LC1D0}
+Meus parabéns...{page}Mas você vai se arrepender de
+ter chegado ao Santuário
+da Montanha!{page}Adiante repousa um sagrado
+Item do Milênio.{page}Jurei protegê-lo
+com a minha vida!{page}{f8 11 00}{f8 0D 19 92 93 03 10 72}{end}
+
+[05A2]  {:LC294}
+É um tolo por voltar aqui
+e me enfrentar...{page}Prepare-se para perder!!!{page}{f8 11 00}{f8 0D 19 92 93 03 10 72}{end}
+
+[05A3]
+Idiota!{page}Pensou que derrotaria
+um mago das montanhas?{end}
+
+[05A4]
+O quê!?
+Não pode ser...{page}Eu não acredito...{page}{f8 19 19}{fx 1D 81}{choice 02}«Prosseguir»
+«Voltar»
+{choose 80 LC36A LC367}
+
+[05A5]
+{end}
+
+[05A6]  {:LC367}
+{f8 16}{end}
+
+[05A7]  {:LC36A}
+{f8 15 A1}{state 05 28 00}{fx 1E 00}{f8 15 A0}Sou o protetor das montanhas...
+O Sumo Mago Atenza...{page}O Item do Milênio que procura
+está sob a minha proteção.{page}Se o deseja, terá de enfrentar
+a ira do meu poderoso
+Deck da Montanha!{page}Prepare-se para a batalha!!!{page}{f8 11 00}{f8 0D 1A 94 95 03 20 72}{end}
+
+[05A8]
+Eu já havia avisado...
+Você não poderia vencer.{page}Não passa de um ser rasteiro...
+...fadado a vagar pela terra.
+E a ser enterrado sob ela!!!{end}
+
+[05A9]
+{f8 19 1A}Como isso é possível...?{page}Eu...?
+Derrotado...?{page}{fx 1E 81}{f8 15 A1}{f8 0E 60 73}{state 05 13 01}{f8 15 A0}{call L125A} recebe
+o Anel do Milênio!!!{page}{if 8035 LCE4B}{if 8039 LCE4B}{if 803B LCE4B}{if 803D LCE4B}{if 8037 LCE4B}{if 805C LCF11}{state 05 28 00}{jump LCE4E}
+
+[05A1]
+Não há ninguém
+neste santuário...{end}
+
+[05AA]
+{if 003B LC94C}{if 003A LC6EA}{if 0037 LC614}{if 0039 LC614}{if 0035 LC614}{if 003D LC614}Quem!?{page}Você...!?
+Príncipe {call L125A}!{page}Espanta-me que tenha chegado
+tão longe!{page}Que pena...
+Jamais sairá daqui com vida!!!{page}{f8 11 00}{f8 0D 1B 96 97 02 10 72}{end}
+
+{:LC614}
+Você já me fez esperar
+demais...{page}Os Itens do Milênio são a
+fonte do nosso poder místico...
+e assim continuarão!{page}Jamais serão seus!!!{page}Este Santuário do Deserto
+será o seu túmulo!!!{page}{f8 11 00}{f8 0D 1B 96 97 02 10 72}{end}
+
+[05AC]  {:LC6EA}
+Então você voltou...
+Vai desejar não ter voltado.{page}Vou lhe mostrar por quê!!!{page}{f8 11 00}{f8 0D 1B 96 97 02 10 72}{end}
+
+[05AD]
+Pena que o mestre Heishin não
+esteja aqui para ver
+o seu fim...{page}Que pena...{end}
+
+[05AE]
+Não...
+Não posso... perder...{page}Assim não...{page}{f8 19 1B}{fx 1F 81}{choice 02}«Prosseguir»
+«Voltar»
+{choose 80 LC7CC LC7C9}
+
+[05AF]
+{end}
+
+[05B0]  {:LC7C9}
+{f8 16}{end}
+
+[05B1]  {:LC7CC}
+{f8 15 A1}{state 05 30 00}{fx 20 00}{f8 15 A0}Sou o Sumo Mago Martis...
+Senhor do Deserto.{page}Fiz o juramento de proteger
+o Item do Milênio.{page}Meu destino é eliminá-lo!!!{page}Que o deserto seja
+o seu túmulo...{page}Defenda-se!!!{page}{f8 11 00}{f8 0D 1C 98 99 02 20 72}{end}
+
+[05B2]
+Este é o seu destino...{page}O deserto acolhe
+os seus restos...{end}
+
+[05B3]
+{f8 19 1C}Hoje o deserto me leva...{page}{fx 20 81}{f8 15 A1}{f8 0E 60 73}{state 05 28 01}{f8 15 A0}{call L125A} recebe
+a Balança do Milênio!{page}{if 8035 LCE4B}{if 8039 LCE4B}{if 803B LCE4B}{if 803D LCE4B}{if 8037 LCE4B}{if 805C LCF11}{state 05 30 00}{jump LCE4E}
+
+[05AB]  {:LC94C}
+Não há ninguém
+neste santuário...{end}
+
+[05B4]
+{if 003C LCAB1}{if 0037 LCA01}{if 0039 LCA01}{if 003B LCA01}{if 0035 LCA01}Quem!?{page}Você...!?
+Príncipe {call L125A}!{page}Espanta-me que tenha chegado
+tão longe!{page}Que pena...
+Jamais sairá daqui com vida!!!{page}{f8 11 00}{f8 0D 1D 9A 9B 04 10 72}{end}
+
+{:LCA01}
+Merece meus parabéns
+por chegar tão longe...{page}Mas daqui você não passa.
+O Sumo Mago Kepura não será
+perturbado por gente como você!{page}Prepare-se para perder!!!{page}{f8 11 00}{f8 0D 1D 9A 9B 04 10 72}{end}
+
+[05B6]  {:LCAB1}
+{call L125A}...?{page}Desta vez, não vencerá!{page}{f8 11 00}{f8 0D 1D 9A 9B 04 10 72}{end}
+
+[05B7]
+Hah!
+É aqui que tudo termina
+para você!{page}Hahaha...{end}
+
+[05B8]
+{call L125A}...
+Vai se arrepender
+desta vitória...{page}Pois enfrentará o poder
+do Sumo Mago Kepura...{page}{f8 19 1D}{fx 21 81}{choice 02}«Prosseguir»
+«Voltar»
+{choose 80 LCB8E LCB8B}
+
+[05B9]
+{end}
+
+[05BA]  {:LCB8B}
+{f8 16}{end}
+
+[05BB]  {:LCB8E}
+{f8 15 A1}{state 05 32 00}{fx 22 00}{f8 15 A0}Sou o guardião das campinas...
+Sou o Sumo Mago Kepura.{page}Você é o protetor da luz...
+O dono do Enigma do Milênio.{page}Nosso Item do Milênio não é
+para gente como você...
+Jamais deverá ser seu!{page}O Item do Milênio é a chave do
+mestre Heishin, e a nossa,
+para dominar o mundo.{page}Primeiro, vou derrotá-lo...{page}Depois, tomarei seu Enigma do
+Milênio e o oferecerei ao
+mestre Heishin.{page}Prepare-se para se defender!!!{page}{f8 11 00}{f8 0D 1E 9C 9D 04 20 72}{end}
+
+[05BC]
+Esperava mesmo enfrentar
+o mestre Heishin...?{page}Criança tola...{end}
+
+[05BD]
+{f8 19 1E}Então... este... é o poder
+da luz...{page}Heishin... meu senhor...
+Eu falhei...{page}{fx 22 81}{f8 15 A1}{f8 0E 60 73}{state 05 15 01}{f8 15 A0}{call L125A} recebe
+o Olho do Milênio!!!{page}{if 8035 LCE4B}{if 8039 LCE4B}{if 803B LCE4B}{if 803D LCE4B}{if 8037 LCE4B}{if 805C LCF11}{state 05 32 00}{jump LCE4E}
+
+[05B5]
+Não há ninguém
+neste santuário...{end}
+
+[05BE]  {:LCE4B}
+{f8 16}{end}
+
+[05BF]  {:LCE4E}
+{f8 11 00}{f8 0E 80 71}{fx 04 00}{call L125A}...
+Você derrotou mesmo
+os Sumos Magos...{page}Só resta o Santuário das Trevas
+de Heishin. Mas não é possível
+ir até lá diretamente.{page}Você precisa voltar...
+Retorne ao Grande Santuário.{page}{fx 04 80}{set 405D}{f8 16}{end}
+
+{:LCF11}
+{set 406D}{f8 16}{end}
+
+[05C3]  {:LCF17}
+{f8 15 A1}{f8 11 83}{f8 0E 70 71}{state 05 33 00}{fx 23 00}Alto!!!{page}{fx 24 01}{fx 23 21}Está proibido de
+seguir adiante!{page}{fx 24 21}{fx 23 20}Assim falam os Magos Reais,
+Sebek, o Poderoso, e...{page}{fx 23 21}{fx 24 20}Neku, o Habilidoso!
+É aqui que tudo termina...{page}{fx 24 80}{fx 23 20}Prepare-se para perder!!!{page}{f8 11 00}{f8 0D 21 9E 9F 06 20 72}{end}
+
+[05C4]
+Hahaha!
+Somos os duelistas escolhidos...
+Os jogadores supremos...{page}Você não tinha chance...
+Hahaha!!!{end}
+
+[05C5]
+{f8 19 21}Maldito seja, {call L125A}...
+Você venceu, por ora...{page}Mas Neku...
+Ele há de derrotá-lo!!!{page}{fx 23 81}{fx 24 01}Jamais pensei que veria
+Sebek derrotado...{page}Vejamos do que é capaz!!!{page}{f8 11 00}{f8 0D 22 A0 A1 06 20 72}{end}
+
+[05C6]
+Hmpf!
+Hoje você encontrou alguém
+à sua altura!{page}E pensava em enfrentar
+o mestre Heishin... HAH!!!{end}
+
+[05C7]
+{f8 19 22}Então este...
+Este é... o seu poder...{page}Eu o subestimei...{page}{fx 24 81}{f8 15 A1}{f8 11 83}{state 0F 28 00}{f8 16}{end}
+
+[05C8]
+Faz algum tempo desde o nosso
+último encontro, garoto!{page}Eu o saúdo por ter chegado
+tão longe...{page}Mas tudo termina aqui.{page}Não cheguei até aqui para ser
+derrotado por uma criança!!!{page}{f8 11 00}{f8 0D 23 A2 A3 06 30 72}{end}
+
+[05C9]
+Agora você sabe, garoto...{page}Agora conhece o verdadeiro
+poder!!!{end}
+
+[05CA]
+Ridículo...
+Eu... Derrotado por esta...
+Esta criança!!!{page}Não...
+Não deixarei que acabe assim...{page}{fx 33 81}{f8 19 23}{f8 11 00}{fx 44 00}Muito bem...{page}{state 05 08 82 00 00 00}Agora todos os itens foram
+reunidos em um só lugar...{page}{fx 44 80}{f8 15 A1}{state 05 34 00}{fx 04 00}{f8 15 A0}Sigamos para as
+Ruínas Proibidas...{page}{f8 15 A1}{fx 04 82}{f8 11 00}{f8 16}{end}
+
+[05CB]
+{fx 04 00}{f8 0E 80 71}{call L125A}...
+É hora de pôr fim a esta farsa.{page}Agora vou derrotá-lo de uma
+vez por todas. E todos os
+itens serão meus!{page}Não fique tão surpreso...
+Só o ajudei porque precisava
+de você para os meus planos.{page}Servi a Heishin como seu braço
+direito na esperança de um dia
+roubar os Itens do Milênio.{page}E então você apareceu.
+Encontrou o templo e conquistou
+cada um dos preciosos itens...{page}...poupando-me o trabalho de
+fazê-lo eu mesmo!!!{page}Em suma, você não passou de
+um peão nos meus planos!{page}Eu jamais permitiria que reles
+humanos como você ou Heishin
+tomassem esses itens...{page}Eles pertencem à nobreza...
+Só um nobre pode possuí-los...
+Alguém como eu.{page}{f8 15 A1}{fx 04 82}{state 05 32 01}{f8 15 A0}{fx 44 00}Este lugar é o lar dos
+meus antepassados...{page}A tumba real daqueles que
+prosperaram empunhando o
+poder das trevas...{page}Sabe por que este lugar é
+chamado de Ruínas Proibidas?{page}É por causa... DISTO!!!{page}{fx 44 80}{f8 15 A1}{f8 10 2E 00}{state 0F 28 00}{state 05 09 82 60 00 00}{f8 15 A0}{state 0B 00 00 FB FF B4 00}{state 0A}{fx 44 00}Os Itens do Milênio representam
+um pacto... um acordo para usar
+os poderes das trevas.{page}Os antigos reis e feiticeiros
+obtiveram o poder supremo
+do Senhor das Trevas...{page}E agora pretendo invocá-lo...
+Aqui, nesta mesma câmara...{page}Renovarei esse pacto e
+retomarei o poder de
+governar tudo!!!{page}{fx 44 80}{f8 15 A1}{state 05 35 00}{fx 04 00}{f8 15 A0}E agora... a batalha final!{page}Vou eliminá-lo de uma vez por
+todas. Os itens serão meus!!!{page}{f8 11 00}{f8 0D 24 A4 A5 00 40 72}{end}
+
+[05CC]
+Hahahahahahaha!!!{page}Finalmente...
+Tenho todos eles.
+Hoje o poder será meu!!!{page}{call L125A}...
+Eu lhe agradeço!{end}
+
+[05CD]
+{f8 19 24}Assim não...{page}Chegar tão perto...
+E perder para você...{page}Por favor... Assim não...{page}{fx 32 81}{f8 16}{end}
+
+[05CE]
+{choice 02}«Destruir os itens»
+«Não destruir»
+{choose 80 LD978 LD978}
+
+[05CF]  {:LD978}
+{fx 46 00}Alto lá!!!{page}{fx 46 80}{state 05 33 01}{f8 0E B0 71}Se quer que Seto viva, entregue
+os Itens do Milênio.{page}{fx 46 00}Achou que eu seria tolo a ponto
+de cair no ardil deste cretino?{page}Há tempos eu sei que ele
+descende da Casa das Trevas.{page}Fechei os olhos à sua traição e
+encenei a minha derrota para
+descobrir suas intenções!{page}Pensou que eu estivesse senil?
+Cego aos seus planos patéticos?{page}Graças a vocês, estou na Câmara
+Proibida, que só alguém das
+Trevas pode abrir.{page}Vamos... Entregue os itens
+e pouparei este tolo.{page}{jump LDB97}
+
+[05D0]  {:LDB97}
+{choice 02}«Entregar os itens»
+«Recusar»
+{choose 80 LDBE5 LDBBE}
+
+[05D1]  {:LDBBE}
+Meu caro garoto...
+Você testa a minha paciência!{page}{jump LDB97}
+
+[05D2]  {:LDBE5}
+{fx 46 80}{fx 44 00}Não...{page}{fx 44 80}{f8 15 A1}{state 05 35 00}{fx 07 00}{f8 15 A0}Hahah!!!
+Consegui! Enfim são meus!!!{page}Agora posso invocar
+DarkNite!!!{page}Príncipes de uma dinastia
+perdida...{page}Vocês têm o privilégio de ver
+nascer um novo rei!
+Uma nova era!{page}Venham a mim, Trevas!!!
+Concedam-me o poder!!!
+Concedam-me o mundo!!!{page}{f8 15 A1}{f8 11 82}{fx 07 82}{state 05 34 01}{f8 15 A0}{state 0F 14 00}{f8 10 01 80 78 00}{f8 15 91}{state 0F 8C 00}{f8 0E C0 71}{fx 25 00}{state 05 35 00}{state 0F 23 00}{f8 15 90}{fx 25 21}{fx 46 00}Bem-vindo, ser das trevas...
+Preso ao seu antigo pacto...
+Eu ordeno que me obedeça!!!{page}{fx 46 80}{fx 25 20}Heheheh... Volto depois de
+milhares de anos, e o que
+eu encontro...?{page}Você me ordena o quê?{page}{fx 25 21}{fx 46 00}Obedeça! Você deve obedecer...
+Está no antigo pacto!{page}{fx 46 80}{fx 25 20}Não fiz pacto algum com
+gente como você...{page}Por que eu deveria
+obedecer a você...?{page}{fx 25 21}{fx 46 00}Os Itens...
+Os Itens do Milênio!
+Tenho todos eles!!!{page}{fx 46 80}{fx 25 20}Os Itens do Milênio?
+Não vejo item nenhum...{page}{fx 25 21}{fx 46 00}É claro que não!
+Eu os usei... Eu os usei
+para invocar você!{page}E agora deve honrar o pacto!
+Deve me obedecer!!!{page}{fx 46 80}{fx 25 20}Esta conversa me cansa...{page}{fx 25 21}{fx 46 00}Não... Não!!!
+Não faça isso! Nãããããão!!!{page}{fx 46 80}{f8 15 91}{f8 10 2C 00}{fx 25 82}{state 05 35 01}{f8 15 90}{fx 59 00}Assim está melhor...
+Você fica melhor como carta.{page}{fx 59 80}{fx 46 00}Socorro!
+Alguém me ajudeeeeeee!!!{page}{fx 46 80}{fx 59 00}Esta é a carta mais barulhenta
+que eu já criei...{page}...e também a mais feia,
+diga-se de passagem.{page}Francamente, ela não merece
+um lugar no meu deck...{page}{fx 59 80}{f8 10 28 00}{state 05 29 01}{fx 46 00}Nããããããããããããããão!!!{page}{fx 46 80}{fx 59 00}Ops...{page}{fx 59 80}{f8 15 A1}{state 05 35 00}{fx 25 00}{f8 15 A0}Por muito tempo compartilhei
+meu poder através das cartas
+que criei...{page}Chegou a hora de cobrar
+o preço do meu poder.{page}E o melhor lugar para começar
+é este planeta miserável...
+estas criaturas miseráveis...{page}{fx 25 21}{fx 44 00}{call L125A}!!!
+Seu deck! Ele ainda contém a
+Carta do Milênio...{page}A carta que você usou para
+voltar a este mundo...{page}Use-as! Use as cartas para
+mandar essa coisa de volta...{page}{fx 44 80}{fx 25 20}Heheheh... Acho que vocês dois
+serão ótimas adições ao meu
+deck pessoal...{page}{f8 15 A1}{fx 25 82}{state 05 36 01}{f8 15 A0}{fx 59 00}O quê!?{page}{fx 59 80}{fx 44 00}Ainda temos uma carta que
+representa o nosso pacto
+com você.{page}{fx 44 80}{f8 15 A1}{fx 25 00}{state 05 35 00}{f8 15 A0}Estou vendo. Mas não pretendo
+voltar de mãos vazias depois
+de vir até aqui...{page}Façamos o seguinte...
+Vou lhe dar uma chance.{page}Nada mais justo que o rumo
+do nosso pacto seja decidido
+nas cartas.{page}Vença-me em um duelo e voltarei
+para casa... sem alarde.{page}Agora, venha...
+Vamos jogar...{page}{f8 11 00}{f8 0D 25 A6 A7 00 50 72}{end}
+
+[05D3]
+Patético!!!{page}Devia ter imaginado que você
+era inferior demais para ser
+um desafio!{page}Bem, você conhece as regras...{page}Eu venci...
+E o mundo é meu!
+Heheh...{page}{fx 25 41}Heheheheheheheheheheh!!!
+Heheheheheheheheheheh!!!
+Heheheheheheheheheheh!!!{page}Heheheheheheheheheheh!!!
+Heheheheheheheheheheh!!!
+Heheheheheheheheheheh...{end}
+
+[05D4]
+{f8 19 25}I...isto não é justo! Eu...!?
+EU!? Eu não posso perder!!!
+Eu criei as cartas!!!{page}Não...
+Não...{page}EU NÃO POSSO PERDER!!!{page}{f8 15 91}{fx 25 80}{fx 26 00}{f8 15 90}VENHA, GAROTO!!!
+MAIS UMA VEZ!!!
+MAIS UM JOGO!!!{page}{f8 11 00}{f8 0D 26 A8 A9 00 60 72}{end}
+
+[05D5]
+E O VENCEDOR SOOOOOU...
+EU!!!{page}SIIIIIM!!!
+ESTE MUNDO É MEU!!!{page}TODO MEU!!!{end}
+
+[05D6]
+{f8 19 26}NÃO!
+DE NOVO NÃO!!!{page}{f8 10 2B 00}NÃÃÃÃÃÃÃÃÃÃÃÃÃÃO
+OOOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOOO{page}OOOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOOO
+OOOOOOOOOOOOOOOOO{page}{f8 15 91}{fx 26 81}{state 0F 3C 00}{f8 15 90}{state 0F 3C 00}......{page}{f8 15 A1}{state 05 01 82 60 00 00}{f8 15 A0}{state 0B 00 00 0F 00 04 01}{state 0A}{page}{jump LE715}
+
+[05D7]  {:LE715}
+{state 05 00 00}{f8 0E 20 73}Naquele dia, Seto deixou
+as ruínas...
+E nunca mais foi visto.{page}{state 05 06 82 60 00 00}{f8 15 A0}{state 0B 00 00 00 00 30 02}O Egito se unificou outra vez
+sob o reinado de {call L125A}.
+Para proteger a humanidade...{page}...ele mandou soterrar
+as Ruínas Proibidas.{page}{call L125A} se tornou o maior
+dos faraós, trazendo
+prosperidade ao seu povo.{page}Os vis magos não existiam mais.
+Esta foi a história de {call L125A},
+aquele a quem chamamos...{page}"Yu-Gi-Oh"{page}{state 0A}{f8 16}{end}
+
+@bank descriptions
+
+[D100 D3D3 D3D4 D3D5 D3D6 D3D7 D3D8 D3D9 D3DA D3DB D3DC D3DD D3DE D3DF D3E0 D3E1 D3E2 D3E3 D3E4 D3E5 D3E6 D3E7 D3E8 D3E9 D3EA D3EB D3EC D3ED D3EE D3EF D3F0 D3F1 D3F2 D3F3 D3F4 D3F5 D3F6 D3F7 D3F8 D3F9 D3FA D3FB D3FC D3FD D3FE D3FF]
+{end}
+
+[D101]
+Carta raríssima,
+com ataque e defesa
+inigualáveis.{end}
+
+[D102]
+Elfa delicada, fraca
+no ataque, mas com
+uma defesa incrível
+movida por poder
+místico.{end}
+
+[D103]
+Colosso de um olho
+só, com braços
+fortes, feitos para
+golpes arrasadores.{end}
+
+[D104]
+Muito mais que um
+filhote, este dragão
+guarda um poder
+ainda inexplorado.{end}
+
+[D105]
+Criatura furtiva que
+parece uma estátua
+inofensiva até
+atacar.{end}
+
+[D106]
+Diabinho brincalhão
+que espreita no
+escuro, pronto para
+atacar um inimigo
+distraído.{end}
+
+[D107]
+Dragão que costuma
+guardar fortalezas
+nas montanhas. Seu
+golpe típico é um
+mergulho rasante
+vindo do nada.{end}
+
+[D108]
+Vive em lugares
+úmidos e lança
+esporos venenosos
+contra os inimigos.{end}
+
+[D109]
+Fera fantasma das
+terras áridas. É
+ainda mais perigosa
+quando ataca em
+bando.{end}
+
+[D10A]
+Dragão que vive nas
+profundezas das
+trevas. Sua defesa
+sofre por causa da
+visão fraca.{end}
+
+[D10B]
+Seu corpo é coberto
+de espinhos afiados
+como espadas. Nada
+ousa ficar em seu
+caminho quando ele
+avança.{end}
+
+[D10C]
+Usa um porrete com
+espinhos que destrói
+quase tudo pela
+frente. Dizem que
+tem um irmão tão
+destrutivo quanto
+ele.{end}
+
+[D10D]
+Dispara balas de
+canhão pela boca
+para atacar os
+inimigos de longe.{end}
+
+[D10E]
+Monstro touro comum
+nas florestas.
+Investe contra os
+inimigos com chifres
+afiados como
+navalhas.{end}
+
+[D10F]
+Guerreiro com o
+poder do fogo.
+Ataca com uma espada
+que lança chamas.{end}
+
+[D110]
+Feiticeiro que dobra
+o tempo à sua
+vontade. Não parece
+forte à primeira
+vista, mas as
+aparências enganam.{end}
+
+[D111]
+Membro proibido
+selado por magia.
+Quem romper o selo
+terá poder infinito.
+Só uma carta deste
+tipo pode entrar
+no deck.{end}
+
+[D112]
+Membro proibido
+selado por magia.
+Quem romper o selo
+terá poder infinito.
+Só uma carta deste
+tipo pode entrar
+no deck.{end}
+
+[D113]
+Membro proibido
+selado por magia.
+Quem romper o selo
+terá poder infinito.
+Só uma carta deste
+tipo pode entrar
+no deck.{end}
+
+[D114]
+Membro proibido
+selado por magia.
+Quem romper o selo
+terá poder infinito.
+Só uma carta deste
+tipo pode entrar
+no deck.{end}
+
+[D115]
+Reunido aos braços e
+pernas, este monstro
+se livra de suas
+correntes mágicas.
+Só uma carta deste
+tipo pode entrar
+no deck.{end}
+
+[D116]
+Entidade com poderes
+das trevas que
+confundem o inimigo.
+Entre os monstros do
+tipo Demônio, é uma
+carta bem rara.{end}
+
+[D117]
+Verme monstruoso
+criado pelos poderes
+das trevas. Surge de
+repente do chão para
+atacar os inimigos.{end}
+
+[D118]
+Fantasma esqueleto
+que não é forte, mas
+dá trabalho quando
+vem em bando.{end}
+
+[D119]
+Diabinho que vive
+nas trevas. Seu
+único chifre faz
+dele um adversário
+temível.{end}
+
+[D11A]
+Monstro de força
+tremenda. Destrói os
+inimigos com um
+golpe de machado.{end}
+
+[D11B]
+O que lhe falta em
+tamanho, sobra em
+defesa quando luta
+na campina.{end}
+
+[D11C]
+Protegida por um
+corpo de rocha, esta
+criatura dá socos
+de quebrar os ossos.{end}
+
+[D11D]
+Guerreiro robusto
+que se move rápido
+em terrenos
+acidentados.{end}
+
+[D11E]
+Guerreiro esqueleto
+de aparência frágil,
+conhecido por seus
+golpes rápidos e
+precisos.{end}
+
+[D11F]
+Dragão cruel que
+cospe fogo. Suas
+chamas malignas
+corrompem a alma das
+vítimas.{end}
+
+[D120]
+Dragão de duas
+cabeças, incomum e
+raramente visto.{end}
+
+[D121]
+Para este guerreiro
+armado de porrete,
+toda batalha só tem
+dois finais: vitória
+ou derrota.{end}
+
+[D122]
+Este palhaço surge
+do nada e faz
+movimentos estranhos
+para escapar dos
+ataques inimigos.{end}
+
+[D123]
+O mago supremo em
+ataque e defesa.{end}
+
+[D124]
+Monstro com cabeça
+de cobra venenosa.
+Seu olhar transforma
+em pedra o oponente
+distraído.{end}
+
+[D125]
+A bravura de um
+guerreiro unida à
+rapidez de um dragão
+cria uma poderosa
+força de ataque.{end}
+
+[D126]
+Cavaleiro cujo
+cavalo é mais veloz
+que o vento. Sua
+investida é uma
+força a ser temida.{end}
+
+[D127]
+Dragão perverso que
+usa as forças das
+trevas para lançar
+um ataque poderoso.{end}
+
+[D128]
+Jarro entalhado com
+desenhos estranhos.
+Tem uma defesa
+especialmente alta.{end}
+
+[D129]
+Elfo que aprendeu a
+usar a espada e
+confunde os inimigos
+com ataques rápidos
+como um raio.{end}
+
+[D12A]
+Manipula os ataques
+inimigos com o poder
+da ilusão. Uma carta
+muito rara.{end}
+
+[D12B]
+Lutador de aparência
+bem comum, mas com
+um ataque acima do
+normal.{end}
+
+[D12C]
+Boneca única com
+poder místico. Ataca
+com força especial
+os seres das trevas.{end}
+
+[D12D]
+Ataca os inimigos
+com trovões.{end}
+
+[D12E]
+O couro duro desta
+criatura rebate
+quase qualquer
+ataque.{end}
+
+[D12F]
+Não é tão resistente
+quanto parece, mas o
+chifre afiado lhe dá
+vantagem ao atacar.{end}
+
+[D130]
+Monstro pequeno, de
+três olhos, perigoso
+no escuro.{end}
+
+[D131]
+Formiga gigante que
+vive na selva.
+Poderosa tanto em
+ATK quanto em DEF.{end}
+
+[D132]
+Costuma andar em
+enxames. Seu
+ambiente ideal é a
+floresta.{end}
+
+[D133]
+Lagarto de couro
+muito duro e mordida
+muito feroz.{end}
+
+[D134]
+Besouro enorme, de
+casca dura e chifre
+perigoso.{end}
+
+[D135]
+Abelha enorme, de
+força excepcional.
+É ainda mais
+perigosa em enxame.{end}
+
+[D136]
+Barata grande e
+redonda que ataca os
+inimigos rolando por
+cima deles. Sua
+defesa sólida a
+torna uma rival
+temível.{end}
+
+[D137]
+Pulga gigante
+sugadora de sangue,
+com um ataque
+devastador.{end}
+
+[D138]
+Como larva não é
+grande coisa, mas
+vira uma força
+temível quando
+cresce e se torna
+uma mariposa
+colossal.{end}
+
+[D139]
+Poderosa criatura da
+floresta. Esta
+mariposa enorme
+ataca espalhando pó
+venenoso com as
+asas.{end}
+
+[D13A]
+Sozinha, esta
+criaturinha não
+parece grande coisa.
+Mas no escuro ataca
+em bando, com força
+temível.{end}
+
+[D13B]
+Mamute que protege o
+cemitério de sua
+manada. Não tem
+piedade de quem
+saqueia túmulos.{end}
+
+[D13C]
+Tubarão-branco
+gigante, de dentes
+afiados como
+navalhas.{end}
+
+[D13D]
+Lobo raramente
+visto, de faro
+poderoso para
+rastrear inimigos.{end}
+
+[D13E]
+Criatura alada de
+forma humana. Linda
+de se ver, mas letal
+em batalha.{end}
+
+[D13F]
+Três irmãs ferozes
+que atacam em equipe
+sem dar trégua.{end}
+
+[D140]
+Besta-Guerreira
+veloz e forte,
+armada com um
+machado.{end}
+
+[D141]
+Lobo da neve, belo
+de se ver, mas
+extremamente feroz
+em batalha.{end}
+
+[D142]
+Caçador de homens
+com braços tão
+fortes que esmagam
+rochas.{end}
+
+[D143]
+A forma final do
+inseto supremo:
+o Great Moth!{end}
+
+[D144]
+Besta-Guerreira com
+cabeça de dragão que
+luta com um machado.{end}
+
+[D145]
+Dragão que cresceu e
+se desenvolveu por
+mais de mil anos.{end}
+
+[D146]
+Lula enorme que
+surge de repente das
+profundezas do mar
+para atacar inimigos
+distraídos.{end}
+
+[D147]
+Água-viva quase
+invisível,
+semitransparente,
+que vaga pelo mar.{end}
+
+[D148]
+Esta criatura é
+capaz de transformar
+larvas em adultos
+num instante.{end}
+
+[D149]
+Dragão marinho
+chamado de "Rei do
+Oceano". Ataca os
+inimigos com ondas
+gigantescas.{end}
+
+[D14A]
+Guerreiro gigante de
+pedra. Um soco desta
+criatura faz a terra
+tremer.{end}
+
+[D14B]
+Planta carnívora,
+atraente aos olhos,
+mas perigosa para
+quem se aproxima.{end}
+
+[D14C]
+Crocodilo feroz e
+inteligente. Suas
+escamas duras formam
+uma armadura
+natural.{end}
+
+[D14D]
+Cobra astuta de
+corpo grosso, que se
+enrola no inimigo e
+o aperta até tirar
+sua vida.{end}
+
+[D14E]
+Monstro armado com
+machado, de força e
+agilidade tremendas.{end}
+
+[D14F]
+Nada fica no caminho
+deste dinossauro
+coberto de espinhos.{end}
+
+[D150]
+Ligeiro, este
+dinossauro dilacera
+os inimigos com suas
+garras afiadas.{end}
+
+[D151]
+Dragão poderoso, com
+dentes que reduzem a
+pó quase tudo.{end}
+
+[D152]
+Carta muito rara,
+com ATK de alto
+nível.{end}
+
+[D153]
+Criatura que gera
+trevas para envolver
+tudo ao seu redor.{end}
+
+[D154]
+Este monstro tem
+defesa forte e uma
+foice enorme que
+corta quase tudo.{end}
+
+[D155]
+Usa o poder das
+trevas para destruir
+os inimigos.{end}
+
+[D156]
+Voa pela escuridão e
+ataca os inimigos
+com seus braços
+longos e peludos.{end}
+
+[D157]
+Monstro que cospe
+fogo e habita o
+submundo.{end}
+
+[D158]
+Demônio que guarda
+os tesouros do
+submundo. Sua defesa
+é maior em ambientes
+escuros.{end}
+
+[D159]
+Bem protegido pela
+carapaça, este
+monstro lança
+projéteis de sua
+catapulta.{end}
+
+[D15A]
+Usa seu poder
+místico para
+proteger os fracos e
+dar apoio
+espiritual.{end}
+
+[D15B]
+Metade homem, metade
+cavalo, este monstro
+é conhecido por sua
+extrema velocidade.{end}
+
+[D15C]
+Uma combinação
+poderosa e
+irrefreável de touro
+e cavalo.{end}
+
+[D15D]
+Prefere enfrentar um
+inimigo por vez. Sua
+lâmina, sacada num
+instante, dá um fim
+rápido à luta.{end}
+
+[D15E]
+Dragão enfraquecido
+que já não voa, mas
+ainda é uma força a
+ser respeitada.{end}
+
+[D15F]
+Artista do Circo das
+Trevas, este palhaço
+drena a força dos
+inimigos com danças
+estranhas.{end}
+
+[D160]
+Guerreiro trazido do
+além. Brande às
+cegas uma lâmina
+afiada com força
+devastadora.{end}
+
+[D161]
+Dragão revivido por
+feitiçaria. Seu
+hálito é muito
+corrosivo.{end}
+
+[D162]
+Palhaço revivido
+pelos poderes das
+trevas. Sua dança
+estranha já levou
+muitos monstros ao
+fim.{end}
+
+[D163]
+Este rei abóbora
+golpeia os inimigos
+com longos
+tentáculos.{end}
+
+[D164]
+Guerreiro que luta
+de mãos vazias.{end}
+
+[D165]
+Sobrevoa os inimigos
+com asas de fogo
+carmesim e ataca
+lançando chamas do
+próprio corpo.{end}
+
+[D166]
+Máscara sombria
+criada pelas mãos de
+um mago das trevas.{end}
+
+[D167]
+Espelho maligno e
+indestrutível que
+bloqueia os ataques
+inimigos.{end}
+
+[D168]
+Cortina tecida pelas
+mãos de um
+feiticeiro. Dizem
+que fortalece os
+usuários de magia.{end}
+
+[D169]
+Criatura pequena,
+mas tão feroz que
+ataca amigos e
+inimigos sem
+distinção.{end}
+
+[D16A]
+Espírito do vento
+que vaga livre pelos
+céus. Costuma criar
+tempestades quando
+está de mau humor.{end}
+
+[D16B]
+Ataca com o corpo e
+com a forma de
+sombra, o que o
+torna difícil de
+vencer.{end}
+
+[D16C]
+Local de descanso
+final que fortalece
+os condenados e
+drena a força dos
+vivos.{end}
+
+[D16D]
+Deusa cujo olho que
+tudo vê revela todas
+as coisas.{end}
+
+[D16E]
+Samurai do Extremo
+Oriente armado com
+uma espada muito
+afiada.{end}
+
+[D16F]
+Este anjo rege os
+condenados e cumpre
+a sentença quando é
+preciso.{end}
+
+[D170]
+Monstro vil que
+ganha poder sugando
+a essência vital dos
+oponentes.{end}
+
+[D171]
+Toda cinzenta, esta
+fera raramente foi
+vista por olhos
+mortais.{end}
+
+[D172]
+Ladrão cavalheiro
+que escapa da lei,
+mesmo chamando muita
+atenção com sua
+cartola de seda e
+capa branca.{end}
+
+[D173]
+Usuário de magia que
+controla o caos e
+empunha uma foice
+poderosa.{end}
+
+[D174]
+Criatura muito
+tóxica que causa
+pesadelos e ataca as
+vítimas com quatro
+ferrões venenosos.{end}
+
+[D175]
+Espírito dos livros
+com conhecimento
+infinito e uma
+variedade sem fim de
+estratégias de
+ataque.{end}
+
+[D176]
+Elfo gracioso que
+ajuda contra os
+inimigos sem ser
+visto.{end}
+
+[D177]
+Julga os inimigos
+presos em caixões.{end}
+
+[D178]
+A dança misteriosa
+desta criatura leva
+os inimigos ao sono
+eterno.{end}
+
+[D179]
+Costuma estar
+dormindo, mas este
+monstro é muito
+perigoso quando
+acorda.{end}
+
+[D17A]
+Dragão invocado de
+um pergaminho
+pintado para atacar
+os inimigos. Sua
+defesa é bem baixa.{end}
+
+[D17B]
+Flor cruel nascida
+de solo poluído e
+adubada pelas forças
+das trevas.{end}
+
+[D17C]
+Máquina de
+destruição
+descoberta nas
+ruínas de uma
+civilização antiga.{end}
+
+[D17D]
+Ave de cauda muito
+longa que ataca com
+uma luz que emana de
+todo o seu ser.{end}
+
+[D17E]
+Criatura misteriosa
+conhecida como o rei
+dos guerreiros. Mas
+ninguém viveu o
+bastante para contar
+como ela ganhou essa
+fama.{end}
+
+[D17F]
+Guerreiro silencioso
+e veloz, mestre em
+ataques surpresa.{end}
+
+[D180]
+Feiticeiro que vive
+na lua e ataca os
+oponentes com o
+poder do luar.{end}
+
+[D181]
+Criatura de jeito
+infantil que
+controla um espírito
+do sono e atrai os
+inimigos ao repouso
+eterno.{end}
+
+[D182]
+Este monstro pode
+manipular o clima.
+Graças a ele, o
+tempo muda tanto nas
+montanhas.{end}
+
+[D183]
+Criatura estranha
+com cabeça de peixe
+e tentáculos de
+polvo, que ataca os
+inimigos com lanças.{end}
+
+[D184]
+Zumbi que surgiu de
+repente da cova 13,
+que deveria estar
+vazia.{end}
+
+[D185]
+Guerreiro protegido
+por uma carapaça que
+desvia até o calor
+das chamas.{end}
+
+[D186]
+Corrente mística que
+seria capaz de
+prender os inimigos
+e impedir seus
+ataques.{end}
+
+[D187]
+Braços longos saem
+do Pântano do Caos
+para arrastar
+criaturas inimigas.{end}
+
+[D188]
+Vestida com um
+smoking negro como a
+noite, esta criatura
+comanda os
+condenados.{end}
+
+[D189]
+Distorcendo a
+realidade, braços
+saem de outra
+dimensão para atacar
+os oponentes.{end}
+
+[D18A]
+Guerreiro de granito
+com alma de dragão,
+que ergue uma espada
+poderosa contra
+todos os inimigos.{end}
+
+[D18B]
+Dizem que transforma
+inimigos em zumbis
+com um raio estranho
+que sai dos olhos.{end}
+
+[D18C]
+Com milhares de
+anos, este sapo mago
+ataca os inimigos
+com um exército de
+girinos.{end}
+
+[D18D]
+Nascido dos poderes
+das trevas, este
+caracol tem braços e
+pernas para atacar
+com rapidez.{end}
+
+[D18E]
+Ataca com magias de
+fogo, como o "Mar de
+Chamas" e a "Muralha
+de Fogo".{end}
+
+[D18F]
+O primeiro de uma
+linhagem de golens
+que surge em quase
+qualquer lugar, de
+dentro de um anel
+dimensional.{end}
+
+[D190]
+Controla as
+correntes de ar e
+cria ventos e
+tornados violentos
+para varrer os
+inimigos.{end}
+
+[D191]
+Ladrão vistoso de
+capa negra que usa
+uma bengala mágica.{end}
+
+[D192]
+Templo sinistro de
+crânios e ossos que
+suga a essência
+vital de quem ousa
+se aproximar.{end}
+
+[D193]
+Guerreiro escondido
+num ovo, que ataca
+jogando cascas nos
+inimigos.{end}
+
+[D194]
+Sombra viva que
+habita o reino das
+trevas. Paralisa os
+inimigos para
+impedir ataques.{end}
+
+[D195]
+Gigante que sai de
+uma lâmpada mística
+e segue as ordens do
+dono dela.{end}
+
+[D196]
+Criatura misteriosa
+que vive no fundo do
+mar.{end}
+
+[D197]
+Guerreiro armado com
+a Espada das Chamas
+Carmesins. Usa o
+fogo para prender os
+inimigos.{end}
+
+[D198]
+Criatura que derrete
+na terra, funde-se à
+sombra do oponente e
+ataca por baixo.{end}
+
+[D199]
+Espírito vivo que se
+alimenta da essência
+vital dos inimigos.{end}
+
+[D19A]
+Criatura que castiga
+os inimigos com
+flechas flamejantes.{end}
+
+[D19B]
+Criatura veloz,
+parecida com uma
+ave, que estrangula
+o monstro rival com
+braços longos e
+finos.{end}
+
+[D19C]
+Armadura viva que
+ataca os inimigos
+com uma investida de
+abalar os ossos.{end}
+
+[D19D]
+Planta que cospe
+fogo e cresce perto
+de vulcões.{end}
+
+[D19E]
+Planta devoradora de
+homens, com
+tentáculos venenosos
+para atacar.{end}
+
+[D19F]
+Enrola o corpo de
+serpente, gira e
+ataca com bicadas.{end}
+
+[D1A0]
+Mestre em ataques
+combinados, usa o
+magnetismo para
+impedir a fuga do
+inimigo.{end}
+
+[D1A1]
+Mestre em ataques
+combinados, usa uma
+armadura resistente,
+com revestimento
+magnético.{end}
+
+[D1A2]
+Cérebro parasita que
+se alimenta do saber
+e da inteligência
+dos oponentes.{end}
+
+[D1A3]
+Criatura incomum de
+olhos de safira, que
+cria visões para
+confundir o inimigo.{end}
+
+[D1A4]
+Entidade vil que
+engana os inimigos e
+os conduz à
+destruição.{end}
+
+[D1A5]
+A mão do julgamento
+final pode lançar
+ataques intensos
+contra o inimigo.{end}
+
+[D1A6]
+Mestre das
+marionetes que
+manipula os inimigos
+em batalha.{end}
+
+[D1A7]
+Jarro frágil do
+passado que guarda
+uma criatura
+misteriosa.{end}
+
+[D1A8]
+Chamas abrasadoras
+que eliminam os
+inimigos num piscar
+de olhos.{end}
+
+[D1A9]
+Rei do submundo.
+Dizem que já teve o
+poder de governar as
+Trevas.{end}
+
+[D1AA]
+Espírito que acalma
+a alma com a música
+de sua harpa
+gloriosa.{end}
+
+[D1AB]
+Criatura coberta de
+olhos hipnóticos
+para enfeitiçar os
+inimigos.{end}
+
+[D1AC]
+Estranho guerreiro
+que maneja três
+lâminas temíveis com
+as duas mãos e a
+cauda.{end}
+
+[D1AD]
+Manipula a luz para
+apagar todo vestígio
+de sua presença.{end}
+
+[D1AE]
+Tornado que devasta
+as terras áridas e
+corta os inimigos
+com lâminas de
+vento.{end}
+
+[D1AF]
+Exilada da
+realidade, esta
+criatura é hábil em
+lutar no escuro.{end}
+
+[D1B0]
+Olho alado envolto
+em chamas que ataca
+os inimigos com
+fogo.{end}
+
+[D1B1]
+Tartaruga feroz com
+casco cheio de
+espinhos.{end}
+
+[D1B2]
+Braços que esticam e
+garras afiadas fazem
+deste monstro um
+oponente temível.{end}
+
+[D1B3]
+Mago que paralisa o
+inimigo com uma
+única maldição.{end}
+
+[D1B4]
+Donzela das flores
+que espalha pólen
+venenoso contra os
+oponentes.{end}
+
+[D1B5]
+Emite uma luz
+ofuscante de seu
+cristal para cegar
+os inimigos.{end}
+
+[D1B6]
+Guerreiro dançarino
+que faz picadinho
+dos oponentes com
+uma foice afiada.{end}
+
+[D1B7]
+Criatura magra e
+esguia, protegida
+por um poder
+sagrado.{end}
+
+[D1B8]
+Usa truques de mão
+incríveis para
+enganar e destruir
+os inimigos.{end}
+
+[D1B9]
+Este guerreiro
+confunde e destrói
+os inimigos ao
+assumir a imagem
+deles.{end}
+
+[D1BA]
+Besta Alada que
+chama reforços com
+um espelho de mão.{end}
+
+[D1BB]
+Criatura com um
+portal no ventre,
+usado para invocar
+monstros do
+submundo.{end}
+
+[D1BC]
+Criatura feia de
+duas cabeças, com
+uma boca que dispara
+raios laser.{end}
+
+[D1BD]
+Gato monstruoso com
+asas e uma longa
+cauda que golpeia.{end}
+
+[D1BE]
+Mago cujos encantos
+entorpecem os
+sentidos dos
+monstros rivais.{end}
+
+[D1BF]
+Protegida por
+trovões, esta nuvem
+perigosa ataca os
+inimigos com chuva
+ácida.{end}
+
+[D1C0]
+Anjinho cuja fofura
+derrete o coração
+dos inimigos.{end}
+
+[D1C1]
+Tigre protegido por
+um casco, que ataca
+os inimigos com
+presas afiadas como
+navalhas.{end}
+
+[D1C2]
+Conhecida como
+moradora dos
+pântanos, esta
+criatura é serva das
+forças das Trevas.{end}
+
+[D1C3]
+Criatura
+imprevisível que se
+divide em duas e
+ataca o inimigo por
+lados opostos.{end}
+
+[D1C4]
+Guerreiro amonite
+que protege os mares
+desde o início dos
+tempos.{end}
+
+[D1C5]
+Criatura da noite
+que ataca com braços
+movidos a foguete.{end}
+
+[D1C6]
+Anjinho que dispara
+raios de felicidade
+da joia em forma de
+coração na testa.{end}
+
+[D1C7]
+Criatura parecida
+com um pinguim, que
+desliza de barriga
+para golpear com a
+espada estendida.{end}
+
+[D1C8]
+Dragão bem pequeno,
+conhecido por seus
+ataques ferozes.{end}
+
+[D1C9]
+Fera selvagem que
+usa um grande bambu
+para espancar os
+inimigos.{end}
+
+[D1CA]
+Castor alado de
+chifres que atira
+bolotas do céu em
+alta velocidade, com
+precisão incrível.{end}
+
+[D1CB]
+Espíritos malignos
+que vagam no mundo
+dos vivos, sem
+encontrar seu
+descanso final.{end}
+
+[D1CC]
+Monstro-canhão que
+dispara globos
+oculares em rajada
+contra o inimigo.{end}
+
+[D1CD]
+Criatura feia que
+derrete e exala gás
+venenoso.{end}
+
+[D1CE]
+Usa braços que
+parecem chicotes
+para atacar os
+inimigos a média
+distância.{end}
+
+[D1CF]
+Com um grito de
+guerra que gela o
+sangue do oponente,
+ataca com seu bico
+enorme.{end}
+
+[D1D0]
+Anjo pequenino e
+veloz, muito difícil
+de acertar.{end}
+
+[D1D1]
+Ataca girando seus
+braços em forma de
+foice.{end}
+
+[D1D2]
+Criatura de chamas
+intensas que
+atropela tudo o que
+há em seu caminho.{end}
+
+[D1D3]
+Armazena raios no
+próprio corpo para
+lançar ataques
+eletrizantes.{end}
+
+[D1D4]
+Monstro enorme de um
+olho só, que dispara
+um raio intenso.{end}
+
+[D1D5]
+Mago das águas que
+cria uma parede
+líquida para esmagar
+quem se opõe a ele.{end}
+
+[D1D6]
+Serve de sósia para
+o senhor da Chama
+Azul. Mestre da
+espada que empunha
+uma bela lâmina.{end}
+
+[D1D7]
+Espírito ardente que
+queima tudo em seu
+caminho.{end}
+
+[D1D8]
+Espírito da floresta
+protegido pelas
+plantas ao redor.{end}
+
+[D1D9]
+Criatura raríssima,
+nascida da fusão de
+uma fera incomum com
+um dragão feroz.{end}
+
+[D1DA]
+Dinossauro de duas
+bocas esmagadoras.
+Guarda eletricidade
+no chifre e dispara
+raios de alta tensão
+pela boca nas
+costas.{end}
+
+[D1DB]
+Besta-Guerreira com
+uma foice enorme que
+extrai o espírito
+dos inimigos para
+dar golpes
+devastadores.{end}
+
+[D1DC]
+Mago misterioso cujo
+rosto fica para
+sempre oculto por
+uma máscara
+estranha.{end}
+
+[D1DD]
+Aranha enorme e
+inteligente que
+prende os inimigos
+com sua teia.{end}
+
+[D1DE]
+Criatura alada que,
+segundo dizem, surge
+à meia-noite.{end}
+
+[D1DF]
+Serpente marinha
+enorme que cria
+ondas gigantes para
+varrer os inimigos.{end}
+
+[D1E0]
+Guerreiro mestre em
+armadilhas, como um
+poço sem fundo que
+prende os oponentes
+para sempre.{end}
+
+[D1E1]
+Poucos escaparam da
+maldição desta
+criatura. Quem
+conseguiu ganhou um
+poder incalculável.{end}
+
+[D1E2]
+Veloz e cruel, este
+monstro agarra a
+vítima com as pinças
+e a ataca com seu
+ferrão venenoso.{end}
+
+[D1E3]
+Estrela-do-mar cruel
+que cospe ácido para
+derreter inimigos.{end}
+
+[D1E4]
+Zumbi que se ergueu
+dos restos do senhor
+da floresta.{end}
+
+[D1E5]
+Criatura que permite
+ganhar poder ao
+custo da vida.{end}
+
+[D1E6]
+Peixe incomum e
+feroz, com cabeça de
+fera.{end}
+
+[D1E7]
+Criatura de sorriso
+desagradável que usa
+uma foice para
+evitar os golpes
+inimigos.{end}
+
+[D1E8]
+Arma viva que
+dispara projéteis
+pela boca.{end}
+
+[D1E9]
+Dizem que este
+espírito vive no
+mundo dos sonhos.
+Ataca os inimigos
+enquanto dormem.{end}
+
+[D1EA]
+Bela espadachim de
+movimentos muito
+ágeis.{end}
+
+[D1EB]
+Guerreiro que vive
+há muito tempo na
+floresta e conta com
+a proteção da Mãe
+Natureza.{end}
+
+[D1EC]
+Guerreiro que guarda
+a entrada do
+submundo.{end}
+
+[D1ED]
+Boneco de barro que
+protege o tesouro
+nas tumbas de reis
+antigos.{end}
+
+[D1EE]
+Palmeira com vontade
+própria que ataca
+jogando cocos nos
+inimigos.{end}
+
+[D1EF]
+Guerreira que serve
+às forças das
+trevas.{end}
+
+[D1F0]
+Olho com pernas para
+pular alto e dar
+golpes fatais com
+suas garras afiadas.{end}
+
+[D1F1]
+Armado com a Espada
+Psíquica, este
+assassino sinistro
+domina as terras
+exteriores.{end}
+
+[D1F2]
+O destino do
+oponente é selado
+quando se apagam as
+chamas de cada dedo.{end}
+
+[D1F3]
+Espírito da água que
+envolve o oponente
+em névoa densa para
+encobrir seu ataque.{end}
+
+[D1F4]
+Monstro nascido nos
+poços de lava. Gera
+um calor intenso que
+derrete os inimigos.{end}
+
+[D1F5]
+Demônio ocular
+criado por um servo
+das trevas. Usa as
+"Esferas Negras"
+para varrer os
+inimigos.{end}
+
+[D1F6]
+Criatura cuja espada
+ganha poder com a
+força vital das
+vítimas.{end}
+
+[D1F7]
+Anfíbio capaz de
+erguer uma onda
+gigantesca dos mares
+sombrios para varrer
+monstros inimigos.{end}
+
+[D1F8]
+Dupla temível
+formada por um
+mestre de feras e
+seu servo leal.{end}
+
+[D1F9]
+Transforma a água
+que transborda de um
+jarro em dragões que
+atacam.{end}
+
+[D1FA]
+Guerreiro do gelo
+cujo toque mais leve
+congela o oponente.{end}
+
+[D1FB]
+Bela sereia que
+atrai viajantes para
+um túmulo nas águas.{end}
+
+[D1FC]
+Criatura felina de
+aparência fofa, mas
+que arranha com
+garras afiadas.{end}
+
+[D1FD]
+Criatura que
+escolheu o caminho
+da feitiçaria e
+virou bruxa.{end}
+
+[D1FE]
+Monstro repulsivo de
+barriga escancarada
+que engole quase
+tudo.{end}
+
+[D1FF]
+Monstro protegido
+por um couro coberto
+de pelo grosso.{end}
+
+[D200]
+Monstro capaz de
+abrir fendas
+dimensionais para
+prender inimigos.{end}
+
+[D201]
+Com o corpo blindado
+por pelo duro como
+rocha, este monstro
+tem uma defesa
+excelente.{end}
+
+[D202]
+Transforma o chão a
+seus pés em areia
+movediça para
+prender inimigos.{end}
+
+[D203]
+Mestre lutador que
+usa vários cajados
+para nocautear os
+inimigos.{end}
+
+[D204]
+Bela deusa da lua
+que ergue uma
+cortina lunar para
+bloquear ataques
+inimigos.{end}
+
+[D205]
+Espelho maligno que
+hipnotiza quem o
+olha e deixa a
+vítima exposta a
+ataques.{end}
+
+[D206]
+Elfo guerreiro
+montado num lagarto
+enorme.{end}
+
+[D207]
+Golem de pedra que
+transforma oponentes
+em rocha e os reduz
+a pó.{end}
+
+[D208]
+Escondida na casca
+do ovo, esta
+criatura bloqueia os
+ataques com suas
+asas enormes.{end}
+
+[D209]
+Grande Rei dos Sete
+Mares. Invoca ondas
+gigantescas para
+afogar o inimigo.{end}
+
+[D20A]
+Rainha das espadas,
+quase inigualável no
+domínio de toda
+lâmina que o homem
+possa imaginar.{end}
+
+[D20B]
+A velocidade deste
+guerreiro cria um
+vácuo tão intenso
+que corta o couro de
+um monstro.{end}
+
+[D20C]
+Feiticeiro que
+cultua as trevas e
+invoca uma mão
+enorme para arrastar
+os oponentes ao
+submundo.{end}
+
+[D20D]
+Senhor da destruição
+nascido do coração
+das trevas. Invoca
+tempestades para
+destruir oponentes.{end}
+
+[D20E]
+Espírito da chuva
+que invoca tufões
+para varrer os
+inimigos.{end}
+
+[D20F]
+Seus olhos sinistros
+disparam raios
+penetrantes contra
+os inimigos.{end}
+
+[D210]
+Parente da fênix,
+esta criatura vive
+nas montanhas. Seu
+sopro de fogo é
+extremamente quente.{end}
+
+[D211]
+Dono de vasto saber,
+este monstro
+consegue bloquear
+quase qualquer
+ataque.{end}
+
+[D212]
+Este jovem rei das
+florestas vive num
+mundo verde, cheio
+de árvores e vida
+selvagem.{end}
+
+[D213]
+Robô blindado
+terrestre que,
+segundo dizem, já
+teve capacidade de
+ataque marítimo.{end}
+
+[D214]
+O Sol e o Vento
+Norte se unem numa
+combinação
+devastadora de calor
+e ventania.{end}
+
+[D215]
+Ovo de górgona com
+olhos que, dizem,
+criam qualquer
+criatura que cruze
+seu olhar.{end}
+
+[D216]
+Ninguém faz ideia de
+que criatura pode
+nascer desta larva
+misteriosa.{end}
+
+[D217]
+Espectro que habita
+uma cortina de
+fumaça ofuscante.{end}
+
+[D218]
+Criatura que protege
+o trono do rei
+contra usurpadores.{end}
+
+[D219]
+Nada detém o ataque
+insano desta
+poderosa criatura.{end}
+
+[D21A]
+Ovelha monstruosa de
+cauda longa que
+hipnotiza os
+inimigos e os deixa
+sem forças.{end}
+
+[D21B]
+Máquina monstruosa
+que gera imagens
+para confundir os
+inimigos e deixá-los
+expostos a ataques.{end}
+
+[D21C]
+Mago que corrompe o
+yin e o yang para
+criar um poder
+distorcido e atacar
+os inimigos.{end}
+
+[D21D]
+Cobra de um olho só
+que solta um sopro
+gélido para congelar
+os oponentes.{end}
+
+[D21E]
+Máquina
+indestrutível feita
+para proteger
+entradas cruciais.{end}
+
+[D21F]
+Ogro possuído pelos
+poderes das trevas.
+Poucos resistem à
+sua rápida
+investida.{end}
+
+[D220]
+Artista demente que
+cria objetos de arte
+para esmagar os
+inimigos.{end}
+
+[D221]
+Gosma metamorfa,
+capaz de assumir a
+forma de outras
+criaturas.{end}
+
+[D222]
+Servo da deusa da
+lua, este guerreiro
+usa uma lança de
+lâmina espetacular
+em forma de lua
+crescente.{end}
+
+[D223]
+Criatura malévola
+envolta em chamas,
+que ataca os
+inimigos com fogo
+intenso.{end}
+
+[D224]
+Anfíbio com poderes
+extrassensoriais
+para bloquear
+ataques.{end}
+
+[D225]
+Espadachim lendário,
+veterano de mais de
+100 batalhas.{end}
+
+[D226]
+Combatente que usa
+equipamento feito de
+escamas de dragão.{end}
+
+[D227]
+Criatura monstruosa
+nascida de um
+experimento de
+laboratório que
+deu errado.{end}
+
+[D228]
+Este dragão usa um
+escudo não só para
+se proteger, mas
+também para investir
+contra os inimigos.{end}
+
+[D229]
+Soldado mecânico
+irrefreável, movido
+pelas forças das
+trevas.{end}
+
+[D22A]
+Dragão de duas
+cabeças com um par
+de mandíbulas cruéis
+para esmagar os
+inimigos.{end}
+
+[D22B]
+Donzela que usa o
+som a seu favor.
+Empunha uma foice em
+forma de nota
+musical.{end}
+
+[D22C]
+Ave feroz que ataca
+do céu com sua cauda
+em forma de chicote.{end}
+
+[D22D]
+Espada que desperta
+o melhor dos
+Guerreiros. Não pode
+ser usada por servos
+das Trevas.{end}
+
+[D22E]
+As forças das trevas
+aumentam o poder dos
+Guerreiros!{end}
+
+[D22F]
+As forças das trevas
+aumentam o poder dos
+Demônios e de outros
+monstros das Trevas!{end}
+
+[D230]
+Demônios e
+Bestas-Guerreiras
+podem usar sempre
+sua força máxima!{end}
+
+[D231]
+Arma os Insetos com
+um laser poderoso!{end}
+
+[D232]
+Permite que Insetos
+disparem uma
+intensa rajada de
+fogo!{end}
+
+[D233]
+Aumenta o poder dos
+elfos com uma luz
+mística!{end}
+
+[D234]
+Aumenta o poder das
+Bestas e de outros
+monstros com presas!{end}
+
+[D235]
+Aumenta o poder de
+monstros com casco!
+Dizem que não tem
+efeito nos que não
+têm casco.{end}
+
+[D236]
+Micróbios vis
+aumentam o poder das
+Plantas da floresta!{end}
+
+[D237]
+Este pingente dá
+poder extra aos
+feiticeiros das
+Trevas!{end}
+
+[D238]
+O arco e flecha de
+prata aumenta o
+poder das Fadas.{end}
+
+[D239]
+Aumenta o poder de
+criaturas com
+chifres! Não tem
+efeito em monstros
+das Trevas.{end}
+
+[D23A]
+Aumenta o poder de
+monstros das Trevas
+com chifres!{end}
+
+[D23B]
+Tesouro lendário que
+aumenta o poder dos
+Dragões.{end}
+
+[D23C]
+Chicote que paralisa
+inimigos. Aumenta o
+poder quando
+equipado em
+criaturas femininas.{end}
+
+[D23D]
+Aumenta o poder de
+monstros femininos
+ao mudar sua
+atitude.{end}
+
+[D23E]
+Cria dois clones da
+Harpie Lady para
+ataques triplos!{end}
+
+[D23F]
+O luar aumenta o
+poder das Bestas!{end}
+
+[D240]
+Força um monstro do
+oponente que está em
+posição de defesa a
+passar para posição
+de ataque.{end}
+
+[D241]
+Forças diabólicas
+aumentam o poder de
+monstros femininos e
+das Trevas!{end}
+
+[D242]
+As forças místicas
+do cristal aumentam
+o poder dos Zumbis.{end}
+
+[D243]
+Livro mágico que
+aumenta o poder dos
+Magos. Não pode ser
+usado por
+feiticeiros de mau
+coração.{end}
+
+[D244]
+Aumenta o poder de
+monstros Trovão,
+Rocha e Piro.{end}
+
+[D245]
+Uma fábrica que
+aprimora todos os
+monstros Máquina.{end}
+
+[D246]
+Absorve a energia do
+sol para aumentar o
+poder dos
+Dinossauros!{end}
+
+[D247]
+Os ventos aumentam o
+poder das Bestas
+Aladas e de outros
+monstros voadores!{end}
+
+[D248]
+A Força de Poseidon
+aumenta o poder de
+monstros Aqua, Peixe
+e Serpente Marinha!{end}
+
+[D249]
+Destrói todos os
+monstros Dragão do
+oponente em campo!{end}
+
+[D24A]
+Muda o campo a favor
+de monstros
+Besta-Guerreira,
+Inseto, Planta e
+Besta!{end}
+
+[D24B]
+Muda o campo a favor
+de monstros Zumbi,
+Dinossauro e Rocha!{end}
+
+[D24C]
+Muda o campo a favor
+de monstros Dragão,
+Besta Alada e
+Trovão!{end}
+
+[D24D]
+Transforma o campo
+em campina, a favor
+de monstros
+Guerreiro e
+Besta-Guerreira!{end}
+
+[D24E]
+Muda o campo a favor
+de monstros Aqua e
+Trovão, mas contra
+monstros Máquina e
+Piro!{end}
+
+[D24F]
+Muda o campo a favor
+de monstros Mago e
+Demônio, mas contra
+monstros Fada!{end}
+
+[D250]
+Suga todas as cartas
+em jogo no campo!{end}
+
+[D251]
+Destrói todos os
+monstros do oponente
+com um raio!{end}
+
+[D252]
+Um delicioso curry
+de carne que aumenta
+os LP em 200!{end}
+
+[D253]
+Uma poção mágica que
+aumenta os LP em
+500!{end}
+
+[D254]
+Uma erva de goblin
+que aumenta os LP
+em 1000!{end}
+
+[D255]
+Uma poção das fadas
+que aumenta os LP
+em 2000!{end}
+
+[D256]
+Um poder místico que
+aumenta os LP em
+5000!{end}
+
+[D257]
+Uma chuva de faíscas
+causa 50 pontos de
+dano aos LP do
+oponente!!{end}
+
+[D258]
+Uma bola de fogo
+causa 100 pontos de
+dano aos LP do
+oponente!!{end}
+
+[D259]
+As chamas causam 200
+pontos de dano aos
+LP do oponente!!{end}
+
+[D25A]
+As chamas causam 500
+pontos de dano aos
+LP do oponente!{end}
+
+[D25B]
+Um inferno de chamas
+causa 1000 pontos de
+dano aos LP do
+oponente!{end}
+
+[D25C]
+Revela os monstros
+inimigos, e o
+oponente não pode
+atacar por três
+turnos.{end}
+
+[D25D]
+Uma maldição reduz o
+poder de todos os
+monstros inimigos!{end}
+
+[D25E]
+Uma luz ofuscante
+revela todos os
+monstros em campo.{end}
+
+[D25F]
+Um monstro que ataca
+quem tenta abrir a
+sua tampa.{end}
+
+[D260]
+Uma espadachim que
+flutua como uma
+borboleta e ferroa
+como uma abelha.{end}
+
+[D261]
+Uma criatura com
+barbatanas, parente
+distante dos Dragões
+marinhos.{end}
+
+[D262]
+Um bicho de pelúcia
+que só parece fofo:
+ele morde.{end}
+
+[D263]
+Uma misteriosa
+máquina do juízo
+final vinda dos
+confins do universo.{end}
+
+[D264]
+Um leão muito feroz,
+de garras longas e
+afiadas.{end}
+
+[D265]
+Um monstro de três
+cabeças que cospe
+fogo.{end}
+
+[D266]
+Um dragão sagrado
+que queima o mal com
+suas chamas
+místicas.{end}
+
+[D267]
+Bony e Tubby, uma
+dupla amigável de
+esqueletos.{end}
+
+[D268]
+Um monstro enorme e
+brutal que ataca com
+garras afiadíssimas.{end}
+
+[D269]
+Um pinguim raro que
+voa com as asas que
+tem na cabeça.{end}
+
+[D26A]
+Candidato a Item do
+Milênio, dizem que
+bloqueia qualquer
+ataque poderoso.{end}
+
+[D26B]
+Voa por aí levando
+felicidade a todos.{end}
+
+[D26C]
+Um guerreiro
+poderoso, com a
+mesma capacidade do
+lendário Blue-eyes
+White Dragon.{end}
+
+[D26D]
+Um espelho arcano
+que puxa os inimigos
+para o mundo dos
+espelhos.{end}
+
+[D26E]
+Muros surgem em
+campo e formam um
+labirinto sem saída.{end}
+
+[D26F]
+Uma aranha monstro
+que vive debaixo da
+terra.{end}
+
+[D270]
+Um zumbi perigoso
+que rasteja na
+escuridão.{end}
+
+[D271]
+Um monstro muito
+veloz que desliza
+pelas paredes para
+atacar os inimigos.{end}
+
+[D272]
+Um tanque que corre
+pelo labirinto
+caçando os inimigos.{end}
+
+[D273]
+Um golem que ataca
+com raios, como os
+Irmãos do Labirinto.{end}
+
+[D274]
+Um golem que
+controla os ventos,
+como os Irmãos do
+Labirinto.{end}
+
+[D275]
+Um golem que ataca
+com água, como os
+Irmãos do Labirinto.{end}
+
+[D276]
+Sanga, Kazejin e
+Suijin se unem em um
+único e poderoso
+monstro.{end}
+
+[D277]
+Escondido sob o chão
+do labirinto, engole
+quem passa por cima.{end}
+
+[D278]
+Um mestre dos
+monstros, capaz de
+controlar várias
+criaturas.{end}
+
+[D279]
+Ryu-kishin reforçado
+pelo poder das
+trevas. Suas garras
+afiadas o tornam um
+rival à altura.{end}
+
+[D27A]
+Um monstro formado
+pelas almas
+vingativas de quem
+morreu em combate.{end}
+
+[D27B]
+Um gênio da lâmpada
+que atende a cada
+ordem do seu mestre.{end}
+
+[D27C]
+O dragão supremo,
+nascido da fusão de
+três Blue-eyes White
+Dragon.{end}
+
+[D27D]
+Um jacaré monstro
+saído direto dos
+desenhos animados.{end}
+
+[D27E]
+Com um machado em
+cada mão, este
+monstro causa muito
+estrago.{end}
+
+[D27F]
+Um dragão dos
+desenhos animados
+mais perigoso do que
+parece.{end}
+
+[D280]
+Um coelho de desenho
+animado que salta
+veloz por toda
+parte. É um alvo
+difícil.{end}
+
+[D281]
+Uma caixa-surpresa
+mestra em ataques
+inesperados.{end}
+
+[D282]
+O bichinho favorito
+das harpias, mas um
+dragão muito
+perigoso.{end}
+
+[D283]
+Uma lâmpada usada
+por magos para
+misturar poções.{end}
+
+[D284]
+Uma horrível máquina
+de tortura com uma
+grande lâmina em
+pêndulo.{end}
+
+[D285]
+Armado com uma lança
+que queima a alma,
+prefere ataques
+mágicos.{end}
+
+[D286]
+Uma máquina aranha
+que lança foguetes
+explosivos contra os
+inimigos.{end}
+
+[D287]
+Um monstro cujo
+pleno potencial só
+aparece quando ele
+assume sua forma
+metálica.{end}
+
+[D288]
+Um Zoa metálico
+capaz de ataques
+intensos.{end}
+
+[D289]
+Uma criatura marinha
+que engole inimigos
+e os digere
+lentamente.{end}
+
+[D28A]
+Um monstro de cauda
+de ferro com pinças
+muito afiadas.{end}
+
+[D28B]
+Uma elfa que dança
+pelo céu com asas de
+lâminas afiadas.{end}
+
+[D28C]
+De aparência
+assustadora, usa os
+olhos e as orelhas
+enormes para seguir
+qualquer movimento.{end}
+
+[D28D]
+Não é um monstro
+muito forte, apesar
+das grandes presas e
+dos espinhos.{end}
+
+[D28E]
+Um sapo-boi
+monstruoso, com
+espinhos venenosos.{end}
+
+[D28F]
+Um guerreiro do
+Oriente armado com
+uma espada
+amaldiçoada.{end}
+
+[D290]
+Um réptil monstruoso
+que cospe fogo.{end}
+
+[D291]
+Um touro monstruoso,
+revivido pelas artes
+das trevas, que sai
+de dentro de um
+jarro.{end}
+
+[D292]
+Um servo que vigia
+tudo com atenção.
+Quando é descoberto,
+solta uma cortina de
+fumaça.{end}
+
+[D293]
+Um monstro enorme
+com juba de leão,
+como a do "Rei dos
+Animais".{end}
+
+[D294]
+Um veloz monstro
+marinho com corpo de
+cavalo e de peixe.{end}
+
+[D295]
+Uma máquina
+descontrolada que
+empunha uma espada
+enorme.{end}
+
+[D296]
+Uma máquina com
+várias lâminas
+escondidas no corpo
+quadrado.{end}
+
+[D297]
+Com armadura de
+superliga, este robô
+ataca com rajadas de
+fogo lançadas pelos
+dois braços.{end}
+
+[D298]
+Este monstro brande
+um machado que abala
+a terra e elimina
+inimigos com um só
+golpe.{end}
+
+[D299]
+Um dragão dourado
+que cospe fogo e
+queima quem cruza o
+seu caminho.{end}
+
+[D29A]
+Um monstro mecânico
+em forma de aranha,
+com foices na ponta
+das patas.{end}
+
+[D29B]
+Um morcego mecânico
+que ataca soltando
+orbes explosivos.{end}
+
+[D29C]
+Um lobo todo de
+ferro. Suas
+mandíbulas de aço
+partem qualquer
+coisa.{end}
+
+[D29D]
+Soldados redondos
+que rolam por aí e
+servem de guardiões
+ao Machine King.{end}
+
+[D29E]
+Armada com um par de
+pás, esta criatura é
+uma máquina de
+destruição
+ambulante.{end}
+
+[D29F]
+Um caçador que
+persegue o alvo sem
+descanso, por ordem
+do Machine King.{end}
+
+[D2A0]
+Cada parte separada
+desta criatura é uma
+arma individual
+capaz de ataques
+devastadores.{end}
+
+[D2A1]
+Uma bomba-relógio
+ambulante que adora
+mandar inimigos
+pelos ares.{end}
+
+[D2A2]
+Um enorme golem de
+ferro que surge de
+uma fenda
+dimensional.{end}
+
+[D2A3]
+Esta criatura gira
+uma enorme bola com
+espinhos para
+destruir os
+inimigos.{end}
+
+[D2A4]
+Criada num
+laboratório de
+porão, esta máquina
+infernal lança
+foguetes pela boca.{end}
+
+[D2A5]
+Uma força de ataque
+equipada com radares
+e sensores.{end}
+
+[D2A6]
+Criado em um
+laboratório
+subterrâneo, este
+ser artificial às
+vezes perde o
+controle.{end}
+
+[D2A7]
+Uma criatura como um
+tatu, que vira um
+dado sempre que se
+enrola.{end}
+
+[D2A8]
+Um dragão semelhante
+a uma ave, com
+quatro asas
+cortantes.{end}
+
+[D2A9]
+Um dragão que invoca
+trovões e raios para
+atacar os oponentes.{end}
+
+[D2AA]
+Com o corpo todo de
+pedra, este dragão
+atira rochas nos
+inimigos.{end}
+
+[D2AB]
+Um imperador dragão
+muito orgulhoso e
+poderoso.{end}
+
+[D2AC]
+Apesar da pouca
+força, esta criatura
+lança feitiços que
+eliminam as trevas.{end}
+
+[D2AD]
+Uma deusa tímida que
+parece passar a
+maior parte do tempo
+dormindo.{end}
+
+[D2AE]
+Esta criatura cerca
+os oponentes com
+água e os envolve em
+um ataque
+arrasador.{end}
+
+[D2AF]
+Uma sereia muito
+agressiva, com
+espinhos para atacar
+os inimigos.{end}
+
+[D2B0]
+Uma fada que vaga
+pelos mares. Dizem
+que ela consegue
+invocar dragões
+marinhos.{end}
+
+[D2B1]
+Dizem que este elfo
+vive há milhares de
+anos. Ele lidera um
+exército de
+espíritos contra os
+inimigos.{end}
+
+[D2B2]
+Uma rara maga armada
+com um chicote
+cruel.{end}
+
+[D2B3]
+Uma bela criatura
+que atira flechas de
+gelo.{end}
+
+[D2B4]
+Um golfinho branco
+com chifre que ataca
+invocando ondas
+gigantes.{end}
+
+[D2B5]
+Um tubarão violento
+que ataca qualquer
+coisa no mar.{end}
+
+[D2B6]
+Um peixe de aço com
+uma barbatana dorsal
+afiada.{end}
+
+[D2B7]
+Um belo nadador com
+um temperamento
+terrível.{end}
+
+[D2B8]
+Um peixe arco-íris
+raro, quase
+impossível de
+pescar.{end}
+
+[D2B9]
+Esta criatura
+carrega um canhão de
+plasma nas costas.{end}
+
+[D2BA]
+Um dragão que vive
+no mar. É capaz de
+cuspir jatos de água
+de alta pressão.{end}
+
+[D2BB]
+O rei dos mares. É
+protegido por uma
+carapaça sólida e
+cospe bolhas
+venenosas nos
+inimigos.{end}
+
+[D2BC]
+Um estranho monstro
+de um olho só armado
+com uma lança
+perigosa.{end}
+
+[D2BD]
+Um guerreiro tritão
+que ataca quem ousar
+poluir o mar.{end}
+
+[D2BE]
+Uma criatura que
+afoga os oponentes
+hipnotizando-os com
+a bola na ponta da
+cauda.{end}
+
+[D2BF]
+Uma serpente marinha
+que morde tudo que
+passa por perto.{end}
+
+[D2C0]
+Com os espinhos do
+corpo, esta criatura
+perfura os oponentes
+e os enche de
+eletricidade.{end}
+
+[D2C1]
+Uma tartaruga
+gigante e bem
+protegida que vive
+há mais de 30000
+anos.{end}
+
+[D2C2]
+Um anfíbio que jurou
+vingar a morte dos
+seus irmãos.{end}
+
+[D2C3]
+Um caranguejo
+monstro com duas
+pinças enormes para
+cortar os inimigos.{end}
+
+[D2C4]
+Um lagostim
+recém-evoluído de
+pinças afiadas para
+cortar o inimigo.{end}
+
+[D2C5]
+Um golem que protege
+tesouros há quase um
+milênio.{end}
+
+[D2C6]
+Um golem com uma
+enorme mão direita
+para esmagar suas
+vítimas.{end}
+
+[D2C7]
+Um monstro que
+avança contra os
+inimigos disparando
+os dois canhões dos
+ombros.{end}
+
+[D2C8]
+Um guerreiro de
+pedra que empunha
+uma espada muito
+pesada, talhada em
+rocha.{end}
+
+[D2C9]
+Uma criatura que
+explode de raiva e
+provoca uma chuva
+esmagadora de
+rochas.{end}
+
+[D2CA]
+Um monstro que julga
+os malfeitores e os
+pune como merecem.{end}
+
+[D2CB]
+Esta criatura ataca
+os inimigos com
+ondas
+eletromagnéticas.{end}
+
+[D2CC]
+Esta criatura cospe
+uma gosma que tira
+os movimentos do
+inimigo e depois o
+atordoa com choques
+elétricos.{end}
+
+[D2CD]
+Um monstro com dois
+chicotes elétricos
+no lugar dos braços.{end}
+
+[D2CE]
+Uma criatura que
+ataca os inimigos
+com raios.{end}
+
+[D2CF]
+Uma serpente que
+armazena
+eletricidade na
+cauda.{end}
+
+[D2D0]
+Um caçador dos céus
+que nunca errou um
+alvo.{end}
+
+[D2D1]
+Um juiz dos céus que
+dá sua sentença com
+garras punitivas de
+um branco prateado.{end}
+
+[D2D2]
+Este monstro desce
+do céu e ataca com
+uma chuva de facas
+guardadas nas asas.{end}
+
+[D2D3]
+Um monstro em chamas
+carmesins que, ao
+bater as asas, lança
+uma chuva de
+faíscas.{end}
+
+[D2D4]
+Uma criatura que
+ataca os inimigos
+com seu grande bico.{end}
+
+[D2D5]
+Um ninja azul que
+ataca com uma grande
+foice e pés com
+espinhos.{end}
+
+[D2D6]
+Esta criatura lança
+um feitiço de terror
+e confusão pouco
+antes de atacar os
+inimigos.{end}
+
+[D2D7]
+Este palhaço
+alimenta um lagarto
+monstruoso com a
+força vital dos
+inimigos.{end}
+
+[D2D8]
+Um monstro que
+sufoca o inimigo
+consumindo o ar ao
+redor.{end}
+
+[D2D9]
+Um guerreiro de fogo
+que libera um calor
+intenso do corpo.{end}
+
+[D2DA]
+Um monstro cruel que
+fatia os inimigos
+com garras afiadas.{end}
+
+[D2DB]
+Uma cobra venenosa
+voadora que não se
+move muito bem no
+chão.{end}
+
+[D2DC]
+Uma aranha armada
+com tesouras para
+atacar o que cair na
+sua teia.{end}
+
+[D2DD]
+Um besouro-veado
+monstruoso com
+chifre e braços
+serrilhados.{end}
+
+[D2DE]
+Insetos soldados que
+atacam em enxames.{end}
+
+[D2DF]
+Uma barata guerreira
+que se esconde em
+frestas e surge para
+atacar os inimigos.{end}
+
+[D2E0]
+Um violento
+besouro-veado com um
+cortador afiado como
+navalha.{end}
+
+[D2E1]
+Um rato esperto com
+a garra esquerda
+afiada.{end}
+
+[D2E2]
+Um monstro muito
+perigoso, com
+espinhos na cabeça e
+na cauda.{end}
+
+[D2E3]
+Uma criatura
+malévola que lembra
+um leão alado.{end}
+
+[D2E4]
+Um monstro que
+envolve o inimigo e
+o digere lentamente.{end}
+
+[D2E5]
+Esta criatura rola
+objetos enormes para
+esmagar os inimigos.{end}
+
+[D2E6]
+Um livro mago com
+páginas e mais
+páginas de feitiços
+poderosos.{end}
+
+[D2E7]
+Uma fera coberta de
+flores da cabeça aos
+pés.{end}
+
+[D2E8]
+Uma criatura flor
+cujas pétalas de
+arco-íris atraem o
+inimigo para sua
+boca faminta.{end}
+
+[D2E9]
+Uma flor perigosa
+que dispara
+projéteis de pólen.{end}
+
+[D2EA]
+Uma bola coberta de
+agulhas afiadas.
+Costuma chover em
+bando sobre os
+inimigos.{end}
+
+[D2EB]
+Uma bela criatura
+parecida com um
+pavão que atira suas
+penas nos oponentes.{end}
+
+[D2EC]
+Seguida por uma bela
+cauda, esta estrela
+cadente causa dano
+ao atingir um
+inimigo.{end}
+
+[D2ED]
+Um mago vestido de
+azul que quase
+sempre está
+meditando.{end}
+
+[D2EE]
+Uma sereia incomum
+que aparece sempre
+que um arco-íris
+cruza o céu.{end}
+
+[D2EF]
+Um guitarrista
+fantástico que ataca
+os inimigos com
+emissões
+ultrassônicas.{end}
+
+[D2F0]
+Um coelho feroz de
+garras afiadas.{end}
+
+[D2F1]
+Caranguejo-eremita
+com cabeça de
+dragão.{end}
+
+[D2F2]
+Um estranho demônio
+de braços longos e
+garras afiadíssimas.{end}
+
+[D2F3]
+Ataca soprando teias
+nos inimigos.
+Ninguém sabe qual
+será a forma final
+deste inseto.{end}
+
+[D2F4]
+Um monstro temível
+enviado do submundo
+para destruir
+dragões.{end}
+
+[D2F5]
+Uma criatura que
+retalha com suas
+tesouras e se
+alimenta das
+vítimas.{end}
+
+[D2F6]
+Dotado do poder dos
+dragões, este
+guerreiro empunha
+uma espada feita da
+presa de um dragão.{end}
+
+[D2F7]
+Uma criatura como
+uma raposa, com um
+casco protetor.{end}
+
+[D2F8]
+Um monstro que solta
+ácido pelos poros
+para derreter tudo
+que toca sua pele.{end}
+
+[D2F9]
+Um cristal límpido
+que concentra a luz
+para criar um
+poderoso raio laser.{end}
+
+[D2FA]
+Uma mariposa enorme
+que cria um
+redemoinho com pó
+venenoso.{end}
+
+[D2FB]
+Um peixe voador de
+cabeça afiada para
+perfurar os alvos.{end}
+
+[D2FC]
+Um dinossauro
+mecânico equipado
+com um canhão de
+raios.{end}
+
+[D2FD]
+Um dinossauro
+colossal que pisa em
+tudo que entra em
+seu caminho.{end}
+
+[D2FE]
+Uma flor risonha
+cujas risadas podem
+enlouquecer o
+inimigo.{end}
+
+[D2FF]
+Um guerreiro planta
+que ataca com
+espadadas e tiros de
+ervilha.{end}
+
+[D300]
+Uma máquina muito
+destrutiva armada
+com um poderoso
+canhão.{end}
+
+[D301]
+Um robô sentinela
+com foguetes
+teleguiados que
+protege salas do
+trono de intrusos.{end}
+
+[D302]
+Uma criatura capaz
+de manejar várias
+tesouras com
+resultados certos.{end}
+
+[D303]
+Um enorme ídolo de
+pedra da Ilha de
+Páscoa que dispara
+anéis de laser pela
+boca.{end}
+
+[D304]
+Um monstro que
+enfurece o oponente
+até ele perder o
+controle.{end}
+
+[D305]
+Surge do subsolo e
+ataca com longos
+tentáculos que
+parecem cobras.{end}
+
+[D306]
+Uma tartaruga de
+pedra com defesa
+altíssima.{end}
+
+[D307]
+Uma lula flamejante
+que mantém suas
+chamas acesas
+debaixo d'água.{end}
+
+[D308]
+Uma rara tartaruga
+voadora que habita o
+mar.{end}
+
+[D309]
+O sopro desta ave
+rouba a força vital
+das criaturas.{end}
+
+[D30A]
+Uma ave enorme,
+famosa pelos seus
+ataques em mergulho.{end}
+
+[D30B]
+Os inimigos
+derrotados viram
+ingredientes para
+este monstro
+gourmet.{end}
+
+[D30C]
+Uma forma de vida
+extraterrestre que
+adora viver na água.{end}
+
+[D30D]
+O som da flauta
+desta criatura pode
+acabar com a força
+de vontade do
+inimigo.{end}
+
+[D30E]
+Armado com uma foice
+enorme, este monstro
+dispara raios de
+seus grandes olhos.{end}
+
+[D30F]
+Muitas vezes
+confundida com um
+bichinho fofo, é uma
+fera muito perigosa.{end}
+
+[D310]
+Um monstro veloz que
+se enrola e atropela
+os inimigos.{end}
+
+[D311]
+Uma fera em chamas
+mortal ao toque.{end}
+
+[D312]
+Usa uma varinha para
+lançar vários
+feitiços contra o
+inimigo.{end}
+
+[D313]
+Transforma inimigos
+em pedra e os reduz
+a pó.{end}
+
+[D314]
+Elfas gêmeas que
+atacam o inimigo por
+lados opostos.{end}
+
+[D315]
+Um inseto monstro
+com mandíbulas de
+besouro-veado e
+chifre de besouro.{end}
+
+[D316]
+Um monstro com
+quatro braços muito
+ágeis, que fazem
+ataques separados.{end}
+
+[D317]
+Um louva-a-deus em
+forma humana, com
+duas foices
+afiadíssimas.{end}
+
+[D318]
+Um monstro camaleão
+que se esconde em
+qualquer lugar
+mudando de cor.{end}
+
+[D319]
+Rola pelo chão
+soltando raios
+elétricos para
+atacar os inimigos.{end}
+
+[D31A]
+Engole os inimigos
+inteiros e usa sua
+essência como
+energia.{end}
+
+[D31B]
+Um tubarão zumbi que
+vaga nas profundezas
+do mar amaldiçoando
+quem cruzar o seu
+caminho.{end}
+
+[D31C]
+Uma fada fantasma
+que dispara inúmeras
+flechas em quem
+nutre o desejo de
+atacar.{end}
+
+[D31D]
+Esta criatura
+bloqueia o inimigo
+com ventanias e
+ataca com um enorme
+machado de guerra.{end}
+
+[D31E]
+Um peixe que lança
+foguetes, protegido
+por espinhos
+afiados.{end}
+
+[D31F]
+Esta criatura vive
+da força vital dos
+peixes que captura
+com sua longa
+língua.{end}
+
+[D320]
+Um monstro mecânico
+muito preciso,
+coberto de canhões
+de grosso calibre.{end}
+
+[D321]
+Um dragão zumbi
+esquelético capaz de
+voar pelos céus.{end}
+
+[D322]
+Um peixe bestial
+enorme, com braços,
+pernas e dentes
+afiadíssimos.{end}
+
+[D323]
+Este monstro gira
+em torno do inimigo
+lançando folhas que
+cegam e sementes que
+machucam.{end}
+
+[D324]
+Um rato zumbi que
+caça felinos.{end}
+
+[D325]
+Uma gosma com cabeça
+de sapo que coaxa
+enquanto ataca.{end}
+
+[D326]
+Uma estranha
+serpente marinha com
+a bocarra cheia de
+presas enormes.{end}
+
+[D327]
+Uma elfa maligna que
+adora uma boa
+batalha.{end}
+
+[D328]
+Cria tornados
+poderosos com suas
+asas enormes.{end}
+
+[D329]
+Um Mushroom Man já
+crescido, com maior
+poder de ataque.{end}
+
+[D32A]
+Este irmão do Swamp
+Battleguard pode não
+ser poderoso, mas é
+muito bom na defesa.{end}
+
+[D32B]
+Um dragão carmesim
+que cospe bolas de
+fogo nos inimigos.{end}
+
+[D32C]
+Um monstro que vaga
+sem rumo em busca de
+inimigos.{end}
+
+[D32D]
+Um ídolo de aço
+venerado na Terra
+das Máquinas.{end}
+
+[D32E]
+Um servo de
+feiticeiro não muito
+confiável.{end}
+
+[D32F]
+Um estranho
+guerreiro de outra
+dimensão.{end}
+
+[D330]
+Uma criatura que
+veio de outra
+galáxia.{end}
+
+[D331]
+Um dragão menor, de
+classe baixa,
+incapaz de cuspir
+fogo.{end}
+
+[D332]
+Uma larva com
+espinhos de aço para
+atacar desavisados.{end}
+
+[D333]
+Uma criatura
+inofensiva que
+costuma viver no
+sótão das casas.{end}
+
+[D334]
+Um incomum elefante
+zumbi esquelético de
+ossos dourados e
+brilhantes.{end}
+
+[D335]
+Um tubarão negro que
+detecta quase
+qualquer cheiro na
+água.{end}
+
+[D336]
+Uma cobra muito
+longa, presente em
+muitas lendas e
+mitos.{end}
+
+[D337]
+Uma planta espinhosa
+das terras sombrias
+que se enrola nos
+viajantes
+desavisados.{end}
+
+[D338]
+Um dinossauro
+humanoide de pouca
+força, mas de QI
+alto.{end}
+
+[D339]
+Uma cobra em forma
+humana que suga
+sangue e ataca
+qualquer ser vivo
+que passa por perto.{end}
+
+[D33A]
+Um dragão de listras
+de tigre, visto com
+frequência
+correndo pelo ermo a
+toda velocidade.{end}
+
+[D33B]
+Um dragão negro como
+a noite que vive nas
+selvas e come
+árvores.{end}
+
+[D33C]
+Imperatriz do Reino
+Dourado. Ninguém
+pode recusar sua
+vontade.{end}
+
+[D33D]
+Um monstro muito
+feroz gerado por um
+T-Rex.{end}
+
+[D33E]
+Esta bruxa da
+floresta vê tudo com
+o olho que tem na
+testa.{end}
+
+[D33F]
+Um bode branco que
+habita a floresta há
+eras. Na verdade, é
+um ancião da mata.{end}
+
+[D340]
+Um raro escorpião
+escarlate que vive
+na tundra, não no
+deserto.{end}
+
+[D341]
+Um goblin narigudo e
+muito sábio, com
+poderes
+sobrenaturais.{end}
+
+[D342]
+Um mago de capa
+preta que é, na
+verdade, um leão
+falante disfarçado
+de homem.{end}
+
+[D343]
+Uma flor rara que
+floresce em um
+abismo sem luz.{end}
+
+[D344]
+Um robô de última
+geração que elimina
+intrusos assim que
+os detecta.{end}
+
+[D345]
+Esta ave é um
+presságio de
+desastre!!{end}
+
+[D346]
+Uma criatura popular
+da mitologia que faz
+justiça com uma
+lança afiada.{end}
+
+[D347]
+Esta criatura é
+conhecida por prever
+o tempo, mas quase
+sempre erra.{end}
+
+[D348]
+Esta criatura
+encurrala os
+inimigos e sela o
+poder deles.{end}
+
+[D349]
+Um caracol com
+melhorias mecânicas
+que não ficou nem um
+pouco mais rápido.{end}
+
+[D34A]
+Uma criatura que
+assume a imagem do
+inimigo e copia cada
+ataque dele.{end}
+
+[D34B]
+Um Larvas muito
+evoluído, ainda mais
+poderoso do que
+antes.{end}
+
+[D34C]
+Um vaso vivo que
+cega inimigos com
+pólen e ataca com
+dentes afiados.{end}
+
+[D34D]
+Ataca o oponente
+próximo esticando
+seus cipós azuis.{end}
+
+[D34E]
+Enrola-se nos
+oponentes e os bica
+com seu bico enorme.{end}
+
+[D34F]
+Um grande jarro que
+ataca inimigos
+próximos soltando o
+monstro que guarda
+dentro de si.{end}
+
+[D350]
+Uma fada das artes e
+excelente harpista.{end}
+
+[D351]
+Uma tartaruga
+monstro de casco
+carmesim. Ela se
+alimenta de fogo.{end}
+
+[D352]
+Uma rosa vermelha
+possuída por um
+espírito maligno que
+suga a força vital
+dos outros para
+nutrir a flor.{end}
+
+[D353]
+Arrasta inimigos
+para o mundo dos
+espelhos.{end}
+
+[D354]
+Um monstro que come
+o quanto quer, mas
+nunca se satisfaz.{end}
+
+[D355]
+Com a pele de um
+branco azulado, esta
+criatura estranha é
+uma visão
+assustadora.{end}
+
+[D356]
+Um monstro criado em
+uma experiência para
+enxertar asas em
+feras.{end}
+
+[D357]
+Um monstro capaz de
+provocar chuvas
+repentinas.{end}
+
+[D358]
+Sela o bem de uma
+alma para criar um
+ser maligno.{end}
+
+[D359]
+Uma fada fofa
+dedicada a trazer o
+amor eterno.{end}
+
+[D35A]
+Um soldado pinguim
+de classe baixa que
+ataca em grupo.{end}
+
+[D35B]
+Uma bela e poderosa
+fada dragão.{end}
+
+[D35C]
+Um rato do campo
+mal-educado que rói
+qualquer coisa.{end}
+
+[D35D]
+Uma forma de vida
+líquida que se move
+livremente na água.{end}
+
+[D35E]
+Uma criatura
+submarina que ataca
+com duas caudas como
+chicotes.{end}
+
+[D35F]
+Um monstro de
+bocarra enorme que
+engole o inimigo
+inteiro.{end}
+
+[D360]
+O pacificador entre
+os monstros.{end}
+
+[D361]
+Uma mosca monstro
+que desce com braços
+afiados como espadas
+estendidos à frente.{end}
+
+[D362]
+Um lagarto que
+descarrega a
+eletricidade
+guardada no corpo.{end}
+
+[D363]
+Um servo dos
+demônios usado
+principalmente para
+espionar a área.{end}
+
+[D364]
+Acalma as almas dos
+outros entoando um
+feitiço misterioso.{end}
+
+[D365]
+Um Thunder Dragon de
+duas cabeças, capaz
+de fortes ataques
+elétricos.{end}
+
+[D366]
+Um caçador que usa
+sua teia para
+prender os inimigos.{end}
+
+[D367]
+Uma estrela-do-mar
+azulada de couro
+duro, capaz de
+repelir ataques.{end}
+
+[D368]
+Uma fada que
+controla os
+sentimentos dos
+outros e lhes dá
+coragem.{end}
+
+[D369]
+Uma criatura marinha
+de dentes afiados
+que não larga a
+vítima depois de
+morder.{end}
+
+[D36A]
+Uma guerreira
+banhada na essência
+de mil campos de
+batalha.{end}
+
+[D36B]
+Um ídolo de barro
+que representa um
+espírito da rocha.
+Tem ataque e defesa
+consideráveis.{end}
+
+[D36C]
+Uma criatura feita
+de várias cobras,
+cada uma atacando
+por conta própria.{end}
+
+[D36D]
+Uma vil guerreira
+maga, hábil em
+feitiços de
+perdição.{end}
+
+[D36E]
+Controla as
+correntes de ar e
+cria rajadas súbitas
+que lançam o
+oponente longe.{end}
+
+[D36F]
+Quando esta criatura
+vai surgir, o chão
+derrete sob os pés
+do oponente.{end}
+
+[D370]
+Um guerreiro anfíbio
+que se move com
+facilidade debaixo
+d'água.{end}
+
+[D371]
+Uma fada dedicada a
+proteger as fontes
+da poluição.{end}
+
+[D372]
+Uma sereia sentinela
+que serve ao Rei do
+Mar e ao seu reino.{end}
+
+[D373]
+Esta criatura veloz
+evita facilmente os
+ataques inimigos e
+contra-ataca com
+garras cruéis.{end}
+
+[D374]
+Uma bruxa
+inexperiente que
+acabou de começar a
+aprender as artes
+místicas.{end}
+
+[D375]
+Um rato protegido
+por pelos que são
+como uma armadura.{end}
+
+[D376]
+Um poderoso
+guerreiro lagarto
+pré-histórico.{end}
+
+[D377]
+Uma feiticeira lunar
+que usa feitiços
+místicos para causar
+alucinações.{end}
+
+[D378]
+Um gigante de pedra
+formado por enormes
+rochedos.{end}
+
+[D379]
+Um mensageiro da
+vida recém-nascida.{end}
+
+[D37A]
+Um guerreiro lagarto
+de escamas verdes
+dedicado a proteger
+o mar.{end}
+
+[D37B]
+Sósia de uma rainha,
+não muito útil.{end}
+
+[D37C]
+Uma ave que brilha
+com chamas azuis e
+tem um penacho em
+forma de coroa.{end}
+
+[D37D]
+Protetora da
+floresta, esta
+árvore imensa
+continua crescendo.{end}
+
+[D37E]
+Rainha dos Espíritos
+das Árvores, envolta
+em folhas de outono
+brilhantes.{end}
+
+[D37F]
+Uma unidade Bugroth
+adaptada para a
+guerra submarina.{end}
+
+[D380]
+Uma lagarta
+gigantesca que cospe
+um ácido capaz de
+derreter quase tudo.{end}
+
+[D381]
+Uma rainha ardilosa
+que cobiça o trono
+do rei durante sua
+ausência.{end}
+
+[D382]
+Uma ovelha de lã
+negra capaz de usar
+feitiçaria.{end}
+
+[D383]
+Uma criatura que se
+esconde em um disco
+e só aparece para
+atacar inimigos.{end}
+
+[D384]
+Uma víbora muito
+veloz que cospe
+fogo.{end}
+
+[D385]
+Um soldado mecânico
+com mente própria.
+Criado originalmente
+para proteger a
+família real.{end}
+
+[D386]
+Parece uma gosma
+qualquer, mas é bem
+mais poderosa!{end}
+
+[D387]
+Este anfíbio tem um
+poder de ataque
+alto, mas não muita
+defesa.{end}
+
+[D388]
+Uma máquina
+projetada para
+ataques relâmpago
+contra inimigos.{end}
+
+[D389]
+Confunde os monstros
+inimigos com um
+barulho insuportável
+aos ouvidos.{end}
+
+[D38A]
+Ataca dos céus com
+uma cauda que parece
+um chicote.{end}
+
+[D38B]
+Um bumerangue com os
+efeitos de duas
+cartas: Legendary
+Sword e Sword of
+Dark Destruction.{end}
+
+[D38C]
+Uma carta que
+aumenta o poder do
+Labyrinth Wall.{end}
+
+[D38D]
+Destrói todas as
+cartas de Guerreiro
+do oponente em
+campo.{end}
+
+[D38E]
+Aumenta a força de
+quem controla o
+poder de Salamandra.{end}
+
+[D38F]
+Cancela a magia
+sobre todos os
+monstros de nível
+reduzido e os deixa
+no nível 0.{end}
+
+[D390]
+Elimina todas as
+criaturas Zumbi.{end}
+
+[D391]
+Uma carta que
+aumenta em 2 níveis
+o poder de qualquer
+monstro escolhido.{end}
+
+[D392]
+Uma carta que
+transforma qualquer
+monstro escolhido em
+monstro Máquina.{end}
+
+[D393]
+Uma trompa que
+aumenta o poder das
+criaturas Fada.{end}
+
+[D394]
+Uma chuva ácida que
+destrói os monstros
+Máquina do oponente.{end}
+
+[D395]
+Elimina os monstros
+do oponente em campo
+com ataque de 1500
+ou mais.{end}
+
+[D396]
+Um inseticida que
+extermina os
+monstros Inseto do
+oponente em campo.{end}
+
+[D397]
+Um vento mágico que
+reduz a escombros os
+monstros Rocha do
+oponente em campo.{end}
+
+[D398]
+Uma onda de calor
+que resseca e
+elimina os monstros
+Peixe do oponente em
+campo.{end}
+
+[D399]
+Sacrifica o monstro
+com a maior defesa e
+invoca o Millennium
+Shield.{end}
+
+[D39A]
+Sacrifica monstros
+Besta-Guerreira,
+Dragão e Piro para
+invocar Yamadron.{end}
+
+[D39B]
+Sacrifica Kazejin,
+Suijin e Sanga of
+the Thunder para
+invocar Gate
+Guardian.{end}
+
+[D39C]
+Uma luz ofuscante
+que aumenta o poder
+de todos os
+monstros.{end}
+
+[D39D]
+Reduz em dois níveis
+os monstros do
+oponente em campo.{end}
+
+[D39E]
+Cerimônia para
+invocar Black Luster
+Soldier. Exige
+sacrifício.{end}
+
+[D39F]
+Cerimônia para
+invocar Zera. Exige
+sacrifício.{end}
+
+[D3A0]
+Destrói todas as
+cartas de Magia do
+oponente em campo.{end}
+
+[D3A1]
+Cerimônia para
+invocar Super
+War-lion. Exige
+sacrifício.{end}
+
+[D3A2]
+Cerimônia para
+invocar Fiend's
+Mirror. Exige
+sacrifício.{end}
+
+[D3A3]
+Sacrifique três
+Blue-eyes para
+invocar Blue-eyes
+Ultimate Dragon.{end}
+
+[D3A4]
+Sacrifique Dançarina
+e Guerreiro para
+invocar Performance
+of Sword.{end}
+
+[D3A5]
+Uma carta com os
+ingredientes para
+fazer um delicioso
+hambúrguer.{end}
+
+[D3A6]
+Sacrifique
+Besta-Guerreira e
+Golem para invocar
+Sengenjin.{end}
+
+[D3A7]
+Sacrifique Guerreiro
+e Portador de Foice
+para invocar Skull
+Guardian.{end}
+
+[D3A8]
+Sacrifique um
+monstro com chifres
+para invocar
+Tri-horned Dragon.{end}
+
+[D3A9]
+Monstros com ataque
+de 500 ou menos são
+eliminados do campo
+de jogo.{end}
+
+[D3AA]
+Monstros com ataque
+de 1000 ou menos são
+eliminados do campo
+de jogo.{end}
+
+[D3AB]
+Quando o ataque do
+monstro inimigo é de
+1500 ou menos, ele é
+eliminado do campo
+de jogo.{end}
+
+[D3AC]
+Quando o ataque do
+monstro inimigo é de
+2000 ou menos, ele é
+eliminado do campo
+de jogo.{end}
+
+[D3AD]
+Quando o ataque do
+monstro inimigo é de
+3000 ou menos, ele é
+eliminado do campo
+de jogo.{end}
+
+[D3AE]
+Quando um monstro do
+oponente ataca, ele
+vai pelos ares e é
+eliminado do campo
+de jogo.{end}
+
+[D3AF]
+Devolve ao oponente
+o dano de cartas de
+ataque direto como
+Sparks e Tremendous
+Fire.{end}
+
+[D3B0]
+Uma carta que
+inverte o efeito das
+cartas de
+recuperação e
+transforma os pontos
+em dano.{end}
+
+[D3B1]
+Uma carta que
+inverte o efeito das
+cartas de aumento de
+poder e o transforma
+em redução de poder.{end}
+
+[D3B2]
+Uma carta armadilha
+para enganar o
+oponente. Nada
+acontece quando ela
+é atacada.{end}
+
+[D3B3]
+Escolha um monstro
+específico para
+sacrificar e invocar
+Serpent Night
+Dragon.{end}
+
+[D3B4]
+Sacrifique um
+caranguejo e uma
+tartaruga para
+invocar Crab Turtle.{end}
+
+[D3B5]
+Sacrifique um
+mascarado para
+invocar uma nova
+máscara.{end}
+
+[D3B6]
+Sacrifique 3
+monstros Demônio
+para realizar o
+ritual da
+ressurreição de
+Chakra.{end}
+
+[D3B7]
+Sacrifique o
+Marionetista e
+monstros Máquina
+para invocar
+Psycho-Puppet.{end}
+
+[D3B8]
+Sacrifique o
+besouro-veado e o
+besouro para invocar
+Javelin Beetle.{end}
+
+[D3B9]
+Sacrifique o Braço
+de Ashura e o
+Espadachim para
+invocar Garma Sword.{end}
+
+[D3BA]
+Sacrifique uma
+Rainha comum para
+invocar Cosmo Queen.{end}
+
+[D3BB]
+Sacrifique Templo e
+Barata para invocar
+Dokurorider.{end}
+
+[D3BC]
+Sacrifique Chifre e
+Peixe Máquina para
+invocar Fortress
+Whale.{end}
+
+[D3BD]
+Uma guerreira
+dançarina de passos
+elegantes.{end}
+
+[D3BE]
+Atrai inimigos
+famintos com aromas
+deliciosos e os
+devora quando chegam
+perto.{end}
+
+[D3BF]
+Um homem primitivo e
+teimoso, equipado
+com um Item do
+Milênio.{end}
+
+[D3C0]
+Um guardião da lei
+que não perdoa
+trapaças. Ataca os
+inimigos com braços
+como espadas.{end}
+
+[D3C1]
+Um dragão maligno
+com três chifres na
+cabeça.{end}
+
+[D3C2]
+Um dragão criado da
+alma de um cavaleiro
+maligno.{end}
+
+[D3C3]
+Um monge que fez
+vários rituais no
+submundo e sabe usar
+tanto armas quanto
+magia.{end}
+
+[D3C4]
+Uma rainha que
+governa todas as
+estrelas do
+universo.{end}
+
+[D3C5]
+Uma forma retorcida
+que ataca com braços
+como tentáculos.{end}
+
+[D3C6]
+Uma criatura com
+casco de tartaruga e
+pinças de
+caranguejo, de
+ataque e defesa
+altos.{end}
+
+[D3C7]
+Um guerreiro dragão
+com uma espada em
+forma de lua
+crescente. Dizem que
+veio da lua.{end}
+
+[D3C8]
+Um dragão que chegou
+à Terra em um cometa
+vindo dos confins do
+espaço.{end}
+
+[D3C9]
+Com a pele ardente
+de um meteorito,
+esta criatura
+vaporiza tudo que
+toca.{end}
+
+[D3CA]
+Um corcel celestial
+que cruza os céus
+com asas escarlates.{end}
+
+[D3CB]
+Um boneco misterioso
+cuja estranha dança
+rouba o poder dos
+monstros inimigos.{end}
+
+[D3CC]
+Um guerreiro hábil
+que empunha seis
+espadas contra os
+monstros inimigos.{end}
+
+[D3CD]
+Uma criatura de
+pinças letais que
+cortam quase tudo.{end}
+
+[D3CE]
+Um monstro marinho
+com um canhão nas
+costas para mandar
+inimigos pelos ares.{end}
+
+[D3CF]
+Um motoqueiro
+solitário que corre
+pelo ermo levantando
+densas nuvens de
+poeira.{end}
+
+[D3D0]
+Uma criatura que
+distorce luz e
+trevas para gerar
+imagens que
+confundem oponentes.{end}
+
+[D3D1]
+Cerimônia para
+invocar Magician of
+Black Chaos. Exige
+sacrifício.{end}
+
+[D3D2]
+O mago supremo, que
+domina o poder do
+caos nascido da
+fusão entre Trevas e
+Luz.{end}
+
+@bank names
+
+[8000 82D3 82D4 82D5 82D6 82D7 82D8 82D9 82DA 82DB 82DC 82DD 82DE 82DF 82E0 82E1 82E2 82E3 82E4 82E5 82E6 82E7 82E8 82E9 82EA 82EB 82EC 82ED 82EE 82EF 82F0 82F1 82F2 82F3 82F4 82F5 82F6 82F7 82F8 82F9 82FA 82FB 82FC 82FD 82FE 82FF]
+{end}
+
+[8001]
+Blue-eyes White Dragon{end}
+
+[8002]
+Mystical Elf{end}
+
+[8003]
+Hitotsu-me Giant{end}
+
+[8004]
+Baby Dragon{end}
+
+[8005]
+Ryu-kishin{end}
+
+[8006]
+Feral Imp{end}
+
+[8007]
+Winged Dragon #1{end}
+
+[8008]
+Mushroom Man{end}
+
+[8009]
+Shadow Specter{end}
+
+[800A]
+Blackland Fire Dragon{end}
+
+[800B]
+Sword Arm of Dragon{end}
+
+[800C]
+Swamp Battleguard{end}
+
+[800D]
+Tyhone{end}
+
+[800E]
+Battle Steer{end}
+
+[800F]
+Flame Swordsman{end}
+
+[8010]
+Time Wizard{end}
+
+[8011]
+Right Leg of the Forbidden One{end}
+
+[8012]
+Left Leg of the Forbidden One{end}
+
+[8013]
+Right Arm of the Forbidden One{end}
+
+[8014]
+Left Arm of the Forbidden One{end}
+
+[8015]
+Exodia the Forbidden{end}
+
+[8016]
+Summoned Skull{end}
+
+[8017]
+The Wicked Worm Beast{end}
+
+[8018]
+Skull Servant{end}
+
+[8019]
+Horn Imp{end}
+
+[801A]
+Battle Ox{end}
+
+[801B]
+Beaver Warrior{end}
+
+[801C]
+Rock Ogre Grotto #1{end}
+
+[801D]
+Mountain Warrior{end}
+
+[801E]
+Zombie Warrior{end}
+
+[801F]
+Koumori Dragon{end}
+
+[8020]
+Two-headed King Rex{end}
+
+[8021]
+Judge Man{end}
+
+[8022]
+Saggi the Dark Clown{end}
+
+[8023]
+Dark Magician{end}
+
+[8024]
+The Snake Hair{end}
+
+[8025]
+Gaia the Dragon Champion{end}
+
+[8026]
+Gaia the Fierce Knight{end}
+
+[8027]
+Curse of Dragon{end}
+
+[8028]
+Dragon Piper{end}
+
+[8029]
+Celtic Guardian{end}
+
+[802A]
+Illusionist Faceless Mage{end}
+
+[802B]
+Karbonala Warrior{end}
+
+[802C]
+Rogue Doll{end}
+
+[802D]
+Oscillo Hero #2{end}
+
+[802E]
+Griffore{end}
+
+[802F]
+Torike{end}
+
+[8030]
+Sangan{end}
+
+[8031]
+Big Insect{end}
+
+[8032]
+Basic Insect{end}
+
+[8033]
+Armored Lizard{end}
+
+[8034]
+Hercules Beetle{end}
+
+[8035]
+Killer Needle{end}
+
+[8036]
+Gokibore{end}
+
+[8037]
+Giant Flea{end}
+
+[8038]
+Larvae Moth{end}
+
+[8039]
+Great Moth{end}
+
+[803A]
+Kuriboh{end}
+
+[803B]
+Mammoth Graveyard{end}
+
+[803C]
+Great White{end}
+
+[803D]
+Wolf{end}
+
+[803E]
+Harpie Lady{end}
+
+[803F]
+Harpie Lady Sisters{end}
+
+[8040]
+Tiger Axe{end}
+
+[8041]
+Silver Fang{end}
+
+[8042]
+Kojikocy{end}
+
+[8043]
+Perfectly Ultimate Great Moth{end}
+
+[8044]
+Garoozis{end}
+
+[8045]
+Thousand Dragon{end}
+
+[8046]
+Fiend Kraken{end}
+
+[8047]
+Jellyfish{end}
+
+[8048]
+Cocoon of Evolution{end}
+
+[8049]
+Kairyu-shin{end}
+
+[804A]
+Giant Soldier of Stone{end}
+
+[804B]
+Man-eating Plant{end}
+
+[804C]
+Krokodilus{end}
+
+[804D]
+Grappler{end}
+
+[804E]
+Axe Raider{end}
+
+[804F]
+Megazowler{end}
+
+[8050]
+Uraby{end}
+
+[8051]
+Crawling Dragon #2{end}
+
+[8052]
+Red-eyes B. Dragon{end}
+
+[8053]
+Castle of Dark Illusions{end}
+
+[8054]
+Reaper of the Cards{end}
+
+[8055]
+King of Yamimakai{end}
+
+[8056]
+Barox{end}
+
+[8057]
+Dark Chimera{end}
+
+[8058]
+Metal Guardian{end}
+
+[8059]
+Catapult Turtle{end}
+
+[805A]
+Gyakutenno Megami{end}
+
+[805B]
+Mystic Horseman{end}
+
+[805C]
+Rabid Horseman{end}
+
+[805D]
+Zanki{end}
+
+[805E]
+Crawling Dragon{end}
+
+[805F]
+Crass Clown{end}
+
+[8060]
+Armored Zombie{end}
+
+[8061]
+Dragon Zombie{end}
+
+[8062]
+Clown Zombie{end}
+
+[8063]
+Pumpking the King of Ghosts{end}
+
+[8064]
+Battle Warrior{end}
+
+[8065]
+Wings of Wicked Flame{end}
+
+[8066]
+Mask of Darkness{end}
+
+[8067]
+Job-change Mirror{end}
+
+[8068]
+Curtain of the Dark Ones{end}
+
+[8069]
+Tomozaurus{end}
+
+[806A]
+Spirit of the Winds{end}
+
+[806B]
+Kageningen{end}
+
+[806C]
+Graveyard and the Hand of Invitation{end}
+
+[806D]
+Goddess with the Third Eye{end}
+
+[806E]
+Hero of the East{end}
+
+[806F]
+Doma The Angel of Silence{end}
+
+[8070]
+That Which Feeds on Life{end}
+
+[8071]
+Dark Gray{end}
+
+[8072]
+White Magical Hat{end}
+
+[8073]
+Kamion Wizard{end}
+
+[8074]
+Nightmare Scorpion{end}
+
+[8075]
+Spirit of the Books{end}
+
+[8076]
+Supporter in the Shadows{end}
+
+[8077]
+Trial of Nightmares{end}
+
+[8078]
+Dream Clown{end}
+
+[8079]
+Sleeping Lion{end}
+
+[807A]
+Yamatano Dragon Scroll{end}
+
+[807B]
+Dark Plant{end}
+
+[807C]
+Ancient Tool{end}
+
+[807D]
+Faith Bird{end}
+
+[807E]
+Orion the Battle King{end}
+
+[807F]
+Ansatsu{end}
+
+[8080]
+LaMoon{end}
+
+[8081]
+Nemuriko{end}
+
+[8082]
+Weather Control{end}
+
+[8083]
+Octoberser{end}
+
+[8084]
+The 13th Grave{end}
+
+[8085]
+Charubin the Fire Knight{end}
+
+[8086]
+Mystical Capture Chain{end}
+
+[8087]
+Fiend's Hand{end}
+
+[8088]
+Witty Phantom{end}
+
+[8089]
+Mystery Hand{end}
+
+[808A]
+Dragon Statue{end}
+
+[808B]
+Blue-eyed Silver Zombie{end}
+
+[808C]
+Toad Master{end}
+
+[808D]
+Spiked Snail{end}
+
+[808E]
+Flame Manipulator{end}
+
+[808F]
+Necrolancer the Timelord{end}
+
+[8090]
+Djinn the Watcher of the Wind{end}
+
+[8091]
+The Bewitching Phantom Thief{end}
+
+[8092]
+Temple of Skulls{end}
+
+[8093]
+Monster Egg{end}
+
+[8094]
+The Shadow Who Controls the Dark{end}
+
+[8095]
+Lord of the Lamp{end}
+
+[8096]
+Akihiron{end}
+
+[8097]
+Rhaimundos of the Red Sword{end}
+
+[8098]
+The Melting Red Shadow{end}
+
+[8099]
+Dokuroizo the Grim Reaper{end}
+
+[809A]
+Fire Reaper{end}
+
+[809B]
+Larvas{end}
+
+[809C]
+Hard Armor{end}
+
+[809D]
+Firegrass{end}
+
+[809E]
+Man Eater{end}
+
+[809F]
+Dig Beak{end}
+
+[80A0]
+M-warrior #1{end}
+
+[80A1]
+M-warrior #2{end}
+
+[80A2]
+Tainted Wisdom{end}
+
+[80A3]
+Lisark{end}
+
+[80A4]
+Lord of Zemia{end}
+
+[80A5]
+The Judgement Hand{end}
+
+[80A6]
+Mysterious Puppeteer{end}
+
+[80A7]
+Ancient Jar{end}
+
+[80A8]
+Darkfire Dragon{end}
+
+[80A9]
+Dark King of the Abyss{end}
+
+[80AA]
+Spirit of the Harp{end}
+
+[80AB]
+Big Eye{end}
+
+[80AC]
+Armaill{end}
+
+[80AD]
+Dark Prisoner{end}
+
+[80AE]
+Hurricail{end}
+
+[80AF]
+Ancient Brain{end}
+
+[80B0]
+Fire Eye{end}
+
+[80B1]
+Monsturtle{end}
+
+[80B2]
+Claw Reacher{end}
+
+[80B3]
+Phantom Dewan{end}
+
+[80B4]
+Arlownay{end}
+
+[80B5]
+Dark Shade{end}
+
+[80B6]
+Masked Clown{end}
+
+[80B7]
+Lucky Trinket{end}
+
+[80B8]
+Genin{end}
+
+[80B9]
+Eyearmor{end}
+
+[80BA]
+Fiend Refrection #2{end}
+
+[80BB]
+Gate Deeg{end}
+
+[80BC]
+Synchar{end}
+
+[80BD]
+Fusionist{end}
+
+[80BE]
+Akakieisu{end}
+
+[80BF]
+LaLa Li-oon{end}
+
+[80C0]
+Key Mace{end}
+
+[80C1]
+Turtle Tiger{end}
+
+[80C2]
+Terra the Terrible{end}
+
+[80C3]
+Doron{end}
+
+[80C4]
+Arma Knight{end}
+
+[80C5]
+Mech Mole Zombie{end}
+
+[80C6]
+Happy Lover{end}
+
+[80C7]
+Penguin Knight{end}
+
+[80C8]
+Petit Dragon{end}
+
+[80C9]
+Frenzied Panda{end}
+
+[80CA]
+Air Marmot of Nefariousness{end}
+
+[80CB]
+Phantom Ghost{end}
+
+[80CC]
+Mabarrel{end}
+
+[80CD]
+Dorover{end}
+
+[80CE]
+Twin Long Rods #1{end}
+
+[80CF]
+Droll Bird{end}
+
+[80D0]
+Petit Angel{end}
+
+[80D1]
+Winged Cleaver{end}
+
+[80D2]
+Hinotama Soul{end}
+
+[80D3]
+Kaminarikozou{end}
+
+[80D4]
+Meotoko{end}
+
+[80D5]
+Aqua Madoor{end}
+
+[80D6]
+Kagemusha of the Blue Flame{end}
+
+[80D7]
+Flame Ghost{end}
+
+[80D8]
+Dryad{end}
+
+[80D9]
+B. Skull Dragon{end}
+
+[80DA]
+Two-mouth Darkruler{end}
+
+[80DB]
+Solitude{end}
+
+[80DC]
+Masked Sorcerer{end}
+
+[80DD]
+Kumootoko{end}
+
+[80DE]
+Midnight Fiend{end}
+
+[80DF]
+Roaring Ocean Snake{end}
+
+[80E0]
+Trap Master{end}
+
+[80E1]
+Fiend Sword{end}
+
+[80E2]
+Skull Stalker{end}
+
+[80E3]
+Hitodenchak{end}
+
+[80E4]
+Wood Remains{end}
+
+[80E5]
+Hourglass of Life{end}
+
+[80E6]
+Rare Fish{end}
+
+[80E7]
+Wood Clown{end}
+
+[80E8]
+Madjinn Gunn{end}
+
+[80E9]
+Dark Titan of Terror{end}
+
+[80EA]
+Beautiful Headhuntress{end}
+
+[80EB]
+Wodan the Resident of the Forest{end}
+
+[80EC]
+Guardian of the Labyrinth{end}
+
+[80ED]
+Haniwa{end}
+
+[80EE]
+Yashinoki{end}
+
+[80EF]
+Vishwar Randi{end}
+
+[80F0]
+The Drdek{end}
+
+[80F1]
+Dark Assailant{end}
+
+[80F2]
+Candle of Fate{end}
+
+[80F3]
+Water Element{end}
+
+[80F4]
+Dissolverock{end}
+
+[80F5]
+Meda Bat{end}
+
+[80F6]
+One Who Hunts Souls{end}
+
+[80F7]
+Root Water{end}
+
+[80F8]
+Master & Expert{end}
+
+[80F9]
+Water Omotics{end}
+
+[80FA]
+Hyo{end}
+
+[80FB]
+Enchanting Mermaid{end}
+
+[80FC]
+Nekogal #1{end}
+
+[80FD]
+Angelwitch{end}
+
+[80FE]
+Embryonic Beast{end}
+
+[80FF]
+Prevent Rat{end}
+
+[8100]
+Dimensional Warrior{end}
+
+[8101]
+Stone Armadiller{end}
+
+[8102]
+Beastking of the Swamps{end}
+
+[8103]
+Ancient Sorcerer{end}
+
+[8104]
+Lunar Queen Elzaim{end}
+
+[8105]
+Wicked Mirror{end}
+
+[8106]
+The Little Swordsman of Aile{end}
+
+[8107]
+Rock Ogre Grotto #2{end}
+
+[8108]
+Wing Egg Elf{end}
+
+[8109]
+The Furious Sea King{end}
+
+[810A]
+Princess of Tsurugi{end}
+
+[810B]
+Unknown Warrior of Fiend{end}
+
+[810C]
+Sectarian of Secrets{end}
+
+[810D]
+Versago the Destroyer{end}
+
+[810E]
+Wetha{end}
+
+[810F]
+Megirus Light{end}
+
+[8110]
+Mavelus{end}
+
+[8111]
+Ancient Tree of Enlightenment{end}
+
+[8112]
+Green Phantom King{end}
+
+[8113]
+Ground Attacker Bugroth{end}
+
+[8114]
+Ray & Temperature{end}
+
+[8115]
+Gorgon Egg{end}
+
+[8116]
+Petit Moth{end}
+
+[8117]
+King Fog{end}
+
+[8118]
+Protector of the Throne{end}
+
+[8119]
+Mystic Clown{end}
+
+[811A]
+Mystical Sheep #2{end}
+
+[811B]
+Holograh{end}
+
+[811C]
+Tao the Chanter{end}
+
+[811D]
+Serpent Marauder{end}
+
+[811E]
+Gatekeeper{end}
+
+[811F]
+Ogre of the Black Shadow{end}
+
+[8120]
+Dark Artist{end}
+
+[8121]
+Change Slime{end}
+
+[8122]
+Moon Envoy{end}
+
+[8123]
+Fireyarou{end}
+
+[8124]
+Psychic Kappa{end}
+
+[8125]
+Masaki the Legendary Swordsman{end}
+
+[8126]
+Dragoness the Wicked Knight{end}
+
+[8127]
+Bio Plant{end}
+
+[8128]
+One-eyed Shield Dragon{end}
+
+[8129]
+Cyber Soldier of Darkworld{end}
+
+[812A]
+Wicked Dragon with the Ersatz Head{end}
+
+[812B]
+Sonic Maid{end}
+
+[812C]
+Kurama{end}
+
+[812D]
+Legendary Sword{end}
+
+[812E]
+Sword of Dark Destruction{end}
+
+[812F]
+Dark Energy{end}
+
+[8130]
+Axe of Despair{end}
+
+[8131]
+Laser Cannon Armor{end}
+
+[8132]
+Insect Armor with Laser Cannon{end}
+
+[8133]
+Elf's Light{end}
+
+[8134]
+Beast Fangs{end}
+
+[8135]
+Steel Shell{end}
+
+[8136]
+Vile Germs{end}
+
+[8137]
+Black Pendant{end}
+
+[8138]
+Silver Bow and Arrow{end}
+
+[8139]
+Horn of Light{end}
+
+[813A]
+Horn of the Unicorn{end}
+
+[813B]
+Dragon Treasure{end}
+
+[813C]
+Electro-whip{end}
+
+[813D]
+Cyber Shield{end}
+
+[813E]
+Elegant Egotist{end}
+
+[813F]
+Mystical Moon{end}
+
+[8140]
+Stop Defense{end}
+
+[8141]
+Malevolent Nuzzler{end}
+
+[8142]
+Violet Crystal{end}
+
+[8143]
+Book of Secret Arts{end}
+
+[8144]
+Invigoration{end}
+
+[8145]
+Machine Conversion Factory{end}
+
+[8146]
+Raise Body Heat{end}
+
+[8147]
+Follow Wind{end}
+
+[8148]
+Power of Kaishin{end}
+
+[8149]
+Dragon Capture Jar{end}
+
+[814A]
+Forest{end}
+
+[814B]
+Wasteland{end}
+
+[814C]
+Mountain{end}
+
+[814D]
+Sogen{end}
+
+[814E]
+Umi{end}
+
+[814F]
+Yami{end}
+
+[8150]
+Dark Hole{end}
+
+[8151]
+Raigeki{end}
+
+[8152]
+Mooyan Curry{end}
+
+[8153]
+Red Medicine{end}
+
+[8154]
+Goblin's Secret Remedy{end}
+
+[8155]
+Soul of the Pure{end}
+
+[8156]
+Dian Keto the Cure Master{end}
+
+[8157]
+Sparks{end}
+
+[8158]
+Hinotama{end}
+
+[8159]
+Final Flame{end}
+
+[815A]
+Ookazi{end}
+
+[815B]
+Tremendous Fire{end}
+
+[815C]
+Swords of Revealing Light{end}
+
+[815D]
+Spellbinding Circle{end}
+
+[815E]
+Dark-piercing Light{end}
+
+[815F]
+Yaranzo{end}
+
+[8160]
+Kanan the Swordmistress{end}
+
+[8161]
+Takriminos{end}
+
+[8162]
+Stuffed Animal{end}
+
+[8163]
+Megasonic Eye{end}
+
+[8164]
+Super War-lion{end}
+
+[8165]
+Yamadron{end}
+
+[8166]
+Seiyaryu{end}
+
+[8167]
+Three-legged Zombies{end}
+
+[8168]
+Zera The Mant{end}
+
+[8169]
+Flying Penguin{end}
+
+[816A]
+Millennium Shield{end}
+
+[816B]
+Fairy's Gift{end}
+
+[816C]
+Black Luster Soldier{end}
+
+[816D]
+Fiend's Mirror{end}
+
+[816E]
+Labyrinth Wall{end}
+
+[816F]
+Jirai Gumo{end}
+
+[8170]
+Shadow Ghoul{end}
+
+[8171]
+Wall Shadow{end}
+
+[8172]
+Labyrinth Tank{end}
+
+[8173]
+Sanga of the Thunder{end}
+
+[8174]
+Kazejin{end}
+
+[8175]
+Suijin{end}
+
+[8176]
+Gate Guardian{end}
+
+[8177]
+Dungeon Worm{end}
+
+[8178]
+Monster Tamer{end}
+
+[8179]
+Ryu-kishin Powered{end}
+
+[817A]
+Swordstalker{end}
+
+[817B]
+La Jinn the Mystical Genie{end}
+
+[817C]
+Blue-eyes Ultimate Dragon{end}
+
+[817D]
+Toon Alligator{end}
+
+[817E]
+Rude Kaiser{end}
+
+[817F]
+Parrot Dragon{end}
+
+[8180]
+Dark Rabbit{end}
+
+[8181]
+Bickuribox{end}
+
+[8182]
+Harpie's Pet Dragon{end}
+
+[8183]
+Mystic Lamp{end}
+
+[8184]
+Pendulum Machine{end}
+
+[8185]
+Giltia the D. Knight{end}
+
+[8186]
+Launcher Spider{end}
+
+[8187]
+Zoa{end}
+
+[8188]
+Metalzoa{end}
+
+[8189]
+Zone Eater{end}
+
+[818A]
+Steel Scorpion{end}
+
+[818B]
+Dancing Elf{end}
+
+[818C]
+Ocubeam{end}
+
+[818D]
+Leghul{end}
+
+[818E]
+Ooguchi{end}
+
+[818F]
+Swordsman from a Foreign Land{end}
+
+[8190]
+Emperor of the Land and Sea{end}
+
+[8191]
+Ushi Oni{end}
+
+[8192]
+Monster Eye{end}
+
+[8193]
+Leogun{end}
+
+[8194]
+Tatsunootoshigo{end}
+
+[8195]
+Saber Slasher{end}
+
+[8196]
+Yaiba Robo{end}
+
+[8197]
+Machine King{end}
+
+[8198]
+Giant Mech-soldier{end}
+
+[8199]
+Metal Dragon{end}
+
+[819A]
+Mechanical Spider{end}
+
+[819B]
+Bat{end}
+
+[819C]
+Giga-tech Wolf{end}
+
+[819D]
+Cyber Soldier{end}
+
+[819E]
+Shovel Crusher{end}
+
+[819F]
+Mechanicalchacer{end}
+
+[81A0]
+Blocker{end}
+
+[81A1]
+Blast Juggler{end}
+
+[81A2]
+Golgoil{end}
+
+[81A3]
+Giganto{end}
+
+[81A4]
+Cyber-Stein{end}
+
+[81A5]
+Cyber Commander{end}
+
+[81A6]
+Jinzo #7{end}
+
+[81A7]
+Dice Armadillo{end}
+
+[81A8]
+Sky Dragon{end}
+
+[81A9]
+Thunder Dragon{end}
+
+[81AA]
+Stone D.{end}
+
+[81AB]
+Kaiser Dragon{end}
+
+[81AC]
+Magician of Faith{end}
+
+[81AD]
+Goddess of Whim{end}
+
+[81AE]
+Water Magician{end}
+
+[81AF]
+Ice Water{end}
+
+[81B0]
+Waterdragon Fairy{end}
+
+[81B1]
+Ancient Elf{end}
+
+[81B2]
+Beautiful Beast Trainer{end}
+
+[81B3]
+Water Girl{end}
+
+[81B4]
+White Dolphin{end}
+
+[81B5]
+Deepsea Shark{end}
+
+[81B6]
+Metal Fish{end}
+
+[81B7]
+Bottom Dweller{end}
+
+[81B8]
+7 Colored Fish{end}
+
+[81B9]
+Mech Bass{end}
+
+[81BA]
+Aqua Dragon{end}
+
+[81BB]
+Sea King Dragon{end}
+
+[81BC]
+Turu-Purun{end}
+
+[81BD]
+Guardian of the Sea{end}
+
+[81BE]
+Aqua Snake{end}
+
+[81BF]
+Giant Red Seasnake{end}
+
+[81C0]
+Spike Seadra{end}
+
+[81C1]
+30,000-Year White Turtle{end}
+
+[81C2]
+Kappa Avenger{end}
+
+[81C3]
+Kanikabuto{end}
+
+[81C4]
+Zarigun{end}
+
+[81C5]
+Millennium Golem{end}
+
+[81C6]
+Destroyer Golem{end}
+
+[81C7]
+Barrel Rock{end}
+
+[81C8]
+Minomushi Warrior{end}
+
+[81C9]
+Stone Ghost{end}
+
+[81CA]
+Kaminari Attack{end}
+
+[81CB]
+Tripwire Beast{end}
+
+[81CC]
+Bolt Escargot{end}
+
+[81CD]
+Bolt Penguin{end}
+
+[81CE]
+The Immortal of Thunder{end}
+
+[81CF]
+Electric Snake{end}
+
+[81D0]
+Wing Eagle{end}
+
+[81D1]
+Punished Eagle{end}
+
+[81D2]
+Skull Red Bird{end}
+
+[81D3]
+Crimson Sunbird{end}
+
+[81D4]
+Queen Bird{end}
+
+[81D5]
+Armed Ninja{end}
+
+[81D6]
+Magical Ghost{end}
+
+[81D7]
+Soul Hunter{end}
+
+[81D8]
+Air Eater{end}
+
+[81D9]
+Vermillion Sparrow{end}
+
+[81DA]
+Sea Kamen{end}
+
+[81DB]
+Sinister Serpent{end}
+
+[81DC]
+Ganigumo{end}
+
+[81DD]
+Alinsection{end}
+
+[81DE]
+Insect Soldiers of the Sky{end}
+
+[81DF]
+Cockroach Knight{end}
+
+[81E0]
+Kuwagata α{end}
+
+[81E1]
+Burglar{end}
+
+[81E2]
+Pragtical{end}
+
+[81E3]
+Garvas{end}
+
+[81E4]
+Ameba{end}
+
+[81E5]
+Korogashi{end}
+
+[81E6]
+Boo Koo{end}
+
+[81E7]
+Flower Wolf{end}
+
+[81E8]
+Rainbow Flower{end}
+
+[81E9]
+Barrel Lily{end}
+
+[81EA]
+Needle Ball{end}
+
+[81EB]
+Peacock{end}
+
+[81EC]
+Hoshiningen{end}
+
+[81ED]
+Maha Vailo{end}
+
+[81EE]
+Rainbow Marine Mermaid{end}
+
+[81EF]
+Musician King{end}
+
+[81F0]
+Wilmee{end}
+
+[81F1]
+Yado Karu{end}
+
+[81F2]
+Morinphen{end}
+
+[81F3]
+Kattapillar{end}
+
+[81F4]
+Dragon Seeker{end}
+
+[81F5]
+Man-eater Bug{end}
+
+[81F6]
+D. Human{end}
+
+[81F7]
+Turtle Raccoon{end}
+
+[81F8]
+Fungi of the Musk{end}
+
+[81F9]
+Prisman{end}
+
+[81FA]
+Gale Dogra{end}
+
+[81FB]
+Crazy Fish{end}
+
+[81FC]
+Cyber Saurus{end}
+
+[81FD]
+Bracchio-raidus{end}
+
+[81FE]
+Laughing Flower{end}
+
+[81FF]
+Bean Soldier{end}
+
+[8200]
+Cannon Soldier{end}
+
+[8201]
+Guardian of the Throne Room{end}
+
+[8202]
+Brave Scizzar{end}
+
+[8203]
+The Statue of Easter Island{end}
+
+[8204]
+Muka Muka{end}
+
+[8205]
+Sand Stone{end}
+
+[8206]
+Boulder Tortoise{end}
+
+[8207]
+Fire Kraken{end}
+
+[8208]
+Turtle Bird{end}
+
+[8209]
+Skullbird{end}
+
+[820A]
+Monstrous Bird{end}
+
+[820B]
+The Bistro Butcher{end}
+
+[820C]
+Star Boy{end}
+
+[820D]
+Spirit of the Mountain{end}
+
+[820E]
+Neck Hunter{end}
+
+[820F]
+Milus Radiant{end}
+
+[8210]
+Togex{end}
+
+[8211]
+Flame Cerebrus{end}
+
+[8212]
+Eldeen{end}
+
+[8213]
+Mystical Sand{end}
+
+[8214]
+Gemini Elf{end}
+
+[8215]
+Kwagar Hercules{end}
+
+[8216]
+Minar{end}
+
+[8217]
+Kamakiriman{end}
+
+[8218]
+Mechaleon{end}
+
+[8219]
+Mega Thunderball{end}
+
+[821A]
+Niwatori{end}
+
+[821B]
+Corroding Shark{end}
+
+[821C]
+Skelengel{end}
+
+[821D]
+Hane-Hane{end}
+
+[821E]
+Misairuzame{end}
+
+[821F]
+Tongyo{end}
+
+[8220]
+Dharma Cannon{end}
+
+[8221]
+Skelgon{end}
+
+[8222]
+Wow Warrior{end}
+
+[8223]
+Griggle{end}
+
+[8224]
+Bone Mouse{end}
+
+[8225]
+Frog The Jam{end}
+
+[8226]
+Behegon{end}
+
+[8227]
+Dark Elf{end}
+
+[8228]
+Winged Dragon #2{end}
+
+[8229]
+Mushroom Man #2{end}
+
+[822A]
+Lava Battleguard{end}
+
+[822B]
+Tyhone #2{end}
+
+[822C]
+The Wandering Doomed{end}
+
+[822D]
+Steel Ogre Grotto #1{end}
+
+[822E]
+Pot the Trick{end}
+
+[822F]
+Oscillo Hero{end}
+
+[8230]
+Invader from Another Dimension{end}
+
+[8231]
+Lesser Dragon{end}
+
+[8232]
+Needle Worm{end}
+
+[8233]
+Wretched Ghost of the Attic{end}
+
+[8234]
+Great Mammoth of Goldfine{end}
+
+[8235]
+Man-eating Black Shark{end}
+
+[8236]
+Yormungarde{end}
+
+[8237]
+Darkworld Thorns{end}
+
+[8238]
+Anthrosaurus{end}
+
+[8239]
+Drooling Lizard{end}
+
+[823A]
+Trakadon{end}
+
+[823B]
+B. Dragon Jungle King{end}
+
+[823C]
+Empress Judge{end}
+
+[823D]
+Little D{end}
+
+[823E]
+Witch of the Black Forest{end}
+
+[823F]
+Ancient One of the Deep Forest{end}
+
+[8240]
+Giant Scorpion of the Tundra{end}
+
+[8241]
+Crow Goblin{end}
+
+[8242]
+Leo Wizard{end}
+
+[8243]
+Abyss Flower{end}
+
+[8244]
+Patrol Robo{end}
+
+[8245]
+Takuhee{end}
+
+[8246]
+Dark Witch{end}
+
+[8247]
+Weather Report{end}
+
+[8248]
+Binding Chain{end}
+
+[8249]
+Mechanical Snail{end}
+
+[824A]
+Greenkappa{end}
+
+[824B]
+Mon Larvas{end}
+
+[824C]
+Living Vase{end}
+
+[824D]
+Tentacle Plant{end}
+
+[824E]
+Beaked Snake{end}
+
+[824F]
+Morphing Jar{end}
+
+[8250]
+Muse-A{end}
+
+[8251]
+Giant Turtle Who Feeds on Flames{end}
+
+[8252]
+Rose Spectre of Dunn{end}
+
+[8253]
+Fiend Refrection #1{end}
+
+[8254]
+Ghoul with an Appetite{end}
+
+[8255]
+Pale Beast{end}
+
+[8256]
+Little Chimera{end}
+
+[8257]
+Violent Rain{end}
+
+[8258]
+Key Mace #2{end}
+
+[8259]
+Tenderness{end}
+
+[825A]
+Penguin Soldier{end}
+
+[825B]
+Fairy Dragon{end}
+
+[825C]
+Obese Marmot of Nefariousness{end}
+
+[825D]
+Liquid Beast{end}
+
+[825E]
+Twin Long Rods #2{end}
+
+[825F]
+Great Bill{end}
+
+[8260]
+Shining Friendship{end}
+
+[8261]
+Bladefly{end}
+
+[8262]
+Electric Lizard{end}
+
+[8263]
+Hiro's Shadow Scout{end}
+
+[8264]
+Lady of Faith{end}
+
+[8265]
+Twin-headed Thunder Dragon{end}
+
+[8266]
+Hunter Spider{end}
+
+[8267]
+Armored Starfish{end}
+
+[8268]
+Hourglass of Courage{end}
+
+[8269]
+Marine Beast{end}
+
+[826A]
+Warrior of Tradition{end}
+
+[826B]
+Rock Spirit{end}
+
+[826C]
+Snakeyashi{end}
+
+[826D]
+Succubus Knight{end}
+
+[826E]
+Ill Witch{end}
+
+[826F]
+The Thing That Hides in the Mud{end}
+
+[8270]
+High Tide Gyojin{end}
+
+[8271]
+Fairy of the Fountain{end}
+
+[8272]
+Amazon of the Seas{end}
+
+[8273]
+Nekogal #2{end}
+
+[8274]
+Witch's Apprentice{end}
+
+[8275]
+Armored Rat{end}
+
+[8276]
+Ancient Lizard Warrior{end}
+
+[8277]
+Maiden of the Moonlight{end}
+
+[8278]
+Stone Ogre Grotto{end}
+
+[8279]
+Winged Egg of New Life{end}
+
+[827A]
+Night Lizard{end}
+
+[827B]
+Queen's Double{end}
+
+[827C]
+Blue-winged Crown{end}
+
+[827D]
+Trent{end}
+
+[827E]
+Queen of Autumn Leaves{end}
+
+[827F]
+Amphibious Bugroth{end}
+
+[8280]
+Acid Crawler{end}
+
+[8281]
+Invader of the Throne{end}
+
+[8282]
+Mystical Sheep #1{end}
+
+[8283]
+Disk Magician{end}
+
+[8284]
+Flame Viper{end}
+
+[8285]
+Royal Guard{end}
+
+[8286]
+Gruesome Goo{end}
+
+[8287]
+Hyosube{end}
+
+[8288]
+Machine Attacker{end}
+
+[8289]
+Hibikime{end}
+
+[828A]
+Whiptail Crow{end}
+
+[828B]
+Kunai with Chain{end}
+
+[828C]
+Magical Labyrinth{end}
+
+[828D]
+Warrior Elimination{end}
+
+[828E]
+Salamandra{end}
+
+[828F]
+Cursebreaker{end}
+
+[8290]
+Eternal Rest{end}
+
+[8291]
+Megamorph{end}
+
+[8292]
+Metalmorph{end}
+
+[8293]
+Winged Trumpeter{end}
+
+[8294]
+Stain Storm{end}
+
+[8295]
+Crush Card{end}
+
+[8296]
+Eradicating Aerosol{end}
+
+[8297]
+Breath of Light{end}
+
+[8298]
+Eternal Draught{end}
+
+[8299]
+Curse of Millennium Shield{end}
+
+[829A]
+Yamadron Ritual{end}
+
+[829B]
+Gate Guardian Ritual{end}
+
+[829C]
+Bright Castle{end}
+
+[829D]
+Shadow Spell{end}
+
+[829E]
+Black Luster Ritual{end}
+
+[829F]
+Zera Ritual{end}
+
+[82A0]
+Harpie's Feather Duster{end}
+
+[82A1]
+War-lion Ritual{end}
+
+[82A2]
+Beastry Mirror Ritual{end}
+
+[82A3]
+Ultimate Dragon{end}
+
+[82A4]
+Commencement Dance{end}
+
+[82A5]
+Hamburger Recipe{end}
+
+[82A6]
+Revival of Sennen Genjin{end}
+
+[82A7]
+Novox's Prayer{end}
+
+[82A8]
+Curse of Tri-Horned Dragon{end}
+
+[82A9]
+House of Adhesive Tape{end}
+
+[82AA]
+Eatgaboon{end}
+
+[82AB]
+Bear Trap{end}
+
+[82AC]
+Invisible Wire{end}
+
+[82AD]
+Acid Trap Hole{end}
+
+[82AE]
+Widespread Ruin{end}
+
+[82AF]
+Goblin Fan{end}
+
+[82B0]
+Bad Reaction to Simochi{end}
+
+[82B1]
+Reverse Trap{end}
+
+[82B2]
+Fake Trap{end}
+
+[82B3]
+Revived of Serpent Night Dragon{end}
+
+[82B4]
+Turtle Oath{end}
+
+[82B5]
+Contruct of Mask{end}
+
+[82B6]
+Resurrection of Chakra{end}
+
+[82B7]
+Puppet Ritual{end}
+
+[82B8]
+Javelin Beetle Pact{end}
+
+[82B9]
+Garma Sword Oath{end}
+
+[82BA]
+Cosmo Queen's Prayer{end}
+
+[82BB]
+Revival of Skeleton Rider{end}
+
+[82BC]
+Fortress Whale's Oath{end}
+
+[82BD]
+Performance of Sword{end}
+
+[82BE]
+Hungry Burger{end}
+
+[82BF]
+Sengenjin{end}
+
+[82C0]
+Skull Guardian{end}
+
+[82C1]
+Tri-horned Dragon{end}
+
+[82C2]
+Serpent Night Dragon{end}
+
+[82C3]
+Skull Knight{end}
+
+[82C4]
+Cosmo Queen{end}
+
+[82C5]
+Chakra{end}
+
+[82C6]
+Crab Turtle{end}
+
+[82C7]
+Mikazukinoyaiba{end}
+
+[82C8]
+Meteor Dragon{end}
+
+[82C9]
+Meteor B. Dragon{end}
+
+[82CA]
+Firewing Pegasus{end}
+
+[82CB]
+Psycho-Puppet{end}
+
+[82CC]
+Garma Sword{end}
+
+[82CD]
+Javelin Beetle{end}
+
+[82CE]
+Fortress Whale{end}
+
+[82CF]
+Dokurorider{end}
+
+[82D0]
+Mask of Shine & Dark{end}
+
+[82D1]
+Dark Magic Ritual{end}
+
+[82D2]
+Magician of Black Chaos{end}
+
+[8300 8322 8323 8324 8325 8326 8327]
+Dragão{end}
+
+[8301]
+Mago{end}
+
+[8302]
+Zumbi{end}
+
+[8303]
+Guerreiro{end}
+
+[8304]
+BestaGuerr{end}
+
+[8305]
+Besta{end}
+
+[8306]
+BestaAlada{end}
+
+[8307]
+Demônio{end}
+
+[8308]
+Fada{end}
+
+[8309]
+Inseto{end}
+
+[830A]
+Dinossauro{end}
+
+[830B]
+Réptil{end}
+
+[830C]
+Peixe{end}
+
+[830D]
+SerpMarinha{end}
+
+[830E]
+Máquina{end}
+
+[830F]
+Trovão{end}
+
+[8310]
+Aqua{end}
+
+[8311]
+Piro{end}
+
+[8312]
+Rocha{end}
+
+[8313]
+Planta{end}
+
+[8314]
+Magia{end}
+
+[8315]
+Armadilha{end}
+
+[8316]
+Ritual{end}
+
+[8317]
+Equipamento{end}
+
+[8318]
+Marte{end}
+
+[8319]
+Júpiter{end}
+
+[831A]
+Saturno{end}
+
+[831B]
+Urano{end}
+
+[831C]
+Plutão{end}
+
+[831D]
+Netuno{end}
+
+[831E]
+Mercúrio{end}
+
+[831F]
+Sol{end}
+
+[8320]
+Lua{end}
+
+[8321]
+Vênus{end}
+
+[8328]
+Montar Deck{end}
+
+[8329]
+Simon Muran{end}
+
+[832A]
+Teana{end}
+
+[832B]
+Jono{end}
+
+[832C]
+Aldeão 1{end}
+
+[832D]
+Aldeão 2{end}
+
+[832E]
+Aldeão 3{end}
+
+[832F]
+Seto{end}
+
+[8330]
+Heishin{end}
+
+[8331]
+Rex Raptor{end}
+
+[8332]
+Weevil Underwood{end}
+
+[8333]
+Mai Valentine{end}
+
+[8334]
+Bandit Keith{end}
+
+[8335]
+Shadi{end}
+
+[8336]
+Yami Bakura{end}
+
+[8337]
+Pegasus{end}
+
+[8338]
+Isis{end}
+
+[8339]
+Kaiba{end}
+
+[833A]
+Mago Soldado{end}
+
+[833B]
+Jono 2º{end}
+
+[833C]
+Teana 2ª{end}
+
+[833D]
+Mago do Oceano{end}
+
+[833E]
+Sumo Mago Secmeton{end}
+
+[833F]
+Mago da Floresta{end}
+
+[8340]
+Sumo Mago Anubisius{end}
+
+[8341]
+Mago da Montanha{end}
+
+[8342]
+Sumo Mago Atenza{end}
+
+[8343]
+Mago do Deserto{end}
+
+[8344]
+Sumo Mago Martis{end}
+
+[8345]
+Mago da Campina{end}
+
+[8346]
+Sumo Mago Kepura{end}
+
+[8347]
+Mago do Labirinto{end}
+
+[8348]
+Seto 2º{end}
+
+[8349]
+Guardião Sebek{end}
+
+[834A]
+Guardião Neku{end}
+
+[834B]
+Heishin 2º{end}
+
+[834C]
+Seto 3º{end}
+
+[834D]
+DarkNite{end}
+
+[834E]
+Nitemare{end}
+
+[834F]
+Mestre dos Duelos K{end}
+
+[8350]
+{f8 02 1C}Metrópole{end}
+
+[8351]
+{f8 02 08}Sant. Floresta{end}
+
+[8352]
+{f8 02 0C}Sant. Deserto{end}
+
+[8353]
+{f8 02 0C}Vale dos Reis{end}
+
+[8354]
+Santuário do Mar{end}
+
+[8355]
+{f8 02 04}Sant. da Glória{end}
+
+[8356]
+{f8 02 08}Sant. Montanha{end}
+
+[8357]
+Ruínas Proibidas{end}
+
+[8358]
+{f8 02 0C}Sant. Campina{end}
+
+[8359]
+{f8 02 0C}Gr. Santuário{end}
+
+[835A]
+{f8 02 04}Praça da Cidade{end}
+
+[835B]
+{f8 02 1C}Santuário{end}
+
+[835C]
+{if 0047 L8E72}{f8 02 04}Arena de Duelos{end}
+{:L8E72}
+{f8 02 10}Antiga Arena{end}
+
+[835D]
+{if 0047 L8E8E}{f8 02 08}Loja de Cartas{end}
+{:L8E8E}
+{f8 02 14}Antiga Loja{end}
+
+[835E]
+Palácio do Faraó{end}
+
+[835F]
+{f8 02 08}Loja Escondida{end}

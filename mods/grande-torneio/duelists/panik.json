@@ -1,0 +1,32 @@
+{
+ "copy": "Mage Soldier",
+ "name": "Panik",
+ "slot": 45,
+ "campaign": {
+  "before": "Yami Bakura",
+  "title": {
+   "en": "Challenge Match #6",
+   "pt": "Desafio nº 6"
+  },
+  "intro": {
+   "en": [
+    "Look around you... It's\ngetting dark, isn't it?",
+    "In my castle of shadows,\nno one ever sees the\nfinal blow coming."
+   ],
+   "pt": [
+    "Olhe em volta... Está ficando\nescuro, não está?",
+    "No meu castelo de sombras,\nninguém vê o golpe final\nchegando."
+   ]
+  },
+  "won": {
+   "en": [
+    "You lit up Panik's castle!\nThat was amazing!",
+    "Bakura is the next one.\nWhat do you want to do?"
+   ],
+   "pt": [
+    "Você acendeu a luz no castelo\ndo Panik! Foi incrível!",
+    "O Bakura é o próximo.\nO que você quer fazer?"
+   ]
+  }
+ }
+}

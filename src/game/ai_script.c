@@ -1,6 +1,7 @@
 #include "../types.h"
 #ifdef MEMORIES_PC
 #include "pc/cards/ai_guard.h"
+#include "pc/cards/ai_brain.h"
 #include "pc/free_duel/duelists.h"
 #include "file_staging_buffer.h"
 #endif
@@ -187,6 +188,11 @@ s32 AiScript_Run(void)
 #ifdef MEMORIES_PC
     if (AiGuard_Tripped())
         return 0;
+    /* Game > Difficulty's opponents choose for themselves; the disc's script
+     * is left for "Original" and for what they do not plan (ai_brain.h). */
+    if (AiBrain_Run(&commands))
+        return commands;
+    commands = 0;
 #endif
     for (;;) {
         s32 idx;
@@ -282,7 +288,7 @@ s32 Ai_GetHandSearchCount(void)
     /* The duelist's own row when a mod gave it one ("search"), its base's
        otherwise (duelists.h). The disc's table has a row per duelist it
        has, and an added duelist is past the end of it. */
-    return Duelists_AiRow(gDuel_bOpponentID)[0];
+    return AiBrain_Window(Duelists_AiRow(gDuel_bOpponentID)[0]);
 #else
     return gDuel_aOpponentData[gDuel_bOpponentID].values[
         AI_OPPONENT_HAND_SEARCH_COUNT_FIELD];

@@ -43,6 +43,7 @@
 #include "pc/debug/symbols.h"
 #include "pc/sdk/disc.h"
 #include "pc/sdk/display.h"
+#include "pc/text/ui_text.h"
 #include <ctype.h>
 #include <dirent.h>
 #include <errno.h>
@@ -281,14 +282,19 @@ static void copy_text(char *out, size_t size, const char *text)
     out[length] = '\0';
 }
 
+/* The status is in the player's language (ui_text.h), the log in English. */
 static void note(Mod *mod, const char *format, ...)
 {
+    char message[STATUS_MAX];
     va_list arguments;
     va_start(arguments, format);
-    vsnprintf(mod->status, sizeof(mod->status), format, arguments);
+    vsnprintf(message, sizeof(message), format, arguments);
     va_end(arguments);
-    Menu_TextTrim(mod->status);
-    fprintf(stderr, "memories-pc: mod %s: %s\n", mod->id, mod->status);
+    fprintf(stderr, "memories-pc: mod %s: %s\n", mod->id, message);
+    va_start(arguments, format);
+    vsnprintf(message, sizeof(message), Ui_Text(format), arguments);
+    va_end(arguments);
+    copy_text(mod->status, sizeof(mod->status), message);
 }
 
 /* Something the player should see that does not stop the mod: added to its
@@ -304,6 +310,9 @@ static void warn(Mod *mod, int lasting, const char *format, ...)
     vsnprintf(message, sizeof(message), format, arguments);
     va_end(arguments);
     fprintf(stderr, "memories-pc: mod %s: warning: %s\n", mod->id, message);
+    va_start(arguments, format);
+    vsnprintf(message, sizeof(message), Ui_Text(format), arguments);
+    va_end(arguments);
     length = strlen(mod->status);
     snprintf(mod->status + length, sizeof(mod->status) - length, "%s%s", length ? "; " : "", message);
     Menu_TextTrim(mod->status);
@@ -4610,12 +4619,12 @@ int Mods_SetFolder(const char *path, char *why, size_t why_size)
     Paths_WriteBegin();
     if (Paths_User(saved, sizeof(saved), FOLDER_FILE) || Paths_User(temporary, sizeof(temporary), FOLDER_FILE ".tmp")) {
         snprintf(saved, sizeof(saved), "%s/" FOLDER_FILE, Paths_UserDir());
-        snprintf(why, why_size, "Could not save your mods folder to %s", Paths_WriteError(reason, sizeof(reason), saved));
+        snprintf(why, why_size, Ui_Text("Could not save your mods folder to %s"), Paths_WriteError(reason, sizeof(reason), saved));
         return -1;
     }
     if (!text[0]) {   /* no folder of the player's: the file goes */
         if (remove(saved) && errno != ENOENT) {
-            snprintf(why, why_size, "Could not stop using the mods folder: %s",
+            snprintf(why, why_size, Ui_Text("Could not stop using the mods folder: %s"),
                      Paths_WriteError(reason, sizeof(reason), saved));
             return -1;
         }
@@ -4623,7 +4632,7 @@ int Mods_SetFolder(const char *path, char *why, size_t why_size)
     }
     length = strlen(text);
     if (!(file = fopen(temporary, "wb"))) {
-        snprintf(why, why_size, "Could not save your mods folder to %s", Paths_WriteError(reason, sizeof(reason), saved));
+        snprintf(why, why_size, Ui_Text("Could not save your mods folder to %s"), Paths_WriteError(reason, sizeof(reason), saved));
         return -1;
     }
     written = fwrite(text, 1, length, file) == length && fputc('\n', file) != EOF;
@@ -4631,7 +4640,7 @@ int Mods_SetFolder(const char *path, char *why, size_t why_size)
     if (!written || rename(temporary, saved)) {
         Paths_WriteError(reason, sizeof(reason), saved); /* before remove() changes the reason */
         remove(temporary);
-        snprintf(why, why_size, "Could not save your mods folder to %s", reason);
+        snprintf(why, why_size, Ui_Text("Could not save your mods folder to %s"), reason);
         return -1;
     }
     return overridden(why, why_size, 0);
@@ -4657,9 +4666,9 @@ static void scan_folder(int ignored)
                  path);
     } else if (scan(path, "folder")) {
         int error = errno;
-        if (error == ENOENT) snprintf(folder_problem, sizeof(folder_problem), "%s does not exist.", path);
-        else if (error == ENOTDIR) snprintf(folder_problem, sizeof(folder_problem), "%s is not a folder.", path);
-        else snprintf(folder_problem, sizeof(folder_problem), "%s could not be read: %s.", path, strerror(error));
+        if (error == ENOENT) snprintf(folder_problem, sizeof(folder_problem), Ui_Text("%s does not exist."), path);
+        else if (error == ENOTDIR) snprintf(folder_problem, sizeof(folder_problem), Ui_Text("%s is not a folder."), path);
+        else snprintf(folder_problem, sizeof(folder_problem), Ui_Text("%s could not be read: %s."), path, strerror(error));
     }
     if (folder_problem[0] && !ignored) fprintf(stderr, "memories-pc: mods folder: %s\n", folder_problem);
 }
@@ -5251,7 +5260,7 @@ static int modpack_check(const char *folder, const JsonValue *files, int all, lo
         extra = unlisted_files(folder, "", listed, count, name, sizeof(name));
         free(listed);
         if (extra) {
-            snprintf(why, why_size, "%d file(s) in it are not in its list (%s), so it was not loaded.", extra, name);
+            snprintf(why, why_size, Ui_Text("%d file(s) in it are not in its list (%s), so it was not loaded."), extra, name);
             return 0;
         }
     }
@@ -5290,7 +5299,7 @@ static int modpack_check(const char *folder, const JsonValue *files, int all, lo
     }
     verified_free(record, known);
     if (bad) {
-        snprintf(why, why_size, "%d of its %d files were changed or are missing (%s), so it was not loaded.", bad, n,
+        snprintf(why, why_size, Ui_Text("%d of its %d files were changed or are missing (%s), so it was not loaded."), bad, n,
                  first ? first : "?");
         snprintf(path, sizeof(path), "%s/.verified", folder);
         remove(path);
@@ -5318,7 +5327,7 @@ int Mods_ModpackPrepare(const char *name, long long *done, long long *total, con
     if (!Mods_ModpackNameValid(name) || Mods_ModpackDirectory(dir, sizeof(dir)) ||
         (size_t)snprintf(folder, sizeof(folder), "%s/%s", dir, name) >= sizeof(folder) || stat(folder, &st) ||
         !S_ISDIR(st.st_mode)) {
-        snprintf(why, why_size, "The modpack %s is gone.", name ? name : "?");
+        snprintf(why, why_size, Ui_Text("The modpack %s is gone."), name ? name : "?");
         return 0;
     }
     if ((size_t)snprintf(path, sizeof(path), "%s/modpack.json", folder) >= sizeof(path)) {
@@ -5327,7 +5336,7 @@ int Mods_ModpackPrepare(const char *name, long long *done, long long *total, con
     }
     if (access(path, 0)) return 1; /* a folder made by hand: nothing listed to check */
     if (!(info = Json_ParseFile(path, error, sizeof(error)))) {
-        snprintf(why, why_size, "Its modpack.json is damaged (%s).", error);
+        snprintf(why, why_size, Ui_Text("Its modpack.json is damaged (%s)."), error);
         return 0;
     }
     ok = modpack_check(folder, Json_Member(Json_Root(info), "files"), 1, done, total, cancel, why, why_size);
@@ -5493,7 +5502,7 @@ static int modpack_folder(char *out, size_t size)
     if (!Mods_ModpackSelected(name, sizeof(name)) || Mods_ModpackDirectory(dir, sizeof(dir))) return 0;
     if ((size_t)snprintf(out, size, "%s/%s", dir, name) >= size) return 0;
     if (stat(out, &info) || !S_ISDIR(info.st_mode)) {
-        snprintf(modpack_problem, sizeof(modpack_problem), "The modpack %s is gone, so the normal mods were loaded.",
+        snprintf(modpack_problem, sizeof(modpack_problem), Ui_Text("The modpack %s is gone, so the normal mods were loaded."),
                  name);
         fprintf(stderr, "memories-pc: %s\n", modpack_problem);
         return 0;
@@ -5503,12 +5512,12 @@ static int modpack_folder(char *out, size_t size)
         snprintf(path, sizeof(path), "%s/modpack.json", out);
         if (!access(path, 0)) {
             if (!(modpack_info = Json_ParseFile(path, error, sizeof(error)))) {
-                snprintf(modpack_problem, sizeof(modpack_problem), "The modpack %s: modpack.json is damaged (%s), so the normal mods were loaded.", name, error);
+                snprintf(modpack_problem, sizeof(modpack_problem), Ui_Text("The modpack %s: modpack.json is damaged (%s), so the normal mods were loaded."), name, error);
                 fprintf(stderr, "memories-pc: %s\n", modpack_problem);
                 return 0;
             }
             if (!modpack_check(out, Json_Member(Json_Root(modpack_info), "files"), 0, NULL, NULL, NULL, why, sizeof(why))) {
-                snprintf(modpack_problem, sizeof(modpack_problem), "The modpack %s was modified: %s The normal mods were loaded.", name, why);
+                snprintf(modpack_problem, sizeof(modpack_problem), Ui_Text("The modpack %s was modified: %s The normal mods were loaded."), name, why);
                 fprintf(stderr, "memories-pc: %s\n", modpack_problem);
                 Json_Free(modpack_info);
                 modpack_info = NULL;
@@ -5520,7 +5529,7 @@ static int modpack_folder(char *out, size_t size)
     /* The player's own mod settings aside before the pack writes any. */
     if (!normal_settings_restore(name) && normal_settings_save(name)) {
         snprintf(modpack_problem, sizeof(modpack_problem),
-                 "The modpack %s: your own mod settings could not be saved aside, so the normal mods were loaded.",
+                 Ui_Text("The modpack %s: your own mod settings could not be saved aside, so the normal mods were loaded."),
                  name);
         fprintf(stderr, "memories-pc: %s\n", modpack_problem);
         Json_Free(modpack_info);
@@ -5816,7 +5825,7 @@ static void keep_to_budget(int *enabled, const int *order, int count)
         if (need > left) {
             enabled[order[i]] = 0;
             mod->enabled = 0;
-            snprintf(why, sizeof(why), "too big for this device's memory: it needs about %lld MB and %lld MB are left for mods",
+            snprintf(why, sizeof(why), Ui_Text("too big for this device's memory: it needs about %lld MB and %lld MB are left for mods"),
                      need >> 20, left >> 20);
             refuse(mod, why);
             continue;
@@ -6436,9 +6445,9 @@ int Mods_VisitCardsChecked(void (*visit)(const char *id, const char *directory, 
         if (!mod->cards_read) {
             if (why && why_size) {
                 if (no_memory) {
-                    snprintf(why, why_size, "not enough memory for %s's cards", mod->id);
+                    snprintf(why, why_size, Ui_Text("not enough memory for %s's cards"), mod->id);
                 } else {
-                    snprintf(why, why_size, "%s's cards changed on disk: restart the game to read them", mod->id);
+                    snprintf(why, why_size, Ui_Text("%s's cards changed on disk: restart the game to read them"), mod->id);
                 }
             }
             Mods_CardsRelease();

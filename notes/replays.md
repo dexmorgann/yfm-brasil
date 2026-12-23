@@ -795,7 +795,7 @@ mixer (the AAudio stream pulls through `Platform_ThreadMix` and the queue,
   - **"Replay saved"** names the file (the path did not fit a phone's notice) and has the same **Share** and **Save
     to Downloads**, then OK.
   - **Share** is the crash report's (android_report.c, generalized to a path, a type and a subject): `ACTION_SEND` of
-    `content://org.yfmredecomp.game.reports/replays/<name>` (or `.../replays/received/<name>`), `application/zip`,
+    `content://org.yfmrecompilado.game.reports/replays/<name>` (or `.../replays/received/<name>`), `application/zip`,
     read permission granted to the app the player picks. `ReportProvider` serves the file where it is (no copy): its
     second root is the external files folder's `replays/`, names ending in `.yfmreplay` only, with the report's name
     checks (no slash, no `..`, no leading dot); any other path is refused.

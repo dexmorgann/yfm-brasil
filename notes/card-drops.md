@@ -1,10 +1,16 @@
 # Card drops
 
-**Game > Card drops** sets how many cards a won duel deals: 1 (the console's)
-to 99. Drag the slider, or open the menu with the keyboard and step it one at
-a time with Left/Right. The setting is saved as `card_drops`;
+**Cards per win**, in the launcher and in **Game > Cards per win**, sets how
+many cards a won duel deals: 1 (the console's), 3 or 5. It is saved as
+`card_drops` in `settings.txt`, where any other number up to 99 can be written;
 `MEMORIES_CARD_DROPS=N` sets it for one run. A mod may lock it
-([below](#a-mod-that-sets-it)).
+([below](#a-mod-that-sets-it)). This edition's drop tables are balanced for one
+card ([notes/torneio.md](torneio.md), in Portuguese).
+
+**Luck.** The harder levels of Game > Difficulty roll a won card twice now and
+then and keep the rarer of the two, by its weight in the pool (`roll`,
+`AiBrain_Luck`; [notes/dificuldade.md](dificuldade.md#sorte)). At the default
+level nothing is rolled twice, and the numbers drawn are those below.
 
 ## A mod that sets it
 
@@ -15,10 +21,10 @@ player chose:
 "limits": {"card_drops": 5}
 ```
 
-Any whole number from 1 to 99, Game > Card drops' own range (the FM
+Any whole number from 1 to 99, the setting's own range (the FM
 Editor's Values tab, Rewards, **Cards a win deals**). While the mod is
-applied, Game > Card drops reads `Card drops (set by <the mod's name>)`,
-greyed, with the slider at the mod's number, and cannot be changed. The
+applied, the menu reads `Cards per win (set by <the mod's name>)`, greyed,
+with the mod's number beside it, and cannot be changed. The
 player's own value is not touched: it stays saved as `card_drops`, and
 when the mod is removed (a restart, as for every `limits` key) the menu and
 the duels have it back.
@@ -125,7 +131,7 @@ states from earlier builds fail to load ("game variable ... moved").
 - `src/pc/cards/tables.c` (`read_values`, `Tables_CardDropsLock`): a mod's
   `"limits"` `"card_drops"`, which mod set it, and the note when another
   mod's replaces it.
-- `src/pc/platform/menu.c` (`update_card_drops_item`): Game > Card drops
+- `src/pc/platform/menu.c` (`update_card_drops_item`): Game > Cards per win
   greyed and named after the mod while it is locked.
 - `src/game/duel_scene.c` (`DuelScene_UpdateResultRewards`): calls
   the roll, the award and the page turn, under `MEMORIES_PC`.

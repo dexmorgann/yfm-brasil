@@ -9,6 +9,7 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #include "pc/compat/posix.h"
+#include "pc/text/ui_text.h"
 
 static int path(char *out, size_t size)
 {
@@ -130,7 +131,7 @@ int ControlsConfig_Load(ControlsConfig *cfg, char *error, unsigned capacity)
     if (!f) {
         if (errno == ENOENT)
             return 0;
-        snprintf(error, capacity, "Cannot read controls: %s", strerror(errno));
+        snprintf(error, capacity, Ui_Text("Cannot read controls: %s"), strerror(errno));
         return -1;
     }
     if (!fgets(line, sizeof(line), f) || sscanf(line, "controls %d %d %c", &version, &count, &extra) != 2) {
@@ -142,7 +143,7 @@ int ControlsConfig_Load(ControlsConfig *cfg, char *error, unsigned capacity)
      * later build's action) is skipped. */
     if (version < 1 || version > CTRL_CONFIG_VERSION) {
         fclose(f);
-        snprintf(error, capacity, "Unsupported controls version %d; file preserved", version);
+        snprintf(error, capacity, Ui_Text("Unsupported controls version %d; file preserved"), version);
         return -2;
     }
     if (count < 0 || count > CTRL_PROFILE_MAX) {
@@ -303,6 +304,6 @@ failure:
     if (!why[0])
         Paths_WriteError(why, sizeof(why), file);
     /* Where and why (paths.h): "Could not save controls to <path>: <reason>." */
-    snprintf(error, capacity, "Could not save controls to %s", why);
+    snprintf(error, capacity, Ui_Text("Could not save controls to %s"), why);
     return 0;
 }

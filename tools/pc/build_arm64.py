@@ -61,6 +61,8 @@ HOST_HEAP_UNITS = {
     "src/pc/mods/json.c",
     "src/pc/mods/overlap.c",
     "src/pc/cards/fusion_table.c",
+    # The launcher's scene: a picture as large as the window, made before the game has a heap.
+    "src/pc/platform/launcher_window.c",
     # States kept in memory (a replay's checkpoints): the sink a state is
     # written into and the pages cut from it. They are the player's own copies
     # of what a state holds, and a block of the guest heap would be in every
@@ -618,9 +620,10 @@ def generate_function_tables(
         + hashlib.sha256("".join(raw_text.values()).encode()).hexdigest()[:8]
         + "u;\n"
     )
-    from build_game32 import release_version
+    from build_game32 import release_repository, release_version
 
     tables += f"const char Memories_Version[] = {json.dumps(release_version())};\n"
+    tables += f"const char Memories_Repository[] = {json.dumps(release_repository())};\n"
     build_label = os.environ.get("MEMORIES_VERSION") or "dev-" + revision[:12]
     tables += f"const char Memories_BuildIdentity[] = {json.dumps(build_label + ' (' + revision + ')')};\n"
     tables += (

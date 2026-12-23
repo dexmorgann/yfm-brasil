@@ -10,6 +10,7 @@
 #include "pc/mods/mods.h"
 #include "pc/platform/title_menu.h"
 #include "pc/tower/tower.h"
+#include "pc/free_duel/rivals.h"
 #endif
 #ifdef MEMORIES_PC
 #include "pc/platform/title_jump.h"
@@ -207,6 +208,9 @@ void Main_RunDuel(void)
         gMain_bActiveModeState = next;
         if (gMain_bActiveModeState == state)
             gCampaignSceneIndex = table[gDuel_bPlayerLost];
+#ifdef MEMORIES_PC
+        Rivals_AfterDuel();   /* a round a mod added to the tournament (rivals.h) */
+#endif
         break;
     }
     }

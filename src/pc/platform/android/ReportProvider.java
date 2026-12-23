@@ -38,7 +38,7 @@ import java.util.Locale;
  * compiled with SDL's by package_android.py); the game's activity is SDL's
  * SDLActivity. */
 public class ReportProvider extends ContentProvider {
-    public static final String AUTHORITY = "org.yfmredecomp.game.reports";
+    public static final String AUTHORITY = "org.yfmrecompilado.game.reports";
     static final String REPLAY = ".yfmreplay";
     static final String SAVES = ".yfmsaves";
 

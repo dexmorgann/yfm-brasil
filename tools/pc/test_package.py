@@ -215,8 +215,55 @@ def check_launchers(path, root, contents, windows):
             assert archive.getmember(f"{root}/sdk/build-mod.sh").mode & 0o111, "sdk/build-mod.sh must be executable"
 
 
+def check_sdk(path, root, contents, windows, wide, guest_ir_wanted):
+    """The mod SDK, sdk/: {export list: its text}."""
+    # The SDK's export lists: one per target build_mod.py builds for, so it
+    # checks every object it makes (tools/pc/package.py), and for a 32-bit
+    # game also exports.txt, the i386 list under the name SDKs had before.
+    lists = {f"sdk/exports.{target}.txt" for target in TARGETS}
+    if not wide:
+        lists.add("sdk/exports.txt")
+    assert lists <= contents, f"the SDK lacks export lists: {sorted(lists - contents)}"
+    assert {name for name in contents if name.startswith("sdk/exports")} == lists, "the SDK has other export lists"
+    # The Android game's guest-pass tables, for its aarch64-translated object.
+    tables = {"sdk/mod_translation.json", "sdk/mod_signatures.json"}
+    assert tables <= contents, f"the SDK lacks the Android game's tables: {sorted(tables - contents)}"
+    # The guest pass, which build_mod.py runs the Android object through
+    # (tools/pc/build_sdk_guest_ir.py): without it a modder cannot build that
+    # object from the SDK. A program of this archive's system, a real one
+    # (the LLVM it carries makes it megabytes), executable on Linux.
+    guest_ir = "sdk/tools/memories-guest-ir" + (".exe" if windows else "")
+    assert "sdk/tools/build_mod.py" in contents, "the SDK lacks tools/build_mod.py"
+    if not guest_ir_wanted:
+        assert guest_ir not in contents, f"{guest_ir} is in an SDK packed with --no-guest-ir"
+    else:
+        assert guest_ir in contents, f"the SDK lacks the guest pass ({guest_ir}): the Android object cannot be built from it"
+        program = read_bytes(path, f"{root}/{guest_ir}")
+        assert program[:2] == b"MZ" if windows else program[:4] == b"\x7fELF", \
+            f"{guest_ir} is not a {'Windows' if windows else 'Linux'} program"
+        assert len(program) > 1_000_000, f"{guest_ir} is only {len(program)} bytes"
+        if windows:
+            # Treated as memories-pc.exe is, for the same scanners: no symbols,
+            # nothing after the last section, version information, the checksum.
+            header = check_pe(program, guest_ir)
+            assert struct.unpack_from("<H", program, header + 4)[0] == 0x8664, f"{guest_ir} is not an x86-64 program"
+        else:
+            with tarfile.open(path) as archive:
+                member = archive.getmember(f"{root}/{guest_ir}")
+                assert member.mode & 0o111, f"{guest_ir} must be executable"
+    check_launchers(path, root, contents, windows)
+    check_model_tool(path, root, contents)
+    shipped = {name: read_member(path, f"{root}/{name}") for name in sorted(lists)}
+    assert all(len(text.split()) > 1000 for text in shipped.values()), "an SDK export list is (nearly) empty"
+    if not wide:
+        assert shipped["sdk/exports.txt"] == shipped["sdk/exports.i386.txt"], "exports.txt is not the i386 list"
+    return shipped
+
+
 def check(path, guest_ir_wanted=True):
     windows = path.suffix == ".zip"
+    # For playing only (package.py --player): no SDK, no debugger's symbols.
+    player = path.name.startswith("yfm-brasil-")
     # The 64-bit games (package.py windows-x64, linux-x64): an x86-64
     # executable, with its code mods' objects for it.
     wide = path.name.endswith(("-windows-x64.zip", "-linux-x64.tar.gz"))
@@ -268,12 +315,15 @@ def check(path, guest_ir_wanted=True):
     assert next(iter(roots)).endswith("-x64") == wide, "a system's two archives need distinct top folders"
     assert all(not PurePosixPath(name).is_absolute() and ".." not in PurePosixPath(name).parts for name in names)
     contents = {str(PurePosixPath(name).relative_to(next(iter(roots)))) for name in names}
-    required = {"README.txt", "LICENSE", "buildid", "commit", "game/README.txt",
+    required = {"README.txt", "LEIA-ME.txt", "FM-Editor.html", "LICENSE", "buildid", "commit", "game/README.txt",
                 "memories-pc.exe" if windows else "memories-pc"}
     if windows:
-        required |= {"SDL3.dll", "memories-pc.pdb"}
+        required |= {"SDL3.dll"} if player else {"SDL3.dll", "memories-pc.pdb"}
     assert required <= contents, f"missing files: {required - contents}"
-    for directory in ("mods/", "symbols/", "sdk/"):
+    assert not player or not any(name.startswith("sdk/") or name.endswith(".pdb") for name in contents), \
+        "an archive for playing only has the SDK or the debugger's symbols"
+    assert player == (b"sdk/" not in readme), "the README is not this archive's: it names the SDK, or does not"
+    for directory in ("mods/", "symbols/") if player else ("mods/", "symbols/", "sdk/"):
         assert any(name.startswith(directory) for name in contents), f"missing {directory}"
     # The variable table the control channel names variables from, beside
     # the symbol table of the same build id.
@@ -289,51 +339,14 @@ def check(path, guest_ir_wanted=True):
         others.remove(suffix := ".x86_64-windows.o" if windows else ".x86_64-linux.o")
     ours = [name for name in objects if not name.endswith(tuple(others)) and (not wide or name.endswith(suffix))]
     assert objects and ours == objects, f"mods/ has another target's objects: {sorted(set(objects) - set(ours))}"
-    # The SDK's export lists: one per target build_mod.py builds for, so it
-    # checks every object it makes (tools/pc/package.py), and for a 32-bit
-    # game also exports.txt, the i386 list under the name SDKs had before.
-    lists = {f"sdk/exports.{target}.txt" for target in TARGETS}
-    if not wide:
-        lists.add("sdk/exports.txt")
-    assert lists <= contents, f"the SDK lacks export lists: {sorted(lists - contents)}"
-    assert {name for name in contents if name.startswith("sdk/exports")} == lists, "the SDK has other export lists"
-    # The Android game's guest-pass tables, for its aarch64-translated object.
-    tables = {"sdk/mod_translation.json", "sdk/mod_signatures.json"}
-    assert tables <= contents, f"the SDK lacks the Android game's tables: {sorted(tables - contents)}"
-    # The guest pass, which build_mod.py runs the Android object through
-    # (tools/pc/build_sdk_guest_ir.py): without it a modder cannot build that
-    # object from the SDK. A program of this archive's system, a real one
-    # (the LLVM it carries makes it megabytes), executable on Linux.
-    guest_ir = "sdk/tools/memories-guest-ir" + (".exe" if windows else "")
-    assert "sdk/tools/build_mod.py" in contents, "the SDK lacks tools/build_mod.py"
-    if not guest_ir_wanted:
-        assert guest_ir not in contents, f"{guest_ir} is in an SDK packed with --no-guest-ir"
-    else:
-        assert guest_ir in contents, f"the SDK lacks the guest pass ({guest_ir}): the Android object cannot be built from it"
-        program = read_bytes(path, f"{next(iter(roots))}/{guest_ir}")
-        assert program[:2] == b"MZ" if windows else program[:4] == b"\x7fELF", \
-            f"{guest_ir} is not a {'Windows' if windows else 'Linux'} program"
-        assert len(program) > 1_000_000, f"{guest_ir} is only {len(program)} bytes"
-        if windows:
-            # Treated as memories-pc.exe is, for the same scanners: no symbols,
-            # nothing after the last section, version information, the checksum.
-            header = check_pe(program, guest_ir)
-            assert struct.unpack_from("<H", program, header + 4)[0] == 0x8664, f"{guest_ir} is not an x86-64 program"
-        else:
-            with tarfile.open(path) as archive:
-                member = archive.getmember(f"{next(iter(roots))}/{guest_ir}")
-                assert member.mode & 0o111, f"{guest_ir} must be executable"
-    check_launchers(path, next(iter(roots)), contents, windows)
-    check_model_tool(path, next(iter(roots)), contents)
-    shipped = {name: read_member(path, f"{next(iter(roots))}/{name}") for name in sorted(lists)}
-    assert all(len(text.split()) > 1000 for text in shipped.values()), "an SDK export list is (nearly) empty"
-    if not wide:
-        assert shipped["sdk/exports.txt"] == shipped["sdk/exports.i386.txt"], "exports.txt is not the i386 list"
-    languages = {f"languages/{name}.txt" for name in ("en-eu", "fr", "de", "it", "es")}
-    assert {name for name in contents if name.startswith("languages/")} == languages, "languages/ needs the five packs"
-    editor = {f"editor/{path.name}" for path in (ROOT / "editor").glob("*.lua")}
-    assert editor and {name for name in contents if name.startswith("editor/")} == editor, \
-        "editor/ needs the in-game editor's scripts"
+    shipped = {} if player else check_sdk(path, next(iter(roots)), contents, windows, wide, guest_ir_wanted)
+    languages = {f"languages/{name}.txt" for name in ("en-eu", "fr", "de", "it", "es", "pt")}
+    assert {name for name in contents if name.startswith("languages/")} == languages, "languages/ needs the six packs"
+    assert not any(name.startswith("editor/") for name in contents), "this edition has no in-game editor"
+    page = read_bytes(path, f"{next(iter(roots))}/FM-Editor.html")
+    assert page.startswith(b"<!DOCTYPE html>") and b"/*DADOS*/" not in page, "FM-Editor.html is not the page montar.py makes"
+    guide = read_bytes(path, f"{next(iter(roots))}/LEIA-ME.txt")
+    assert "Para começar" in guide.decode("utf-8-sig") and windows == (b"\r\n" in guide), "LEIA-ME.txt is not the Portuguese guide"
     assert {name for name in contents if name.startswith("game/")} == {"game/README.txt"}
     assert not any(name.startswith(("saves/", "reports/", "tmp/", "mods/assets-hd/")) or
                    name in {"disc-path.txt", "settings.ini", "controls.ini"} or
@@ -353,7 +366,7 @@ def main():
     check_layout_guard()
     archives = sorted(args.archives.glob("*.zip")) + sorted(args.archives.glob("*.tar.gz"))
     assert archives, "no release archives found"
-    sdks = {path: check(path, not args.no_guest_ir) for path in archives}
+    sdks = {path: shipped for path in archives if (shipped := check(path, not args.no_guest_ir))}
     # A target's list is one build's (tools/pc/package.py), the same in every
     # archive of one version; the i386 one is each system's own, the same in
     # both Windows archives.

@@ -1,0 +1,32 @@
+{
+ "copy": "Bandit Keith",
+ "name": "Espa Roba",
+ "slot": 44,
+ "campaign": {
+  "before": "Shadi",
+  "title": {
+   "en": "Challenge Match #5",
+   "pt": "Desafio nº 5"
+  },
+  "intro": {
+   "en": [
+    "My powers have already shown\nme every card you hold...",
+    "And how this duel ends, too:\nwith your defeat!"
+   ],
+   "pt": [
+    "Meus poderes já me mostraram\ntodas as suas cartas...",
+    "E também como isto termina:\ncom a sua derrota!"
+   ]
+  },
+  "won": {
+   "en": [
+    "I guess Espa Roba's powers\ndidn't see that one coming!",
+    "The finals are about to start!\nWhat do you want to do?"
+   ],
+   "pt": [
+    "Acho que os poderes do Espa\nRoba não previram essa, hein?",
+    "As finais já vão começar!\nO que você quer fazer?"
+   ]
+  }
+ }
+}

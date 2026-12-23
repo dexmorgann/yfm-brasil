@@ -1,0 +1,32 @@
+{
+ "copy": "Seto",
+ "name": "Mokuba Kaiba",
+ "slot": 40,
+ "campaign": {
+  "before": "Rex Raptor",
+  "title": {
+   "en": "Challenge Match #1",
+   "pt": "Desafio nº 1"
+  },
+  "intro": {
+   "en": [
+    "So you're the famous Yugi?",
+    "My brother put this whole\nthing together! To get to him,\nyou go through me first!"
+   ],
+   "pt": [
+    "Então você é o famoso Yugi?",
+    "Meu irmão organizou tudo isto!\nPra chegar até ele, primeiro\nvai ter que passar por mim!"
+   ]
+  },
+  "won": {
+   "en": [
+    "You beat Mokuba! He ran off\nto tell his big brother...",
+    "Rex Raptor is up next.\nWhat do you want to do?"
+   ],
+   "pt": [
+    "Você ganhou do Mokuba! Ele saiu\ncorrendo pra contar pro irmão...",
+    "O próximo é o Rex Raptor.\nO que você quer fazer?"
+   ]
+  }
+ }
+}

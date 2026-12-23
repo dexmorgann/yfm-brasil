@@ -1,6 +1,6 @@
 #ifndef MEMORIES_PC_DROPS_H
 #define MEMORIES_PC_DROPS_H
-/* Game > Card drops (SET_CARD_DROPS): a won duel deals 1 to 99 cards from
+/* Game > Cards per win (SET_CARD_DROPS): a won duel deals 1 to 99 cards from
  * the opponent's drop table instead of the console's one, and RESULTS OF
  * DUEL gains pages listing the ones past the first (notes/card-drops.md).
  *
@@ -28,7 +28,7 @@ typedef struct {
 extern CardDropsState gCardDrops;
 
 /* The cards a won duel deals: a mod's lock, "limits": {"card_drops": n}
- * (tables.h Tables_CardDropsLock), over the player's Game > Card drops,
+ * (tables.h Tables_CardDropsLock), over the player's Game > Cards per win,
  * which stays saved as it was for when the mod is gone; 1 to
  * CARD_DROPS_MAX. */
 int CardDrops_Count(void);

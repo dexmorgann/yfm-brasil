@@ -134,8 +134,9 @@ def main():
                                       '#include "types.h"\n#include "psyq/rand.h"\n', "rand_get_interval")
     util_compare_s16 = game_function(out, "src/game/duel_scene.c", "int Util_CompareS16(",
                                      '#include "types.h"\n', "util_compare_s16")
+    ui_text = ["src/pc/text/ui_text.c", "src/pc/text/ui_pt.c"]   # a unit with words for the screen asks for them there
     cases = [
-        ("state-requests", ["tests/pc/state_requests_test.c", "src/pc/guest/state_requests.c"], [], [None]),
+        ("state-requests", ["tests/pc/state_requests_test.c", "src/pc/guest/state_requests.c", *ui_text], [], [None]),
         ("ot-chain", ["tests/pc/ot_chain_test.c"], [], [None]),
         ("image-loader", ["tests/pc/image_loader_test.c", "src/pc/guest/image_loader.c"], [], [None]),
         (
@@ -283,7 +284,7 @@ def main():
         ),
         (
             "game-files",
-            ["tests/pc/game_files_test.c", "src/pc/platform/game_files.c"],
+            ["tests/pc/game_files_test.c", "src/pc/platform/game_files.c", *ui_text],
             [],
             "select cancel retry remembered moved headless override picker-failure malformed write-failure".split(),
         ),

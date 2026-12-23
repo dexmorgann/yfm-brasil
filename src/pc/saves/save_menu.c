@@ -3,6 +3,7 @@
 #include "flow_text.h"
 #include "pc/guest/state.h"
 #include "pc/platform/settings.h"
+#include "pc/text/ui_text.h"
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -81,7 +82,7 @@ static int selectable(int slot)
 
 static void show_message(int after, int waits, const char *format, int slot)
 {
-    snprintf(menu.message, sizeof(menu.message), format, slot + 1);
+    snprintf(menu.message, sizeof(menu.message), Ui_Text(format), slot + 1);
     detail[0] = '\0';
     menu.view = VIEW_MESSAGE;
     menu.after_message = after;
@@ -522,16 +523,17 @@ static void describe(const SaveSlotInfo *info, char *out, size_t size)
     char when[32] = "";
     time_t seconds = (time_t)info->saved_at;
     struct tm *local = info->saved_at ? localtime(&seconds) : NULL;
-    if (local) strftime(when, sizeof(when), "%Y-%m-%d %H:%M", local);
-    snprintf(out, size, "%u starchips   %d cards   W%d L%d   %s", info->starchips, info->cards, info->wins,
+    if (local) strftime(when, sizeof(when), Ui_Text("%Y-%m-%d %H:%M"), local);
+    snprintf(out, size, Ui_Text("%u starchips   %d cards   W%d L%d   %s"), info->starchips, info->cards, info->wins,
              info->losses, when);
 }
 
 static const char *title(void)
 {
-    if (menu.step == SAVE_MENU_SAVE) return "Save game";
-    if (menu.step == SAVE_MENU_LOAD_PAIR) return menu.side ? "Player 2: choose a save" : "Player 1: choose a save";
-    return "Load game";
+    if (menu.step == SAVE_MENU_SAVE) return Ui_Text("Save game");
+    if (menu.step == SAVE_MENU_LOAD_PAIR)
+        return Ui_Text(menu.side ? "Player 2: choose a save" : "Player 1: choose a save");
+    return Ui_Text("Load game");
 }
 
 /* The details and the hints on as few lines of `w` as hold them (flow_text.h). */
@@ -547,15 +549,17 @@ static const char *slot_text(int slot, char *line, size_t size, char *details, s
 {
     const SaveSlotInfo *info = &menu.slots[slot];
     if (info->status == SAVE_SLOT_USED) {
-        snprintf(line, size, "%2d   %s%s%s", slot + 1, info->name[0] ? info->name : "(no name)",
-                 slot == menu.current_slot ? "  (current)" : "",
-                 menu.step == SAVE_MENU_LOAD_PAIR && menu.side == 1 && slot == menu.pair_slot[0] ? "  (player 1)"
-                                                                                                 : "");
+        snprintf(line, size, "%2d   %s%s%s", slot + 1, info->name[0] ? info->name : Ui_Text("(no name)"),
+                 slot == menu.current_slot ? Ui_Text("  (current)") : "",
+                 menu.step == SAVE_MENU_LOAD_PAIR && menu.side == 1 && slot == menu.pair_slot[0]
+                     ? Ui_Text("  (player 1)")
+                     : "");
         describe(info, details, details_size);
         return details;
     }
     snprintf(line, size, "%2d", slot + 1);
-    return info->status == SAVE_SLOT_EMPTY ? "Empty" : info->status == SAVE_SLOT_UNREADABLE ? "Cannot read" : "Damaged save";
+    return Ui_Text(info->status == SAVE_SLOT_EMPTY ? "Empty"
+                   : info->status == SAVE_SLOT_UNREADABLE ? "Cannot read" : "Damaged save");
 }
 
 /* The menu reads the game's pad state, so View > Japanese buttons
@@ -564,10 +568,10 @@ static const char *hints(void)
 {
     /* The delete is the Save game list's only (Triangle, as the deck slots'). */
     if (menu.step != SAVE_MENU_SAVE)
-        return Settings_Get(SET_JP_BUTTONS) ? "Circle: load    Cross: back" : "Cross: load    Circle: back";
+        return Ui_Text(Settings_Get(SET_JP_BUTTONS) ? "Circle: load    Cross: back" : "Cross: load    Circle: back");
     if (Settings_Get(SET_JP_BUTTONS))
-        return "Circle: save here   Triangle: delete   Cross: back";
-    return "Cross: save here   Triangle: delete   Circle: back";
+        return Ui_Text("Circle: save here   Triangle: delete   Cross: back");
+    return Ui_Text("Cross: save here   Triangle: delete   Circle: back");
 }
 
 /* How the list is set at scale `s` in a box `pw` wide: 0 each slot on one
@@ -606,13 +610,14 @@ static void draw_confirm(MenuCanvas *canvas, int px, int pw, int cy, int s)
     /* Two questions in the one box: overwrite (Cross on a used slot) and
      * delete (Triangle, in the save list). */
     const int deleting = menu.choice >= CHOICE_DELETE_YES;
-    const char *labels[2] = {deleting ? "Yes" : "Overwrite", deleting ? "No" : "Cancel"}, *warning = NULL;
-    const char *question = deleting ? "Delete this save?" : "Overwrite it?";
+    const char *labels[2] = {Ui_Text(deleting ? "Yes" : "Overwrite"), Ui_Text(deleting ? "No" : "Cancel")};
+    const char *question = Ui_Text(deleting ? "Delete this save?" : "Overwrite it?"), *warning = NULL;
     int i;
-    snprintf(first, sizeof(first), deleting ? "Slot %d has this save." : "Slot %d already has a save.", menu.cursor + 1);
+    snprintf(first, sizeof(first), Ui_Text(deleting ? "Slot %d has this save." : "Slot %d already has a save."),
+             menu.cursor + 1);
     if (info->status == SAVE_SLOT_USED) {
         describe(info, details, sizeof(details));
-        snprintf(line, sizeof(line), "%s   %s", info->name[0] ? info->name : "(no name)", details);
+        snprintf(line, sizeof(line), "%s   %s", info->name[0] ? info->name : Ui_Text("(no name)"), details);
         if (deleting) {
             /* A copy is kept: the player can put it back by hand. */
             warning = "A copy is kept in saves/deleted.";
@@ -626,6 +631,7 @@ static void draw_confirm(MenuCanvas *canvas, int px, int pw, int cy, int s)
         line[0] = '\0';
         warning = "The save in it is damaged.";
     }
+    warning = Ui_Text(warning);
     /* The chosen button is CHOICE_OVERWRITE or CHOICE_KEEP for an overwrite,
      * CHOICE_DELETE_YES or CHOICE_DELETE_NO for a delete: 0 and 1 of the two. */
     if (2 * bw + 16 * s > w || text_width(first) > w || text_width(line) > w || (warning && text_width(warning) > w)) {
@@ -761,8 +767,8 @@ void SaveMenu_Draw(MenuCanvas *canvas, int *x, int *y, int *w, int *h)
         else centred(canvas, mx, mw, my + 24 * s, menu.message, COLOR_TEXT);
         wrapped(canvas, mx + 12 * s, mw - 24 * s, my + 44 * s + head * line_h, line_h, detail, COLOR_WARN);
         if (menu.message_waits)
-            centred(canvas, mx, mw, my + mh - 18 * s, Settings_Get(SET_JP_BUTTONS) ? "Press Circle" : "Press Cross",
-                    COLOR_DIM);
+            centred(canvas, mx, mw, my + mh - 18 * s,
+                    Ui_Text(Settings_Get(SET_JP_BUTTONS) ? "Press Circle" : "Press Cross"), COLOR_DIM);
     } else if (menu.view == VIEW_MESSAGE) {
         int mw = pw - 96 * s, mx = px + 48 * s, line_h = 18 * s, more = 0, mh, my;
         if (text_width(menu.message) > mw - 16 * s) { /* narrow: the menu's width, wrapped */
@@ -777,7 +783,7 @@ void SaveMenu_Draw(MenuCanvas *canvas, int *x, int *y, int *w, int *h)
         else centred(canvas, mx, mw, my + 24 * s, menu.message, COLOR_TEXT);
         if (menu.message_waits)
             centred(canvas, mx, mw, my + 46 * s + more * line_h,
-                    Settings_Get(SET_JP_BUTTONS) ? "Press Circle" : "Press Cross", COLOR_DIM);
+                    Ui_Text(Settings_Get(SET_JP_BUTTONS) ? "Press Circle" : "Press Cross"), COLOR_DIM);
     }
     *x = px;
     *y = py;

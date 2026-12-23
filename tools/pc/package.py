@@ -14,8 +14,9 @@ Each archive is a folder a player unpacks and runs: the executable, the mods
 the release ships (the same object files for both 32-bit systems), the mod SDK,
 the official European languages' text (languages/, Game > Language), the
 symbol table save states and crash reports use, an empty "game" folder for
-the player's own disc image, and README.txt (tools/pc/release). Nothing else
-from the game's discs is included.
+the player's own disc image, README.txt and LEIA-ME.txt, its Portuguese
+counterpart (tools/pc/release), and FM-Editor.html, the page that makes mods
+(tools/pc/editor_facil). Nothing else from the game's discs is included.
 
 The Linux executables are built against Debian 11's libraries
 (tools/pc/build_linux_sysroot.py), as every Linux build is, so they run on
@@ -71,6 +72,13 @@ before anything is built, without one.
 
     python3 tools/pc/package.py android-arm64  # the Android app, signed
 
+    python3 tools/pc/package.py --player windows-x64 --skip-smoke --version v1.0.0
+
+--player packs the same for playing only, as yfm-brasil-<version>-<system>:
+without the mod SDK (sdk/) and memories-pc.pdb, which only who writes code
+mods or debugs the game needs. So each system needs its own build alone, with
+no other target's export list and no guest pass.
+
 android-arm64 is not among the default ones (it needs the Android SDK, the
 NDK and a JDK; notes/pc-build.md, "Android"). Its package is the APK itself,
 dist/yfm-redecomp-<version>-android-arm64.apk, and it is made only with the
@@ -84,6 +92,7 @@ import argparse, datetime, json, os, re, shutil, struct, subprocess, sys, tarfil
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DIST = os.path.join(ROOT, "dist")
 NAME = "yfm-redecomp"
+PLAYER_NAME = "yfm-brasil"      # --player
 # memories-pc.pdb: the Windows build's symbols, for a debugger or profiler.
 BUILDS = {"windows": ("tmp/pc/win32", "memories-pc.exe", ["SDL3.dll", "memories-pc.pdb"]),
           "windows-x64": ("tmp/pc/win64", "memories-pc.exe", ["SDL3.dll", "memories-pc.pdb"]),
@@ -444,18 +453,22 @@ def add_launchers(sdk):
     os.chmod(os.path.join(sdk, LAUNCHER_SH), 0o755)
 
 
-def stage(system, label, exports=None, guest_ir=None):
-    build_dir, executable, extras = BUILDS[system]
-    build_dir = os.path.join(ROOT, build_dir)
-    folder = os.path.join(DIST, "stage", system, f"{NAME}-{label}{FOLDER.get(system, '')}")
-    shutil.rmtree(os.path.dirname(folder), ignore_errors=True)
-    os.makedirs(os.path.join(folder, "game"))
-    for name in [executable, "buildid", "commit"] + extras:
-        shutil.copy2(os.path.join(build_dir, name), folder)
-    if system.startswith("windows"):
-        strip(os.path.join(folder, executable))
-    for name in ("mods", "sdk", "languages", "editor"):
-        shutil.copytree(os.path.join(build_dir, name), os.path.join(folder, name))
+def add_guides(folder, windows):
+    """For the player, beside the program: FM-Editor.html, the page that makes mods (tools/pc/editor_facil), and
+    LEIA-ME.txt, the guide in Portuguese, on Windows with the marks an old Notepad needs for its accents."""
+    sys.path.insert(0, os.path.join(ROOT, "tools", "pc", "editor_facil"))
+    import montar
+    with open(os.path.join(folder, "FM-Editor.html"), "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(montar.montar())
+    with open(os.path.join(ROOT, "tools", "pc", "release", "LEIA-ME.txt"), encoding="utf-8") as handle:
+        text = handle.read()
+    with open(os.path.join(folder, "LEIA-ME.txt"), "w", encoding="utf-8-sig" if windows else "utf-8",
+              newline="\r\n" if windows else "\n") as handle:
+        handle.write(text)
+
+
+def add_sdk(system, build_dir, folder, exports, guest_ir):
+    shutil.copytree(os.path.join(build_dir, "sdk"), os.path.join(folder, "sdk"))
     problem = sdk_model_stamp(os.path.join(folder, "sdk"))
     if problem:
         sys.exit(f"package: the {system} SDK: {problem}; nothing was packed")
@@ -477,6 +490,24 @@ def stage(system, label, exports=None, guest_ir=None):
         if target == "aarch64-translated":
             for name in TRANSLATION_TABLES:
                 shutil.copyfile(os.path.join(os.path.dirname(path), name), os.path.join(folder, "sdk", name))
+
+
+def stage(system, label, exports=None, guest_ir=None, player=False):
+    build_dir, executable, extras = BUILDS[system]
+    build_dir = os.path.join(ROOT, build_dir)
+    if player:
+        extras = [name for name in extras if not name.endswith(".pdb")]
+    folder = os.path.join(DIST, "stage", system, f"{PLAYER_NAME if player else NAME}-{label}{FOLDER.get(system, '')}")
+    shutil.rmtree(os.path.dirname(folder), ignore_errors=True)
+    os.makedirs(os.path.join(folder, "game"))
+    for name in [executable, "buildid", "commit"] + extras:
+        shutil.copy2(os.path.join(build_dir, name), folder)
+    if system.startswith("windows"):
+        strip(os.path.join(folder, executable))
+    for name in ("mods", "languages"):
+        shutil.copytree(os.path.join(build_dir, name), os.path.join(folder, name))
+    if not player:
+        add_sdk(system, build_dir, folder, exports, guest_ir)
     # This build's symbol table, under its build id and under the game
     # fingerprint (the same table): not the ones earlier builds left there.
     with open(os.path.join(build_dir, "buildid")) as handle:
@@ -511,6 +542,14 @@ def stage(system, label, exports=None, guest_ir=None):
             text = text[:at] + LINUX_X64_NEEDS + text[end:]
         with open(os.path.join(folder, "README.txt"), "w", encoding="utf-8") as handle:
             handle.write(text)
+    if player:      # its paragraph on installing mods goes on to the SDK
+        with open(os.path.join(folder, "README.txt"), encoding="utf-8") as handle:
+            text = handle.read()
+        at = text.index(" Mod authors: see sdk/notes/modding.md")
+        text = text[:at] + text[text.index("\n\n\nLanguages\n", at):]
+        with open(os.path.join(folder, "README.txt"), "w", encoding="utf-8") as handle:
+            handle.write(text)
+    add_guides(folder, system.startswith("windows"))
     shutil.copy2(os.path.join(ROOT, "LICENSE"), folder)
     with open(os.path.join(folder, "game", "README.txt"), "w", newline="\r\n" if system.startswith("windows") else "\n") as handle:
         handle.write(GAME_README)
@@ -532,7 +571,7 @@ def release_key_missing():
     return None
 
 
-def pack_apk(label):
+def pack_apk(label, name=NAME):
     """dist/yfm-redecomp-<version>-android-arm64.apk: the APK the build
     signed, checked again here. The key named by MEMORIES_ANDROID_KEYSTORE
     signed it, which this checks as far as it can without the key: one
@@ -556,7 +595,7 @@ def pack_apk(label):
         sys.exit(f"package: {os.path.relpath(source, ROOT)} is version {found[1]} (versionCode {found[0]}), "
                  f"not {wanted[1]} ({wanted[0]}) as --version {label} makes it: build it again; nothing was packed")
     os.makedirs(DIST, exist_ok=True)
-    target = os.path.join(DIST, f"{NAME}-{label}{SUFFIX['android-arm64']}")
+    target = os.path.join(DIST, f"{name}-{label}{SUFFIX['android-arm64']}")
     shutil.copyfile(source, target)
     print(f"package: {os.path.relpath(target, ROOT)}: {found[1]} (versionCode {found[0]}), "
           f"signed by {certificate['dn']}, SHA-256 {package_android.colons(certificate['sha256'])}")
@@ -592,6 +631,8 @@ def main():
                                                     "android-arm64 (the APK, release key only)")
     parser.add_argument("--no-build", action="store_true", help="pack what is already built")
     parser.add_argument("--skip-smoke", action="store_true", help="build without ROM-dependent gameplay tests (CI)")
+    parser.add_argument("--player", action="store_true",
+                        help="for playing only, as yfm-brasil-<version>-<system>: without the mod SDK and memories-pc.pdb")
     parser.add_argument("--version", help="archive version, e.g. v0.1.0 or dev-abcdef0")
     parser.add_argument("--exports-from", action="append", default=[], metavar="BUILD",
                         help="another target's game build folder (its sdk/exports.<target>.txt and source) to take "
@@ -630,9 +671,10 @@ def main():
             print(f"package: {system} skipped: {missing}; the other archives are packed", file=sys.stderr)
             skipped[system] = missing
             systems = [other for other in systems if other != system]
-    unavailable = (exports_unavailable(systems, options.exports_from, skipped) or
-                   (None if options.no_guest_ir else guest_ir_unavailable(systems, options.guest_ir)))
-    if not unavailable and (stale := model_labels_stale()):
+    unavailable = None if options.player else (
+        exports_unavailable(systems, options.exports_from, skipped) or
+        (None if options.no_guest_ir else guest_ir_unavailable(systems, options.guest_ir)))
+    if not unavailable and not options.player and (stale := model_labels_stale()):
         warn_labels_stale(stale)
     if unavailable:
         sys.exit(f"package: {unavailable}; nothing was packed")
@@ -641,10 +683,16 @@ def main():
             build(system, label, options.skip_smoke)
     # Every build first: each SDK takes the other targets' export lists from
     # theirs, and nothing is packed while one is missing.
-    exports = {system: sdk_exports(system, options.exports_from) for system in systems if system != "android-arm64"}
+    exports = {system: sdk_exports(system, options.exports_from) for system in systems
+               if system != "android-arm64" and not options.player}
     made = []
     for system in systems:
-        made.append(pack_apk(label) if system == "android-arm64" else pack(system, stage(system, label, exports[system], None if options.no_guest_ir else guest_ir_for(system, options.guest_ir))))
+        if system == "android-arm64":
+            made.append(pack_apk(label, PLAYER_NAME if options.player else NAME))
+        elif options.player:
+            made.append(pack(system, stage(system, label, player=True)))
+        else:
+            made.append(pack(system, stage(system, label, exports[system], None if options.no_guest_ir else guest_ir_for(system, options.guest_ir))))
     shutil.rmtree(os.path.join(DIST, "stage"), ignore_errors=True)
     for path in made:
         print(f"{os.path.relpath(path, ROOT)}: {os.path.getsize(path) / 1e6:.1f} MB")

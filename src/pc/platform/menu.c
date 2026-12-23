@@ -41,10 +41,13 @@
 #include "game/mem_card.h"
 #include "pc/sdk/disc.h"
 #include "pc/text/language.h"
+#include "pc/text/ui_text.h"
+#include "pc/cards/ai_levels.h"
 #include "pc/debug/recorder.h"
 #include "pc/debug/replay_file.h"
 #include "pc/debug/replay_remote.h"
 #include "host_actions.h"
+#include "launch.h"
 #ifdef __ANDROID__
 #include "pc/debug/replay_list.h"             /* File > My replays */
 #include "pc/guest/translated_state_memory.h" /* MEMORIES_STATE_REGIONS_FORMAT */
@@ -112,9 +115,9 @@ enum {
     ACT_MODS, ACT_CONTROLS, ACT_RELOAD_SETTINGS, ACT_PAUSE, ACT_FRAME_STEP, ACT_DUMP_FRAME, ACT_DUMP_VRAM,
     SLIDER_MASTER, SLIDER_MUSIC, SLIDER_SFX, CHECK_MUTE,
     CHECK_HUD, CHECK_HUD_FULL, RADIO_STATE_SLOT, ACT_UNLOCK_FREE_DUELISTS, ACT_RESET_COLOR,
-    ACT_CHECK_UPDATES, ACT_RELEASES, ACT_VERSION, ACT_SET_STARCHIPS, RADIO_LANGUAGE, ACT_SYSTEM_INFO, ACT_JUMP,
+    ACT_CHECK_UPDATES, ACT_RELEASES, ACT_ORIGINAL, ACT_VERSION, ACT_SET_STARCHIPS, RADIO_LANGUAGE, ACT_SYSTEM_INFO, ACT_JUMP,
     ACT_RECORD_REPLAY, ACT_PLAY_REPLAY, ACT_STOP_REPLAY, ACT_RECORD_BOOT, ACT_REPLAY_REMOTE, ACT_MY_REPLAY,
-    ACT_EXPORT_SAVES, ACT_IMPORT_SAVES, ACT_EDIT_TOUCH, ACT_EDITOR, ACT_EDIT_CARD,
+    ACT_EXPORT_SAVES, ACT_IMPORT_SAVES, ACT_EDIT_TOUCH, ACT_LAUNCHER, ROW_CARD_DROPS,
     CHECK_TRACE = 300  /* value is a LogChannel */
 };
 
@@ -142,18 +145,20 @@ static int item_off(const Item *item)
     return (item->flags & ITEM_DISABLED) || item_locked(item);
 }
 
+/* A row's own words and what is said beside it, in the player's language (ui_text.h). */
+static const char *item_label(const Item *item) { return Ui_Text(item->label); }
 static const char *item_shortcut(const Item *item)
 {
-    return item_locked(item) ? "set by the replay" : item->shortcut;
+    return Ui_Text(item_locked(item) ? "set by the replay" : item->shortcut);
 }
 
 enum { MENU_FILE, MENU_VIDEO, MENU_AUDIO, MENU_GAME, MENU_VIEW, MENU_DEBUG, MENU_HELP, MENU_COUNT };
 #ifdef __ANDROID__
-#define HELP_ITEMS 7 /* with Offer crash reports at start */
+#define HELP_ITEMS 8 /* with Offer crash reports at start */
 #else
-#define HELP_ITEMS 6
+#define HELP_ITEMS 7
 #endif
-enum { SUB_SCALE, SUB_MENU_SIZE, SUB_SPEED, SUB_FPS, SUB_CHEATS, SUB_TRACE, SUB_SCALING, SUB_ASPECT, SUB_RESOLUTION, SUB_COLOR, SUB_EFFECTS, SUB_JUMP, SUB_ANTIALIAS, SUB_FILTER, SUB_RANK, SUB_LANGUAGE, SUB_PGXP, SUB_TOUCH, SUB_ROTATION, SUB_HD_FAST, SUB_REPLAY, SUB_MY_REPLAYS, SUB_COUNT };
+enum { SUB_SCALE, SUB_MENU_SIZE, SUB_SPEED, SUB_FPS, SUB_CHEATS, SUB_TRACE, SUB_SCALING, SUB_ASPECT, SUB_RESOLUTION, SUB_COLOR, SUB_EFFECTS, SUB_JUMP, SUB_ANTIALIAS, SUB_FILTER, SUB_RANK, SUB_LANGUAGE, SUB_PGXP, SUB_TOUCH, SUB_ROTATION, SUB_HD_FAST, SUB_REPLAY, SUB_MY_REPLAYS, SUB_DIFFICULTY, SUB_CARD_DROPS, SUB_COUNT };
 #ifdef __ANDROID__
 #define RESOLUTION_ITEMS 3
 #else
@@ -173,7 +178,7 @@ enum { SUB_SCALE, SUB_MENU_SIZE, SUB_SPEED, SUB_FPS, SUB_CHEATS, SUB_TRACE, SUB_
 #else
 #define FILE_ITEMS 15
 #endif
-#define GAME_ITEMS 17 /* every row of it: one past the count is not drawn (Restart game... was, for a while) */
+#define GAME_ITEMS 16 /* every row of it: one past the count is not drawn (Restart game... was, for a while) */
 static Menu menus[MENU_COUNT] = {
     {"File", {{"Save state", "F5", ITEM_ACTION, ACT_SAVE_STATE, -1},
               {"Load state", "F7", ITEM_ACTION, ACT_LOAD_STATE, -1},
@@ -221,22 +226,22 @@ static Menu menus[MENU_COUNT] = {
                {"Sharper sound (cubic)", 0, ITEM_RADIO, 0, SET_AUDIO_INTERPOLATION, 1},
                {"Reverb", 0, ITEM_CHECK, 0, SET_AUDIO_REVERB, 0, ITEM_GROUP_BREAK},
                {"Campaign music in Free Duel", 0, ITEM_CHECK, 0, SET_CAMPAIGN_DUEL_MUSIC}}, 10},
-    /* Game speed scales the game clock (music keeps its tempo); the frame
-     * rate is how many of those game frames reach the window. Tab holds 400%. */
-    {"Game", {{"Controls...", 0, ITEM_ACTION, ACT_CONTROLS, -1},
-              {"Mods", 0, ITEM_ACTION, ACT_MODS, -1},
-              {"Editor...", 0, ITEM_ACTION, ACT_EDITOR, -1},
-              {"Edit this card", 0, ITEM_ACTION, ACT_EDIT_CARD, -1},
+    /* What a player changes most comes first; Launcher... has the same rows, with a word on each. Game speed scales
+     * the game clock (music keeps its tempo); the frame rate is how many of those game frames reach the window. Tab
+     * holds 400%. */
+    {"Game", {{"Launcher...", 0, ITEM_ACTION, ACT_LAUNCHER, -1},
+              {"Difficulty", 0, ITEM_SUBMENU, 0, -1, SUB_DIFFICULTY, ITEM_GROUP_BREAK},
+              {"Cards per win", 0, ITEM_SUBMENU, ROW_CARD_DROPS, -1, SUB_CARD_DROPS},
               {"Game speed", 0, ITEM_SUBMENU, 0, -1, SUB_SPEED},
+              {"Language", 0, ITEM_SUBMENU, 0, -1, SUB_LANGUAGE},
+              {"Controls...", 0, ITEM_ACTION, ACT_CONTROLS, -1, 0, ITEM_GROUP_BREAK},
+              {"Mods", 0, ITEM_ACTION, ACT_MODS, -1},
               {"Frame rate", 0, ITEM_SUBMENU, 0, -1, SUB_FPS},
-              {"Card drops", 0, ITEM_SLIDER, 0, SET_CARD_DROPS, 1, ITEM_GROUP_BREAK},
               {"Deck slots...", "F6", ITEM_ACTION, MENU_ITEM_DECKS, -1, 0, ITEM_GROUP_BREAK | ITEM_DISABLED},
               {"Use deck slots", 0, ITEM_CHECK, 0, SET_DECK_SLOTS},
               {"Browse cards with Up/Down", 0, ITEM_CHECK, 0, SET_CARD_BROWSE, 0, ITEM_GROUP_BREAK},
-              {"Edit a card by clicking it", 0, ITEM_CHECK, 0, SET_CARD_CLICK_EDIT},
               {"Skip the intro movie", 0, ITEM_CHECK, 0, SET_SKIP_INTRO},
               {"Cheats", 0, ITEM_SUBMENU, 0, -1, SUB_CHEATS, ITEM_GROUP_BREAK},
-              {"Language", 0, ITEM_SUBMENU, 0, -1, SUB_LANGUAGE},
               {"Record replay", 0, ITEM_ACTION, ACT_RECORD_REPLAY, -1, 0, ITEM_GROUP_BREAK},
               {"Record replay from boot...", 0, ITEM_ACTION, ACT_RECORD_BOOT, -1},
               {"Restart game...", 0, ITEM_ACTION, MENU_ITEM_RESTART, -1, 0, ITEM_GROUP_BREAK | ITEM_DISABLED}}, GAME_ITEMS},
@@ -259,7 +264,8 @@ static Menu menus[MENU_COUNT] = {
                {"Dump frame (PPM)", 0, ITEM_ACTION, ACT_DUMP_FRAME, -1, 0, ITEM_GROUP_BREAK},
                {"Dump VRAM (PPM)", 0, ITEM_ACTION, ACT_DUMP_VRAM, -1},
                {"Trace", 0, ITEM_SUBMENU, 0, -1, SUB_TRACE, ITEM_GROUP_BREAK}}, 8},
-    /* Update checks against the project's GitHub releases (update_check.h).
+    /* Update checks against the releases of the repository this build was made in (update_check.h); without one,
+     * Menu_Init takes those rows out.
      * On Android, whether the last crash's report is offered at start
      * (android_report.c), the way back from its "Don't ask again". The last
      * row's label is this build's version, set by Menu_Init. */
@@ -267,6 +273,7 @@ static Menu menus[MENU_COUNT] = {
               {"Include pre-releases", 0, ITEM_CHECK, 0, SET_UPDATE_PRERELEASES},
               {"Check for updates now", 0, ITEM_ACTION, ACT_CHECK_UPDATES, -1, 0, ITEM_GROUP_BREAK},
               {"Releases page", 0, ITEM_ACTION, ACT_RELEASES, -1},
+              {"Original project's page", 0, ITEM_ACTION, ACT_ORIGINAL, -1, 0, ITEM_GROUP_BREAK},
               {"System info for bug reports...", 0, ITEM_ACTION, ACT_SYSTEM_INFO, -1, 0, ITEM_GROUP_BREAK},
 #ifdef __ANDROID__
               {"Offer crash reports at start", 0, ITEM_CHECK, 0, SET_CRASH_REPORT_OFFER},
@@ -369,7 +376,8 @@ static Menu submenus[SUB_COUNT] = {
                   {"", 0, ITEM_RADIO, RADIO_LANGUAGE, SET_LANGUAGE, LANGUAGE_FR},
                   {"", 0, ITEM_RADIO, RADIO_LANGUAGE, SET_LANGUAGE, LANGUAGE_DE},
                   {"", 0, ITEM_RADIO, RADIO_LANGUAGE, SET_LANGUAGE, LANGUAGE_IT},
-                  {"", 0, ITEM_RADIO, RADIO_LANGUAGE, SET_LANGUAGE, LANGUAGE_ES}}, 6},
+                  {"", 0, ITEM_RADIO, RADIO_LANGUAGE, SET_LANGUAGE, LANGUAGE_ES},
+                  {"", 0, ITEM_RADIO, RADIO_LANGUAGE, SET_LANGUAGE, LANGUAGE_PT}}, LANGUAGE_COUNT},
     /* PGXP recovers the GTE's discarded depth to fix affine texture warping
      * on tilted polygons (pgxp.h). Level 2, precise positions, is not
      * offered yet (settings.c clamps it). */
@@ -405,7 +413,14 @@ static Menu submenus[SUB_COUNT] = {
     /* File > My replays (Android): the newest replays of the app's replays/ (received/ too), a row each, made as the
      * File menu opens (update_my_replays); the value is the row's place in that list. */
     {"My replays", {{"No replays yet", 0, ITEM_ACTION, ACT_MY_REPLAY, -1, 0, ITEM_DISABLED}}, 1},
+    /* The levels of ai_levels.h in its own order, a row each (Menu_Init); the one chosen counts from the next duel. */
+    {"Difficulty"},
+    /* The setting takes 1 to 99 (settings.txt, a mod's "limits"); the opponents' odds are made for these three. */
+    {"Cards per win", {{"1 card", 0, ITEM_RADIO, 0, SET_CARD_DROPS, 1},
+                       {"3 cards", 0, ITEM_RADIO, 0, SET_CARD_DROPS, 3},
+                       {"5 cards", 0, ITEM_RADIO, 0, SET_CARD_DROPS, 5}}, 3},
 };
+_Static_assert(AI_LEVEL_COUNT <= (int)(sizeof(menus[0].items) / sizeof(menus[0].items[0])), "a row for every level");
 
 static int open_menu = -1, hot_item = -1, hover_bar = -1, grabbed, ready, visible = 1;
 /* The open submenu (index into submenus), its row in the bar menu, and its hot row. */
@@ -789,11 +804,21 @@ static void disc(int cx, int cy, int radius, uint32_t color)
     }
 }
 
+/* The letter the bitmap font stands an accented one in with: it has none of
+ * its own, and "Edicao" reads better than "Edi??o" (ui_pt.c). */
+static char bitmap_letter(uint32_t character)
+{
+    static const char latin1[] = "AAAAAAACEEEEIIIIDNOOOOOxOUUUUYTsaaaaaaaceeeeiiiidnooooo/ouuuuyty"; /* U+00C0 on */
+    _Static_assert(sizeof(latin1) == 0x100 - 0xC0 + 1, "one for each of U+00C0 to U+00FF");
+    if (character < 128) return (char)character;
+    return character >= 0xC0 && character <= 0xFF ? latin1[character - 0xC0] : '?';
+}
+
 static void draw_bitmap_text(int x, int middle, const char *text, uint32_t color)
 {
     for (; *text; x += 12 * ui) {
         uint32_t character = Glyphs_NextCharacter(&text);
-        char code = character < 128 ? (char)character : '?';
+        char code = bitmap_letter(character);
         int i;
         for (i = 0; i < bitmap_font_count; i++) {
             int row, column;
@@ -848,9 +873,10 @@ int Menu_TextWidthScaled(const char *text, int scale)
     if (scale & MENU_TEXT_PX_FLAG) return text_width_px(text, scale & 0xFFFF);
     return text_width(text) * scale / ui;
 }
-/* Characters bigger than the menu's own (Menu_DrawTextScaled at a scale
- * above it: the title's text lines, the side windows), rendered at their
- * size rather than magnified, kept by character and scale until the table
+/* Characters of another size than the menu's own (Menu_DrawTextScaled at a
+ * scale above it: the title's text lines, the side windows; or below it: a
+ * panel too small for the menu's), rendered at their size rather than
+ * magnified or thinned out, kept by character and scale until the table
  * fills, or its coverage reaches BIG_GLYPH_BYTES, when it starts again. The
  * byte bound is for a mod's text at large pixel sizes (draw_text_px goes to
  * 512, about 256 KB a glyph): at the title's sizes the table holds well under
@@ -956,7 +982,7 @@ void Menu_DrawTextScaled(MenuCanvas *into, int x, int middle, const char *text, 
     int advance = 0;
     while (*text) {
         uint32_t character = Glyphs_NextCharacter(&text);
-        const Glyph *g = glyph_for(character), *big = scale > ui && font_face ? big_glyph_for(character, scale) : NULL;
+        const Glyph *g = glyph_for(character), *big = font_face ? big_glyph_for(character, scale) : NULL;
         /* Placed by the menu-size glyph's advance, so widths are what
          * Menu_TextWidthScaled says; drawn from the one at its size. */
         if (big) {
@@ -1026,6 +1052,8 @@ void Menu_LoadSettingsWithoutMods(void)
 {
     Paths_MigrateLegacySaves(); /* what older builds left in ./saves */
     Settings_Load();
+    Launch_ChooseLanguage(); /* a first start's */
+    Ui_SetLanguage(Settings_Get(SET_LANGUAGE));
     Spu_SetOutputVolume(Settings_Get(SET_MASTER_VOLUME));
     Spu_SetBusVolume(SPU_BUS_MUSIC, Settings_Get(SET_MUSIC_VOLUME));
     Spu_SetBusVolume(SPU_BUS_SFX, Settings_Get(SET_SFX_VOLUME));
@@ -1068,6 +1096,7 @@ void Menu_LoadSettings(void)
 }
 
 static void update_hd_items(void);
+static void layout_bar(void);
 
 static void setting_changed(SettingId id, int value)
 {
@@ -1084,6 +1113,11 @@ static void setting_changed(SettingId id, int value)
     case SET_FPS: Platform_SetPresentCap(value); break;
     case SET_MENU_SCALE: Platform_ApplyDisplaySettings(); break;
     case SET_SCREEN_ROTATION: Platform_ApplyDisplaySettings(); break;
+    case SET_LANGUAGE: /* the port's own words at once, the game's at the next start (choose_language) */
+        Ui_SetLanguage(value);
+        Update_VersionLabel(); /* Help's last row holds its text */
+        if (ready) layout_bar();
+        break;
     default: break;
     }
 }
@@ -1096,7 +1130,7 @@ static void layout_bar(void)
 {
     int i, at = 0;
     for (i = 0; i < MENU_COUNT; i++) {
-        menus[i].w = text_width(menus[i].label) + BAR_PAD * 2;
+        menus[i].w = text_width(Ui_Text(menus[i].label)) + BAR_PAD * 2;
         menus[i].x = at;
         at += menus[i].w;
     }
@@ -1113,6 +1147,23 @@ static void update_language_items(void)
         item->label = Language_Label(item->value);
         item->flags = (item->flags & ~ITEM_DISABLED) | (available ? 0 : ITEM_DISABLED);
         if (!available) LOG(LOG_MENU, "menu: no text for %s; its Language entry is off", item->label);
+    }
+}
+
+static void make_difficulty_items(void)
+{
+    Menu *menu = &submenus[SUB_DIFFICULTY];
+    int level;
+    menu->count = 0;
+    while ((level = AiLevels_Listed(menu->count)) >= 0) {
+        Item *item = &menu->items[menu->count++];
+        memset(item, 0, sizeof(*item));
+        item->label = AiLevels_Name(level);
+        item->kind = ITEM_RADIO;
+        item->setting = SET_DIFFICULTY;
+        item->value = level;
+        /* Three groups: how hard, by which rule, and the console's own. */
+        if (level == AI_LEVEL_ANIME || level == AI_LEVEL_ORIGINAL) item->flags = ITEM_GROUP_BREAK;
     }
 }
 
@@ -1144,26 +1195,45 @@ static void choose_language(int language)
     if (!Settings_Save()) {
         char why[sizeof(notice.text)];
         Settings_Set(SET_LANGUAGE, language_before);
-        snprintf(why, sizeof(why), "%s The language stays as it was.", Settings_LastError());
+        snprintf(why, sizeof(why), Ui_Text("%s The language stays as it was."), Settings_LastError());
         Settings_TakeNewError(); /* told here */
         Menu_ShowNotice("Language", why, ok, 1, 0, NULL);
         return;
     }
     if (language == Language_Current()) return; /* back to the one this launch has */
     snprintf(text, sizeof(text),
-             "%s takes effect when the game starts again. Restart now? Progress since your last save is lost.",
+             Ui_Text("%s takes effect when the game starts again. Restart now? Progress since your last save is lost."),
              Language_Label(language));
     Menu_ShowNotice("Language", text, buttons, 3, 0, language_chosen);
 }
+void Menu_ChooseLanguage(int language) { choose_language(language); }
 
 void Menu_PrepareFont(void)
 {
     if (!font_loaded || font_scale != ui) load_font();
 }
 
+/* Help's rows about updates, in a build with no releases of its own to look for: gone, not dimmed. */
+static void drop_update_items(void)
+{
+    Menu *m = &menus[MENU_HELP];
+    int i, kept = 0;
+    if (Update_HasReleases()) return;
+    for (i = 0; i < m->count; i++) {
+        const Item *it = &m->items[i];
+        if (it->setting == SET_UPDATE_CHECK || it->setting == SET_UPDATE_PRERELEASES ||
+            (it->kind == ITEM_ACTION && (it->id == ACT_CHECK_UPDATES || it->id == ACT_RELEASES)))
+            continue;
+        m->items[kept++] = *it;
+    }
+    m->count = kept;
+    m->items[0].flags &= ~ITEM_GROUP_BREAK; /* no line above the first row */
+}
+
 void Menu_Init(void)
 {
     int i;
+    drop_update_items();
     for (i = 0; i < menus[MENU_HELP].count; i++)
         if (menus[MENU_HELP].items[i].id == ACT_VERSION) menus[MENU_HELP].items[i].label = Update_VersionLabel();
     if (!font_loaded || font_scale != ui) load_font(); /* Menu_PrepareFont may have */
@@ -1171,6 +1241,7 @@ void Menu_Init(void)
     Settings_Observe(setting_changed);
     update_hd_items(); /* until the backend says its picture pass is on */
     update_language_items();
+    make_difficulty_items();
     ready = 1;
 }
 
@@ -1278,18 +1349,18 @@ static void tell_scale_refused(void)
     char text[320], what[160], now[64];
     if (!notice_top || Menu_NoticeShown()) return;
     if (notice_top != notice_low) {
-        snprintf(what, sizeof(what), "This graphics card could not make Internal %dx or %dx", notice_top, notice_low);
+        snprintf(what, sizeof(what), Ui_Text("This graphics card could not make Internal %dx or %dx"), notice_top, notice_low);
     } else if (notice_why == MEMORIES_REFUSED_SIZE) {
-        snprintf(what, sizeof(what), "This graphics card cannot make a picture as large as Internal %dx", notice_top);
+        snprintf(what, sizeof(what), Ui_Text("This graphics card cannot make a picture as large as Internal %dx"), notice_top);
     } else if (notice_why == MEMORIES_REFUSED_ES) {
-        snprintf(what, sizeof(what), "OpenGL ES does not do Internal %dx", notice_top);
+        snprintf(what, sizeof(what), Ui_Text("OpenGL ES does not do Internal %dx"), notice_top);
     } else {
-        snprintf(what, sizeof(what), "This graphics card has no room for Internal %dx", notice_top);
+        snprintf(what, sizeof(what), Ui_Text("This graphics card has no room for Internal %dx"), notice_top);
     }
-    if (notice_fallback < 2) snprintf(now, sizeof(now), "the console's resolution");
-    else snprintf(now, sizeof(now), "Internal %dx", notice_fallback);
-    snprintf(text, sizeof(text), "%s, so the game runs at %s for now. Your setting stays, and the next start tries again.",
-             what, now);
+    if (notice_fallback < 2) snprintf(now, sizeof(now), "%s", Ui_Text("the console's resolution"));
+    else snprintf(now, sizeof(now), Ui_Text("Internal %dx"), notice_fallback);
+    snprintf(text, sizeof(text),
+             Ui_Text("%s, so the game runs at %s for now. Your setting stays, and the next start tries again."), what, now);
     Menu_ShowNotice("Internal resolution lowered", text, ok, 1, 0, NULL);
     notice_top = notice_low = 0;
 }
@@ -1438,7 +1509,7 @@ static void drop_box(int level, int *x, int *y, int *w, int *h, int *full)
         if (item->kind == ITEM_SEPARATOR) {
             continue;
         }
-        wide = text_width(item->label);
+        wide = text_width(item_label(item));
         if (item->kind == ITEM_SLIDER) {
             wide += 12 * ui + SLIDER_W + 12 * ui + text_width("100");
         }
@@ -1608,7 +1679,7 @@ static void slider_geometry(int level, int index, int *sx, int *middle)
 {
     int x, y, w, h;
     drop_geometry(level, &x, &y, &w, &h);
-    *sx = x + ITEM_PAD + MARK_W + text_width(level_menu(level)->items[index].label) + 12 * ui;
+    *sx = x + ITEM_PAD + MARK_W + text_width(item_label(&level_menu(level)->items[index])) + 12 * ui;
     *middle = item_top(level, index) + ITEM_H / 2;
 }
 
@@ -1808,12 +1879,14 @@ void Menu_ShowNotice(const char *title, const char *text, const char *const *but
     if (count < 1) count = 1;
     if (count > MENU_NOTICE_BUTTONS) count = MENU_NOTICE_BUTTONS;
     close_menu();
-    snprintf(notice.title, sizeof(notice.title), "%s", title ? title : "");
-    snprintf(notice.text, sizeof(notice.text), "%s", text ? text : "");
+    /* Words written in the code are said in the player's language; a text put together from a format was already
+     * (Ui_Text at its snprintf), and is not found here. */
+    snprintf(notice.title, sizeof(notice.title), "%s", title ? Ui_Text(title) : "");
+    snprintf(notice.text, sizeof(notice.text), "%s", text ? Ui_Text(text) : "");
     Menu_TextTrim(notice.title);
     Menu_TextTrim(notice.text);
     for (i = 0; i < count; i++) {
-        snprintf(notice.buttons[i], sizeof(notice.buttons[i]), "%s", buttons && buttons[i] ? buttons[i] : "OK");
+        snprintf(notice.buttons[i], sizeof(notice.buttons[i]), "%s", buttons && buttons[i] ? Ui_Text(buttons[i]) : "OK");
         Menu_TextTrim(notice.buttons[i]);
     }
     notice.count = count;
@@ -1829,6 +1902,12 @@ void Menu_ShowNotice(const char *title, const char *text, const char *const *but
 static void choose_notice(int button, int *quit);
 
 int Menu_NoticeShown(void) { return ready && notice.shown; }
+
+void Menu_DrawNotice(MenuCanvas *into)
+{
+    canvas = into;
+    if (Menu_NoticeShown()) draw_notice();
+}
 
 int Menu_NoticePad(uint16_t pressed, int *quit)
 {
@@ -1925,7 +2004,6 @@ static int notice_event(const MenuEvent *event, int *quit)
 
 static void update_card_drops_item(void);
 static void update_replay_items(void);
-static int slider_value(const Item *item);
 
 void Menu_Draw(MenuCanvas *into)
 {
@@ -1959,7 +2037,7 @@ void Menu_Draw(MenuCanvas *into)
         } else if (i == hover_bar) {
             fill(menu->x, 0, menu->w, MENU_H - 1, C_BAR_HOVER, 255);
         }
-        draw_text(menu->x + BAR_PAD, MENU_H / 2, menu->label, ink);
+        draw_text(menu->x + BAR_PAD, MENU_H / 2, Ui_Text(menu->label), ink);
     }
     for (level = 0; level < (open_sub >= 0 ? 2 : open_menu >= 0 ? 1 : 0); level++) {
         const Menu *menu = level_menu(level);
@@ -2006,7 +2084,7 @@ void Menu_Draw(MenuCanvas *into)
             } else if (item->kind == ITEM_RADIO) {
                 draw_radio(x + ITEM_PAD, middle, item_state(item));
             }
-            draw_text(x + ITEM_PAD + MARK_W, middle, item->label, ink);
+            draw_text(x + ITEM_PAD + MARK_W, middle, item_label(item), ink);
             if (item_shortcut(item)) {
                 draw_text(x + w - ITEM_PAD - text_width(item_shortcut(item)), middle, item_shortcut(item), dim);
             } else if (item->kind == ITEM_SUBMENU) {
@@ -2016,13 +2094,12 @@ void Menu_Draw(MenuCanvas *into)
                 int sx, sm, knob, filled;
                 char value[8];
                 int minimum = Settings_Min(item->setting), maximum = Settings_Max(item->setting);
-                int setting = slider_value(item);
+                int setting = Settings_GetPending(item->setting);
                 slider_geometry(level, i, &sx, &sm);
                 knob = sx + KNOB_R + (setting - minimum) * (SLIDER_W - KNOB_R * 2) / (maximum - minimum);
                 filled = knob - sx;
                 fill(sx, sm - SLIDER_H / 2, SLIDER_W, SLIDER_H, C_TRACK, 255);
-                /* A slider that is off (a mod's Card drops) is grey all
-                 * through, as its label is. */
+                /* A slider that is off is grey all through, as its label is. */
                 fill(sx, sm - SLIDER_H / 2, filled, SLIDER_H,
                      disabled ? C_TEXT_DIM : hot ? C_TEXT_ON_ACCENT : C_ACCENT, 255);
                 disc(knob, sm, KNOB_R, C_KNOB_EDGE);
@@ -2053,8 +2130,8 @@ void Menu_Draw(MenuCanvas *into)
  * is not a host action that ends a recording: Settings_Set hands it to the recorder (Settings_Hold), which holds it
  * for its next safe point and writes it there as a P line, so that a play changes it at the same place. Here
  * is only what takes a setting to its value. */
-/* A slider that is off (Card drops while a mod locks it) keeps the
- * player's value as it is, whichever way it is reached. */
+/* A slider that is off keeps the player's value as it is, whichever way it
+ * is reached. */
 static void set_slider(const Item *item, int value)
 {
     int minimum = Settings_Min(item->setting), maximum = Settings_Max(item->setting);
@@ -2202,10 +2279,11 @@ static void show_system_info(void)
     }
     if (used < sizeof(shown)) {
         snprintf(shown + used, sizeof(shown) - used, "\n%s%s%s%s%s%s",
-                 copied ? "Copied to the clipboard: paste it into your bug report." : "",
-                 copied && saved ? " Also in " : saved ? "Attach this file to your bug report: " : "",
+                 copied ? Ui_Text("Copied to the clipboard: paste it into your bug report.") : "",
+                 copied && saved ? Ui_Text(" Also in ") : saved ? Ui_Text("Attach this file to your bug report: ") : "",
                  saved ? path : "", saved ? "." : "",
-                 saved ? "" : copied ? " Could not write system-info.txt: " : "Could not write system-info.txt: ",
+                 saved ? "" : copied ? Ui_Text(" Could not write system-info.txt: ")
+                                     : Ui_Text("Could not write system-info.txt: "),
                  saved ? "" : why);
     }
     Menu_ShowNotice("System info", shown, ok, 1, 0, NULL);
@@ -2259,7 +2337,7 @@ static void play_replay(const char *file)
 {
     char why[sizeof(notice.text)];
     if (ReplayFile_SetNext(file)) {
-        snprintf(why, sizeof(why), "The replay could not be named for the restart in %s.", Paths_UserDir());
+        snprintf(why, sizeof(why), Ui_Text("The replay could not be named for the restart in %s."), Paths_UserDir());
         replay_not_played(why);
     } else if (Platform_RestartGame() < 0) {
         ReplayFile_DropNext(); /* the request is taken back: no later start may play from it */
@@ -2295,7 +2373,7 @@ static void play_replay_ask(const char *file)
      * "Play anyway" (nothing is refused after it). Cancel is focused and last, so Enter and Escape both keep
      * playing. */
     if (Recorder_PlayWarning(file, warning, sizeof(warning))) {
-        snprintf(question, sizeof(question), "Restart the game and play the replay? Unsaved progress is lost. %s",
+        snprintf(question, sizeof(question), Ui_Text("Restart the game and play the replay? Unsaved progress is lost. %s"),
                  warning);
         Menu_ShowNotice("Play replay", question, anyway, 2, 1, play_replay_chosen);
         return;
@@ -2377,7 +2455,7 @@ static void save_replay(const char *file)
                         NULL);
         return;
     }
-    snprintf(text, sizeof(text), "It is in your Downloads folder as %s.", saved);
+    snprintf(text, sizeof(text), Ui_Text("It is in your Downloads folder as %s."), saved);
     Menu_ShowNotice("Saved to Downloads", text, ok, 1, 0, NULL);
 }
 
@@ -2402,7 +2480,7 @@ static void show_saved(const char *file)
     int save = Android_DownloadsOffered();
     offered_saves = 0;
     snprintf(replay_offered, sizeof(replay_offered), "%s", file);
-    snprintf(text, sizeof(text), "Saved as %s. File > My replays has it.", base_name(file));
+    snprintf(text, sizeof(text), Ui_Text("Saved as %s. File > My replays has it."), base_name(file));
     Menu_ShowNotice("Replay saved", text, save ? with_save : share_only, save ? 3 : 2, save ? 2 : 1, saved_chosen);
 }
 
@@ -2414,8 +2492,8 @@ static void show_exported(const char *file, const char *note)
     int save = Android_DownloadsOffered();
     offered_saves = 1;
     snprintf(replay_offered, sizeof(replay_offered), "%s", file);
-    snprintf(text, sizeof(text), "Your progress is in %s. Send it to the other device, and use File > Import saves... "
-             "there.%s%s", base_name(file), note[0] ? " " : "", note);
+    snprintf(text, sizeof(text), Ui_Text("Your progress is in %s. Send it to the other device, and use File > Import "
+             "saves... there.%s%s"), base_name(file), note[0] ? " " : "", note);
     Menu_ShowNotice("Saves exported", text, save ? with_save : share_only, save ? 3 : 2, 0, saved_chosen);
 }
 
@@ -2437,7 +2515,7 @@ static void update_my_replays(void)
         int boot = ReplayList_FromBoot(my_replays[i].path);
         if (localtime_r(&when, &local)) strftime(date, sizeof(date), "%Y-%m-%d %H:%M", &local);
         snprintf(my_labels[i], sizeof(my_labels[i]), "%s, %s", date,
-                 boot > 0 ? "from boot" : boot == 0 ? "from here" : "unreadable");
+                 Ui_Text(boot > 0 ? "from boot" : boot == 0 ? "from here" : "unreadable"));
         memset(item, 0, sizeof(*item));
         item->label = my_labels[i];
         item->shortcut = my_replays[i].received ? "received" : NULL;
@@ -2477,7 +2555,7 @@ static void my_replay_ask(int index)
     offered_saves = 0;
     snprintf(replay_offered, sizeof(replay_offered), "%s", my_replays[index].path);
     snprintf(text, sizeof(text), "%s%s, %lld KB, %s.", my_replays[index].name,
-             my_replays[index].received ? " (received)" : "", (my_replays[index].size + 1023) / 1024,
+             my_replays[index].received ? Ui_Text(" (received)") : "", (my_replays[index].size + 1023) / 1024,
              my_labels[index]);
     Menu_ShowNotice("My replays", text, save ? with_save : share_only, save ? 4 : 3, save ? 3 : 2, my_replay_chosen);
 }
@@ -2501,19 +2579,20 @@ static void update_copy(void)
     unsigned done, total;
     char text[160];
     if (!Platform_ReplayCopying(&done, &total)) {
-        if (copy_shown >= 0 && notice.shown && !strcmp(notice.title, COPY_TITLE)) Menu_CloseNotice();
+        if (copy_shown >= 0 && notice.shown && !strcmp(notice.title, Ui_Text(COPY_TITLE))) Menu_CloseNotice();
         copy_shown = -1;
         copy_stopping = 0;
         return;
     }
     if (copy_stopping) return;
     if (copy_shown == (int)(done >> 20) && notice.shown) return;
-    if (notice.shown && strcmp(notice.title, COPY_TITLE)) return; /* another notice first */
+    if (notice.shown && strcmp(notice.title, Ui_Text(COPY_TITLE))) return; /* another notice first */
     copy_shown = (int)(done >> 20);
     if (total)
-        snprintf(text, sizeof(text), "Into the game's replays: %u of %u MB.", done >> 20, (total + (1u << 20) - 1) >> 20);
+        snprintf(text, sizeof(text), Ui_Text("Into the game's replays: %u of %u MB."), done >> 20,
+                 (total + (1u << 20) - 1) >> 20);
     else
-        snprintf(text, sizeof(text), "Into the game's replays: %u MB.", done >> 20);
+        snprintf(text, sizeof(text), Ui_Text("Into the game's replays: %u MB."), done >> 20);
     Menu_ShowNotice(COPY_TITLE, text, stop, 1, 0, copy_chosen);
 }
 #endif
@@ -2540,7 +2619,7 @@ static void export_saves(const char *file)
     show_exported(file, why);
     (void)text;
 #else
-    snprintf(text, sizeof(text), "Your progress is in %s.%s%s", file, why[0] ? " " : "", why);
+    snprintf(text, sizeof(text), Ui_Text("Your progress is in %s.%s%s"), file, why[0] ? " " : "", why);
     Menu_ShowNotice("Saves exported", text, saves_ok, 1, 0, NULL);
 #endif
 }
@@ -2588,21 +2667,23 @@ static int save_sound(unsigned char *state) { return SaveData_ValidateIntegrity(
  * file is not an export's (a zip) and the player was told what became of it. */
 static int import_card(const char *file)
 {
-    char magic[2] = "", text[300] = "";
+    char magic[2] = "", text[400] = "";
     FILE *card = fopen(file, "rb");
     size_t had = card ? fread(magic, 1, sizeof(magic), card) : 0;
     if (card) fclose(card);
     if (!card || (had == 2 && magic[0] == 'P' && magic[1] == 'K')) return 0; /* save_transfer.h's, or its error */
     if (SaveMenu_Active())
-        snprintf(text, sizeof(text), "Close the list of saves first, then import the file again.");
+        snprintf(text, sizeof(text), "%s", Ui_Text("Close the list of saves first, then import the file again."));
     else if (Recorder_Recording() || Recorder_PlayingReplay())
-        snprintf(text, sizeof(text), "A replay is being recorded or played. Stop it first, then import the file again.");
+        snprintf(text, sizeof(text), "%s",
+                 Ui_Text("A replay is being recorded or played. Stop it first, then import the file again."));
     else if (SaveSlots_ImportCard(file, save_sound, text, sizeof(text)) > 0) {
         Menu_ShowNotice("Import saves", text, saves_ok, 1, 0, NULL);
         return 1;
     } else
-        snprintf(text, sizeof(text), "There is no save of this game in that file. It takes a .yfmsaves file (File > Export "
-                 "saves...) or a memory card file from an emulator (.mcr, .mcd, .srm, .gme, .mcs...), not a save state.");
+        snprintf(text, sizeof(text), "%s",
+                 Ui_Text("There is no save of this game in that file. It takes a .yfmsaves file (File > Export saves...) or "
+                         "a memory card file from an emulator (.mcr, .mcd, .srm, .gme, .mcs...), not a save state."));
     Menu_ShowNotice("Saves not imported", text, saves_ok, 1, 0, NULL);
     return 1;
 }
@@ -2622,8 +2703,8 @@ static void import_saves(const char *file)
         return;
     }
     snprintf(text, sizeof(text),
-             "The file holds %s. Replace all your progress on this device with it? The game restarts, and unsaved "
-             "progress is lost. The saves you have now are kept in the backups folder.", holds);
+             Ui_Text("The file holds %s. Replace all your progress on this device with it? The game restarts, and unsaved "
+                     "progress is lost. The saves you have now are kept in the backups folder."), holds);
     Menu_ShowNotice("Import saves", text, buttons, 2, 1, import_confirmed);
 }
 
@@ -2662,8 +2743,8 @@ static void update_saves(void)
         used = strlen(text);
         if (missing[0])
             snprintf(text + used, sizeof(text) - used,
-                     " They were made with mods that are not on here (%s): turn those on before you play, or their "
-                     "cards are missing.", missing);
+                     Ui_Text(" They were made with mods that are not on here (%s): turn those on before you play, or their "
+                             "cards are missing."), missing);
     }
     Menu_ShowNotice("Import saves", text, saves_ok, 1, 0, NULL);
 }
@@ -2766,8 +2847,7 @@ static void activate(const Item *item, int *quit)
 #endif
     case ACT_REPLAY_REMOTE: ReplayRemote_Press(item->value, "File > Replay"); break;   /* as the pad's button: no host action */
     case ACT_MODS: Platform_OpenMods(); break;
-    case ACT_EDITOR: Platform_OpenEditor(); break;
-    case ACT_EDIT_CARD: Platform_EditCard(); break;
+    case ACT_LAUNCHER: Platform_OpenLauncher(); break;
     case ACT_CONTROLS: Platform_OpenControls(); break;
     /* The pad itself, over the game: the menu closes, the game pauses under
      * the edit, and Done or Cancel ends it (sdl.c). */
@@ -2794,6 +2874,7 @@ static void activate(const Item *item, int *quit)
         break;
     case ACT_CHECK_UPDATES: Update_CheckNow(); break;
     case ACT_RELEASES: Update_OpenReleases(); break;
+    case ACT_ORIGINAL: Update_OpenOriginal(); break;
     case ACT_SYSTEM_INFO: show_system_info(); break;
     case MENU_ITEM_TITLE: TitleJump_Request(); break;
     case ACT_JUMP: {
@@ -2878,50 +2959,45 @@ static int item_action(const Item *item)
     case CHECK_HUD: return CTRL_HOST_HUD;
     case ACT_PAUSE: return CTRL_HOST_PAUSE;
     case ACT_FRAME_STEP: return CTRL_HOST_FRAME_STEP;
-    case ACT_EDIT_CARD: return CTRL_HOST_EDIT_CARD;
     default: return -1;
     }
 }
-/* Game > Card drops while a mod locks it ("limits": {"card_drops": n},
- * notes/card-drops.md): the row is off, its slider stands at the mod's
- * number and its label names the mod. The player's own value stays in the
+/* Game > Cards per win while a mod locks it ("limits": {"card_drops": n},
+ * notes/card-drops.md): the row and its three are off, the mod's number is
+ * beside it and its label names the mod. The player's own value stays in the
  * settings, untouched, for when the mod is gone. The lock is read at
  * startup (tables.c), after the menu is made, so this is asked as the menu
  * is drawn and used. */
-static int card_drops_lock;
 static void update_card_drops_item(void)
 {
-    static char label[96];
+    static char label[96], number[8];
     static Item *item;
-    static int shown = -1;
+    static int shown = -1, said_in = -1;
     const char *id = NULL, *name = NULL;
-    int i;
-    card_drops_lock = Tables_CardDropsLock(&id);
+    int i, lock = Tables_CardDropsLock(&id), language = Settings_GetPending(SET_LANGUAGE);
     if (!item) {
         for (i = 0; i < menus[MENU_GAME].count && !item; i++)
-            if (menus[MENU_GAME].items[i].setting == SET_CARD_DROPS) item = &menus[MENU_GAME].items[i];
+            if (menus[MENU_GAME].items[i].id == ROW_CARD_DROPS) item = &menus[MENU_GAME].items[i];
         if (!item) return;
     }
-    if (card_drops_lock == shown) return;
-    shown = card_drops_lock;
-    if (!card_drops_lock) {
-        item->label = "Card drops";
-        item->flags &= ~ITEM_DISABLED;
-        return;
+    if (lock == shown && language == said_in) return;
+    shown = lock;
+    said_in = language;
+    for (i = 0; i < submenus[SUB_CARD_DROPS].count; i++) {
+        Item *row = &submenus[SUB_CARD_DROPS].items[i];
+        row->flags = (row->flags & ~ITEM_DISABLED) | (lock ? ITEM_DISABLED : 0);
     }
+    item->label = "Cards per win";
+    item->shortcut = NULL;
+    item->flags &= ~ITEM_DISABLED;
+    if (!lock) return;
     for (i = 0; i < Mods_Count() && !name; i++)
         if (id && !strcmp(Mods_Id(i), id)) name = Mods_Name(i);
-    snprintf(label, sizeof(label), "Card drops (set by %.48s)", name ? name : id ? id : "a mod");
+    snprintf(label, sizeof(label), Ui_Text("Cards per win (set by %.48s)"), name ? name : id ? id : Ui_Text("a mod"));
+    snprintf(number, sizeof(number), "%d", lock);
     item->label = label;
+    item->shortcut = number;
     item->flags |= ITEM_DISABLED;
-}
-
-/* What a slider shows: Card drops shows a mod's lock in place of the
- * player's own value. */
-static int slider_value(const Item *item)
-{
-    if (item->setting == SET_CARD_DROPS && card_drops_lock) return card_drops_lock;
-    return Settings_GetPending(item->setting);
 }
 
 static void update_shortcuts(void)

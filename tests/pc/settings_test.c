@@ -58,9 +58,10 @@ static void overrides(const char *path)
     slurp(path, before, sizeof(before));
     /* Every G and P setting is in the replay's class, no host one is. */
     for (id = 0; id < SET_COUNT; id++) replay_class += Settings_InReplay((SettingId)id);
-    assert(replay_class == 18);
+    assert(replay_class == 19);
     assert(Settings_InReplay(SET_CARD_DROPS) && Settings_InReplay(SET_LANGUAGE) && Settings_InReplay(SET_ASPECT) &&
-           Settings_InReplay(SET_HD_TEXT) && Settings_InReplay(SET_DUEL_HUD_EDGES) && Settings_InReplay(SET_CHEAT_SHOW_HAND));
+           Settings_InReplay(SET_HD_TEXT) && Settings_InReplay(SET_DUEL_HUD_EDGES) && Settings_InReplay(SET_CHEAT_SHOW_HAND) &&
+           Settings_InReplay(SET_DIFFICULTY));
     assert(!Settings_InReplay(SET_MASTER_VOLUME) && !Settings_InReplay(SET_SPEED) && !Settings_InReplay(SET_XBR) &&
            !Settings_InReplay(SET_FUSION_HELPER) && !Settings_InReplay(SET_COUNT) && !Settings_InReplay((SettingId)-1));
     assert(Settings_IdForKey("card_drops") == SET_CARD_DROPS && Settings_IdForKey("volume") == SET_MASTER_VOLUME &&
@@ -288,6 +289,50 @@ static void holding(const char *path)
     assert(Settings_Save());
 }
 
+/* What the launcher and the first words ask before, and just after, the settings are read (launch.h): Settings_Peek reads
+ * the file alone, whatever is loaded, and Settings_InFile says whether the last load's file had the key. */
+static void first_words(const char *player)
+{
+    char path[1100];
+    FILE *file;
+    int value = 77, before = Settings_Get(SET_MASTER_VOLUME);
+    snprintf(path, sizeof(path), "%s.first", player);
+    unlink(path);
+    assert(!setenv("MEMORIES_SETTINGS", path, 1));
+    /* No file, no variable: no answer, and the caller's own is left as it was. */
+    assert(!Settings_Peek(SET_LANGUAGE, &value) && value == 77);
+    file = fopen(path, "wb");
+    assert(file);
+    fputs("volume=11\nlanguage=2\nlanguage = 6 \ndifficulty=900\nlauncher\ncard_drops=oops\n", file);
+    assert(!fclose(file));
+    assert(Settings_Peek(SET_LANGUAGE, &value) && value == 6);       /* the last line counts, as in a load */
+    assert(Settings_Peek(SET_DIFFICULTY, &value) && value > 0 && value < 900);   /* the setting's range */
+    value = 77;
+    assert(!Settings_Peek(SET_LAUNCHER, &value) && !Settings_Peek(SET_CARD_DROPS, &value) && value == 77);
+    assert(!Settings_Peek(SET_HD_HUD, &value) && !Settings_Peek(SET_COUNT, &value) && !Settings_Peek((SettingId)-1, &value));
+    assert(Settings_Get(SET_MASTER_VOLUME) == before);               /* nothing was loaded */
+    /* A variable is over the file here too. */
+    assert(!setenv("MEMORIES_LANGUAGE", "3", 1));
+    assert(Settings_Peek(SET_LANGUAGE, &value) && value == 3);
+    assert(!unsetenv("MEMORIES_LANGUAGE"));
+    Settings_Load();
+    assert(Settings_InFile(SET_LANGUAGE) && Settings_InFile(SET_DIFFICULTY) && Settings_InFile(SET_MASTER_VOLUME));
+    assert(!Settings_InFile(SET_LAUNCHER) && !Settings_InFile(SET_CARD_DROPS) && !Settings_InFile(SET_SPEED) &&
+           !Settings_InFile(SET_COUNT) && !Settings_InFile((SettingId)-1));
+    /* The launcher is there from the first start, no replay holds it, and it can be told not to come. */
+    assert(Settings_Get(SET_LAUNCHER) == 1 && Settings_Default(SET_LAUNCHER) == 1 && !Settings_InReplay(SET_LAUNCHER));
+    Settings_Set(SET_LAUNCHER, 0);
+    assert(Settings_Save() && contains(path, "launcher=0\n"));
+    assert(Settings_Peek(SET_LAUNCHER, &value) && value == 0);
+    Settings_Load();
+    assert(Settings_Get(SET_LAUNCHER) == 0 && Settings_InFile(SET_LAUNCHER));
+    unlink(path);
+    Settings_Load();                                                 /* the next file does not have them */
+    assert(!Settings_InFile(SET_LANGUAGE) && !Settings_InFile(SET_LAUNCHER) && Settings_Get(SET_LAUNCHER) == 1);
+    assert(!setenv("MEMORIES_SETTINGS", player, 1));
+    Settings_Load();
+}
+
 int main(void)
 {
     char directory[SCRATCH_MAX], path[SCRATCH_MAX + 16];
@@ -385,6 +430,9 @@ int main(void)
     Settings_Set(SET_CAMPAIGN_DUEL_MUSIC, 0);
     assert(Settings_Save() && contains(path, "campaign_duel_music=0\n"));
     assert(contains(path, "hd_hud=1\n"));
+    /* The click that opened the in-game editor went with it: its id gives 0 and its old line stays the file's. */
+    Settings_Set(SET_CARD_CLICK_EDIT, 1);
+    assert(Settings_Key(SET_CARD_CLICK_EDIT) == NULL && Settings_Get(SET_CARD_CLICK_EDIT) == 0);
     /* A removed key reads as never set, and the save leaves it out; the
      * others keep their values. */
     Settings_SetNamed("mod.gone", 5);
@@ -411,6 +459,7 @@ int main(void)
     assert(Settings_Save()); Settings_Load();
     assert(Settings_Get(SET_MASTER_VOLUME) != 99 && !contains(path, "bad="));
     assert(!*Settings_LastError() && !Settings_TakeNewError());
+    first_words(path);
     overrides(path);
     holding(path);
     named_overlay(path);

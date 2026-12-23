@@ -1,0 +1,139 @@
+Yu-Gi-Oh! Forbidden Memories: edição recompilada
+================================================
+
+O jogo de PlayStation refeito para rodar direto no computador e no celular
+Android, em português, com um torneio maior, adversários que jogam bem e
+prêmios equilibrados. É um projeto de fã, sem ligação com a Konami.
+
+Você precisa da sua cópia do jogo: nada do disco vem junto, a não ser o texto
+das versões europeias. (README.txt, em inglês, tem os detalhes técnicos.)
+
+
+Para começar
+------------
+
+1. Faça a imagem do seu disco americano (USA, SLUS-01411): é o arquivo .bin
+   de um par .bin/.cue. Imagens .iso, .chd e de outras regiões não servem.
+
+2. Extraia este pacote inteiro numa pasta.
+
+3. Abra memories-pc.exe (Windows) ou ./memories-pc (Linux). O programa não tem
+   assinatura paga, então o Windows pode avisar "O Windows protegeu o
+   computador": clique em "Mais informações" e em "Executar assim mesmo".
+
+4. Na primeira vez, clique em "Escolher ROM..." e aponte o seu .bin. O jogo
+   lembra onde ele está; não mude o arquivo de lugar.
+
+5. No launcher, escolha como quer jogar e aperte JOGAR.
+
+
+O launcher
+----------
+
+Abre antes do jogo (desmarque "Mostrar ao abrir" se não quiser). Tudo o que
+está nele também está no menu Jogo, com F10 no computador ou o botão de menu
+no celular.
+
+  Dificuldade         13 níveis, do Passeio no Cairo ao Pesadelo de Nitemare.
+                      O padrão é o Torneio KaibaCorp, que começa leve e vai
+                      apertando. "Original (PS1)" devolve as regras do disco.
+                      Vale a partir do próximo duelo.
+  Cartas por vitória  1, 3 ou 5. O equilíbrio foi feito para 1; com 3 ou 5 a
+                      coleção cresce 3 ou 5 vezes mais depressa.
+  Velocidade do jogo  0,5x, 1x, 1,5x, 2x, 3x, 4x ou máxima. A música continua
+                      no tempo dela em todas.
+  Idioma              Português, inglês, francês, alemão, italiano e espanhol.
+                      As figuras com palavras do disco ficam em inglês.
+  Mods e Controles    O que está ligado, e que botão faz o quê.
+
+
+O que esta edição muda no jogo
+------------------------------
+
+- O torneio da KaibaCorp tem 18 duelos em vez de 9. Mokuba, Téa, Bonz, Mako,
+  Espa Roba, Panik, Para e Dox, Arkana e Joey entram um antes de cada
+  adversário do disco, e a força sobe aos poucos. Vencidos, eles também
+  aparecem no Duelo Livre.
+- Os adversários jogam a carta mais forte das cinco que têm na mão, e fundem:
+  raramente nas primeiras rodadas, cada vez mais até o fim.
+- Quem joga com uma carta dá essa carta. As 722 caem de alguém, e a chance
+  segue a raridade: uma comum sai em umas 12 a 48 vitórias, uma lendária em
+  umas 98 a 137 (com 1 carta por vitória e nota S ou A).
+- Nenhuma carta foi acrescentada.
+
+O torneio e os prêmios são dois mods já ligados: "Grande Torneio KaibaCorp" e
+"Prêmios equilibrados". Desligue-os em Mods para voltar ao que o disco tem.
+
+Também vêm junto, do projeto original: "Monstros em 3D" (de pé sobre as cartas)
+e "Câmera livre na hora da mão", ligados; e, desligados, "Yamyi Mods" (entre
+outras coisas, mostra na Biblioteca quem dá cada carta), "IA no modo difícil",
+"Escolher a tabela de prêmios" e "Cartas sem dono".
+
+
+FM Editor
+---------
+
+FM-Editor.html, nesta pasta, muda o jogo por toque, sem programar: prêmios,
+decks, adversários novos, fusões, nome, força e figura das cartas, regras. Dê
+dois cliques nele: abre no navegador, funciona sem internet e também no
+celular. No fim, "Levar para o jogo" faz um arquivo .zip:
+
+  No computador  extraia o .zip na pasta de mods (Mods > Abrir pasta de mods)
+                 e abra o jogo de novo.
+  No celular     Mods > Importar mod... e escolha o .zip.
+
+
+Controles do teclado
+--------------------
+
+  Setas        direcional       X   Xis        S   Bolinha
+  Enter        Start            Z   Quadrado   A   Triângulo
+  Shift dir.   Select           Q/W L1/R1      E/R L2/R2
+
+  F10          menu             F5 / F7        salva / carrega o estado
+  Esc          fecha o menu; sem menu aberto, sai
+
+Controles de Xbox, PlayStation e outros funcionam ao conectar. Para trocar os
+botões: Controles, no launcher ou no menu Jogo.
+
+
+Os seus arquivos
+----------------
+
+Saves, opções e os seus mods ficam fora desta pasta. Para atualizar, extraia a
+versão nova em outra pasta: nada se perde.
+
+  Windows  Documentos\My Games\YFM Re-Decomp
+  Linux    ~/.local/share/YFM Re-Decomp
+
+O save de um emulador (.mcr, .mcd, .srm, .gme...) entra por Arquivo >
+Importar saves...
+
+
+No celular
+----------
+
+O jogo para Android é um .apk à parte: Android 7 ou mais novo, de 64 bits, com
+uns 600 MB livres. Copie o .bin para o celular, instale o .apk (o app se chama
+YFM Brasil) e escolha o .bin na primeira tela. O jogo guarda uma cópia dele.
+Os botões aparecem na tela, e um controle Bluetooth também serve.
+
+
+Se algo der errado
+------------------
+
+- "Esta ROM não serve": o arquivo escolhido não é o .bin da versão
+  americana.
+- Os textos do jogo não mudaram de idioma: feche e abra o jogo.
+- O jogo travou: a pasta "reports", junto dos seus arquivos, tem o que
+  aconteceu.
+- Linux de 32 bits: veja as bibliotecas em "Linux", no README.txt.
+
+
+Créditos
+--------
+
+Feito sobre o Yu-Gi-Oh! Forbidden Memories Recompiled (YFM Re-Decomp), de
+krystalgamer, Unchiga e colaboradores, licença MIT (LICENSE), e sobre a
+descompilação memories-decomp e os seus autores. Yu-Gi-Oh! e Forbidden
+Memories são da Konami.

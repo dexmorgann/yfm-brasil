@@ -11,6 +11,7 @@
 #include "platform.h"
 #include "settings.h"
 #include "pc/compat/signal.h"
+#include "pc/text/ui_text.h"
 #include <ctype.h>
 #include <pthread.h>
 #include <stdio.h>
@@ -21,9 +22,12 @@
  * the tag it was built for), or "" for a development build. */
 extern const char Memories_Version[];
 
-#define REPOSITORY "Unchiga/Yu-Gi-Oh-Forbidden-Memories-Recompiled"
-#define RELEASES_API "https://api.github.com/repos/" REPOSITORY "/releases?per_page=30"
-#define RELEASES_PAGE "https://github.com/" REPOSITORY "/releases"
+/* The GitHub repository whose releases this build is one of, "owner/name", or "" for a build of no repository's
+ * (build_game32.py release_repository). Never the original project's: its releases are another game's, without what
+ * this edition adds, and an update to one would take that away. */
+extern const char Memories_Repository[];
+
+#define ORIGINAL_PAGE "https://github.com/krystalgamer/Yu-Gi-Oh-Forbidden-Memories-Recompiled"
 #define CHECK_SECONDS 20
 #define LIST_LIMIT (8L * 1024 * 1024)
 
@@ -51,11 +55,24 @@ static const char *current_version(void)
 
 static int known_version(void) { return Update_ParseVersion(current_version(), NULL); }
 
+static const char *releases_page(void)
+{
+    static char page[256];
+    snprintf(page, sizeof(page), "https://github.com/%s/releases", Memories_Repository);
+    return page;
+}
+
+int Update_HasReleases(void)
+{
+    const char *url = getenv("MEMORIES_UPDATE_URL");
+    return Memories_Repository[0] || (url && *url);
+}
+
 const char *Update_VersionLabel(void)
 {
     static char label[96];
-    if (known_version()) snprintf(label, sizeof(label), "Version %s", current_version());
-    else snprintf(label, sizeof(label), "Development build");
+    if (known_version()) snprintf(label, sizeof(label), Ui_Text("Version %s"), current_version());
+    else snprintf(label, sizeof(label), "%s", Ui_Text("Development build"));
     return label;
 }
 
@@ -145,7 +162,8 @@ static int start(int manual)
     job.manual = manual;
     job.done = 0;
     job.why[0] = '\0';
-    snprintf(job.url, sizeof(job.url), "%s", url && *url ? url : RELEASES_API);
+    if (url && *url) snprintf(job.url, sizeof(job.url), "%s", url);
+    else snprintf(job.url, sizeof(job.url), "https://api.github.com/repos/%s/releases?per_page=30", Memories_Repository);
     snprintf(job.current, sizeof(job.current), "%s", current_version());
     job.skip[0] = '\0';
     if (!manual) read_skip(job.skip, sizeof(job.skip));
@@ -167,8 +185,7 @@ static int start(int manual)
 
 static void open_url(const char *url)
 {
-    if (Platform_OpenUrl(url && *url ? url : RELEASES_PAGE))
-        fprintf(stderr, "memories-pc: update: could not open %s\n", url && *url ? url : RELEASES_PAGE);
+    if (Platform_OpenUrl(url)) fprintf(stderr, "memories-pc: update: could not open %s\n", url);
 }
 
 /* The release's html_url when it is a release page of this repository, else
@@ -176,12 +193,11 @@ static void open_url(const char *url)
  * Windows, the shell) is handed. */
 static const char *release_page(const char *page)
 {
-    static const char prefix[] = RELEASES_PAGE "/tag/";
-    size_t length = sizeof(prefix) - 1;
-    const char *at;
-    if (strncmp(page, prefix, length) || !page[length]) return RELEASES_PAGE;
-    for (at = page + length; *at; at++)
-        if (!isalnum((unsigned char)*at) && !strchr(".-_%", *at)) return RELEASES_PAGE;
+    const char *releases = releases_page(), *at;
+    size_t length = strlen(releases);
+    if (strncmp(page, releases, length) || strncmp(page + length, "/tag/", 5) || !page[length + 5]) return releases;
+    for (at = page + length + 5; *at; at++)
+        if (!isalnum((unsigned char)*at) && !strchr(".-_%", *at)) return releases;
     return page;
 }
 
@@ -199,11 +215,12 @@ static void show_newer(void)
 {
     static const char *const buttons[] = {"Release page", "Skip this version", "Later"};
     char title[128], text[1024];
-    snprintf(title, sizeof(title), "%s %s is out", offered.prerelease ? "Pre-release" : "Version", offered.tag);
+    snprintf(title, sizeof(title), Ui_Text("%s %s is out"), Ui_Text(offered.prerelease ? "Pre-release" : "Version"), offered.tag);
     snprintf(text, sizeof(text),
-             "%s is available; you have %s.\n\n"
-             "The game does not download or install anything itself. Get the new version from its release "
-             "page and unpack it the way you did this one; your saves, settings and mods stay in your user folder.",
+             Ui_Text("%s is available; you have %s.\n\n"
+                     "The game does not download or install anything itself. Get the new version from its release "
+                     "page and unpack it the way you did this one; your saves, settings and mods stay in your user "
+                     "folder."),
              offered.title, current_version());
     Menu_ShowNotice(title, text, buttons, 3, -1, chosen_newer);
 }
@@ -217,7 +234,7 @@ static void chosen_plain(int button, int *quit)
 static void chosen_releases(int button, int *quit)
 {
     (void)quit;
-    if (button == 0) open_url(RELEASES_PAGE);
+    if (button == 0) open_url(releases_page());
 }
 
 void Update_Frame(void)
@@ -238,7 +255,7 @@ void Update_Frame(void)
         fprintf(stderr, "memories-pc: update: no newer release to offer than %s\n", current_version());
         if (job.manual) {
             static const char *const ok[] = {"OK"};
-            snprintf(text, sizeof(text), "%s is the newest release.", current_version());
+            snprintf(text, sizeof(text), Ui_Text("%s is the newest release."), current_version());
             Menu_ShowNotice("You're up to date", text, ok, 1, 0, chosen_plain);
         }
         break;
@@ -246,7 +263,7 @@ void Update_Frame(void)
         fprintf(stderr, "memories-pc: update: check failed: %s\n", job.why);
         if (job.manual) {
             static const char *const buttons[] = {"Releases page", "Close"};
-            snprintf(text, sizeof(text), "%s\n\nYou can look at the releases page instead.", job.why);
+            snprintf(text, sizeof(text), Ui_Text("%s\n\nYou can look at the releases page instead."), Ui_Text(job.why));
             Menu_ShowNotice("Could not check for updates", text, buttons, 2, 1, chosen_releases);
         }
         break;
@@ -256,7 +273,7 @@ void Update_Frame(void)
 
 void Update_CheckNow(void)
 {
-    if (job.running) return;
+    if (job.running || !Update_HasReleases()) return;
     if (!known_version()) {
         static const char *const buttons[] = {"Releases page", "Close"};
         Menu_ShowNotice("Development build",
@@ -268,14 +285,16 @@ void Update_CheckNow(void)
     start(1);
 }
 
-void Update_OpenReleases(void) { open_url(RELEASES_PAGE); }
+void Update_OpenReleases(void) { open_url(releases_page()); }
+
+void Update_OpenOriginal(void) { open_url(ORIGINAL_PAGE); }
 
 void Update_Start(void)
 {
     const char *url = getenv("MEMORIES_UPDATE_URL");
     int tested = url && *url;
     if (flag("MEMORIES_NO_UPDATE_CHECK") || getenv("MEMORIES_HEADLESS") || !Settings_Get(SET_UPDATE_CHECK) ||
-        !known_version())
+        !known_version() || !Update_HasReleases())
         return;
     /* Scripted runs are tests: they reach the network only when told where. */
     if (!tested && (getenv("MEMORIES_SDL_SCRIPT") || getenv("MEMORIES_INPUT"))) return;

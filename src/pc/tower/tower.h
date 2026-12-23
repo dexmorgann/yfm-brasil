@@ -45,7 +45,7 @@ enum { TOWER_RULE_NO_FUSIONS = 1, TOWER_RULE_NO_EQUIPS = 2 };
 enum { TOWER_ON_LOSE_CHECKPOINT, TOWER_ON_LOSE_RESTART };
 /* "on_leave": what leaving the tower does to the climb (Tower_Bank). */
 enum { TOWER_ON_LEAVE_RESUME, TOWER_ON_LEAVE_CHECKPOINT, TOWER_ON_LEAVE_RESTART };
-/* "drops": TOWER_DROPS_PLAYER follows Game > Card drops; else 1-99 cards. */
+/* "drops": TOWER_DROPS_PLAYER follows Game > Cards per win; else 1-99 cards. */
 #define TOWER_DROPS_PLAYER 0
 #define TOWER_DROPS_DEFAULT 1
 #define TOWER_DROPS_MAX 99
@@ -293,7 +293,7 @@ void Tower_Bank(const TowerConfig *config, TowerProgress *progress);
 
 /* In the tower: its screen, a story, or one of its floors' duels. */
 int Tower_Active(void);
-/* Game > Card drops in a tower duel: the tower's "drops", else `wanted`. */
+/* Game > Cards per win in a tower duel: the tower's "drops", else `wanted`. */
 int Tower_CardDrops(int wanted);
 /* What the tower's mod refuses while the player is in it: a save state
  * saved or loaded ("save_states": false), or a cheat of the Cheats menu or

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Live test of a mod's lock on Game > Card drops (built game and user-supplied disc).
+"""Live test of a mod's lock on Game > Cards per win (built game and user-supplied disc).
 
 A mod's "limits": {"card_drops": n} makes every won duel deal n cards,
 whatever the player set (notes/card-drops.md, "A mod that sets it"). This
@@ -29,9 +29,9 @@ import shutil
 import test_card_drops as drops
 
 OUT = drops.ROOT / "tmp/pc/card-drops-mod-smoke"
-MENU_AT = 700          # the title: Game opened by a click, the window saved
-GAME_MENU = (200, 13)  # the bar's Game at the menu's scale 1 (menu.c layout_bar)
-CARD_DROPS_ROW = (280, 209)  # its Card drops row, open
+MENU_AT = 700          # the title: Game opened by keys, the window saved
+# Game is the fourth from the bar's end, and Cards per win its third row (test_launcher.py goes the same way).
+MENU_KEYS = ["f10"] + ["left"] * 4 + ["down"] * 2 + ["right"]
 
 
 def mods(folder, manifests):
@@ -84,16 +84,14 @@ def won(executable, label, player, manifests, env=None):
 
 def menu_shot(executable, label, manifests):
     """The window with Game open at the title, as a player sees it, and the
-    player's saved Card drops after Left on its row (the pointer resting
-    there): 98 from 99, or 99 still while a mod locks it."""
+    player's saved cards after Enter on the first of the row's own menu: 1
+    from 99, or 99 still while a mod locks it (the row does not open)."""
     folder = drops.OUT / label
     folder.mkdir(parents=True, exist_ok=True)
     more = mods(folder, manifests)
-    x, y = GAME_MENU
-    row_x, row_y = CARD_DROPS_ROW
-    drops.run(executable, label, MENU_AT + 40, drops=99, settings_more=more + "menu_scale=1\n",
-              env_more={"MEMORIES_SDL_SCRIPT": f"{MENU_AT}:click:{x}:{y},{MENU_AT + 5}:move:{row_x}:{row_y},"
-                                               f"{MENU_AT + 10}:key:left,{MENU_AT + 20}:shot",
+    keys = [f"{MENU_AT + 3 * i}:key:{key}" for i, key in enumerate(MENU_KEYS)]
+    drops.run(executable, label, MENU_AT + 60, drops=99, settings_more=more + "menu_scale=1\n",
+              env_more={"MEMORIES_SDL_SCRIPT": ",".join(keys + [f"{MENU_AT + 40}:shot", f"{MENU_AT + 45}:key:return"]),
                         "MEMORIES_WINDOW_SHOT": "0"})
     shots = sorted(folder.glob("*.bmp"))
     assert shots, f"{label}: no window shot"
@@ -114,9 +112,9 @@ def main():
     drops.OUT = (arguments.out or OUT).resolve()
 
     locked, saved = menu_shot(executable, "menu-locked", {"lock-five": 5})
-    assert saved == ["card_drops=99"], f"Left on the locked row should keep the player's 99: {saved}"
+    assert saved == ["card_drops=99"], f"the locked row should keep the player's 99: {saved}"
     player, saved = menu_shot(executable, "menu-player", {})
-    assert saved == ["card_drops=98"], f"Left on the player's row should make 99 98: {saved}"
+    assert saved == ["card_drops=1"], f"Enter on the first of the row's menu should make 99 1: {saved}"
     shutil.copy(locked, drops.OUT / "menu-locked.bmp")
     shutil.copy(player, drops.OUT / "menu-player.bmp")
     assert locked.read_bytes() != player.read_bytes(), "the locked menu should look other than the player's"
