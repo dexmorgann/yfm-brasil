@@ -478,6 +478,14 @@ if(BUILD_TESTING)
         target_link_options(memories_story_test PRIVATE -fsanitize=address,undefined)
     endif()
     add_test(NAME pc_story COMMAND memories_story_test ${CMAKE_CURRENT_SOURCE_DIR}/mods/grande-torneio)
+    # Where the portraits beside the campaign's text go (src/pc/free_duel/dialog_faces.c).
+    add_executable(memories_dialog_faces_test tests/pc/dialog_faces_test.c src/pc/free_duel/dialog_faces.c)
+    target_include_directories(memories_dialog_faces_test PRIVATE src)
+    if(NOT MSVC)
+        target_compile_options(memories_dialog_faces_test PRIVATE -Wall -Wextra -Wpedantic -Werror
+            -Wno-pointer-to-int-cast ${MEMORIES_GAME_HEADER_WARNINGS})
+    endif()
+    add_test(NAME pc_dialog_faces COMMAND memories_dialog_faces_test)
     # Game > Difficulty: the levels and the hand its opponents play, without
     # the game (src/pc/cards/ai_levels.c, ai_planner.c)...
     add_executable(memories_ai_levels_test tests/pc/ai_levels_test.c src/pc/cards/ai_levels.c

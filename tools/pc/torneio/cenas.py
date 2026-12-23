@@ -47,8 +47,7 @@ OPCAO = {"key": "cenas", "label": "Cenas novas na história", "type": "bool", "d
 
 LINHAS, LETRAS = 3, 32
 LETRAS_DO_NOME = 7          # o nome do jogador, no espaço que ele pode ocupar
-MAXIMO_DE_CENAS = 96        # story.c: SCENES_MAX, LABELS_MAX, FACES_MAX, TEXT_MAX
-MAXIMO_DE_ROTULOS, MAXIMO_DE_RETRATOS, MAXIMO_DE_TEXTO = 48, 6, 0x4000
+MAXIMO_DE_CENAS, MAXIMO_DE_ROTULOS, MAXIMO_DE_TEXTO = 96, 48, 0x4000      # story.c: SCENES_MAX, LABELS_MAX, TEXT_MAX
 
 # As marcas livres vão de 0x70 a 0x11F. Um jogo salvo guarda os números: eles
 # não mudam de dono, nem se uma cena sair.
@@ -501,10 +500,8 @@ def conferir():
             except Erro as erro:
                 erros.append(f"cena {nome}, {idioma}: {erro}")
                 continue
-            rostos = set(re.findall(r"\{face ([\w-]+)", texto_dela))
-            if len(rostos) > MAXIMO_DE_RETRATOS or len(rotulos) > MAXIMO_DE_ROTULOS or \
-                    len(texto_dela.encode()) > MAXIMO_DE_TEXTO // 2:
-                erros.append(f"cena {nome}: retratos, rótulos ou texto demais")
+            if len(rotulos) > MAXIMO_DE_ROTULOS or len(texto_dela.encode()) > MAXIMO_DE_TEXTO // 2:
+                erros.append(f"cena {nome}: rótulos ou texto demais")
             # Um lugar do texto do disco pelo número só existe no idioma de onde ele foi tirado; o nome do jogador, em todos.
             if set(re.findall(r"\bL[0-9A-F]{4}\b", texto_dela)) - {"L125A"}:
                 erros.append(f"cena {nome}: um salto para dentro do texto original")

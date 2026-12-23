@@ -158,6 +158,7 @@ def montar(celular=False):
         jogo_falso.escrever(pasta)
         for nome in (EXE, WA):
             disco.arquivos[nome][:] = (Path(pasta) / nome).read_bytes()
+    jogo_falso.pintar_falas(disco.arquivos[WA])
     if celular:
         valores_iniciais(disco, os_modulos)
     for nome, (arquivo, setores, _) in os_modulos.items():

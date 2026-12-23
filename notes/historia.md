@@ -194,8 +194,9 @@ cima de um baralho.{page}{f8 16}{end}
 
 Os códigos do texto são os [das traduções](translation.md), com mais três:
 `{face mana}` põe o retrato de um adversário (`{face mana off}` tira), `{duel mana 00
-7200}` começa o duelo com ele (o terreno e a música são opcionais) e `{:@nome}` é um
-rótulo. O formato inteiro está em [`story.h`](../src/pc/free_duel/story.h).
+7200}` acaba a cena no duelo com ele (o terreno e a música são opcionais) e `{:@nome}`,
+no começo da linha, é um rótulo. O formato inteiro está em
+[`story.h`](../src/pc/free_duel/story.h).
 
 Como o jogo as conta:
 
@@ -211,7 +212,8 @@ Como o jogo as conta:
 - **Dentro de um código, um adversário é uma palavra só:** a chave dele, um nome sem
   espaço ou o número.
 
-Uma cena com erro fica de fora, e **Mods** diz qual é o erro.
+Uma cena com qualquer erro fica de fora inteira, e **Mods** diz qual foi o primeiro e em
+que linha dela.
 
 ## O que já foi visto e o que falta
 
@@ -230,8 +232,9 @@ mesmo Egito, perder um duelo obrigatório acaba o jogo, e depois dos créditos t
 personagens estão no Duelo Livre.
 
 Também foram vistos um estado salvo no meio de um convite, e no duelo dele, aberto
-depois de fechar o programa; e, em francês, alemão, italiano e espanhol, uma cena nova
-em inglês seguida pelo texto do disco no idioma escolhido.
+depois de fechar o programa; em francês, alemão, italiano e espanhol, uma cena nova em
+inglês seguida pelo texto do disco no idioma escolhido; e, na tela, na noite do golpe,
+cada um com o próprio retrato: o ladrão, o Simon e o guarda do palácio.
 
 **Falta ver com o disco**: as cenas novas entre as do disco, com os cenários, a música
 e os retratos de verdade.

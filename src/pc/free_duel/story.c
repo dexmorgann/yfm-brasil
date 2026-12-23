@@ -1,5 +1,6 @@
 /* Scenes a mod adds to the campaign (story.h, notes/historia.md). */
 #include "story.h"
+#include "dialog_faces.h"
 #include "duelists.h"
 #include "game/campaign_flags.h"
 #include "pc/cards/tables.h"
@@ -12,8 +13,7 @@
 #include "pc/text/language.h"
 #include "pc/text/text.h"
 #include "types.h"
-#include "psyq/libgte.h"
-#include "psyq/libgpu.h"
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -25,15 +25,6 @@
 #define LABELS_MAX 48
 #define DUELS_MAX 4                    /* the duelists one scene has duels with */
 
-/* The six portraits of the scene's package a scene may cover: the palace's
- * mages, who are all in one text of the disc's ([053D]), and its guard
- * ([0541]). Their pictures go up again with every scene of the script's.
- * Given out from the last: the first is a tournament rival's (rivals.c), whose
- * own words may come right after a scene. */
-#define FACE_LAST 0x53
-#define FACES_MAX 6
-#define FACE_IMAGE_BYTES (48 * 48)
-
 typedef struct {
     char id[WORD_MAX];
     int strings[LIST_MAX], string_count, follows, at_flag, instead;
@@ -43,7 +34,6 @@ typedef struct {
     int to_shop, again;
     int off;                           /* its setting is: never told, but its duelist is still the story's */
     int duels[DUELS_MAX], duel_count;  /* the duelists it has one with */
-    int faces[FACES_MAX], face_count;
     const unsigned char *text;
     size_t size;
 } Scene;
@@ -82,9 +72,11 @@ static int duelist_named(const char *mod, const char *key)
     return duelist >= 0 ? duelist : Duelists_Named(key);
 }
 
-/* A number or a list of them, or of duelists; the count, -1 for a mistake. */
-static int read_list(const char *mod, const char *where, const JsonValue *scene, const char *name, int duelists,
-                     int *out)
+/* What a list is of, and the most one of them is. */
+enum { DUELISTS, STRINGS = 0xFFFF, FLAGS = CAMPAIGN_FLAG_ID_MASK };
+
+/* One of them or a list; the count, -1 for a mistake. */
+static int read_list(const char *mod, const char *where, const JsonValue *scene, const char *name, int of, int *out)
 {
     const JsonValue *value = Json_Member(scene, name), *item;
     int count = 0;
@@ -92,10 +84,11 @@ static int read_list(const char *mod, const char *where, const JsonValue *scene,
     for (item = Json_TypeOf(value) == JSON_ARRAY ? Json_At(value, 0) : value; item;
          item = Json_TypeOf(value) == JSON_ARRAY ? Json_Next(item) : NULL) {
         const char *word = Json_String(item, NULL);
-        const long number = duelists ? (word ? duelist_named(mod, word) : -1) : Json_Number(item, -1);
-        if (count == LIST_MAX || number < 0 || number > 0xFFFF) {
+        const long number = of != DUELISTS ? Json_Number(item, -1) : word ? duelist_named(mod, word) : -1;
+        if (count == LIST_MAX || number < (of == FLAGS) || (of != DUELISTS && number > of)) {
             Mods_Note(mod, "%s: \"%s\" is up to %d %s", where, name, LIST_MAX,
-                      duelists ? "duelists, by name or id" : "numbers, as \"0x051F\"");
+                      of == DUELISTS ? "duelists, by name or id" :
+                      of == STRINGS ? "numbers, as \"0x051F\"" : "story flags, as \"0x26\"");
             return -1;
         }
         out[count++] = (int)number;
@@ -103,6 +96,7 @@ static int read_list(const char *mod, const char *where, const JsonValue *scene,
     return count;
 }
 
+/* The flag, 0 for none, -1 for a mistake. */
 static int read_flag(const char *mod, const char *where, const JsonValue *scene, const char *name)
 {
     const JsonValue *value = Json_Member(scene, name);
@@ -110,7 +104,17 @@ static int read_flag(const char *mod, const char *where, const JsonValue *scene,
     if (!value) return 0;
     if (flag > 0 && flag <= CAMPAIGN_FLAG_ID_MASK) return (int)flag;
     Mods_Note(mod, "%s: \"%s\" is a story flag, 0x1 to 0x%X", where, name, CAMPAIGN_FLAG_ID_MASK);
-    return 0;
+    return -1;
+}
+
+/* Whether `name` is there, with the one word it takes; -1 for another. */
+static int read_word(const char *mod, const char *where, const JsonValue *scene, const char *name, const char *word)
+{
+    const JsonValue *value = Json_Member(scene, name);
+    if (!value) return 0;
+    if (!strcmp(Json_String(value, ""), word)) return 1;
+    Mods_Note(mod, "%s: \"%s\" can only be \"%s\"", where, name, word);
+    return -1;
 }
 
 static int read_scene(const char *mod, const JsonValue *entry, int index, Scene *scene)
@@ -125,21 +129,20 @@ static int read_scene(const char *mod, const JsonValue *entry, int index, Scene 
     snprintf(scene->id, sizeof scene->id, "%s", id);
     snprintf(where, sizeof where, "story: scene %s", id);
     scene->follows = Json_Member(entry, "follows") != NULL;
-    scene->string_count = read_list(mod, where, entry, scene->follows ? "follows" : "before", 0, scene->strings);
-    scene->set_count = read_list(mod, where, entry, "if", 0, scene->set);
-    scene->clear_count = read_list(mod, where, entry, "unless", 0, scene->clear);
-    scene->any_count = read_list(mod, where, entry, "any", 0, scene->any);
-    scene->beat_count = read_list(mod, where, entry, "beat", 1, scene->beat);
-    scene->not_beat_count = read_list(mod, where, entry, "not_beat", 1, scene->not_beat);
-    if (scene->string_count < 0 || scene->set_count < 0 || scene->clear_count < 0 || scene->any_count < 0 ||
-        scene->beat_count < 0 || scene->not_beat_count < 0)
-        return 0;
-    scene->at_flag = read_flag(mod, where, entry, "at_flag");
-    scene->once = read_flag(mod, where, entry, "once");
-    scene->won = read_flag(mod, where, entry, "won");
     scene->instead = Json_Bool(Json_Member(entry, "instead"), 0);
-    scene->to_shop = !strcmp(Json_String(Json_Member(entry, "after"), ""), "shop");
-    scene->again = !strcmp(Json_String(Json_Member(entry, "loss"), ""), "again");
+    if ((scene->string_count = read_list(mod, where, entry, scene->follows ? "follows" : "before", STRINGS,
+                                         scene->strings)) < 0 ||
+        (scene->set_count = read_list(mod, where, entry, "if", FLAGS, scene->set)) < 0 ||
+        (scene->clear_count = read_list(mod, where, entry, "unless", FLAGS, scene->clear)) < 0 ||
+        (scene->any_count = read_list(mod, where, entry, "any", FLAGS, scene->any)) < 0 ||
+        (scene->beat_count = read_list(mod, where, entry, "beat", DUELISTS, scene->beat)) < 0 ||
+        (scene->not_beat_count = read_list(mod, where, entry, "not_beat", DUELISTS, scene->not_beat)) < 0 ||
+        (scene->at_flag = read_flag(mod, where, entry, "at_flag")) < 0 ||
+        (scene->once = read_flag(mod, where, entry, "once")) < 0 ||
+        (scene->won = read_flag(mod, where, entry, "won")) < 0 ||
+        (scene->to_shop = read_word(mod, where, entry, "after", "shop")) < 0 ||
+        (scene->again = read_word(mod, where, entry, "loss", "again")) < 0)
+        return 0;
     if (!scene->string_count && !scene->at_flag) {
         Mods_Note(mod, "%s: a scene is told \"before\" a string, or \"follows\" it, or \"at_flag\"", where);
         return 0;
@@ -199,11 +202,24 @@ typedef struct {
     Scene *scene;
     char out[TEXT_MAX];
     size_t used;
-    int full, wrong;                   /* no room for it; or a mistake that leaves it out */
+    int full, wrong;                   /* no room for it; how many mistakes, each of which leaves it out */
+    enum { IN_LINE, LINE_START, AFTER_LABEL } at;   /* a label starts a line, or comes after one that does */
     char labels[LABELS_MAX][WORD_MAX];
     unsigned char defined[LABELS_MAX];
     int label_count;
 } Writer;
+
+/* A scene with a mistake is not told: Mods says the first, the log the rest. */
+static void mistake(Writer *writer, const char *format, ...)
+{
+    char message[256];
+    va_list values;
+    va_start(values, format);
+    vsnprintf(message, sizeof message, format, values);
+    va_end(values);
+    if (writer->wrong++) LOG(LOG_MODS, "%s: %s", writer->where, message);
+    else Mods_Note(writer->mod, "%s: %s", writer->where, message);
+}
 
 static void put(Writer *writer, const char *text, size_t length)
 {
@@ -218,33 +234,22 @@ static void put(Writer *writer, const char *text, size_t length)
 
 static void put_words(Writer *writer, const char *text) { put(writer, text, strlen(text)); }
 
-/* {face mana off}: the code of the portrait's place, given out as they come.
- * The game dims and lights only the large characters, so there is no more to
- * say of one. */
+/* {face mana off}. The game dims and lights only the large characters, so
+ * there is no more to say of a portrait. */
 static void put_face(Writer *writer, const char *key, const char *how)
 {
     const int duelist = duelist_named(writer->mod, key);
-    Scene *scene = writer->scene;
     char code[24];
-    int face;
     if (duelist < 0 || (how[0] && strcmp(how, "off"))) {
-        Mods_Note(writer->mod, "%s: {face %s%s%s} is {face duelist} or {face duelist off}", writer->where, key,
-                  how[0] ? " " : "", how);
+        mistake(writer, "{face %s%s%s} is {face duelist} or {face duelist off}", key, how[0] ? " " : "", how);
         return;
     }
     if (!Duelists_Portrait(duelist)) {
-        Mods_Note(writer->mod, "%s: {face %s}: that duelist has no portrait of its own; the disc's are {fx 41 00} to "
-                               "{fx 59 00}", writer->where, key);
+        mistake(writer, "{face %s}: that duelist has no portrait of its own; the disc's are {fx 41 00} to {fx 59 00}",
+                key);
         return;
     }
-    for (face = 0; face < scene->face_count && scene->faces[face] != duelist; face++) {
-    }
-    if (face == FACES_MAX) {
-        Mods_Note(writer->mod, "%s: a scene has up to %d portraits", writer->where, FACES_MAX);
-        return;
-    }
-    if (face == scene->face_count) scene->faces[scene->face_count++] = duelist;
-    snprintf(code, sizeof code, "{fx %02X %02X}", FACE_LAST - face, how[0] ? 0x80 : 0x00);
+    snprintf(code, sizeof code, "{fx %02X %02X}", (unsigned)DIALOG_FACE_OF(duelist), how[0] ? 0x80 : 0x00);
     put_words(writer, code);
 }
 
@@ -259,13 +264,13 @@ static void put_duel(Writer *writer, const char *key, const char *field, const c
     char code[64];
     int i;
     if (duelist <= 0 || duelist > 0x7F) {
-        Mods_Note(writer->mod, "%s: {duel %s} is against no duelist", writer->where, key);
+        mistake(writer, "{duel %s} is against no duelist", key);
         return;
     }
     for (i = 0; i < scene->duel_count && scene->duels[i] != duelist; i++) {
     }
     if (i == DUELS_MAX) {
-        Mods_Note(writer->mod, "%s: a scene has duels with up to %d duelists", writer->where, DUELS_MAX);
+        mistake(writer, "a scene has duels with up to %d duelists", DUELS_MAX);
         return;
     }
     if (i == scene->duel_count) scene->duels[scene->duel_count++] = duelist;
@@ -284,8 +289,7 @@ static void put_label(Writer *writer, const char *name, int defines)
     for (i = 0; i < writer->label_count && strcmp(writer->labels[i], name); i++) {
     }
     if (i == LABELS_MAX) {
-        Mods_Note(writer->mod, "%s: more than %d labels", writer->where, LABELS_MAX);
-        writer->wrong = 1;
+        mistake(writer, "more than %d labels", LABELS_MAX);
         return;
     }
     if (i == writer->label_count) snprintf(writer->labels[writer->label_count++], WORD_MAX, "%s", name);
@@ -294,48 +298,60 @@ static void put_label(Writer *writer, const char *name, int defines)
     put_words(writer, number);
 }
 
-/* Whether a word of a code is a label of the disc's by its number, {jump L1DE5}:
- * a place in one language's text and in the middle of something else in the
- * others. The player's name alone is where every one of them looks for it. */
-static int disc_label(const char *word)
+/* Whether word `n` of a code is a place the text goes to (listing.c). */
+static int is_place(const char *name, const char *control, int n)
 {
-    int i;
-    if (*word == ':') word++;
-    if (*word != 'L' || !strncmp(word, "L125A", 5)) return 0;
-    for (i = 1; i <= 4; i++) {
-        if (!strchr("0123456789ABCDEFabcdef", word[i]) || !word[i]) return 0;
-    }
-    return !word[i] || word[i] == ' ';
+    const unsigned kind = (unsigned)strtoul(control, NULL, 16);
+    if (!strcmp(name, "jump") || !strcmp(name, "call")) return n == 1;
+    if (!strcmp(name, "if")) return n == 2;
+    if (!strcmp(name, "choose") || !strcmp(name, "choice")) return n >= (kind & 8 ? 3 : 2);
+    return !strcmp(name, "f8") && n >= 2 && (kind == 0x17 || kind == 0x18 || kind == 0x27 || kind == 0x28);
 }
 
-static void write_code(Writer *writer, const char *inside, size_t length)
+/* A scene goes to labels of its own, to the end, 0, or to the player's name.
+ * Any other place of the disc's is there in one language's text, and in the
+ * middle of something else in the others. */
+static int may_go_to(const char *place)
 {
-    char code[256], words[5][WORD_MAX] = {"", "", "", "", ""};
+    return place[0] == '@' || !strcmp(place, "L125A") || !place[strspn(place, "0")];
+}
+
+/* One {code}; 1 for a duel, after which nothing more is told. */
+static int write_code(Writer *writer, const char *inside, size_t length)
+{
+    char code[256], words[4][WORD_MAX] = {"", "", "", ""};
+    const int label = length > 0 && inside[0] == ':';
     size_t i;
+    int n = 0;
     if (length >= sizeof code) {
         writer->full = 1;
-        return;
+        return 0;
     }
     memcpy(code, inside, length);
     code[length] = '\0';
-    if (sscanf(code, "%47s %47s %47s %47s", words[0], words[1], words[2], words[3]) < 1) return;
+    if (label && code[1] != '@') mistake(writer, "{%s}: a label of a scene's has a name, {:@name}", code);
+    /* Anywhere else it would be no label, and a jump to it one to whatever
+     * scene before this has a label of that number. */
+    else if (label && writer->at == IN_LINE) mistake(writer, "{%s} goes at the start of a line", code);
+    writer->at = label ? AFTER_LABEL : IN_LINE;
+    if (sscanf(code, "%47s %47s %47s %47s", words[0], words[1], words[2], words[3]) < 1) return 0;
     if (!strcmp(words[0], "face")) {
         put_face(writer, words[1], words[2]);
-        return;
+        return 0;
     }
     if (!strcmp(words[0], "duel")) {
         put_duel(writer, words[1], words[2], words[3]);
-        return;
+        return 1;
     }
     put(writer, "{", 1);
     for (i = 0; i < length;) {
-        const int defines = i == 1 && code[0] == ':';
+        const int defines = i == 1 && label;
         char name[WORD_MAX];
         size_t size = 0;
-        if ((!i || code[i - 1] == ' ') && disc_label(code + i)) {
-            Mods_Note(writer->mod, "%s: {%s}: a scene goes to labels of its own, by name: {:@name} and {jump @name}",
-                      writer->where, code);
-            writer->wrong = 1;
+        if (code[i] != ' ' && (!i || code[i - 1] == ' ') && is_place(words[0], words[1], n++)) {
+            sscanf(code + i, "%47s", name);
+            if (!may_go_to(name))
+                mistake(writer, "{%s}: a scene goes to labels of its own, by name: {:@name} and {jump @name}", code);
         }
         if (code[i] != '@') {
             put(writer, code + i++, 1);
@@ -348,33 +364,56 @@ static void write_code(Writer *writer, const char *inside, size_t length)
         put_label(writer, name, defines);
     }
     put(writer, "}", 1);
+    return 0;
 }
+
+/* Text between codes; spaces after a line's labels are not the text's. */
+static void write_text(Writer *writer, const char *text, size_t length)
+{
+    put(writer, text, length);
+    if (!length) return;
+    if (text[length - 1] == '\n') writer->at = LINE_START;
+    else if (writer->at != AFTER_LABEL || strspn(text, " \t") < length) writer->at = IN_LINE;
+}
+
+/* The scene's lines start on the listing's fourth. */
+#define HEADER "@bank dialog\n\n[%04X]\n"
+#define HEADER_LINES 3
 
 static int write_scene(Writer *writer, const char *text, size_t length)
 {
     const char *end = text + length;
     char header[40];
     int i;
-    snprintf(header, sizeof header, "@bank dialog\n\n[%04X]\n", TEXT_OWN_STORY);
+    snprintf(header, sizeof header, HEADER, TEXT_OWN_STORY);
     put_words(writer, header);
+    writer->at = LINE_START;
     while (text < end) {
         const char *brace = memchr(text, '{', (size_t)(end - text));
         const char *close = brace ? memchr(brace, '}', (size_t)(end - brace)) : NULL;
         if (!close) break;
-        put(writer, text, (size_t)(brace - text));
-        write_code(writer, brace + 1, (size_t)(close - brace - 1));
+        write_text(writer, text, (size_t)(brace - text));
         text = close + 1;
+        if (!write_code(writer, brace + 1, (size_t)(close - brace - 1))) continue;
+        /* The duel is the end, whether the scene says so or not. */
+        put_words(writer, "{end}");
+        close = text + strspn(text, " \t");
+        if (!strncmp(close, "{end}", 5)) text = close + 5;
     }
-    put(writer, text, (size_t)(end - text));
+    write_text(writer, text, (size_t)(end - text));
     put(writer, "\n", 1);
     if (writer->full) Mods_Note(writer->mod, "%s is too long", writer->where);
     for (i = 0; i < writer->label_count && !writer->full; i++) {
-        if (writer->defined[i]) continue;
-        Mods_Note(writer->mod, "%s: it goes to @%s, and there is no {:@%s} in it", writer->where, writer->labels[i],
-                  writer->labels[i]);
-        writer->wrong = 1;
+        if (!writer->defined[i])
+            mistake(writer, "it goes to @%s, and there is no {:@%s} in it", writer->labels[i], writer->labels[i]);
     }
     return !writer->full && !writer->wrong;
+}
+
+/* What the listing's compiler has to say of it. */
+static void said(void *context, int line, const char *message)
+{
+    mistake(context, "line %d: %s", line - HEADER_LINES, message);
 }
 
 static int compile_scene(const char *mod, const char *texts, Scene *scene)
@@ -394,9 +433,9 @@ static int compile_scene(const char *mod, const char *texts, Scene *scene)
     writer.where = where;
     writer.scene = scene;
     if (!write_scene(&writer, text, length)) return 0;
-    scene->text = Text_CompileOwn(writer.out, TEXT_OWN_STORY, &scene->size);
+    scene->text = Text_CompileOwnSaying(writer.out, TEXT_OWN_STORY, &scene->size, said, &writer);
     if (!scene->text) Mods_Note(mod, "%s did not compile", where);
-    return scene->text != NULL;
+    return scene->text && !writer.wrong;
 }
 
 static void read_folder(const char *mod, const char *directory)
@@ -482,34 +521,10 @@ static int holds(const Scene *scene)
     return 1;
 }
 
-/* The six places' portraits, as Campaign_LoadScenePackage puts the bank's 25:
- * five a row of 24 words by 48, the palettes in rows from y 0xF0. */
-static void upload_faces(const Scene *scene)
-{
-    int i;
-    for (i = 0; i < scene->face_count; i++) {
-        const unsigned char *record = Duelists_Portrait(scene->faces[i]);
-        const int place = FACE_LAST - 0x41 - i;
-        RECT rect;
-        if (!record) continue;
-        rect.x = (short)(0x380 + place % 5 * 24);
-        rect.y = (short)(place / 5 * 48);
-        rect.w = 24;
-        rect.h = 48;
-        LoadImage(&rect, (u32 *)record);
-        rect.x = (short)(0x380 + place / 16 * 64);
-        rect.y = (short)(0xF0 + place % 16);
-        rect.w = 64;
-        rect.h = 1;
-        LoadImage(&rect, (u32 *)(record + FACE_IMAGE_BYTES));
-    }
-}
-
 static const unsigned char *start(const Scene *scene)
 {
     if (scene->once) Library_UpdateCardUsedFlag(scene->once);
     else turns.told[scene - scenes] = ++turns.tellings;
-    upload_faces(scene);
     LOG(LOG_MODS, "story: %s", scene->id);
     return scene->text;
 }
@@ -542,16 +557,10 @@ const unsigned char *Story_Text(int id, const unsigned char *text, const unsigne
     return text;
 }
 
-const unsigned char *Story_After(int id, const unsigned char *ended)
+const unsigned char *Story_After(int id)
 {
-    const Scene *scene;
-    int i;
-    if (!in_campaign()) return NULL;
-    /* One after each text: not another after that one. */
-    for (i = 0; i < scene_count; i++) {
-        if (scenes[i].follows && Text_Within(ended, scenes[i].text, scenes[i].size)) return NULL;
-    }
-    scene = scene_for(id, 1);
+    /* One after each text: the box of the one told has its number from then on. */
+    const Scene *scene = in_campaign() && id != TEXT_OWN_STORY ? scene_for(id, 1) : NULL;
     return scene ? start(scene) : NULL;
 }
 
@@ -590,7 +599,9 @@ void Story_DuelStarts(void)
     const unsigned back = gDuel_awCampaignSceneByOutcome[0], told = gDuel_awCampaignSceneByOutcome[1];
     unsigned scene;
     if (back != STORY_BACK_HERE && back != STORY_BACK_TO_SHOP) return;
-    scene = back == STORY_BACK_TO_SHOP ? gScript_SavePromptSceneOperand & 0xFFu : gCampaignSceneIndex;
+    /* A story that has been to no shop yet has none to go back to. */
+    scene = back == STORY_BACK_TO_SHOP ? gScript_SavePromptSceneOperand & 0xFFu : 0;
+    if (!scene) scene = gCampaignSceneIndex;
     gDuel_awCampaignSceneByOutcome[0] = gDuel_awCampaignSceneByOutcome[1] = (u16)(told << 8 | scene);
 }
 

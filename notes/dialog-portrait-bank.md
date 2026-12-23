@@ -106,6 +106,17 @@ legal F6 IDs therefore cover every uploaded portrait exactly once:
 0x41 + 24 = 0x59
 ```
 
+## A mod's portraits in the port
+
+The bank is full: every one of its 25 places has a picture of the disc's, and
+the campaign loads them once, where it starts. The PC port shows a duelist a
+mod adds in place `0x53`, or in `0x52` while `0x53` is on the screen
+(`src/pc/free_duel/dialog_faces.h`). In a text such a portrait is
+`{fx 80+id 00}`, and its picture is uploaded when the text reaches the code.
+The disc's own texts use the two places too, `[0541]` for the guard who warns
+Simon and `[053D]` for a mage, so a text that asks for either has its picture
+read from the disc and put back first.
+
 ## Naming conclusion
 
 The two resident functions have package-wide roles:

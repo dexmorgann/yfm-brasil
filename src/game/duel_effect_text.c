@@ -18,6 +18,7 @@
 #include "display_object_system.h"
 #ifdef MEMORIES_PC
 #include "pc/cards/cards.h"
+#include "pc/free_duel/dialog_faces.h"
 #include "pc/free_duel/duelists.h"
 #include "pc/free_duel/rivals.h"
 #include "pc/free_duel/story.h"
@@ -3319,6 +3320,16 @@ void Text_SetFastPrintMode(DuelEffectChannel *object)
 
 #include "main_mode_state.h"
 
+#ifdef MEMORIES_PC
+/* A text that starts a duel or opens the map ends its box: one that a mod's
+   scene was told over (story.h) does not start behind it. */
+static void Text_LeaveForAnotherMode(DuelEffectChannel *object)
+{
+    object->streams[0] = object->streams[object->stream_index];
+    object->stream_index = 0;
+}
+#endif
+
 /*
  * Each byte read owns its slot pointer, advancing cursor and unsigned value.
  * Those separate lifetimes recover all 352 bytes under uniform G0 without
@@ -3386,10 +3397,7 @@ void Text_StartCampaignDuel(DuelEffectChannel *o)
     gMain_bActiveModeState = MAIN_MODE_DUEL;
 #ifdef MEMORIES_PC
     Story_DuelStarts();
-    /* The duel ends the box: a text that a mod's scene was told over
-       (story.h) does not start behind it. */
-    o->streams[0] = o->streams[o->stream_index];
-    o->stream_index = 0;
+    Text_LeaveForAnotherMode(o);
 #endif
 }
 
@@ -3495,6 +3503,9 @@ void Text_OpenCampaignMap(DuelEffectChannel *object)
     u8 value = *(*stream)++;
     gMain_bActiveModeState = MAIN_MODE_CAMPAIGN_MAP;
     gCampaignMap_bEntryLocation = value;
+#ifdef MEMORIES_PC
+    Text_LeaveForAnotherMode(object);
+#endif
 }
 
 #include "fade.h"
@@ -3874,9 +3885,10 @@ void Text_EndStream(DuelEffectChannel *record)
 #ifdef MEMORIES_PC
         /* The box's text is over: a scene a mod tells after it (story.h),
            which then says itself whether the box waits for a button. */
-        const u8 *scene = Story_After((u16)record->status.f.initial_string_id, record->streams[0]);
+        const u8 *scene = Story_After((u16)record->status.f.initial_string_id);
 
         if (scene != 0) {
+            record->status.f.initial_string_id = TEXT_OWN_STORY;
             record->streams[0] = (u8 *)scene;
             record->stream_index = 0;
             record->status.f.flags |= DUEL_EFFECT_CLEARED_CHANNEL_FLAG;
@@ -3969,6 +3981,14 @@ void Text_HandleDisplayEffectCommand(DuelEffectChannel *o) {
         }
     }
 
+#ifdef MEMORIES_PC
+    /* The picture of a small portrait is put in its place now, the disc's or
+       a mod's duelist's (dialog_faces.h). */
+    if (id >= CAMPAIGN_DIALOG_PORTRAIT_FIRST_EFFECT_ID) {
+        id = DialogFaces_Show(id, gDisplayEffect_aMenuRecords[2].effect_id);
+        if (id == 0) return;
+    }
+#endif
     slot = flags & 1;
     if (id >= CAMPAIGN_DIALOG_PORTRAIT_FIRST_EFFECT_ID) {
         slot = 2;

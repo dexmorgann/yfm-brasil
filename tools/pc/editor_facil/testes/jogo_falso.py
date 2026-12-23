@@ -87,6 +87,31 @@ def recolorir(cor, giro=0, saturacao=100, luz=100):
     return nova or 0x0421
 
 
+def pintar_falas(wa):
+    """Os 25 retratos dos diálogos, cada um com listras e cores só dele."""
+    for i in range(25):
+        em = FALAS + i * 0x980
+        wa[em:em + 48 * 48] = bytes((x + 2 * y + i) % 64 for y in range(48) for x in range(48))
+        for cor in range(64):
+            struct.pack_into("<H", wa, em + 48 * 48 + 2 * cor, fixtures.art_color(80 + i, cor))
+
+
+def rostos(wa):
+    """Os retratos que as falas mostram, ponto a ponto, em cores de 15 bits, como o jogo os mostra: pelo código de cada um dos 25
+    do disco ("41" a "59") e pelo nome da ficha de cada personagem desta edição que usa o de alguém do disco."""
+    quais = {f"{PRIMEIRA_FALA + i:02X}": (FALAS + i * 0x980, ()) for i in range(25)}
+    for quem, rosto in ((a["chave"].split(":")[-1], a["rosto"]) for a in montar.dados()["adversarios"] if "rosto" in a):
+        if "fala" in rosto:
+            quais[quem] = FALAS + (rosto["fala"] - PRIMEIRA_FALA) * 0x980, rosto["cores"]
+        elif "duelista" in rosto:
+            quais[quem] = fixtures.PORTRAITS + rosto["duelista"] * 0x980, rosto["cores"]
+    figuras = {}
+    for quem, (em, outras) in quais.items():
+        cores = [recolorir(cor, *outras) & 0x7FFF for cor in struct.unpack_from("<64H", wa, em + 48 * 48)]
+        figuras[quem] = tuple(cores[ponto] for ponto in wa[em:em + 48 * 48])
+    return figuras
+
+
 def disco(pasta, caminho):
     """O .bin com esse jogo e figuras de mentira, listras nas cores de cada carta. Devolve pontos para conferir:
     [o que é, número, x, y, cor], com as cores que o jogo mostra; também os das cartas novas e dos personagens desta
@@ -112,11 +137,7 @@ def disco(pasta, caminho):
                 wa[grande + linha * 102 + x:grande + linha * 102 + x + lado] = bytes([40 + numero % 200]) * lado
     for quem in range(40):
         fixtures.paint_portrait(wa, quem)
-    for i in range(25):
-        em = FALAS + i * 0x980
-        wa[em:em + 48 * 48] = bytes((x + 2 * y + i) % 64 for y in range(48) for x in range(48))
-        for cor in range(64):
-            struct.pack_into("<H", wa, em + 48 * 48 + 2 * cor, fixtures.art_color(80 + i, cor))
+    pintar_falas(wa)
 
     for numero, (de, *outras) in [*((n, (n,)) for n in fixtures.ART_CARDS), *novas.items()]:
         mini, grande = (de - 1) * 2048, ((de - 1) * 7 + 722) * 2048

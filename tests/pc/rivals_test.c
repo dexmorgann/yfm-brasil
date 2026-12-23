@@ -2,6 +2,7 @@
  * port ships them in (mods/grande-torneio): every rival's entry is read, its
  * text goes through the listing compiler the game uses, and the campaign is
  * walked round by round, winning and losing. */
+#include "pc/free_duel/dialog_faces.h"
 #include "pc/free_duel/duelists.h"
 #include "pc/free_duel/rivals.h"
 #include "pc/free_duel/story.h"
@@ -10,8 +11,6 @@
 #include "pc/text/listing.h"
 #include "pc/text/text.h"
 #include "types.h"
-#include "psyq/libgte.h"
-#include "psyq/libgpu.h"
 #include <assert.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -80,16 +79,6 @@ unsigned short *Duelists_RecordSlot(void *state, int duelist)
     return records[duelist];
 }
 
-static RECT uploads[4];
-static int upload_count;
-int LoadImage(RECT *rect, u32 *pixels)
-{
-    assert(upload_count < 4);
-    assert((const unsigned char *)pixels == portrait + (upload_count ? 48 * 48 : 0));
-    uploads[upload_count++] = *rect;
-    return 0;
-}
-
 int TextEntries_PageLetters(int channel) { return channel == 0 ? 279 : 219; }
 static int encode(uint32_t character)
 {
@@ -142,6 +131,14 @@ static void read_mod(const char *folder)
     Rivals_BuildText();
 }
 
+/* How many times the text from `at` to `end` has {fx code how}. */
+static int shows(const unsigned char *at, const unsigned char *end, int code, int how)
+{
+    int times = 0;
+    for (; at + 2 < end; at++) times += at[0] == 0xF6 && at[1] == code && at[2] == how;
+    return times;
+}
+
 static void walk(void)
 {
     static const unsigned char disc[] = {0xFF};
@@ -153,21 +150,15 @@ static void walk(void)
         /* The shop, before the rival: the disc's own words. */
         assert(Rivals_Text(shops[i], disc) == disc);
         /* The round opens with the rival. */
-        upload_count = 0;
         text = Rivals_Text(intros[i], disc);
         assert(text && text != disc);
         for (at = text; !(at[0] == 0xF8 && at[1] == 0x0D); at++) assert(at < text + 1000);
         /* Back to the shop it came from, in no scene of a mod's (story.h). */
         assert(at[2] == 40 + i && at[3] == STORY_BACK_TO_SHOP && at[4] == 0 && at[5] == 0);
         assert(at[6] == (i < 4 ? 0xD0 : 0xE0) && at[7] == 0x71 && at[8] == 0xFF);
-        if (i == 1 || i == 8) {
-            assert(!upload_count);         /* Téa and Joey are the campaign's own characters */
-        } else {
-            /* {fx 4E}'s place among the scene's 25 portraits. */
-            assert(upload_count == 2);
-            assert(uploads[0].x == 0x3C8 && uploads[0].y == 96 && uploads[0].w == 24 && uploads[0].h == 48);
-            assert(uploads[1].x == 0x380 && uploads[1].y == 0xFD && uploads[1].w == 64 && uploads[1].h == 1);
-        }
+        /* Its own portrait comes and goes; Téa and Joey are the campaign's own characters. */
+        assert(shows(text, at, DIALOG_FACE_OF(40 + i), 0x00) == (i != 1 && i != 8));
+        assert(shows(text, at, DIALOG_FACE_OF(40 + i), 0x80) == (i != 1 && i != 8));
         assert(Rivals_StandsFor(40 + i) == 9 + i);
         assert(!Rivals_Met(i, records[40 + i][0]));
         gDuel_bOpponentID = (s8)(40 + i);
@@ -183,7 +174,6 @@ static void walk(void)
         Rivals_AfterDuel();
         assert(gMain_bActiveModeState == MODE_GAME_OVER && gMain_bReturnMode == MODE_GAME_OVER);
         assert(records[40 + i][0] == 0 && records[40 + i][1] == 1);
-        upload_count = 0;
         assert(Rivals_Text(intros[i], disc) == text);
         /* Won: back to the shop, whose keeper knows, and then the disc's. */
         gMain_bActiveModeState = MODE_CAMPAIGN;
@@ -199,7 +189,6 @@ static void walk(void)
         flags[0xD0 + i] = 0;
         assert(Rivals_Text(intros[i], disc) == disc);
         flags[STORY_OVER] = 1;
-        upload_count = 0;
         assert(Rivals_Text(intros[i], disc) != disc);
         flags[STORY_OVER] = 0;
         flags[0xD0 + i] = 1;

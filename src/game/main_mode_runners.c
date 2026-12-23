@@ -450,6 +450,11 @@ void Main_ApplyMenuSelection(MainMenuSelection selection)
 {
     D_8009B268 = 1;
     gMain_bRequestedMenuID = selection;
+#ifdef MEMORIES_PC
+    /* Whatever starts here has been to no card shop yet: the last one's
+       scene is another story's (free_duel/story.h, "after"). */
+    gScript_SavePromptSceneOperand = 0;
+#endif
 
     switch (selection) {
     case MAIN_MENU_SELECTION_NEW_GAME:

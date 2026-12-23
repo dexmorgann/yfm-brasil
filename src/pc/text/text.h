@@ -119,6 +119,10 @@ const char *Text_OpponentName(int duelist);
  * to), compiled as a mod's text is, so that its jumps land (Text_Retarget);
  * it stands in for nothing by itself. NULL if it does not compile. */
 const unsigned char *Text_CompileOwn(const char *listing, int id, size_t *size);
+/* The same for one a mod wrote: what is wrong with a line of it, which is left
+ * out, goes to `said` (listing.h's TextReport) and not to the log. */
+const unsigned char *Text_CompileOwnSaying(const char *listing, int id, size_t *size,
+                                           void (*said)(void *context, int line, const char *message), void *context);
 
 /* Where a jump from the stream at `cursor` to `target` lands: into the
  * translation `cursor` is in, by the translation's own targets, or, for the

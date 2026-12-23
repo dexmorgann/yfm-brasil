@@ -1,5 +1,6 @@
 /* More rounds for the KaibaCorp tournament (rivals.h, notes/torneio.md). */
 #include "rivals.h"
+#include "dialog_faces.h"
 #include "duelists.h"
 #include "story.h"
 #include "game/campaign_flags.h"
@@ -10,8 +11,6 @@
 #include "pc/text/by_language.h"
 #include "pc/text/text.h"
 #include "types.h"
-#include "psyq/libgte.h"
-#include "psyq/libgpu.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -40,13 +39,6 @@ static const struct {
 #define CHARACTER_MAX 0x40              /* {fx 01}-{fx 40}: the campaign's large characters */
 #define STORY_DUELIST_SHOWN 0x6E0       /* + a duelist: Free Duel shows it (Text_UnlockDuelist) */
 #define STORY_OVER (STORY_DUELIST_SHOWN + 38)   /* Nitemare, the story's last; the credits keep it */
-
-/* A rival's portrait goes over one of the 25 the scene's package puts in VRAM
- * (notes/dialog-portrait-bank.md), which is uploaded again with every scene:
- * {fx 4E}, a guard of the palace, who is in one scene of the first part. */
-#define PORTRAIT_CODE 0x4E
-#define PORTRAIT_SLOT (PORTRAIT_CODE - 0x41)
-#define PORTRAIT_IMAGE_BYTES (48 * 48)
 
 typedef struct {
     int round;                         /* into rounds */
@@ -184,13 +176,13 @@ static const unsigned char *compile(const Rival *rival, int id, size_t *size, co
  * the round's; a loss does not reach its scene (Rivals_AfterDuel). */
 static void build_intro(Rival *rival)
 {
-    char shown[16] = "", hidden[16] = "";
+    char shown[24] = "", hidden[24] = "";
     size_t size;
     if (rival->character) {
         snprintf(shown, sizeof shown, "{fx %02X 00}", rival->character);
     } else if (Duelists_Portrait(rival->duelist)) {
-        snprintf(shown, sizeof shown, "{fx %02X 00}", PORTRAIT_CODE);
-        snprintf(hidden, sizeof hidden, "{fx %02X 80}", PORTRAIT_CODE);
+        snprintf(shown, sizeof shown, "{fx %02X 00}", (unsigned)DIALOG_FACE_OF(rival->duelist));
+        snprintf(hidden, sizeof hidden, "{fx %02X 80}", (unsigned)DIALOG_FACE_OF(rival->duelist));
     }
     rival->intro_text = compile(
         rival, TEXT_OWN_RIVAL_INTRO, &size,
@@ -247,23 +239,6 @@ static const Rival *last_of(int round)
     return NULL;
 }
 
-static void upload_portrait(const Rival *rival)
-{
-    const unsigned char *record = rival->character ? NULL : Duelists_Portrait(rival->duelist);
-    RECT rect;
-    if (!record) return;
-    rect.x = 0x380 + PORTRAIT_SLOT % 5 * 24;
-    rect.y = PORTRAIT_SLOT / 5 * 48;
-    rect.w = 24;
-    rect.h = 48;
-    LoadImage(&rect, (u32 *)record);
-    rect.x = 0x380 + PORTRAIT_SLOT / 16 * 64;
-    rect.y = 0xF0 + PORTRAIT_SLOT % 16;
-    rect.w = 64;
-    rect.h = 1;
-    LoadImage(&rect, (u32 *)(record + PORTRAIT_IMAGE_BYTES));
-}
-
 const unsigned char *Rivals_Text(int id, const unsigned char *text)
 {
     int round;
@@ -271,9 +246,7 @@ const unsigned char *Rivals_Text(int id, const unsigned char *text)
     for (round = 0; round < ROUND_COUNT; round++) {
         if (id == rounds[round].intro) {
             const Rival *rival = next_of(round);
-            if (!rival) return text;
-            upload_portrait(rival);
-            return rival->intro_text;
+            return rival ? rival->intro_text : text;
         }
         if (id == rounds[round].shop || id == rounds[round].other_shop) {
             const Rival *rival = last_of(round);

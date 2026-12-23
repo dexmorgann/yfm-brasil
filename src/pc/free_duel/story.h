@@ -27,7 +27,8 @@
  *   once       a flag that must be clear, set when the scene starts
  *   won        a flag set when the scene's duel is won
  *   after      "shop": a duel goes back to the card shop the player came
- *              from, not to the scene of the disc's it was in
+ *              from, not to the scene of the disc's it was in; to that one
+ *              still in a story that has been to no shop yet
  *   loss       "again": a lost duel goes back like a won one, without the
  *              "won" flag; without it a loss is a game over, as the
  *              campaign's are
@@ -61,9 +62,8 @@
  *                    optional; it ends the scene, and the text under it
  *
  * A duelist in a code is one word: its id, a name of one word, or its number.
- * Up to six portraits a scene stand where the package has the six of the
- * palace's mages and guard ({fx 4E} to {fx 53}), whose own two texts, [053D]
- * and [0541], a scene with portraits must not come before. */
+ * A label stands at the start of its line. A scene with a mistake is not told,
+ * and Mods says what it is. */
 
 /* {f8 0D}'s scene after a win, for a duel one of the port's own texts starts:
  * not one of the script's 199 but where to go back to, the scene the campaign
@@ -86,8 +86,9 @@ void Story_Build(void);
  * `text`: that, or a scene's in its place; and *first the scene to tell before
  * it, or NULL. */
 const unsigned char *Story_Text(int id, const unsigned char *text, const unsigned char **first);
-/* That box's text is over, at `ended`: the scene that follows, or NULL. */
-const unsigned char *Story_After(int id, const unsigned char *ended);
+/* That box's text is over: the scene that follows, or NULL. The box takes the
+ * number of the port's own, TEXT_OWN_STORY, and none follows that. */
+const unsigned char *Story_After(int id);
 /* The text at `setting` sets a story flag: the scene to tell there, or NULL.
  * *instead says that it stands in place of the flag and of the rest of the
  * text. */

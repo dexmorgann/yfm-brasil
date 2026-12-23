@@ -24,13 +24,26 @@ VALE, GRANDE_SANTUARIO, MAR, FLORESTA, MONTANHA, DESERTO, CAMPINA = 3, 9, 4, 1, 
 HEISHIN = 8                                  # o duelo do golpe, que a história perde
 ZERADA = 0x706                               # venceu o último do disco: a marca que os créditos deixam (duelists.c)
 PRIMEIRO_NOVO = 40
-CENA_DA_PRACA, CENA_DA_ARENA = 0x2A, 0x2C     # cenas_da_historia.py
+CENA_DA_PRACA, CENA_DA_ARENA, CENA_DO_PALACIO = 0x2A, 0x2C, 0x2E      # cenas_da_historia.py
+RETRATO, LADO = (0xF0, 0x60), 48             # onde o retrato de quem fala fica na tela (Text_HandleDisplayEffectCommand)
 BOTOES = {0x1000: "up", 0x2000: "right", 0x4000: "down", 0x8000: "left"}
 
 
 def marca(g, numero):
     """Se a marca da história está posta."""
     return bool(g.u8("gDuel_awPlayerDeck", SELOS + (numero >> 3)) & 0x80 >> (numero & 7))
+
+
+def na_tela(g):
+    """O retrato de quem fala, ponto a ponto, em cores de 15 bits."""
+    foto = g.shot("tela.ppm").read_bytes()
+    assert foto.split(maxsplit=3)[:3] == [b"P6", b"320", b"240"], foto[:20]
+    pontos = foto[-320 * 240 * 3:]
+    (x, y), saida = RETRATO, []
+    for linha in range(y, y + LADO):
+        tres = pontos[3 * (linha * 320 + x):3 * (linha * 320 + x + LADO)]
+        saida += [r >> 3 | g >> 3 << 5 | b >> 3 << 10 for r, g, b in zip(tres[::3], tres[1::3], tres[2::3])]
+    return tuple(saida)
 
 
 def novo_jogo(g, demora=0):
@@ -332,6 +345,26 @@ def historia(abrir, pasta, rota):
         if not marca(g, ZERADA):
             erros.append("o fim da história não ficou marcado")
     return erros, f"{sum(isinstance(p, str) and p.startswith(('duelo:', 'perde:')) for p in veio)} duelos até os créditos"
+
+
+def retratos(abrir, pasta):
+    """Na noite do golpe, o ladrão fala com o rosto dele, e quem chega depois para avisar o Simon é o guarda do palácio, com o dele:
+    as cenas novas mostram os retratos delas no lugar de dois do disco, e o texto original tem de achar os seus."""
+    wa, vistos, esperados = mentira.montar().arquivos[mentira.WA], [], "bakura-ladrao 41 53 41 53 41 53 41".split()
+    conhecidos = {figura: quem for quem, figura in mentira.jogo_falso.rostos(wa).items()}
+
+    def olhar(g):
+        if g.espera() in (g.RESPOSTA, g.PAGINA):
+            figura = na_tela(g)
+            quem = conhecidos.get(figura, "alguém que não se conhece") if len(set(figura)) > 1 else None
+            if quem and vistos[-1:] != [quem]:
+                vistos.append(quem)
+        return len(vistos) == len(esperados)
+
+    with abrir(pasta) as g:
+        g.comecar(cena=CENA_DO_PALACIO, marcas=[0x20, 0x26, 0x6F])
+        seguir(g, [], ate=olhar)
+    return ([] if vistos == esperados else [f"veio {' '.join(vistos)}, e não {' '.join(esperados)}"]), " ".join(vistos)
 
 
 def do_disco(abrir, pasta):

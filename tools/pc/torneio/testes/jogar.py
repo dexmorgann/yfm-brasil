@@ -9,6 +9,7 @@
 - abertura: nenhuma resposta do começo pula o Egito e vai direto ao torneio;
 - decks: jogos novos começam com decks iniciais de temas diferentes, cada um com uma carta nova;
 - desfecho: perder um duelo obrigatório dos novos na história acaba o jogo, como os do disco;
+- retratos: cada um fala com o próprio rosto, também o guarda do palácio, cujo lugar as cenas novas usam antes dele;
 - estado: um estado salvo no meio de um convite, ou no duelo dele, continua em outra execução do programa;
 - idiomas: nos idiomas sem tradução das cenas novas, elas vêm em inglês e o texto do disco segue delas;
 - tudo: do primeiro ao último duelo do torneio, cada adversário na sua vez (a ordem de mods/grande-torneio), com 8000 de
@@ -339,11 +340,11 @@ def desligar(abrir, pasta, mod):
 PROVAS = {
     "historia": [(historia.historia, rota) for rota in historia.ESPERADO], "do_disco": [(historia.do_disco,)],
     "tudo": [(tudo,)], "desfecho": [(historia.desfecho, quem) for quem in ("aknadin", "ladrao")],
-    "estado": [(historia.estado,)], "idiomas": [(historia.idiomas, idioma) for idioma in (2, 3, 4, 5)],
+    "retratos": [(historia.retratos,)], "estado": [(historia.estado,)], "idiomas": [(historia.idiomas, idioma) for idioma in (2, 3, 4, 5)],
     "salvar": [(salvar, v) for v in (12, 5, 2, 1)], "abertura": [(historia.abertura, qual) for qual in historia.ABERTURAS],
     "decks": [(historia.decks, 9)], "livre": [(livre,)], "zerada": [(historia.zerada,)],
     "versoes": [(versoes,)], "perder": [(perder, 3), (perder, 1)], "desligar": [(desligar, mod) for mod in DA_EDICAO]}
-NO_PC = ("historia", "do_disco", "desfecho", "estado", "idiomas", "abertura", "decks", "livre", "zerada", "versoes", "desligar")
+NO_PC = ("historia", "do_disco", "desfecho", "retratos", "estado", "idiomas", "abertura", "decks", "livre", "zerada", "versoes", "desligar")
 
 
 def queixas(pasta):

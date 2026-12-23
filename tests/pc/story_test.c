@@ -5,6 +5,7 @@
 #ifdef NDEBUG
 #undef NDEBUG
 #endif
+#include "pc/free_duel/dialog_faces.h"
 #include "pc/free_duel/duelists.h"
 #include "pc/free_duel/story.h"
 #include "pc/debug/log.h"
@@ -14,8 +15,6 @@
 #include "pc/text/listing.h"
 #include "pc/text/text.h"
 #include "types.h"
-#include "psyq/libgte.h"
-#include "psyq/libgpu.h"
 #include <assert.h>
 #include <dirent.h>
 #include <stdarg.h>
@@ -41,10 +40,14 @@ u16 gDuel_awPlayerDeck[0x600];
 
 /* --- what the module leans on --- */
 static int notes, quiet;
+static char noted[256];         /* the last one */
 void Mods_Note(const char *mod, const char *format, ...)
 {
     va_list values;
     notes++;
+    va_start(values, format);
+    vsnprintf(noted, sizeof noted, format, values);
+    va_end(values);
     if (quiet) return;
     va_start(values, format);
     fprintf(stderr, "%s: ", mod);
@@ -136,17 +139,6 @@ int Memories_StateChunk(MemoriesState *state, const char *tag, const MemoriesSta
     return 0;
 }
 
-static RECT uploads[16];
-static const void *uploaded[16];
-static int upload_count;
-int LoadImage(RECT *rect, u32 *pixels)
-{
-    assert(upload_count < 16);
-    uploaded[upload_count] = pixels;
-    uploads[upload_count++] = *rect;
-    return 0;
-}
-
 int TextEntries_PageLetters(int channel) { return channel == 0 ? 279 : 219; }
 static int encode(uint32_t character)
 {
@@ -154,17 +146,12 @@ static int encode(uint32_t character)
     if (character < 0x7F) return (int)(character - ' ');
     return character < 0x500 ? (int)character : -1;
 }
-static void report(void *context, int line, const char *message)
-{
-    (void)context;
-    if (!quiet) fprintf(stderr, "line %d: %s\n", line, message);
-    notes++;
-}
 static size_t last_size;
-const unsigned char *Text_CompileOwn(const char *listing, int id, size_t *size)
+const unsigned char *Text_CompileOwnSaying(const char *listing, int id, size_t *size,
+                                           void (*said)(void *context, int line, const char *message), void *context)
 {
     static const uint32_t bases[TEXT_BANK_COUNT] = {0x801B0000u, 0x801C0000u, 0x801D0000u};
-    TextUnit *unit = TextListing_Compile(listing, strlen(listing), bases, NULL, 0, encode, report, NULL);
+    TextUnit *unit = TextListing_Compile(listing, strlen(listing), bases, NULL, 0, encode, said, context);
     int i;
     if (!unit) return NULL;
     for (i = 0; i < unit->string_count; i++) {
@@ -217,7 +204,6 @@ static void build(const char *scenes, const char *texts)
     Story_Build();
     memset(flags, 0, sizeof flags);
     memset(records, 0, sizeof records);
-    upload_count = 0;
     gMain_bActiveModeState = 0x40 | MODE_CAMPAIGN;
 }
 
@@ -290,12 +276,11 @@ static void when_they_are_told(void)
     assert(Story_Text(0x602, disc, &first) == disc && !first);
     /* After it: nothing when the box opens, and the scene where its text ends. */
     assert(Story_Text(0x5D6, disc, &first) == disc && !first && !flags[0x74]);
-    assert(!Story_After(0x5D7, ended(disc)) && !Story_After(0x51F, ended(disc)));
+    assert(!Story_After(0x5D7) && !Story_After(0x51F));
     gMain_bActiveModeState = MODE_FREE_DUEL;            /* it started a duel, say */
-    assert(!Story_After(0x5D6, ended(disc)) && !flags[0x74]);
+    assert(!Story_After(0x5D6) && !flags[0x74]);
     gMain_bActiveModeState = MODE_CAMPAIGN;
-    text = Story_After(0x5D6, ended(disc));
-    assert(text && flags[0x74] && !Story_After(0x5D6, ended(disc)));
+    assert(Story_After(0x5D6) && flags[0x74] && !Story_After(0x5D6));
     /* Where a text sets a flag; the scene that stands there sets it itself. */
     text = Story_AtFlag(0x6E, disc, &instead);
     assert(text && instead);
@@ -309,14 +294,15 @@ static void when_they_are_told(void)
     Story_Clear();
     gMain_bActiveModeState = MODE_CAMPAIGN;
     assert(!Story_AtFlag(0x6E, disc, &instead) && Story_Text(0x601, disc, &first) == disc);
-    assert(!Story_After(0x5D6, ended(disc)));
+    assert(!Story_After(0x5D6));
 }
 
 /* One before a text and one after it, both told; the one after has none after
- * itself, and is looked for with the flags as the text leaves them. */
+ * itself, wherever it ends, and is looked for with the flags as the text
+ * leaves them. */
 static void around_a_text(void)
 {
-    const unsigned char *first, *text;
+    const unsigned char *first;
     build("{\"scenes\": [{\"id\": \"opens\", \"before\": 5, \"once\": \"0x70\"},"
           "{\"id\": \"closes\", \"follows\": 5, \"if\": \"0x80\"}, {\"id\": \"never\", \"follows\": 5},"
           "{\"id\": \"place\", \"before\": 6, \"instead\": true}, {\"id\": \"then\", \"follows\": 6}]}",
@@ -324,15 +310,12 @@ static void around_a_text(void)
     assert(!notes);
     assert(Story_Text(5, disc, &first) == disc && first && !strcmp(told_last, "opens"));
     flags[0x80] = 1;                                    /* the disc's own text sets it */
-    text = Story_After(5, ended(disc));
-    assert(text && !strcmp(told_last, "closes") && !Story_After(5, ended(text)));
+    assert(Story_After(5) && !strcmp(told_last, "closes") && !Story_After(TEXT_OWN_STORY));
     flags[0x80] = 0;
     assert(Story_Text(5, disc, &first) == disc && !first);
-    text = Story_After(5, ended(disc));
-    assert(text && !strcmp(told_last, "never") && !Story_After(5, ended(text)));
+    assert(Story_After(5) && !strcmp(told_last, "never") && !Story_After(TEXT_OWN_STORY));
     /* After one that stood in the text's place too. */
-    text = Story_Text(6, disc, &first);
-    assert(text != disc && !first && Story_After(6, ended(text)) && !strcmp(told_last, "then"));
+    assert(Story_Text(6, disc, &first) != disc && !first && Story_After(6) && !strcmp(told_last, "then"));
 }
 
 /* Two that can be told again, and one told once between them. */
@@ -414,24 +397,24 @@ static void portraits_and_duels(void)
           "{\"id\": \"many\", \"before\": 9, \"won\": \"0x74\"}]}",
           "[mage]\n{face mahad}{face mana}Hello, {call L125A}.{page}\n{choice 02}Yes{jump @no}\n"
           "{:@no}{face mana}{face mahad off}No.{duel mana}{end}\n"
-          "[again]\n{duel mana 06 71E0}{end}\n"
-          "[many]\n{duel mana}{duel Kaiba 01}{duel mana 02}{duel mahad}{duel 1}{end}\n");
+          "[again]\n{duel mana 06 71E0}\n"
+          "[many]\n{choose 02 @b @c @d @e}\n{:@a}{duel mana}\n{:@b} {:@too}{duel Kaiba 01} {end}\r\n{:@c}{duel mana 02}{end}\n"
+          "{:@d}{duel mahad}\n{:@e}{duel 1}{end}\n");
     assert(!notes);
     gCampaignSceneIndex = 0x2C;
     gScript_SavePromptSceneOperand = 0x133;
     Story_Text(0x507, disc, &first);
     assert(first);
-    /* Two portraits, over {fx 53} and {fx 52}: 19th and 18th of the bank, in the order they came. */
-    assert(upload_count == 4);
-    assert(uploads[0].x == 0x380 + 3 * 24 && uploads[0].y == 3 * 48 && uploads[0].w == 24 && uploads[0].h == 48);
-    assert(uploads[1].x == 0x380 + 64 && uploads[1].y == 0xF0 + 2 && uploads[1].w == 64 && uploads[1].h == 1);
-    assert(uploads[2].x == 0x380 + 2 * 24 && uploads[3].y == 0xF0 + 1);
-    assert(uploaded[0] == portraits[FIRST_ADDED + 1] && uploaded[3] == portraits[FIRST_ADDED] + 48 * 48);
-    assert(find(first, 0x53, 0x00) < find(first, 0x52, 0x00) && find(first, 0x53, 0x80));
+    /* Each portrait by its duelist's number, and taken away by it. */
+    at = first;
+    assert(at[0] == 0xF6 && at[1] == DIALOG_FACE_OF(FIRST_ADDED + 1) && at[2] == 0x00);
+    assert(at[3] == 0xF6 && at[4] == DIALOG_FACE_OF(FIRST_ADDED) && at[5] == 0x00);
+    assert(find(first, DIALOG_FACE_OF(FIRST_ADDED + 1), 0x80));
     /* The duel, back to the scene it came from, win or lose. The text says so
      * without its number, and has not changed by the time the duel starts. */
     at = find(first, 0xF8, 0x0D);
     assert(at[2] == FIRST_ADDED && at[3] == STORY_BACK_HERE && at[4] == 1 && at[5] == 0 && at[6] == 0 && at[7] == 0x72);
+    assert(at[8] == 0xFF);
     duel_starts(at);
     assert(gDuel_awCampaignSceneByOutcome[0] == 0x012C && gDuel_awCampaignSceneByOutcome[1] == 0x012C);
     assert(Story_HadDuel());
@@ -446,6 +429,11 @@ static void portraits_and_duels(void)
     assert(first);
     at = find(first, 0xF8, 0x0D);
     assert(at[2] == FIRST_ADDED && at[3] == STORY_BACK_TO_SHOP && at[4] == 2 && at[5] == 6 && at[6] == 0xE0 && at[7] == 0x71);
+    assert(at[8] == 0xFF);                              /* the end, with no {end} written */
+    gScript_SavePromptSceneOperand = 0;                 /* to no shop yet: back here too */
+    duel_starts(at);
+    assert(gDuel_awCampaignSceneByOutcome[0] == 0x022C && gDuel_awCampaignSceneByOutcome[1] == 0x022C);
+    gScript_SavePromptSceneOperand = 0x133;
     duel_starts(at);
     assert(gDuel_awCampaignSceneByOutcome[0] == 0x0233 && gDuel_awCampaignSceneByOutcome[1] == 0x0233);
     duel_ends(1);
@@ -478,7 +466,7 @@ static void portraits_and_duels(void)
     for (at = first, i = 0; i < 5; i++, at += 9) {
         static const int against[] = {FIRST_ADDED, 17, FIRST_ADDED, FIRST_ADDED + 1, 1};
         at = find(at, 0xF8, 0x0D);
-        assert(at[2] == against[i] && at[3] == STORY_BACK_HERE && at[4] == 3);
+        assert(at[2] == against[i] && at[3] == STORY_BACK_HERE && at[4] == 3 && at[8] == 0xFF);
         duel_starts(at);
         flags[0x74] = 0;
         duel_ends(0);
@@ -488,40 +476,68 @@ static void portraits_and_duels(void)
            !Story_HasDuel(2));
 }
 
+/* A scene with a mistake is not told, and Mods says one thing of it. */
 static void mistakes(void)
 {
-    static const struct { const char *scenes, *texts; int notes, refused; } cases[] = {
-        {"{\"scenes\": [{\"before\": 1}]}", "[a]\nA.{end}\n", 1, 1},                       /* no id */
-        {"{\"scenes\": [{\"id\": \"a\"}]}", "[a]\nA.{end}\n", 1, 1},                       /* told nowhere */
-        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "[b]\nB.{end}\n", 1, 1},        /* no text */
-        {"{\"scenes\": [{\"id\": \"a\", \"before\": \"x\"}]}", "[a]\nA.{end}\n", 1, 1},    /* no number */
-        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1, \"beat\": \"Nobody\"}]}", "[a]\nA.{end}\n", 1, 1},
-        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1, \"if\": [1, 2, 3, 4, 5, 6, 7]}]}", "[a]\nA.{end}\n", 1, 1},
-        {"{\"scenes\": [", "[a]\nA.{end}\n", 1, 1},                                        /* no JSON */
-        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "[a]\n{face nobody}{duel nobody}A.{end}\n", 2, 0},
-        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1, \"once\": \"0x900\"}]}", "[a]\nA.{end}\n", 1, 0},
-        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "[a]\n{face Kaiba}{face mana dim}A.{end}\n", 2, 0},
-        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "[a]\n{duel 1}{duel 2}{duel 3}{duel 1}{duel 4}{duel 5}{end}\n", 1, 0},
-        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "[a]\nA.{jump L1DE5}{end}\n", 1, 1},          /* the disc's label */
-        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "[a]\n{:L1DE5}A.{jump @a}{:@a}{end}\n", 1, 1},
-        {"{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "[a]\n{:@b}A.{jump @c}{:@d}{end}\n", 1, 1},    /* mistyped */
+#define ONE(more) "{\"scenes\": [{\"id\": \"a\", \"before\": 1" more "}]}"
+    static const struct { const char *scenes, *texts; } cases[] = {
+        {"{\"scenes\": [{\"before\": 1}]}", "[a]\nA.{end}\n"},                       /* no id */
+        {"{\"scenes\": [{\"id\": \"a\"}]}", "[a]\nA.{end}\n"},                       /* told nowhere */
+        {"{\"scenes\": [", "[a]\nA.{end}\n"},                                        /* no JSON */
+        {"{\"scenes\": [{\"id\": \"a\", \"before\": \"x\"}]}", "[a]\nA.{end}\n"},    /* no number */
+        {ONE(""), "[b]\nB.{end}\n"},                                                  /* no text */
+        {ONE(", \"beat\": \"Nobody\""), "[a]\nA.{end}\n"},
+        {ONE(", \"if\": [1, 2, 3, 4, 5, 6, 7]"), "[a]\nA.{end}\n"},
+        {ONE(", \"if\": \"0x800\""), "[a]\nA.{end}\n"},                              /* past the flags */
+        {ONE(", \"unless\": 0"), "[a]\nA.{end}\n"},
+        {ONE(", \"once\": \"0x900\""), "[a]\nA.{end}\n"},
+        {ONE(", \"after\": \"the shop\""), "[a]\nA.{end}\n"},
+        {ONE(", \"loss\": true"), "[a]\nA.{end}\n"},
+        {ONE(""), "[a]\n{face nobody}{duel nobody}A.{end}\n"},
+        {ONE(""), "[a]\n{duel nobody}{end}\n"},
+        {ONE(""), "[a]\n{face Kaiba}A.{end}\n"},                                       /* none of its own */
+        {ONE(""), "[a]\n{face mana dim}A.{end}\n"},
+        {ONE(""), "[a]\n{duel 1}\n{:@a}{duel 2}\n{:@b}{duel 3}\n{:@c}{duel 1}\n{:@d}{duel 4}\n{:@e}{duel 5}\n"},
+        {ONE(""), "[a]\n{duel mana}A.{end}\n"},                                        /* told to nobody */
+        {ONE(""), "[a]\nA.{jump L1DE5}\n"},                                            /* the disc's label */
+        {ONE(""), "[a]\n{:L1DE5}A.{jump @a}\n{:@a}{end}\n"},
+        {ONE(""), "[a]\n{:L125A}A.{end}\n"},                                           /* the player's name */
+        {ONE(""), "[a]\n{:@b}A.{jump @c}\n{:@d}{end}\n"},                              /* mistyped */
+        {ONE(""), "[a]\nA.{:@b}B.{jump @b}\n"},                                        /* a label in a line */
+        {ONE(""), "[a]\nA.{jump @b}\n {:@b}B.{end}\n"},
+        {ONE(""), "[a]\nA.{jump b}\n{:@b}{end}\n"},                                    /* no "@": a number */
+        {ONE(""), "[a]\nA.{:b}\n{end}\n"},
+        {ONE(""), "[a]\n{if 0026 1DE5}A.{end}\n"},                                       /* the disc's by numbers */
+        {ONE(""), "[a]\n{choice 02}A.\nB.{choose 80 @b L0102}\n{:@b}{end}\n"},
+        {ONE(""), "[a]\n{choice 0A 01 @b 102}A.\n{:@b}{end}\n"},
+        {ONE(""), "[a]\nA.{f8 27 @b 102}{end}\n{:@b}{end}\n"},
+        {ONE(""), "[a]\nA.\n\nB.{pge}C.{end}\n"},
+        {ONE(""), "[a]\nA.{fx 4K 00}{end}\n"},
+        {ONE(""), "[a]\nA.{end\n"},
     };
     const unsigned char *first;
     size_t i;
     quiet = 1;
     for (i = 0; i < sizeof cases / sizeof cases[0]; i++) {
         build(cases[i].scenes, cases[i].texts);
-        if (notes != cases[i].notes) fprintf(stderr, "mistake %d: %d notes\n", (int)i, notes);
-        assert(notes == cases[i].notes);
-        assert(Story_Text(1, disc, &first) == disc && (first == NULL) == cases[i].refused);
+        if (notes != 1) fprintf(stderr, "mistake %d: %d notes\n", (int)i, notes);
+        assert(notes == 1);
+        assert(Story_Text(1, disc, &first) == disc && !first);
     }
+    /* Where it is, by the lines under its "[a]". */
+    build(ONE(""), "[a]\nA.\n\nB.{pge}C.{end}\n");
+    assert(!strcmp(noted, "story: scene a: line 3: unknown code {pge}"));
     quiet = 0;
     /* One of the disc's that a mod gave a portrait to has it. */
     own_portrait = 17;
-    build("{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "\xEF\xBB\xBF[a]\n{face Kaiba}A.{end}\n");
+    build(ONE(""), "\xEF\xBB\xBF[a]\n{face Kaiba}A.{end}\n");
     Story_Text(1, disc, &first);
-    assert(!notes && first && upload_count == 2);       /* and a byte-order mark is no text */
+    assert(!notes && first && first[0] == 0xF6 && first[1] == DIALOG_FACE_OF(17));   /* and a byte-order mark is no text */
     own_portrait = -1;
+    /* And every way to go somewhere that is right. */
+    build(ONE(""), "[a]\n{:@a}{:@b} {:@c}{call L125A}{choice 0A 01}A.\nB.{choose 80 @b 0}\r\n"
+                   "{:@d}{if 0026 @c}{f8 27 @a @b}{f8 11 03}C.{jump @d}\nIn no text.\n");
+    assert(!notes);
     /* A language without a file has English, and the player's own folder is read too. */
     build("{\"scenes\": [{\"id\": \"a\", \"before\": 1}]}", "[a]\nA.{end}\n");
     put_file("text-en.txt", "[a]\nAn English one.{end}\n");
@@ -594,7 +610,6 @@ static void shipped(const char *folder)
                 assert(duelist > 0);
                 records[duelist][0] = 1;
             }
-            upload_count = 0;
             told_last[0] = '\0';
             if (flag) {
                 found = Story_AtFlag((int)Json_Number(flag, 0), disc, &instead) != NULL;
@@ -602,7 +617,7 @@ static void shipped(const char *folder)
                 /* Others may stand at the same place, one a visit. */
                 one = Json_TypeOf(before) == JSON_ARRAY ? Json_At(before, 0) : before;
                 for (visits = 0; visits < 8 && strcmp(told_last, id); visits++) {
-                    text = follows ? Story_After((int)Json_Number(one, 0), ended(disc))
+                    text = follows ? Story_After((int)Json_Number(one, 0))
                                    : Story_Text((int)Json_Number(one, 0), disc, &first);
                     found = first || (text && text != disc);
                 }
