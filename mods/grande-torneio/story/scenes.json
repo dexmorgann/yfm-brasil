@@ -1,0 +1,5 @@
+{
+ "scenes": [
+  {"id": "janela", "at_flag": "0x6E", "instead": true}
+ ]
+}

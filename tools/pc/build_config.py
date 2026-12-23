@@ -114,10 +114,11 @@ LUA_SOURCES = {
 }
 
 # Its names, those of how a mod is written and of the disc's cards, and this edition's own (the launcher, the
-# interface's words, the opponents' levels and brain, the tournament's rivals) are not lent to code mods (nor their
-# headers, build_game32.py write_sdk): once lent, they could never change.
+# interface's words, the opponents' levels and brain, the tournament's rivals, the story's scenes, the pictures
+# borrowed from the disc) are not lent to code mods (nor their headers, build_game32.py write_sdk): once lent, they
+# could never change.
 LUA_NAME = re.compile(r"lua(open|i|[A-Z])?_|MemoriesLua|Editor(Window|Ui|Data)_|JsonText_|ModProject_|Cards_(Disc|OnScreen)"
-                      r"|Launch(erWindow)?_|Ui_|Ai(Levels|Brain|Planner)_|Rivals_|LevelNote_")
+                      r"|Launch(erWindow)?_|Ui_|Ai(Levels|Brain|Planner)_|Rivals_|Story_|DiscPicture_|LevelNote_")
 
 # Upstream's in-game card editor. This edition does without it: cards are changed in the FM Editor (tools/pc/fm_editor).
 # Its three units stay in the tree, as upstream has them, so that its changes still merge; no game is built with them.

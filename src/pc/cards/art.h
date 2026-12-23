@@ -74,6 +74,9 @@ int CardArt_IndexedSheet(const char *path, int count, int w, int h, unsigned cha
 int CardArt_ImageSize(const char *path, int *width, int *height);
 /* PORTRAIT_RECORD bytes: a duelist's face for the Free Duel grid. */
 int CardArt_PortraitFromImage(const char *path, unsigned char *record, char *why, size_t why_size);
+/* The same from a card's own record (CARD_ART_RECORD bytes): the square of
+ * its picture at x, y, `side` texels wide, moved inside it if it sticks out. */
+int CardArt_PortraitFromRecord(const unsigned char *card, int x, int y, int side, unsigned char *record);
 /* A guardian star's icon, CARD_ICON_SIDE square at 4 bits a pixel (128
  * bytes, the low nibble first), from a PNG (stars.h): with `palette` its 16
  * colors (the disc's stars'), else the PNG's own 15 in `clut` (entry 0

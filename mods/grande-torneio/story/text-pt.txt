@@ -1,0 +1,9 @@
+[janela]
+{f8 15 A1}{state 05 05 00}{f8 15 A0}O quarto do príncipe está
+em silêncio...{page}Pela janela entram o som dos
+tambores e o cheiro de pão doce.{page}É noite de festival.{page}{call L125A} tenta dormir.
+Vira para um lado.
+Vira para o outro...{page}Os tambores não param.{page}...{page}{f8 15 A1}{state 0F 1E 00}{f8 15 A0}Um lençol amarrado na janela.
+Um pulo no jardim...{page}{fx 41 00}Meu príncipe? Trouxe um
+chá para ajudá-lo a...{page}...{page}De novo pela janela!?
+Ai, estas minhas pernas...{page}{fx 41 80}{f8 16}{end}

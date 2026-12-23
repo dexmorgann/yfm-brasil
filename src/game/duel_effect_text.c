@@ -20,6 +20,7 @@
 #include "pc/cards/cards.h"
 #include "pc/free_duel/duelists.h"
 #include "pc/free_duel/rivals.h"
+#include "pc/free_duel/story.h"
 #include "pc/text/text.h"
 #include "pc/text/number_width.h"
 #include "pc/cards/stars.h"
@@ -73,6 +74,7 @@ static void sort_glyph_sprite(GsSPRITE *spr, GsOT *ot, s32 pri)
 #include "pc/cards/cards.h"
 #include "pc/free_duel/duelists.h"
 #include "pc/free_duel/rivals.h"
+#include "pc/free_duel/story.h"
 #include "pc/text/glyphs.h"
 #include "pc/text/number_width.h"
 #include "pc/text/menu_cut.h"
@@ -3584,6 +3586,22 @@ void Text_JumpBySelectorB(DuelEffectChannel *object)
 #endif
 }
 
+#ifdef MEMORIES_PC
+/* Where a text sets a story flag, a scene a mod tells there (story.h): over
+   the text, or in place of the rest of it and of the flag, which it then
+   answers for. 1 when the flag is not to be set. */
+static s32 Text_TellSceneAtFlag(DuelEffectChannel *object, s32 flag)
+{
+    int instead;
+    const u8 *scene = Story_AtFlag(flag, &instead);
+
+    if (scene == 0) return 0;
+    if (!instead) object->stream_index++;
+    object->streams[object->stream_index] = (u8 *)scene;
+    return instead;
+}
+#endif
+
 void Text_UnlockDuelist(DuelEffectChannel *object)
 {
     s16 duelist_id;
@@ -3600,6 +3618,9 @@ void Text_UnlockDuelist(DuelEffectChannel *object)
         Library_UpdateCardUsedFlag(
             duelist_id + CAMPAIGN_FLAG_DUELIST_DEFEATED_BASE);
         Library_UpdateCardUsedFlag(duelist_id + FREE_DUEL_UNLOCK_FLAG_BASE);
+#ifdef MEMORIES_PC
+        Text_TellSceneAtFlag(object, duelist_id + CAMPAIGN_FLAG_DUELIST_DEFEATED_BASE);
+#endif
     }
 }
 
@@ -3752,6 +3773,9 @@ void Text_HandleCampaignFlagCommand(DuelEffectChannel *object)
 
     flag &= CAMPAIGN_FLAG_COMMAND_WORD_MASK;
     if (flag & CAMPAIGN_FLAG_COMMAND_WRITE) {
+#ifdef MEMORIES_PC
+        if (Text_TellSceneAtFlag(object, flag & CAMPAIGN_FLAG_COMMAND_PAYLOAD_MASK)) return;
+#endif
         Library_UpdateCardUsedFlag(flag & CAMPAIGN_FLAG_COMMAND_PAYLOAD_MASK);
         return;
     }
@@ -4198,6 +4222,17 @@ void TextBox_BuildStep(DuelEffectChannel *object)
         text = (u8 *)Duelists_Text((u16)object->status.f.initial_string_id, text);
         /* and the tournament's new rounds, in place of the disc's (rivals.h). */
         text = (u8 *)Rivals_Text((u16)object->status.f.initial_string_id, text);
+        {
+            /* A scene a mod tells here (story.h): over the text, which goes
+               on at the scene's {end} as after a {call}. */
+            const u8 *first;
+
+            text = (u8 *)Story_Text((u16)object->status.f.initial_string_id, text, &first);
+            if (first) {
+                object->streams[1] = (u8 *)first;
+                object->stream_index = 1;
+            }
+        }
 #endif
         object->streams[0] = text;
 #ifdef MEMORIES_PC

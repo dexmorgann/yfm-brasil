@@ -95,7 +95,8 @@ enum {
      * from the duelist's file, not a translation: these ids only name them
      * to the listing compiler. */
     TEXT_OWN_RIVAL_INTRO = 0xFE80,
-    TEXT_OWN_RIVAL_WON = 0xFE81
+    TEXT_OWN_RIVAL_WON = 0xFE81,
+    TEXT_OWN_STORY = 0xFE82         /* a scene a mod adds to the campaign (free_duel/story.h), likewise */
 };
 /* Ids above the block, which the port composes rather than a translation
  * writing them: FF00-FF57 the name of a duelist a mod added, one each

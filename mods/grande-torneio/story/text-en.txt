@@ -1,0 +1,9 @@
+[janela]
+{f8 15 A1}{state 05 05 00}{f8 15 A0}The prince's chamber
+is silent...{page}Drums and the smell of sweet
+bread drift in by the window.{page}It is the night of the festival.{page}{call L125A} tries to sleep.
+Turns to one side.
+Turns to the other...{page}The drums will not stop.{page}...{page}{f8 15 A1}{state 0F 1E 00}{f8 15 A0}A bedsheet tied to the window.
+A jump into the garden...{page}{fx 41 00}My prince? I brought you
+some tea to help you...{page}...{page}By the window again!?
+Oh, these old legs of mine...{page}{fx 41 80}{f8 16}{end}

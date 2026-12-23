@@ -6,6 +6,7 @@
 #include "pc/compat/fs.h"
 #include "card_art_cache.h"
 #include "art.h"
+#include "disc_picture.h"
 #include "pc/compat/posix.h"
 #include "pc/mods/mods.h"
 #include <dirent.h>
@@ -346,6 +347,14 @@ static int make(const Entry *entry, unsigned char *record, int note, int *failed
     int parts = 0;
     *failed = 0;
     memset(record, 0, CARD_ART_RECORD);
+    if (DiscPicture_IsName(entry->art)) {
+        /* One of the disc's own in other colors (disc_picture.h): no file, so
+         * never kept on disk nor made by the thread, which leaves the drive
+         * to the game's. */
+        if (DiscPicture_Record(entry->art, record)) return ART_CACHE_PICTURE | ART_CACHE_THUMBNAIL;
+        *failed |= ART_CACHE_PICTURE;
+        return 0;
+    }
     if (entry->art) {
         if ((entry->see_through ? CardArt_FromImageSeeThrough : CardArt_FromImage)(entry->art, record, why, sizeof(why))) {
             parts |= ART_CACHE_PICTURE | ART_CACHE_THUMBNAIL;

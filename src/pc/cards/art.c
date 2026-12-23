@@ -697,6 +697,36 @@ int CardArt_PortraitFromImage(const char *path, unsigned char *record, char *why
     return 1;
 }
 
+int CardArt_PortraitFromRecord(const unsigned char *card, int x, int y, int side, unsigned char *record)
+{
+    Rgb *source, art[PORTRAIT_SIDE * PORTRAIT_SIDE];
+    unsigned short clut[256];
+    int i, j;
+
+    if (side <= 0 || side > CARD_ART_HEIGHT) side = CARD_ART_HEIGHT;
+    if (x > CARD_ART_WIDTH - side) x = CARD_ART_WIDTH - side;
+    if (y > CARD_ART_HEIGHT - side) y = CARD_ART_HEIGHT - side;
+    if (x < 0) x = 0;
+    if (y < 0) y = 0;
+    if (!(source = malloc((size_t)side * (size_t)side * sizeof(*source)))) return 0;
+    for (j = 0; j < side; j++) {
+        for (i = 0; i < side; i++) {
+            const unsigned char *entry =
+                card + CARD_ART_CLUT + 2 * card[CARD_ART_PIXELS + (y + j) * CARD_ART_WIDTH + x + i];
+            const unsigned color = entry[0] | (unsigned)entry[1] << 8;
+            Rgb *out = &source[j * side + i];
+            out->r = (unsigned char)((color & 31) * 255 / 31);
+            out->g = (unsigned char)((color >> 5 & 31) * 255 / 31);
+            out->b = (unsigned char)((color >> 10 & 31) * 255 / 31);
+        }
+    }
+    resample(source, side, side, art, PORTRAIT_SIDE, PORTRAIT_SIDE);
+    quantize(art, PORTRAIT_SIDE * PORTRAIT_SIDE, 63, clut, record);
+    put_clut(record + PORTRAIT_PIXELS, clut, 64);
+    free(source);
+    return 1;
+}
+
 /* A guardian star's icon (stars.h): 16x16 at 4 bits a pixel, index 0 where
  * the PNG is less than half covered. With `palette` (16 colors, 0 the
  * transparent one) each pixel takes the nearest of its entries 1-15, as the

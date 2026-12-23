@@ -159,7 +159,11 @@ void Duelists_Frame(void);
  * for the scaled picture, which draws it at its own size through the texture
  * pack (TexturePack_AddMade), which knows the upload by the record's bytes.
  * So a portrait is as sharp as the file is, and nothing more is asked of the
- * mod. */
+ * mod.
+ *
+ * An entry with no picture of its own may borrow one of the disc's with
+ * "face" (pc/cards/disc_picture.h). And a player's own picture comes before
+ * either: "portraits/<id>.png" in the user folder. */
 const unsigned char *Duelists_Portrait(int duelist);
 /* A duelist's own large character, its "bust" (busts.h): the bust's number,
  * -1 for none (the campaign's character of its base, if any, then).

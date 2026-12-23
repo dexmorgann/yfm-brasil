@@ -31,12 +31,13 @@ RAIZ = Path(__file__).resolve().parents[4]
 sys.dont_write_bytecode = True
 sys.path[:0] = [str(Path(__file__).parent), str(RAIZ / "tools/pc/editor_facil"), str(RAIZ / "tools/pc")]
 
+import cenas_da_historia as cenas            # noqa: E402
 import disco_de_mentira as mentira           # noqa: E402
 import montar                                # noqa: E402
 import yfm_control                           # noqa: E402
 
 PULADO = 77
-CAMPANHA, DUELO, DUELO_LIVRE, FIM_DE_JOGO = 2, 3, 6, 12      # src/game/main_modes.h
+CAMPANHA, DUELO, MAPA, DUELO_LIVRE, FIM_DE_JOGO, CREDITOS = 2, 3, 5, 6, 12, 15      # src/game/main_modes.h
 ESPERA_ESCOLHA = 0x0D                                        # o comando do roteiro que abre a loja (notes/torneio.md)
 PRIMEIRO_NOVO, TEXTO_DO_AVISO = 40, 0x20
 CARTAS = 5
@@ -69,7 +70,7 @@ class Partida(yfm_control.Game):
         self.step(30)
         self.poke("gDuel_awPlayerDeck", struct.pack("<40H", *range(1, 41)))
         self.poke("gDuel_awPlayerDeck", struct.pack("<I", codigo), 0x334)
-        self.poke("gCampaignSceneIndex", bytes([mentira.PRIMEIRA_CENA]))
+        self.poke("gCampaignSceneIndex", bytes([cenas.PRIMEIRA_LOJA]))
         self.poke("gMain_bActiveModeState", bytes([CAMPANHA]))
         self.wait_until(lambda g: g.mode() == CAMPANHA, 600, what="a campanha")
 
@@ -108,14 +109,15 @@ class Partida(yfm_control.Game):
         raise RuntimeError(f"parou no modo {self.mode()}, cena {self.u8('gCampaignSceneIndex'):02X}")
 
     def acabou(self):
-        return self.mode() == CAMPANHA and self.u8("gCampaignSceneIndex") == mentira.ULTIMA_CENA and not self.u16("gScript_wCommandWord") & 0x1F
+        return self.mode() == CAMPANHA and self.u8("gCampaignSceneIndex") == cenas.VENCEU_O_KAIBA
 
     def duelar(self, vencer=True):
-        """Joga uma carta com a vida de um lado em zero, e passa tudo até sair do duelo. A vida com que ele começou."""
+        """Joga um monstro com a vida de um lado em zero, e passa tudo até sair do duelo. A vida com que ele começou. (O disco
+        de mentira não tem as animações das mágicas, e a do Dark Hole nunca acabaria.)"""
         self.duel_ready()
         vida = self.duel()[1]["lp"]
         self.poke("gDuel_aSideStates", struct.pack("<HH", 0, 0), (yfm_control.SIDE_SIZE if vencer else 0) + 0x12)
-        self.play_card(0)
+        self.play_card(next(i for i, carta in enumerate(self.duel()[0]["hand"]) if carta and carta["attack"]))
         for i in range(1500):
             if self.mode() != DUELO:
                 return vida

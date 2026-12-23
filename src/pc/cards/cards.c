@@ -10,6 +10,7 @@
 #include "cards.h"
 #include "art.h"
 #include "card_art_cache.h"
+#include "disc_picture.h"
 #include "card_layout.h"
 #include "card_layout_art.h"
 #include "card_notes.h"
@@ -25,6 +26,7 @@
 #include "pc/platform/ui_config.h"
 #include "pc/free_duel/duelists.h"
 #include "pc/text/glyphs.h"
+#include "pc/text/language.h"
 #include "card_foil.h"
 #include "pc/text/text.h"
 #include "pc/mods/mods.h"
@@ -1414,7 +1416,7 @@ static void shape_list_push(ShapeList *list, unsigned hash)
 static int refreshed_key(const char *name)
 {
     static const char *const keys[] = {"attack", "defense", "level", "attribute", "stars", "name", "description",
-                                       "art", "thumbnail", "art_transparent", "field_art", "title"};
+                                       "art", "thumbnail", "art_transparent", "picture", "field_art", "title"};
     for (size_t i = 0; i < sizeof(keys) / sizeof(*keys); i++)
         if (!strcmp(name, keys[i])) return 1;
     return 0;
@@ -1612,6 +1614,7 @@ static void add_full_picture(const char *path, const unsigned char *record, int 
 {
     int w = thumbnail ? CARD_THUMB_WIDTH : CARD_ART_WIDTH, h = thumbnail ? CARD_THUMB_HEIGHT : CARD_ART_HEIGHT;
     int x, y, cw, ch, width, height;
+    if (DiscPicture_IsName(path)) return; /* the disc's own picture: no larger one */
     if (!CardArt_Crop(path, w, h, &x, &y, &cw, &ch, &width, &height) || (cw <= w && ch <= h)) return;
     /* A picture with see-through parts keeps them in its larger copy too, the thumbnail's as well. */
     if (!(see_through && CardArt_HasHoles(path) ? TexturePack_AddMadeSeeThrough : TexturePack_AddMade)(
@@ -1827,6 +1830,20 @@ static int entry_file(const JsonValue *entry, const char *key, const char *direc
     return 0;
 }
 
+/* A card's text in this launch's language: "description" is a string, for
+ * every language, or an object of them by language code ("pt", "en"), of which
+ * "en" (else the first) stands for a language it does not have. */
+static const char *entry_description(const JsonValue *entry)
+{
+    const JsonValue *text = Json_Member(entry, "description");
+    if (Json_TypeOf(text) == JSON_OBJECT) {
+        const JsonValue *mine = Json_Member(text, Language_Code(Language_Current()));
+        if (!mine) mine = Json_Member(text, "en");
+        text = mine ? mine : Json_At(text, 0);
+    }
+    return Json_String(text, NULL);
+}
+
 static void add_entry(const char *mod, const char *directory, int index, const JsonValue *entry, BuildContext *context)
 {
     const JsonValue *replace = Json_Member(entry, "replace");
@@ -1834,7 +1851,7 @@ static void add_entry(const char *mod, const char *directory, int index, const J
     const JsonValue *stars = Json_Member(entry, "stars");
     const char *name = Json_String(Json_Member(entry, "name"), NULL);
     const char *setting = Json_String(Json_Member(entry, "count_setting"), NULL);
-    const char *description = Json_String(Json_Member(entry, "description"), NULL);
+    const char *description = entry_description(entry);
     char title_path[1200] = "", field_path[1200] = ""; /* in a refresh: the PNGs read only for a card that had another */
     unsigned title_says = 0, field_says = 0;
     const JsonValue *password_value = Json_Member(entry, "password");
@@ -2206,6 +2223,19 @@ static void add_entry(const char *mod, const char *directory, int index, const J
                 if (ok) snprintf(full[k], sizeof(full[k]), "%s", path);
             }
             if (!ok) NOTE(mod, "cards[%d]: \"%s\": %s", index, keys[k], why);
+        }
+        /* Without a PNG, "picture" borrows one of the disc's, in other colors if it says (disc_picture.h). */
+        if (!known && count && !full[0][0] && Json_Member(entry, "picture")) {
+            const JsonValue *borrowed = Json_Member(entry, "picture");
+            const int of = Json_TypeOf(borrowed) == JSON_OBJECT ? Cards_Reference(Json_Member(borrowed, "card")) : 0;
+            DiscColors colors;
+            if (of >= 1 && of <= CARD_COUNT) {
+                DiscPicture_ReadColors(borrowed, &colors);
+                DiscPicture_Name(full[0], of, &colors);
+                parts |= ART_PICTURE | ART_THUMBNAIL;
+            } else {
+                NOTE(mod, "cards[%d]: \"picture\" is {\"card\": a card of the disc}", index);
+            }
         }
         if (known) {
             art_handle = known;

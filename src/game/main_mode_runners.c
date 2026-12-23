@@ -11,6 +11,7 @@
 #include "pc/platform/title_menu.h"
 #include "pc/tower/tower.h"
 #include "pc/free_duel/rivals.h"
+#include "pc/free_duel/story.h"
 #endif
 #ifdef MEMORIES_PC
 #include "pc/platform/title_jump.h"
@@ -210,6 +211,7 @@ void Main_RunDuel(void)
             gCampaignSceneIndex = table[gDuel_bPlayerLost];
 #ifdef MEMORIES_PC
         Rivals_AfterDuel();   /* a round a mod added to the tournament (rivals.h) */
+        Story_AfterDuel();    /* or a duel in a scene it added to the story (story.h) */
 #endif
         break;
     }

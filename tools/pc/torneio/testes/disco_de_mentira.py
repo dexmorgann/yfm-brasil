@@ -4,9 +4,9 @@
     python3 tools/pc/torneio/testes/disco_de_mentira.py disco.bin [--celular]
 
 Tem o tamanho do disco americano e os nomes, números e tabelas que o projeto publica em notes/ (jogo_falso.py, do
-editor fácil). O resto é meu e mínimo: os roteiros dos adversários, as cenas do torneio (a loja e a abertura de cada
-rodada) e, no lugar das animações do duelo, um programa de seis instruções que diz que elas acabaram. Onde ficam figuras,
-sons e modelos há zeros. Nada aqui vem do jogo.
+editor fácil). O resto é meu e mínimo: os roteiros dos adversários, as cenas da campanha (cenas_da_historia.py) e, no
+lugar das animações do duelo, um programa de seis instruções que diz que elas acabaram. Onde ficam figuras, sons e modelos
+há zeros. Nada aqui vem do jogo.
 
 --celular serve ao aplicativo do Android (e ao do macOS). Ele lê os valores iniciais das variáveis do jogo no executável
 do disco, em vez de levá-los no programa: sem eles não acha nem os arquivos. Vão tirados dos objetos da versão de 32 bits
@@ -22,8 +22,9 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[4]
 OBJETOS = RAIZ / "tmp/pc/game32/obj"
 sys.dont_write_bytecode = True
-sys.path.insert(0, str(RAIZ / "tools/pc/editor_facil/testes"))
+sys.path[:0] = [str(Path(__file__).parent), str(RAIZ / "tools/pc/editor_facil/testes")]
 
+import cenas_da_historia                     # noqa: E402
 import jogo_falso                            # noqa: E402
 
 SETOR, CRU = 2048, 2352                      # os dados de um setor e o setor inteiro, como está no .bin
@@ -48,10 +49,8 @@ IMAGENS = {"main_menu": ["main_menu"], "credits": ["credits"], "password": ["pas
 TAMANHO_DE_UM_MODULO = 0x18000
 
 ROTEIROS_DO_DUELO, UM_TERRENO, NA_MAO, NO_CAMPO = 0x16C6, 0xEB, 184, 187   # setores de WA (notes/ai-scripts.md)
-CENAS = (0x1E57 + 17) * SETOR                # o banco de cenas da campanha em que está o torneio
-LOJAS = [0x054A, 0x056C, 0x056D, 0x056E, 0x056F, 0x0570, 0x0571, 0x0572, 0x0573]        # a loja antes de cada duelo do disco
-ABERTURAS = [0x054B, 0x054E, 0x0551, 0x0554, 0x0557, 0x055D, 0x0560, 0x0563, 0x0566]    # a fala que abre cada um
-PRIMEIRA_CENA, ULTIMA_CENA = 0x74, 0x86      # as que os duelos do torneio chamam, de duas em duas; a última é depois do Kaiba
+CENAS = (0x1E57 + 17) * SETOR                # o banco de cenas da campanha
+LUGARES = 0x801691A8                         # a tabela dos lugares do mapa (src/overlays/overworld/location_table.c)
 
 
 def modulos():
@@ -141,17 +140,16 @@ def roteiros():
     return mao, campo
 
 
-def cenas():
-    """O banco de cenas: antes de cada duelo do disco, a loja e a fala da abertura; a última cena só para."""
-    lista = {PRIMEIRA_CENA + 2 * r: struct.pack("<BHHBHB", 0x0D, loja, PRIMEIRA_CENA + 2 * r, 2, abertura, 0)
-             for r, (loja, abertura) in enumerate(zip(LOJAS, ABERTURAS))}
-    lista[ULTIMA_CENA] = b"\0"
-    banco, livre = bytearray(struct.pack("<H", 0x1F0) * 0x100).ljust(0x1000, b"\0"), 0x200   # em 0x1F0, uma cena que só para
-    for numero, cena in lista.items():
-        struct.pack_into("<H", banco, 2 * numero, livre)
-        banco[livre:livre + len(cena)] = cena
-        livre += len(cena)
-    return bytes(banco)
+def lugares():
+    """Os 16 lugares do mapa e as saídas de cada um: o programa os lê no módulo do mapa, e não no código dele."""
+    texto = (RAIZ / "src/overlays/overworld/location_table.c").read_text().split("#else", 2)[-1].replace("LOCATION_9_EXIT_Y", "192")
+    numeros = [int(n, 0) for n in re.findall(r"-?\b(?:0x[0-9A-Fa-f]+|\d+)\b", texto.split("{", 1)[1])]
+    assert len(numeros) == 16 * (10 + 4 * 8), f"{len(numeros)} números na tabela dos lugares"
+    tabela = b""
+    for i in range(0, len(numeros), 42):
+        tabela += struct.pack("<H7h2B", *numeros[i:i + 10])
+        tabela += b"".join(struct.pack("<H2hH4B", *numeros[i + j:i + j + 8]) for j in range(10, 42, 8))
+    return tabela
 
 
 def montar(celular=False):
@@ -179,7 +177,11 @@ def montar(celular=False):
     # A animação que já acabou: progress = 1 e gDuelEffect_bRequestFinished = 1.
     for setor in os_modulos["duel_effects"][1]:
         disco.por(WA, setor * SETOR + 0x2B0, struct.pack("<6I", 0x24080001, 0xA0E8001D, 0x3C09800A, 0xA128B261, 0x03E00008, 0))
-    disco.por(WA, CENAS, cenas())
+    disco.por(WA, CENAS, cenas_da_historia.montar())
+    for nome in ("overworld_before_coup", "overworld_after_coup"):
+        arquivo, setores, carga = os_modulos[nome]
+        for setor in setores:
+            disco.por(arquivo, setor * SETOR + LUGARES - carga, lugares())
     return disco
 
 

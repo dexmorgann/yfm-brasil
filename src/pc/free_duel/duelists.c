@@ -13,6 +13,7 @@
 #include "duelists.h"
 #include "busts.h"
 #include "rivals.h"
+#include "story.h"
 #include "pc/tower/tower.h"
 #include "game/card_constants.h"
 #include "pc/cards/cards.h"
@@ -25,6 +26,7 @@
 #include "pc/platform/loading.h"
 #include "pc/compat/fs.h"
 #include "pc/cards/art.h"
+#include "pc/cards/disc_picture.h"
 #include "pc/render/texture_pack.h"
 #include "pc/text/glyphs.h"
 #include "pc/guest/low_memory.h"
@@ -57,6 +59,12 @@ typedef struct {
     unsigned char replace_bust;    /* "replace_bust": the campaign shows its bust too */
     int rival;                     /* "campaign": its round in the tournament (rivals.h), -1 none */
     char *art;                     /* the PNG it was made from, for the scaled picture */
+    /* "face": one of the disc's pictures instead of a PNG (disc_picture.h),
+     * read when it is first shown. A name is looked up only then, as an
+     * unlock's are: the card list is not built yet when an entry is read. */
+    DiscFace face;
+    char face_of[REFERENCE_MAX];   /* the duelist or the card, or "" when `face` has the number */
+    unsigned char face_failed;
     /* "ranks": how a duel against it is scored, five threshold/change pairs
      * per rule over what its block holds. Given to the tables once the
      * duelist has an id (tables.h). */
@@ -225,10 +233,30 @@ const signed char *Duelists_AiRow(int duelist)
     return gDuel_aOpponentData[Duelists_BaseId(duelist)];
 }
 
+/* The "face" of an entry with no PNG, off the disc: once, when it is first
+ * asked for. Its base's stands if it cannot be read. */
+static void make_face(Duelist *one)
+{
+    unsigned char *record;
+
+    if (one->face_of[0])
+        one->face.number = one->face.from == DISC_FACE_CARD ? Cards_Named(one->face_of) : Duelists_Named(one->face_of);
+    record = malloc(PORTRAIT_RECORD);
+    if (record && DiscPicture_Face(&one->face, record)) {
+        one->portrait = record;
+        return;
+    }
+    free(record);
+    one->face_failed = 1;
+    Mods_Note(one->mod, "duelists[%d]: its \"face\" is no picture of the disc's; its base's stands", one->index);
+}
+
 const unsigned char *Duelists_Portrait(int duelist)
 {
-    const Duelist *one = entry_at(duelist);
-    return one ? one->portrait : NULL;
+    Duelist *one = entry_at(duelist);
+    if (!one) return NULL;
+    if (!one->portrait && one->face.from != DISC_FACE_NONE && !one->face_failed) make_face(one);
+    return one->portrait;
 }
 
 int Duelists_Bust(int duelist)
@@ -734,6 +762,40 @@ static int taken_identity(const char *identity)
 /* One duelist: an object as "duelists" holds them, or as a file of its own
  * in "duelists/" holds one. `named` is the identity the file's own name
  * gives it, NULL when the entry names itself. `index` is for the notes. */
+/* "face": {"dialog": "0x4B"}, {"duelist": name} or {"card": name, "crop":
+ * [x, y, side]}, with the colors a card's "picture" may take. */
+static void read_face(const char *mod, const JsonValue *value, int index, Duelist *one)
+{
+    static const char *const from[] = {"dialog", "duelist", "card"};
+    const JsonValue *of = NULL, *crop = Json_Member(value, "crop");
+    int kind;
+
+    for (kind = 0; kind < 3 && !of; kind++) {
+        if ((of = Json_Member(value, from[kind])) != NULL) one->face.from = DISC_FACE_DIALOG + kind;
+    }
+    if (!of) {
+        Mods_Note(mod, "duelists[%d]: \"face\" names a \"dialog\" portrait, a \"duelist\" or a \"card\"", index);
+        return;
+    }
+    if (Json_TypeOf(of) == JSON_STRING && one->face.from != DISC_FACE_DIALOG)
+        snprintf(one->face_of, sizeof one->face_of, "%s", Json_String(of, ""));
+    else if (Json_TypeOf(of) == JSON_STRING)
+        one->face.number = (int)strtol(Json_String(of, "0"), NULL, 0);
+    else
+        one->face.number = (int)Json_Number(of, 0);
+    one->face.side = 80;
+    one->face.x = (CARD_ART_WIDTH - 80) / 2;
+    one->face.y = 0;
+    if (crop && Json_Count(crop) == 3) {
+        one->face.x = (int)Json_Number(Json_At(crop, 0), one->face.x);
+        one->face.y = (int)Json_Number(Json_At(crop, 1), one->face.y);
+        one->face.side = (int)Json_Number(Json_At(crop, 2), one->face.side);
+    } else if (crop) {
+        Mods_Note(mod, "duelists[%d]: \"crop\" is the left, the top and the side of a square", index);
+    }
+    DiscPicture_ReadColors(value, &one->face.colors);
+}
+
 static void read_one_duelist(const char *mod, const char *mod_directory, const JsonValue *entry, int index,
                              const char *named)
 {
@@ -953,7 +1015,18 @@ static void read_one_duelist(const char *mod, const char *mod_directory, const J
         const char *art = Json_String(Json_Member(entry, "portrait"), NULL);
         char path[1024], why[256];
         int have = 0;
-        if (art && !Paths_Contained(art)) {
+        /* The player's own picture for it comes first: "portraits/<id>.png"
+         * in the user folder, whichever mod the duelist is from. */
+        if (key && Paths_UserDir() &&
+            snprintf(path, sizeof path, "%s/portraits/%s.png", Paths_UserDir(), key) < (int)sizeof path) {
+            FILE *file = fopen(path, "rb");
+            if (file) {
+                fclose(file);
+                have = 1;
+            }
+        }
+        if (have) {
+        } else if (art && !Paths_Contained(art)) {
             Mods_Note(mod, "duelists[%d]: portrait %s is not a path inside the mod", index, art);
         } else if (art) {
             have = snprintf(path, sizeof path, "%s/%s", mod_directory, art) < (int)sizeof path;
@@ -980,6 +1053,7 @@ static void read_one_duelist(const char *mod, const char *mod_directory, const J
                 if (one.art) strcpy(one.art, path);
             }
         }
+        if (!one.portrait && Json_Member(entry, "face")) read_face(mod, Json_Member(entry, "face"), index, &one);
     }
     {   /* Its own large character (busts.h), over its base's campaign one;
          * "replace_bust" puts it in the campaign too, for a disc duelist
@@ -1326,6 +1400,7 @@ void Duelists_Clear(void)
     memset(replaced, 0, sizeof replaced);
     Busts_Clear();
     Rivals_Clear();
+    Story_Clear();
 }
 
 void Duelists_Build(void)
@@ -1351,6 +1426,7 @@ void Duelists_Build(void)
      * tournament's new rounds say (rivals.h). */
     Busts_Make();
     Rivals_BuildText();
+    Story_Build();   /* and the scenes that name them (story.h) */
     /* A code mod resolves an identity to the id it has this run through the
        host's duelist_id, as it does a card's (modapi.h). */
     Mods_SetDuelistResolver(Duelists_Find);

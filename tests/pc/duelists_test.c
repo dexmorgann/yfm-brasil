@@ -12,6 +12,7 @@
 #include "pc/free_duel/duelists.h"
 #include "pc/mods/json.h"
 #include "pc/cards/tables.h"
+#include "pc/cards/disc_picture.h"
 #include "pc/debug/log.h"
 #include "pc/text/glyphs.h"
 #include "game/card_constants.h"
@@ -84,11 +85,34 @@ int Cards_Named(const char *text) { (void)text; return cards_named; }
 unsigned char *Cards_ChestSlot(void *state, int id) { return (unsigned char *)state + 0x50 + id; }
 
 /* A portrait is not made here: the cases are about which duelist is which. */
+static char portrait_path[256]; /* the last PNG asked for, and whether it reads */
+static int portraits_read;
 int CardArt_PortraitFromImage(const char *path, unsigned char *record, char *why, size_t size)
 {
-    (void)path; (void)record; (void)why; (void)size;
-    return 0;
+    snprintf(portrait_path, sizeof portrait_path, "%s", path);
+    record[0] = 0xA5;
+    snprintf(why, size, "%s is not a PNG it could read", path);
+    return portraits_read;
 }
+/* Nor is a picture of the disc's (disc_picture.c has its own cases): what it
+ * was asked for is kept, and a face of the dialogues past the last fails. */
+static DiscFace face_asked;
+static int faces_made;
+void DiscPicture_ReadColors(const JsonValue *value, DiscColors *colors)
+{
+    colors->hue = (int)Json_Number(Json_Member(value, "hue"), 0);
+    colors->saturation = colors->light = 100;
+}
+int DiscPicture_Face(const DiscFace *face, unsigned char *record)
+{
+    face_asked = *face;
+    faces_made++;
+    record[0] = 0x5A;
+    return face->number > 0 && face->number < 0x5A;
+}
+/* The scenes of the story (story.c has its own cases) come after the rivals. */
+void Story_Clear(void) {}
+void Story_Build(void) {}
 /* A bust is not made here (busts.c has its own cases): each "bust" read is
  * the next number, so a case sees which entry kept which. */
 static int busts_read;
@@ -164,7 +188,8 @@ int Paths_User(char *out, size_t size, const char *relative)
     if (!sidecars) return 1;
     return snprintf(out, size, "duelists_test_user/%s", relative) >= (int)size;
 }
-const char *Paths_UserDir(void) { return NULL; }  /* no roster folder in the cases */
+static const char *user_dir;    /* no roster folder but in the case of the player's own pictures */
+const char *Paths_UserDir(void) { return user_dir; }
 int Paths_MakeDirs(const char *path) { mkdir(path, 0777); return 0; }
 void Paths_WriteBegin(void) {}
 const char *Paths_WriteError(char *out, size_t size, const char *path)
@@ -299,6 +324,47 @@ int main(void)
     build("{\"duelists\":[{\"id\":\"early\",\"copy\":\"Teana\",\"ai\":{\"copy\":\"Late\"}}]}",
           "{\"duelists\":[{\"id\":\"late\",\"copy\":\"Nitemare\",\"name\":\"Late\"}]}");
     assert(Duelists_AiRow(40)[0] == 20);
+
+    /* A face of the disc's (disc_picture.h), read when it is first shown and
+     * once; the name of a card or a duelist is looked up only then. */
+    cards_named = 35;
+    build("{\"duelists\":[{\"id\":\"d\",\"copy\":\"Teana\",\"face\":{\"dialog\":\"0x4B\",\"hue\":30}},"
+          "{\"id\":\"s\",\"copy\":\"Teana\",\"face\":{\"duelist\":\"Late\"}},"
+          "{\"id\":\"c\",\"copy\":\"Teana\",\"face\":{\"card\":\"Dark Magician\",\"crop\":[20,8,64]}},"
+          "{\"id\":\"m\",\"copy\":\"Teana\",\"face\":{\"card\":7}},"
+          "{\"id\":\"bad\",\"copy\":\"Teana\",\"face\":{\"dialog\":\"0x99\"}},"
+          "{\"id\":\"none\",\"copy\":\"Teana\",\"face\":{}}]}",
+          "{\"duelists\":[{\"id\":\"late\",\"replace\":\"Nitemare\",\"name\":\"Late\"}]}");
+    assert(notes == 1 && !faces_made);        /* the last says nothing of whose */
+    assert(Duelists_Portrait(40)[0] == 0x5A && faces_made == 1);
+    assert(face_asked.from == DISC_FACE_DIALOG && face_asked.number == 0x4B && face_asked.colors.hue == 30);
+    assert(Duelists_Portrait(40) == Duelists_Portrait(40) && faces_made == 1);
+    assert(Duelists_Portrait(41) && face_asked.from == DISC_FACE_DUELIST && face_asked.number == 38);
+    assert(Duelists_Portrait(42) && face_asked.from == DISC_FACE_CARD && face_asked.number == 35);
+    assert(face_asked.x == 20 && face_asked.y == 8 && face_asked.side == 64);
+    assert(Duelists_Portrait(43) && face_asked.number == 7 && face_asked.x == 11 && face_asked.side == 80);
+    assert(!Duelists_Portrait(44) && notes == 2 && !Duelists_Portrait(44) && notes == 2 && faces_made == 5);
+    assert(!Duelists_Portrait(45) && !Duelists_Portrait(38) && faces_made == 5);
+    /* The player's own picture for it is before that, by its id. */
+    {
+        FILE *file;
+        mkdir(ROSTER, 0777);
+        mkdir(ROSTER "/portraits", 0777);
+        file = fopen(ROSTER "/portraits/d.png", "wb");
+        assert(file);
+        fclose(file);
+        user_dir = ROSTER;
+        portraits_read = 1;
+        build("{\"duelists\":[{\"id\":\"d\",\"copy\":\"Teana\",\"face\":{\"dialog\":\"0x4B\"}},"
+              "{\"id\":\"e\",\"copy\":\"Teana\",\"face\":{\"dialog\":\"0x4B\"}}]}", NULL);
+        assert(!strcmp(portrait_path, ROSTER "/portraits/d.png"));
+        assert(Duelists_Portrait(40)[0] == 0xA5 && Duelists_Portrait(41)[0] == 0x5A);
+        portraits_read = 0;
+        user_dir = NULL;
+        remove(ROSTER "/portraits/d.png");
+        rmdir(ROSTER "/portraits");
+        rmdir(ROSTER);
+    }
 
     /* No conditions is shown from the start. */
     memset(save, 0, sizeof save);

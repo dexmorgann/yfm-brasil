@@ -948,8 +948,8 @@ def write_sdk(build, target="i386"):
         if relative.startswith((os.path.join("pc", "third_party", "lua"), os.path.join("pc", "mods", "lua_"),
                                 os.path.join("pc", "platform", "editor_"), os.path.join("pc", "platform", "launch"),
                                 os.path.join("pc", "text", "ui_text"), os.path.join("pc", "cards", "ai_"),
-                                os.path.join("pc", "cards", "level_note"),
-                                os.path.join("pc", "free_duel", "rivals"),
+                                os.path.join("pc", "cards", "level_note"), os.path.join("pc", "cards", "disc_picture"),
+                                os.path.join("pc", "free_duel", "rivals"), os.path.join("pc", "free_duel", "story"),
                                 os.path.join("pc", "mods", "json_write"), os.path.join("pc", "mods", "mod_project"))):
             continue   # the game's Lua, for script mods, and what else is not lent (build_config.py, LUA_NAME)
         if relative.startswith(os.path.join("pc", "mods", "sdk")):
