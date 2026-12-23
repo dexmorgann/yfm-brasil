@@ -321,6 +321,75 @@ static void one_block_each(void)
     stop(&p);
 }
 
+/* As many variables as the game has, and more blocks: what a state's table
+ * says of each is found by its place, here and there (it was looked for one by
+ * one, and a load took seconds of a phone). Another session has the same
+ * variables elsewhere, its own blocks at the tokens, some fewer and some of
+ * other lengths. Each variable and block gets its own bytes; and a table that
+ * is out of order, or whose regions overlap, is refused with nothing changed. */
+static void many_regions(void)
+{
+    enum { VARIABLES = 20000, BLOCKS = 1500, LENGTH = 24, ENTRY = 32 };
+    static uint64_t here[VARIABLES][LENGTH / 8], there[VARIABLES][LENGTH / 8];
+    static void *mine[BLOCKS];
+    static uint32_t tokens[BLOCKS];
+    Process p = {0};
+    uint8_t *image, *table, kept[2 * ENTRY];
+    size_t length;
+    unsigned count;
+    long size;
+    char why[160];
+
+    start(&p, 0, 0);
+    for (int i = 0; i < VARIABLES; i++) {
+        here[i][0] = (uint64_t)i;
+        GuestRuntime_RegisterGlobal(here[i], LENGTH, 100 + (uint64_t)i, i % 8 ? MEMORIES_REGION_CONSTANT : MEMORIES_REGION_GAME);
+    }
+    for (int i = 0; i < BLOCKS; i++) {
+        mine[i] = block(40 + (size_t)i % 7 * 8, i & 0xFF);
+        tokens[i] = token_of(mine[i]);
+    }
+    p.game[0] = (uintptr_t)mine[BLOCKS / 2];
+    image = save(&p, &size);
+    GuestRuntime_Reset();
+    memset(&p, 0, sizeof(p));
+
+    start(&p, 0, 0);
+    for (int i = 0; i < VARIABLES; i++) {
+        there[i][0] = 7;
+        GuestRuntime_RegisterGlobal(there[i], LENGTH, 100 + (uint64_t)i, i % 8 ? MEMORIES_REGION_CONSTANT : MEMORIES_REGION_GAME);
+    }
+    for (int i = 0; i < BLOCKS; i += 2) block(i % 6 ? 40 + (size_t)(i / 2) % 7 * 8 : 1000, 0xEE);
+    {
+        MemoriesState state = {1, NULL, image, (size_t)size};
+        const unsigned regions = GuestRuntime_RegionCount();
+        table = (uint8_t *)Memories_StateFindChunk(&state, "arm64-regions", &length);
+        assert(table);
+        memcpy(&count, table, sizeof(count));
+        assert(count > VARIABLES + BLOCKS);
+        table += sizeof(count) + (size_t)ENTRY * 9000; /* two entries: host, length, identity, guest, flags */
+        memcpy(kept, table, sizeof(kept));
+        for (int wrong = 0; wrong < 3; wrong++) {
+            if (wrong == 0) memcpy(table + 24, kept + ENTRY + 24, 4);         /* two at one of the game's addresses */
+            else if (wrong == 1) memcpy(table, kept + ENTRY, 8);              /* two at one of the host's */
+            else { memcpy(table, kept + ENTRY, ENTRY); memcpy(table + ENTRY, kept, ENTRY); }
+            why[0] = 0;
+            assert(!Memories_NativeMemoryPrepare(&state, why, sizeof(why)) && strstr(why, "invalid"));
+            assert(GuestRuntime_RegionCount() == regions && there[8][0] == 7);
+            memcpy(table, kept, sizeof(kept));
+        }
+    }
+    load(image, size);
+    for (int i = 0; i < VARIABLES; i++) assert(there[i][0] == (i % 8 ? 7u : (unsigned)i));
+    for (int i = 0; i < BLOCKS; i++) {
+        const unsigned char *at = GuestRuntime_ResolveData((void *)(uintptr_t)tokens[i], 40);
+        assert(at && at != mine[i] && filled(at, 40 + (size_t)i % 7 * 8, i & 0xFF));
+    }
+    assert(token_of((void *)(uintptr_t)p.game[0]) == tokens[BLOCKS / 2]);
+    free(image);
+    stop(&p);
+}
+
 int main(void)
 {
     Process recording = {0}, play = {0};
@@ -363,6 +432,8 @@ int main(void)
     same_process(9000);   /* over the next saved block too */
     other_process_again();
     one_block_each();
-    puts("Host heap: a load frees no block a static holds, from another process or from this one");
+    many_regions();
+    puts("Host heap: a load frees no block a static holds, from another process or from this one; twenty thousand "
+         "regions each to its place, and a table with two in one place refused");
     return 0;
 }

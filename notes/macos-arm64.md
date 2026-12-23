@@ -135,7 +135,10 @@ recorded from here on arm64 by such a build: its start state is that kind of sta
 globals, mod storage and callback bridges keep their registered memory contracts.
 The log (stderr, logcat on Android) says which check refused a region table and the regions it was about
 (`ARM64 state: region table refused: saved region N (guest ..., flags ..., identity ...): ...`, with where a
-variable of that identity is registered now), and, for a load that met live blocks in the saved ones' way, how
+variable of that identity is registered now). The table and the registry are both in the order of the game's
+addresses, with no overlap, so a load finds each region by halves: a table out of order is refused, and the
+21,538 regions of a duel take 17 ms of a PC to check and to place (2.8 s one by one, as it was, and more on a
+phone). The log also says, for a load that met live blocks in the saved ones' way, how
 many (`ARM64 state: heap: K saved blocks kept in place, P put back; M live blocks moved out of their way and
 U mappings unmapped (B bytes in all, ...)`). A load frees no block of the heap: one in the way of a saved one
 keeps its host address and its bytes and gets another token, since a static of `src/pc` or of a code mod may

@@ -29,6 +29,9 @@ struct MemoriesNativeMemoryState {
     uintptr_t *current;
     const uint8_t **payload;
     uint8_t *created; /* MADE for the load, or BACK: live here at another token */
+    unsigned *blocks, block_count; /* which of the saved regions are heap blocks */
+    const GuestRuntimeRegion **live; /* the heap blocks here, as the load began */
+    unsigned live_count;
     int applied;
     RelocationRegion *relocations;
 };
@@ -49,13 +52,37 @@ static void release(void *host, size_t length, unsigned flags)
     if (flags & MEMORIES_REGION_MAPPING) munmap(host, length);
     else free(host);
 }
+/* Every variable of the game is a region, some twenty thousand, here and in a state, and a load asks for each of them.
+ * Both are in the order of the game's addresses, and none overlaps another: what is at an address is found by halves.
+ * (One by one, a load took a second and a half of a PC, and more of a phone.) */
+
+/* The first live region that ends past `guest`, or their count. */
+static unsigned live_past(uint64_t guest)
+{
+    unsigned low = 0, high = GuestRuntime_RegionCount();
+    while (low < high) {
+        const unsigned middle = low + (high - low) / 2;
+        const GuestRuntimeRegion *region = GuestRuntime_Region(middle);
+        if (region->guest + (uint64_t)region->length <= guest) low = middle + 1;
+        else high = middle;
+    }
+    return low;
+}
+/* The same among the saved ones but the last, which is the PS1 memory's record (Memories_NativeMemoryPrepare). */
+static unsigned saved_past(const MemoriesNativeMemoryState *pending, uint64_t guest)
+{
+    unsigned low = 0, high = pending->count - 1;
+    while (low < high) {
+        const unsigned middle = low + (high - low) / 2;
+        if (pending->saved[middle].guest + pending->saved[middle].length <= guest) low = middle + 1;
+        else high = middle;
+    }
+    return low;
+}
 static const GuestRuntimeRegion *find_region(uint32_t guest)
 {
-    for (unsigned i = 0; i < GuestRuntime_RegionCount(); ++i) {
-        const GuestRuntimeRegion *region = GuestRuntime_Region(i);
-        if (region->guest == guest) return region;
-    }
-    return NULL;
+    const GuestRuntimeRegion *region = GuestRuntime_Region(live_past(guest));
+    return region && region->guest == guest ? region : NULL;
 }
 /* For a refusal's message: the region registered here with a saved one's
  * identity, wherever its token is. */
@@ -68,18 +95,44 @@ static const GuestRuntimeRegion *find_identity(uint64_t identity, uint64_t lengt
     }
     return NULL;
 }
-/* Whether a saved region before `index` has been given the live block at `host`. */
+/* The heap blocks of both sides, one region in fifteen: the three questions
+ * below are asked for each block, and answered from these alone. */
+static int list_blocks(MemoriesNativeMemoryState *pending)
+{
+    unsigned live = GuestRuntime_RegionCount();
+    pending->blocks = calloc(pending->count ? pending->count : 1, sizeof(*pending->blocks));
+    pending->live = calloc(live ? live : 1, sizeof(*pending->live));
+    if (!pending->blocks || !pending->live) return -1;
+    for (unsigned i = 0; i < pending->count; ++i)
+        if (pending->saved[i].flags & MEMORIES_REGION_HEAP) pending->blocks[pending->block_count++] = i;
+    for (unsigned i = 0; i < live; ++i) {
+        const GuestRuntimeRegion *region = GuestRuntime_Region(i);
+        if (region && (region->flags & MEMORIES_REGION_HEAP)) pending->live[pending->live_count++] = region;
+    }
+    return 0;
+}
+/* The live block that is a saved one's allocation, wherever its token is. */
+static const GuestRuntimeRegion *find_block(const MemoriesNativeMemoryState *pending, const SavedRegion *saved)
+{
+    for (unsigned i = 0; saved->identity && i < pending->live_count; ++i) {
+        const GuestRuntimeRegion *region = pending->live[i];
+        if (region->identity == saved->identity && region->length == saved->length && region->flags == saved->flags)
+            return region;
+    }
+    return NULL;
+}
+/* Whether a saved block before `index` has been given the live block at `host`. */
 static int given(const MemoriesNativeMemoryState *pending, unsigned index, uintptr_t host)
 {
-    for (unsigned i = 0; i < index; ++i)
-        if (pending->current[i] == host) return 1;
+    for (unsigned i = 0; i < pending->block_count && pending->blocks[i] < index; ++i)
+        if (pending->current[pending->blocks[i]] == host) return 1;
     return 0;
 }
 /* Whether the state has the allocation itself, at whatever token. */
 static int has_allocation(const MemoriesNativeMemoryState *pending, uint64_t identity)
 {
-    for (unsigned i = 0; i < pending->count; ++i)
-        if ((pending->saved[i].flags & MEMORIES_REGION_HEAP) && pending->saved[i].identity == identity) return 1;
+    for (unsigned i = 0; i < pending->block_count; ++i)
+        if (pending->saved[pending->blocks[i]].identity == identity) return 1;
     return 0;
 }
 /* "saved region N (guest 0x..+0x.., flags 0x.., identity ..)" */
@@ -120,7 +173,8 @@ void Memories_NativeMemoryFree(MemoriesNativeMemoryState *pending)
         for (unsigned i = 0; i < pending->count; ++i)
             if (pending->created[i] == MADE) release((void *)pending->current[i], pending->saved[i].length, pending->saved[i].flags);
     free(pending->relocations);
-    free(pending->saved); free(pending->current); free(pending->payload); free(pending->created); free(pending);
+    free(pending->saved); free(pending->current); free(pending->payload); free(pending->created);
+    free(pending->blocks); free(pending->live); free(pending);
 }
 MemoriesNativeMemoryState *Memories_NativeMemoryPrepare(MemoriesState *state, char *why, size_t size)
 {
@@ -131,6 +185,7 @@ MemoriesNativeMemoryState *Memories_NativeMemoryPrepare(MemoriesState *state, ch
     /* Which check refused, and the regions it was about: for the log
      * (stderr, logcat on Android); the player's message stays as it was. */
     char detail[512] = "", live[160];
+    const RelocationRegion *below = NULL;
     int used;
 #define REFUSE(...) do { snprintf(detail, sizeof(detail), __VA_ARGS__); goto invalid; } while (0)
     if (!chunk || length < sizeof(count)) REFUSE("no region table");
@@ -151,6 +206,7 @@ MemoriesNativeMemoryState *Memories_NativeMemoryPrepare(MemoriesState *state, ch
         Memories_NativeMemoryFree(pending);
         return NULL;
     }
+    if (list_blocks(pending)) REFUSE("out of memory");
     for (unsigned i = 0; i < count; ++i) {
         const SavedRegion *saved = &pending->saved[i];
         const GuestRuntimeRegion *now = find_region(saved->guest), *moved;
@@ -166,26 +222,19 @@ MemoriesNativeMemoryState *Memories_NativeMemoryPrepare(MemoriesState *state, ch
             snprintf(detail + used, sizeof(detail) - used, ": outside the arena");
             goto invalid;
         }
-        for (unsigned j = 0; j < i; ++j) {
-            const SavedRegion *other = &pending->saved[j];
-            if (saved->guest < other->guest + other->length && other->guest < saved->guest + saved->length) {
-                snprintf(detail + used, sizeof(detail) - used, ": overlaps saved region %u in guest space", j);
-                goto invalid;
-            }
-            if (saved->host < other->host + other->length && other->host < saved->host + saved->length) {
-                snprintf(detail + used, sizeof(detail) - used, ": overlaps saved region %u in host space", j);
-                goto invalid;
-            }
+        if (i && saved->guest < pending->saved[i - 1].guest + pending->saved[i - 1].length) {
+            snprintf(detail + used, sizeof(detail) - used, ": out of order, or overlaps the one before it");
+            goto invalid;
         }
         if ((saved->flags & ~31u) ||
             (owned(saved->flags) && saved->flags != MEMORIES_REGION_HEAP && saved->flags != MEMORIES_REGION_MAPPING)) {
             snprintf(detail + used, sizeof(detail) - used, ": unknown flags");
             goto invalid;
         }
-        for (unsigned j = 0; j < GuestRuntime_RegionCount(); ++j) {
+        for (unsigned j = live_past(saved->guest); j < GuestRuntime_RegionCount(); ++j) {
             const GuestRuntimeRegion *region = GuestRuntime_Region(j);
-            if (saved->guest < region->guest + region->length && region->guest < saved->guest + saved->length &&
-                region->guest != saved->guest && !owned(region->flags)) {
+            if (region->guest >= saved->guest + saved->length) break;
+            if (region->guest != saved->guest && !owned(region->flags)) {
                 describe_live(live, sizeof(live), "the variable registered here at", region);
                 snprintf(detail + used, sizeof(detail) - used, ": overlaps %s", live);
                 goto invalid;
@@ -214,7 +263,7 @@ MemoriesNativeMemoryState *Memories_NativeMemoryPrepare(MemoriesState *state, ch
             snprintf(detail + used, sizeof(detail) - used, ": its token holds %s", live);
             goto invalid;
         } else if ((saved->flags & MEMORIES_REGION_HEAP) &&
-                   (moved = find_identity(saved->identity, saved->length, saved->flags)) &&
+                   (moved = find_block(pending, saved)) &&
                    !given(pending, i, moved->host)) {
             /* An earlier load moved it out of another state's way. */
             pending->current[i] = moved->host;
@@ -237,6 +286,24 @@ MemoriesNativeMemoryState *Memories_NativeMemoryPrepare(MemoriesState *state, ch
     if (!count || pending->saved[count - 1].guest != 0x80000000u) REFUSE("no PS1 memory record at the table's end");
     if (GuestRuntime_ReserveRegions((size_t)GuestRuntime_RegionCount() + count))
         REFUSE("the region registry cannot grow to %llu", (unsigned long long)GuestRuntime_RegionCount() + count);
+    /* In the order of their host addresses, for the words that point into
+     * them. There too no saved region overlaps another. */
+    pending->relocations = calloc(count, sizeof(*pending->relocations));
+    if (!pending->relocations) REFUSE("out of memory");
+    for (unsigned i = 0; i < count; ++i)
+        pending->relocations[i] = (RelocationRegion){pending->saved[i].host, pending->saved[i].length, i};
+    qsort(pending->relocations, count, sizeof(*pending->relocations), compare_host);
+    for (unsigned i = 0; i < count; ++i) {
+        const RelocationRegion *region = &pending->relocations[i];
+        if (region->index + 1 == count) continue; /* the PS1 memory's */
+        if (below && region->host - below->host < below->length) {
+            used = describe_saved(detail, sizeof(detail), region->index, &pending->saved[region->index]);
+            if (used >= 0 && (size_t)used < sizeof(detail))
+                snprintf(detail + used, sizeof(detail) - used, ": overlaps saved region %u in host space", below->index);
+            goto invalid;
+        }
+        below = region;
+    }
     for (unsigned i = 0; i < count; ++i) {
         const SavedRegion *saved = &pending->saved[i];
         if (owned(saved->flags) && !pending->current[i]) {
@@ -253,13 +320,6 @@ MemoriesNativeMemoryState *Memories_NativeMemoryPrepare(MemoriesState *state, ch
             pending->created[i] = MADE;
         }
     }
-    /* Saved regions are non-overlapping, but registry order follows guest
-     * tokens rather than host addresses. Build once, before applying state. */
-    pending->relocations = calloc(count, sizeof(*pending->relocations));
-    if (!pending->relocations) REFUSE("out of memory");
-    for (unsigned i = 0; i < count; ++i)
-        pending->relocations[i] = (RelocationRegion){pending->saved[i].host, pending->saved[i].length, i};
-    qsort(pending->relocations, count, sizeof(*pending->relocations), compare_host);
     return pending;
 #undef REFUSE
 invalid:
@@ -318,11 +378,10 @@ int Memories_NativeMemoryApply(MemoriesNativeMemoryState *pending)
     for (unsigned j = 0; j < GuestRuntime_RegionCount();) {
         const GuestRuntimeRegion *region = GuestRuntime_Region(j);
         int remove = 0;
-        for (unsigned i = 0; i < pending->count; ++i) {
+        for (unsigned i = saved_past(pending, region->guest); i + 1 < pending->count; ++i) {
             const SavedRegion *saved = &pending->saved[i];
-            if (owned(saved->flags) &&
-                saved->guest < region->guest + region->length && region->guest < saved->guest + saved->length &&
-                region->host != pending->current[i]) { remove = 1; break; }
+            if (saved->guest >= region->guest + region->length) break;
+            if (owned(saved->flags) && region->host != pending->current[i]) { remove = 1; break; }
         }
         if (remove) displace(&displaced, region);
         else ++j;
