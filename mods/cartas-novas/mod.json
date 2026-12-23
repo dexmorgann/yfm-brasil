@@ -1256,7 +1256,7 @@
     }
    ],
    "card_effects_mode": "replace",
-   "ai_effect": "Stop Defense",
+   "ai_effect": "Spellbinding Circle",
    "drops": false
   },
   {
@@ -1280,7 +1280,7 @@
     }
    ],
    "card_effects_mode": "replace",
-   "ai_effect": "Warrior Elimination",
+   "ai_effect": "Raigeki",
    "drops": false
   },
   {

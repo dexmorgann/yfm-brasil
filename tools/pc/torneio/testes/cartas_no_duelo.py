@@ -9,7 +9,10 @@ como uma pessoa e confere o que o programa guarda do campo, da mão e dos pontos
 - magias: o Hammer Shot destrói só o monstro mais forte do adversário, e o Enemy Controller vira esse monstro para a defesa;
 - armadilhas: o Magic Cylinder tira de quem ataca o ATK do próprio monstro, e o Draining Shield o dá a quem se defende; nos
   dois o atacante continua em campo;
-- cacador: o Buster Blader e o Dark Paladin ganham 500 por Dragão à mostra do adversário, e por mais nenhum."""
+- cacador: o Buster Blader e o Dark Paladin ganham 500 por Dragão à mostra do adversário, e por mais nenhum;
+- dele: o Nitemare com estas cartas na mão, no nível padrão e na Minha Dificuldade: faz o ritual com os tributos da mão e
+  ataca no mesmo turno, destrói o monstro que não vence mesmo sem nenhum em campo, vira para a defesa o que assim consegue
+  derrubar, deixa a armadilha esperando, e põe na defesa o monstro de 3000 que não tem como vencer."""
 import csv
 import struct
 import sys
@@ -22,7 +25,8 @@ import cartas_novas                          # noqa: E402
 import gerar                                 # noqa: E402
 import yfm_control                           # noqa: E402
 
-SIMON = 1
+SIMON, NITEMARE = 1, 38
+MINHA_DIFICULDADE = 13                       # src/pc/cards/ai_levels.h
 CARTAS = gerar.com_novas(gerar.ler_cartas())
 NOMES = {carta["id"]: nome for nome, carta in CARTAS.items()}
 with open(RAIZ / "notes/card-catalog.csv", encoding="utf-8") as catalogo:
@@ -38,7 +42,7 @@ RODAS = (("Sun", "Moon", "Venus", "Mercury"), ("Mars", "Jupiter", "Saturn", "Ura
 class Mesa:
     """Um duelo com os dois decks escolhidos, e o que há nele pelo nome."""
 
-    def __init__(self, g, minhas, dele, completar=FRACA):
+    def __init__(self, g, minhas, dele, completar=FRACA, contra=SIMON):
         """`minhas` e `dele` vêm nesta ordem; o resto dos dois decks é a carta de `completar`."""
         self.g, meu = g, [CARTAS[nome]["id"] for nome in minhas]
         completa = CARTAS[completar]["id"]
@@ -49,7 +53,7 @@ class Mesa:
             onde = g.address("gDuel_aDeckCardRecords") + 6 * 40
             registros = [g.peek(onde + 6 * i, 6) for i in range(40)]
             g.poke(onde, b"".join(struct.pack("<h", carta) + r[2:] for carta, r in zip(do_outro, registros)))
-        g.goto("duel", opponent=SIMON, deck=(meu + [completa] * 40)[:40])
+        g.goto("duel", opponent=contra, deck=(meu + [completa] * 40)[:40])
         g.duel_ready(before_deal=distribuir)
 
     def lado(self, quem, onde):
@@ -265,4 +269,49 @@ def cacador(abrir, pasta, carta):
     return erros, "500 por Dragão à mostra, e só por ele"
 
 
-PROVAS = [(rituais,), (equipamentos,), (magias,), (armadilhas,), (cacador, "Buster Blader"), (cacador, "Dark Paladin")]
+def dele(abrir, pasta, nivel):
+    """O que o adversário faz com as cartas novas, e com as do disco que destroem. Na Minha Dificuldade ele às vezes
+    prefere um truque: cada cena tem então quatro chances."""
+    erros = []
+
+    def cena(o_que, minhas, cartas, esperado, veio):
+        """Eu jogo `minhas`, uma por turno e à mostra, e ele responde com `cartas`; `veio` lê o que ficou."""
+        for _ in range(4 if nivel == MINHA_DIFICULDADE else 1):
+            mesa = Mesa(g, minhas, cartas, contra=NITEMARE)
+            for carta in minhas:
+                mesa.jogar(carta, mostrar=True)
+                mesa.passar()
+            ficou = veio(mesa)
+            if ficou == esperado:
+                return mesa
+        erros.append(f"{o_que}: veio {ficou}, e não {esperado}")
+        return None
+
+    def sobrou(mesa):
+        """Os monstros dos dois, e o que ele ainda tem na mão além de completar o deck."""
+        return ([m for m in mesa.campo() if m], [m for m in mesa.campo(1) if m],
+                [m for m in mesa.lado(1, "hand") if m and m != FRACA])
+    with abrir(pasta, dificuldade=nivel) as g:
+        g.menu()
+        cena("o ritual dele", ["Summoned Skull"], ["Contract with the Dark Master", "Spirit Reaper", "Feral Imp"],
+             ([], ["Dark Master - Zorc"], []), sobrou)
+        for carta in ("Raigeki", "Dark Hole", "Dragon Capture Jar", "Hammer Shot"):
+            cena(f"{carta} sem nenhum monstro em campo", ["Blue-eyes White Dragon"], [carta], ([], [], []), sobrou)
+        if nivel != MINHA_DIFICULDADE:       # nela ele não desce logo o Dark Elf contra um monstro fraco
+            cena("Enemy Controller", ["Winged Kuriboh", "Summoned Skull"], ["Dark Elf", "Enemy Controller"],
+                 ([], ["Dark Elf"], []), sobrou)
+        mesa = cena("Magic Cylinder à espera", ["Blue-eyes White Dragon"], ["Magic Cylinder"], ["Magic Cylinder"],
+                    lambda mesa: [c for c in mesa.lado(1, "spells") if c])
+        if mesa and mesa.campo(1) == so():
+            mesa.jogar(FRACA)
+            g.attack(g.field()[2].index(CARTAS["Blue-eyes White Dragon"]["id"]))
+            g.step(60)
+            confere(erros, "o meu ataque devolvido", (mesa.vida(0), mesa.vida(1), mesa.campo()),
+                    (8000 - 3000, 8000, so("Blue-eyes White Dragon", FRACA)))
+        cena("o de 3000 diante do de 4500", ["Winged Kuriboh", "Blue-eyes Ultimate Dragon"], ["Blue-eyes White Dragon"], [True],
+             lambda mesa: [m["defense_position"] for m in g.duel()[1]["monsters"] if m and NOMES[m["id"]] == "Blue-eyes White Dragon"])
+    return erros, "ritual, remoção sem monstro em campo, armadilha e defesa"
+
+
+PROVAS = [(rituais,), (equipamentos,), (magias,), (armadilhas,), (cacador, "Buster Blader"), (cacador, "Dark Paladin"),
+          (dele, 0), (dele, MINHA_DIFICULDADE)]

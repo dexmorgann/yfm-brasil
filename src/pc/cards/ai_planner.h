@@ -21,7 +21,7 @@
  * says it knows. */
 typedef struct {
     int cards;   /* the most cards of the hand a fusion may use: 0 or 1 for no fusion this turn */
-    int cap;     /* the most ATK the fusion may have, 0 for any */
+    int cap;     /* the most ATK a fusion or a ritual may bring, 0 for any */
     int slip;    /* 0, or how far from the strongest its monster is: 1 the next one, and round again */
     int walls;   /* holds with a wall what it can neither beat nor survive... */
     int traps;   /* ...or sets a trap that stops it */
@@ -40,10 +40,16 @@ typedef struct {
  *
  * The hand's side of them is in AiPlanner_Hand. This is the field's: the
  * place, 0 to 4, of the monster to leave as it is this turn, or -1. */
-int AiPlanner_Lure(const HmBoard *b);
+int AiPlanner_Lure(const HmBoard *b, const HmRules *r);
 
 /* The hand's play, as Hm_PlanHand gives it: result 0 when nothing in the
- * hand can be played, and the disc's script is left to find out. */
+ * hand can be played, and the disc's script is left to find out.
+ *
+ * A ritual is a play like a fusion, made when its monster is stronger by more
+ * than its tributes are worth: its card is set face down, the way the computer
+ * does one, and the field phase of the same turn sees to the rest. It waits
+ * for no turn that fuses, for it needs the very cards it names; it takes no
+ * more of the hand than the opponent can put together (HmOptions.materials). */
 HmDecision AiPlanner_Hand(const HmBoard *, const HmOptions *, const HmRules *, const AiTurn *);
 
 /* What the disc's field script never does for the opponents that leave their

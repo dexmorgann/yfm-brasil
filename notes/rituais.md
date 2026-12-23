@@ -37,7 +37,7 @@ monstros comuns (dois Dragões e um Trovão) já se fundem num Twin-headed Thund
 | --- | --- | --- | --- |
 | Curse of the Masked Beast | Mask of Darkness + 2 Demônios | The Masked Beast 3200/1800 | Heishin 2nd 186 · Aknadin 256 |
 | Shinato's Ark | Shining Angel + 2 Fadas | Shinato, King of a Higher Plane 3300/3000 | Seto 3rd 186 · Kisara 410 |
-| Contract with the Dark Master | 1 Zumbi + 1 Demônio | Dark Master - Zorc 2700/1500 | DarkNite 146 · Aknadin 171 · Rei dos Ladrões 256 |
+| Contract with the Dark Master | 1 Zumbi + 1 Demônio | Dark Master - Zorc 2700/1500 | DarkNite 146 · Aknadin 171 · Rei dos Ladrões 256 · Yami Bakura 1024 |
 <!-- fim da tabela -->
 
 Estes aceitam **qualquer** Demônio, Fada ou Zumbi, então num deck feito desse tipo as peças
@@ -110,6 +110,18 @@ do jogo. O Millennium Shield não ataca, mas nada passa por ele.
 | Ultimate Dragon | 3x Blue-eyes White Dragon | Blue-eyes Ultimate Dragon 4500/3800 |
 | Gate Guardian Ritual | Sanga of the Thunder + Kazejin + Suijin | Gate Guardian 3750/3400 |
 <!-- fim da tabela -->
+
+## Os adversários também fazem
+
+Yami Bakura e o Rei dos Ladrões têm o *Contract with the Dark Master* e os Zumbis e
+Demônios que ele pede; Aknadin, a *Curse of the Masked Beast*. Fazem o ritual em 5 a 9 de
+cada 100 duelos, pelas mesmas regras que você: a carta desce virada, é usada no mesmo
+turno, os monstros saem da mão ou do campo, e quem vem já pode atacar.
+
+Não gastam a carta à toa: esperam ter tudo o que ela pede, e só fazem se o novo monstro
+for bem mais forte que a melhor jogada sem ele. Isso vale para quem tem 30 ou mais de
+[habilidade](dificuldade.md#os-números); os outros adversários que dão uma carta ritual a
+têm só como prêmio.
 
 ## De quantos em quantos duelos ele sai
 

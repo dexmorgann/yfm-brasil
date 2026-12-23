@@ -152,32 +152,89 @@ static int ritual(int card) { return Duel_CheckRitual(0, card); }
 static int star_matchup(int attacker, int defender) { return Duel_CalcGuardianStarMatchup(attacker, defender); }
 
 static short within_short(int value) { return (short)(value > 0x7FFF ? 0x7FFF : value < -0x8000 ? -0x8000 : value); }
+/* A type filter as the planner has it: plus one, 0 for any. */
+static unsigned char only(signed char type) { return type == -1 ? 0 : (unsigned char)((unsigned char)type + 1); }
+
+/* A card's effects as the planner weighs them, as many as it has room for.
+ * The board knows no attribute: an effect for one of them only is no more
+ * certain than one with a condition. */
+static int weighed(const MonsterEffect *effects, const MonsterEffectEx *more, int n, HmEffect *out)
+{
+    int e;
+    if (!effects) return 0;
+    if (n > HM_FX_MAX) n = HM_FX_MAX;
+    for (e = 0; e < n; e++) {
+        const MonsterEffect *from = &effects[e];
+        HmEffect *h = &out[e];
+        h->when = from->when;
+        h->action = from->action;
+        h->target = from->target;
+        h->attack = from->attack;
+        h->defense = from->defense;
+        h->amount = within_short(from->amount);
+        h->each = from->each;
+        h->card = within_short(from->card);
+        h->conds = (unsigned char)((more ? more[e].cond_count : 0) + (from->attribute >= 0) +
+                                   (from->each && from->each_attribute >= 0));
+        h->which = from->which;
+        h->of = only(from->type);
+        h->each_of = from->each ? only(from->each_type) : 0;
+    }
+    return n;
+}
 
 static int effects_of(int id, HmEffect *out)
 {
     const MonsterEffect *effects = NULL;
     const MonsterEffectEx *more = NULL;
-    int n, e, count = 0;
+    int n;
     if (id <= 0) return 0;
     n = Cards_MonsterEffects(id, &effects);
-    if (!effects) return 0;
     Cards_MonsterEffectsEx(id, &more);
-    for (e = 0; e < n && count < HM_FX_MAX; e++) {
-        HmEffect *h = &out[count++];
-        h->when = effects[e].when;
-        h->action = effects[e].action;
-        h->target = effects[e].target;
-        h->attack = effects[e].attack;
-        h->defense = effects[e].defense;
-        h->amount = within_short(effects[e].amount);
-        h->each = effects[e].each;
-        h->card = within_short(effects[e].card);
-        h->conds = more ? more[e].cond_count : 0;
-    }
-    return count;
+    return weighed(effects, more, n, out);
 }
 
-static const HmRules rules = {card_info, fusion, equip, terrain_bonus, ritual, effects_of};
+/* What a magic card of a mod does by its own data ("card_effects"). */
+static int played(int id, HmEffect *out, int *alone)
+{
+    const MonsterEffect *effects = NULL;
+    const MonsterEffectEx *more = NULL;
+    const int n = Cards_CardEffects(id, &effects);
+    Cards_CardEffectsEx(id, &more);
+    *alone = Cards_CardEffectsReplace(id);
+    return weighed(effects, more, n, out);
+}
+
+/* The most ATK a set trap stops: the mods' limits over the disc's, and any
+ * for the one that stops the attack itself and harms nobody (Fake Trap). */
+static int stops(int id)
+{
+    static const int retail[DUEL_ATTACK_TRAP_COUNT] = {
+        DUEL_HOUSE_OF_ADHESIVE_TAPE_ATTACK_THRESHOLD, DUEL_EATGABOON_ATTACK_THRESHOLD, DUEL_BEAR_TRAP_ATTACK_THRESHOLD,
+        DUEL_INVISIBLE_WIRE_ATTACK_THRESHOLD, DUEL_ACID_TRAP_HOLE_ATTACK_THRESHOLD, DUEL_WIDESPREAD_RUIN_ATTACK_THRESHOLD};
+    const int trap = Cards_TrapId(id), at = trap - DUEL_ATTACK_TRAP_FIRST_CARD_ID;
+    /* One whose data takes the place of the disc's effect springs, but the
+       attack goes on. */
+    if (Cards_CardEffectsReplace(id)) return 0;
+    if (trap == DUEL_FAKE_TRAP_CARD_ID) return 9999;
+    return at >= 0 && at < DUEL_ATTACK_TRAP_COUNT ? Cards_TrapThreshold(id, Tables_TrapThreshold(at, retail[at])) : 0;
+}
+
+static void boost(int card, int monster, int *attack, int *defense) { Tables_EquipBoost(card, monster, attack, defense); }
+
+/* The ritual a card can do now. Every card it takes from the hand is one the
+ * deck runs out sooner by, as with a fusion (this_turn). */
+static int rite(int card, HmRite *out)
+{
+    const int taken = (out->result = Duel_CheckRitual(0, card)) ? Duel_RitualTaken() : 0;
+    const int left = deck_left(gDuel_bActiveSide);
+    out->field = (unsigned)taken & 0xFF;
+    out->hand = taken >> 8;
+    if (out->hand > (left < 10 ? 0 : left < 20 ? 1 : HAND_SIZE)) out->result = 0;
+    return out->result != 0;
+}
+
+static const HmRules rules = {card_info, fusion, equip, terrain_bonus, ritual, effects_of, boost, played, stops, rite};
 
 /* --- the board ------------------------------------------------------------ */
 
@@ -351,8 +408,8 @@ static AiTurn this_turn(const AiProfile *p, const HmOptions *o, const HmBoard *b
         /* With the player's own odds there is no turn without fusions: near
            the end of the deck it makes the one that turns the table. */
         if (p->level == AI_LEVEL_FAIR && left < 10 && left > 1 && beaten(b)) t.cards = 2;
-        t.cap = p->cap;
     }
+    t.cap = p->cap;
     if (AiLevels_Roll(duel.seed, turn, AI_ROLL_DISTRACTED) < p->distracted)
         t.slip = 1 + AiLevels_Roll(duel.seed, turn, AI_ROLL_WHICH);
     t.walls = p->skill >= AI_SKILL_FIELD;
@@ -383,7 +440,7 @@ int AiBrain_Run(int *result)
         play = AiPlanner_Retreat(&board);
     } else if (field) {
         /* One in ambush is left as it is, as if it had already played. */
-        const int lure = tricks(p) ? AiPlanner_Lure(&board) : -1;
+        const int lure = tricks(p) ? AiPlanner_Lure(&board, &rules) : -1;
         if (lure >= 0) board.own[lure].flags |= HM_USED;
         play = AiPlanner_PlanField(&board, &o, &rules, 0);
     } else {

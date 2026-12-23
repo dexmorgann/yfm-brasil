@@ -217,6 +217,12 @@ typedef struct {
     s16 result;
 } DuelRitualMatch;
 
+/* What the last match Duel_CheckRitual made would take, for the computer to
+ * weigh it before it plays the card (ai_brain.c): bit i (0-4) for the monster
+ * in the side's zone i, and from bit 8 on how many of its hand. 0 when the
+ * last check did not match. */
+s32 Duel_RitualTaken(void);
+
 /* DuelEffect_ApplyRitual's ritual, from its own Duel_CheckRitual to the
  * tributes leaving: Begin takes the match that call made. While one is
  * under way, a check with an output other than the effect's work slots

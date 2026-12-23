@@ -100,8 +100,9 @@ class Partida(yfm_control.Game):
     originais = False       # as variáveis nos endereços originais: o aplicativo do celular não traz a tabela delas
     RESPOSTA, PAGINA = 1, 4  # o que uma fala espera (gTextBox_apfnStateCallbacks, src/game/duel_effect_text.c)
 
-    def __init__(self, programa, pasta, paciencia, idioma=6, desligado=None, opcoes=None):
-        """`desligado` é um mod que fica de fora; `opcoes`, os ajustes de cada mod: {mod: {ajuste: valor}}."""
+    def __init__(self, programa, pasta, paciencia, idioma=6, desligado=None, opcoes=None, dificuldade=0):
+        """`desligado` é um mod que fica de fora; `opcoes`, os ajustes de cada mod: {mod: {ajuste: valor}}; `dificuldade`,
+        o nível (src/pc/cards/ai_levels.h)."""
         ambiente = {"MEMORIES_NO_MONITOR": "1", "MEMORIES_LAUNCHER": "0", "MEMORIES_TRACE": "mods"}
         ambiente |= {f"{mod}_{ajuste}": valor for mod, dele in (opcoes or {}).items() for ajuste, valor in dele.items()}
         if desligado:
@@ -112,8 +113,8 @@ class Partida(yfm_control.Game):
         registro = Path(pasta) / "game.log"                  # o de outra partida na mesma pasta continua nele
         self.lido = registro.stat().st_size if registro.is_file() else 0
         super().__init__(executable=programa, out=pasta, env=ambiente,
-                         settings={"language": idioma, "card_drops": CARTAS, "skip_intro": 1}, command_timeout=paciencia,
-                         timeout=paciencia)
+                         settings={"language": idioma, "card_drops": CARTAS, "skip_intro": 1, "difficulty": dificuldade},
+                         command_timeout=paciencia, timeout=paciencia)
 
     def locate(self, where):
         return self.symbols[where] if self.originais and isinstance(where, str) else super().locate(where)

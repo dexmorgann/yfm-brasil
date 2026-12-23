@@ -27,6 +27,7 @@
 #define HM_DO_DAMAGE 3
 #define HM_DO_DESTROY 4
 #define HM_DO_CHANGE_FIELD 5
+#define HM_DO_DEFENSE 11
 #define HM_TARGET_SELF 0
 #define HM_TARGET_OWN 1
 #define HM_TARGET_OTHERS 2
@@ -37,6 +38,9 @@
 #define HM_EACH_OWN 1
 #define HM_EACH_OPPONENT 2
 #define HM_EACH_ALL 3
+#define HM_WHICH_ALL 0
+#define HM_WHICH_STRONGEST 1
+#define HM_WHICH_WEAKEST 2
 
 #define HM_RESET_COPY 0
 #define HM_RESET_SUMMON 0
@@ -59,7 +63,17 @@ typedef struct {
     short card;            /* MONSTER_DO_MAGIC: the retail magic; MONSTER_DO_CHANGE_FIELD: the field */
     unsigned char each;    /* MONSTER_EACH_*: counted per monster, never certain */
     unsigned char conds;   /* how many conditions it has: not weighed, so half */
+    unsigned char which;   /* HM_WHICH_*: of the monsters HM_DO_DESTROY and HM_DO_DEFENSE reach */
+    unsigned char of;      /* the only card type it reaches, plus one: 0 any */
+    unsigned char each_of; /* the only card type a "for_each" counts, plus one: 0 any */
 } HmEffect;
+/* A ritual that can take place as the duel stands: what it brings and what
+ * it spends besides its own card. */
+typedef struct {
+    int result;     /* the monster's id */
+    unsigned field; /* bit i: own[i] is one of its tributes */
+    int hand;       /* how many it takes from the hand */
+} HmRite;
 typedef struct {
     HmCard own[5], enemy[5], back[5], enemy_back[5], hand[HM_HAND];
     int hand_count, lp, max_lp, enemy_lp, pinned, enemy_pinned, terrain;
@@ -98,6 +112,18 @@ typedef struct {
     /* A card's "monster_effects", copied into out: their count, or 0. NULL
      * when the game has no effects (or they are off): then nothing changes. */
     int (*effects)(int id, HmEffect *out);
+    /* The four below may be NULL: every card is then taken for the disc's
+     * card its `effect` names. */
+    /* What an equip gives that monster. NULL: 500, Megamorph 1000. */
+    void (*boost)(int equipment, int monster, int *attack, int *defense);
+    /* What a magic card's own "card_effects" do when it is played, copied into
+     * out: their count, or 0. *alone when they take the place of the disc's. */
+    int (*played)(int id, HmEffect *out, int *alone);
+    /* The most ATK whose attack a set trap stops, 0 for a card that stops none. */
+    int (*stops)(int id);
+    /* The ritual this card can do now: 0 for none. NULL: `ritual` says only
+     * whether there is one. */
+    int (*rite)(int id, HmRite *out);
 } HmRules;
 typedef struct {
     /* Byte-for-byte contract with the game's twelve-byte pending selection. */

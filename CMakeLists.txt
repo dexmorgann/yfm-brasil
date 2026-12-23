@@ -501,8 +501,7 @@ if(BUILD_TESTING)
     add_test(NAME pc_dialog_faces COMMAND memories_dialog_faces_test)
     # Game > Difficulty: the levels and the hand its opponents play, without
     # the game (src/pc/cards/ai_levels.c, ai_planner.c)...
-    add_executable(memories_ai_levels_test tests/pc/ai_levels_test.c src/pc/cards/ai_levels.c
-        src/pc/cards/ai_planner.c)
+    add_executable(memories_ai_levels_test tests/pc/ai_levels_test.c src/pc/cards/ai_levels.c)
     target_include_directories(memories_ai_levels_test PRIVATE src)
     if(NOT MSVC)
         target_compile_options(memories_ai_levels_test PRIVATE -Wall -Wextra -Wpedantic -Werror)

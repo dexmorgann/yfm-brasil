@@ -39,11 +39,14 @@ def carta(chave, nome, tipo, atributo, nivel, atk, defesa, base, figura, pt, en,
                 figura=dict(card=de, hue=giro, saturation=saturacao, light=luz), pt=pt, en=en, efeitos=list(efeitos))
 
 
-def feitico(chave, nome, tipo, base, figura, raridade, pt, en, efeitos=(), no_lugar=False, equipa=None, ritual=None):
+def feitico(chave, nome, tipo, base, figura, raridade, pt, en, efeitos=(), no_lugar=False, equipa=None, ritual=None,
+            ia=None):
+    """`no_lugar`: os efeitos são os únicos dela, em vez de se somarem aos da base; `ia` é então a carta do disco como a
+    qual os adversários que seguem o roteiro do disco a jogam (os outros leem os próprios efeitos)."""
     de, giro, saturacao, luz = figura
     return dict(id=chave, nome=nome, tipo=tipo, base=base, raridade=raridade, atk=0, defesa=0,
                 figura=dict(card=de, hue=giro, saturation=saturacao, light=luz), pt=pt, en=en, efeitos=list(efeitos),
-                no_lugar=no_lugar, equipa=equipa, ritual=ritual)
+                no_lugar=no_lugar, equipa=equipa, ritual=ritual, ia=ia)
 
 
 # Os tipos na ordem em que o jogo os numera, e como aparecem em português.
@@ -301,12 +304,12 @@ CARTAS = [
             ("Stop Defense", 200, 100, 110), "super",
             "Esquerda, direita, A, B! O monstro mais forte do adversário vai para a defesa.",
             "Left, right, A, B! The opponent's strongest monster goes to defense.",
-            efeitos=[{"do": "defense", "which": "strongest"}], no_lugar=True),
+            efeitos=[{"do": "defense", "which": "strongest"}], no_lugar=True, ia="Spellbinding Circle"),
     feitico("hammer-shot", "Hammer Shot", "Magic", "Warrior Elimination",
             ("Axe of Despair", 0, 40, 115), "ultra",
             "O martelo cai sobre o monstro mais forte do adversário e o destrói.",
             "The hammer falls on the opponent's strongest monster and destroys it.",
-            efeitos=[{"do": "destroy", "which": "strongest"}], no_lugar=True),
+            efeitos=[{"do": "destroy", "which": "strongest"}], no_lugar=True, ia="Raigeki"),
     feitico("magic-cylinder", "Magic Cylinder", "Trap", "Fake Trap",
             ("Spellbinding Circle", 270, 120, 105), "lendaria",
             "Engole o ataque e o cospe de volta: quem atacou perde em LP o ATK do próprio monstro.",
@@ -424,6 +427,8 @@ def conferir(do_disco):
                 erros.append(f"{nome}: o texto em {idioma} não cabe na carta")
         if nova["atk"] % 10 or nova["defesa"] % 10:
             erros.append(f"{nome}: ATK e DEF vão de dez em dez")
+        if not monstro(nova) and nova["ia"] and do_disco.get(nova["ia"], {}).get("tipo") != nova["tipo"]:
+            erros.append(f"{nome}: o roteiro do disco só a joga como outra carta do mesmo tipo, e não como {nova['ia']!r}")
         if not monstro(nova) and (nova["tipo"] == "Ritual") != bool(nova["ritual"]):
             erros.append(f"{nome}: um ritual diz o que oferece e quem invoca, e só ele")
         if not monstro(nova) and (nova["tipo"] == "Equip") != bool(nova["equipa"]):
@@ -457,7 +462,7 @@ def no_mod(nova):
     elif nova["efeitos"]:
         entrada["card_effects"] = nova["efeitos"]
         if nova["no_lugar"]:
-            entrada.update(card_effects_mode="replace", ai_effect=nova["base"])
+            entrada.update(card_effects_mode="replace", ai_effect=nova["ia"] or nova["base"])
     return {**entrada, "drops": False}
 
 

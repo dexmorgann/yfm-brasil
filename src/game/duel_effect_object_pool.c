@@ -247,6 +247,14 @@ DuelRitualFlight *Duel_RitualFlight(void)
     return &flight;
 }
 
+s32 Duel_RitualTaken(void)
+{
+    s32 j, taken = 0;
+    for (j = 0; j < last.count; j++)
+        taken += last.hand_slot[j] >= 0 ? 0x100 : 1 << (last.record[j] % DUEL_CARD_SIDE_RECORD_COUNT - DUEL_FIELD_ROW_SIZE);
+    return taken;
+}
+
 void Duel_RitualBegin(void) { active = last; }
 
 const DuelRitualMatch *Duel_RitualActive(void) { return active.count ? &active : 0; }

@@ -154,6 +154,7 @@ static int effects_of(int id, HmEffect *out)
     Cards_MonsterEffectsEx(id, &effects_ex);
     for (e = 0; e < n && count < HM_FX_MAX; e++) {
         HmEffect *h = &out[count++];
+        *h = (HmEffect){0};
         h->when = effects[e].when; h->action = effects[e].action; h->target = effects[e].target;
         h->attack = effects[e].attack; h->defense = effects[e].defense;
         /* A "for_each" amount depends on a count the board only partly has;
@@ -163,11 +164,14 @@ static int effects_of(int id, HmEffect *out)
         h->each = effects[e].each;
         h->card = effects[e].card > 0x7fff ? 0x7fff : (short)effects[e].card;
         h->conds = effects_ex ? effects_ex[e].cond_count : 0;
+        h->which = effects[e].which;
+        h->of = effects[e].type == -1 ? 0 : (unsigned char)effects[e].type + 1;
+        h->each_of = effects[e].each_type == -1 ? 0 : (unsigned char)effects[e].each_type + 1;
     }
     return count;
 }
 static int star_matchup(int attacker, int defender) { return Duel_CalcGuardianStarMatchup(attacker, defender); }
-static const HmRules rules = {card_info, Duel_CheckFusion, Duel_CheckEquip, terrain, ritual, effects_of};
+static const HmRules rules = {card_info, Duel_CheckFusion, Duel_CheckEquip, terrain, ritual, effects_of, 0, 0, 0, 0};
 
 static HmCard snapshot(int index, int effective, int secret)
 {

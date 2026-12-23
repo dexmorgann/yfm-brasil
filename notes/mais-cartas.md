@@ -33,9 +33,9 @@ Fracas de propósito: dão cara nova ao começo do jogo sem o tornar mais fácil
 | Apprentice Magician | Mago | 400/800 | Anjos, Magos | comum | Arkana 33 · Mana, a Maga 38 · Teana 43 · Mana 44 |
 | Cure Mermaid | Peixe | 1500/800 | Mar | incomum | Mako Tsunami 37 · Isis 43 · Villager 2 43 |
 | UFO Turtle | Máquina | 1400/1200 | Máquinas | incomum | Espa Roba 34 · Bandit Keith 43 |
-| Pyramid Turtle | Zumbi | 1200/1400 | Mortos-vivos | incomum | Rei dos Ladrões 31 · Bonz 43 · Villager 3 43 · Bakura, o Ladrão 50 |
+| Pyramid Turtle | Zumbi | 1200/1400 | Mortos-vivos | incomum | Rei dos Ladrões 32 · Bonz 43 · Villager 3 43 · Bakura, o Ladrão 50 |
 | Giant Rat | Besta | 1400/1450 | Feras | incomum | Desert Mage 43 · Mokuba Kaiba 48 |
-| Giant Germ | Demônio | 1000/100 | Mortos-vivos, Trevas | incomum | Rei dos Ladrões 31 · Panik 39 · Villager 3 43 · Yami Bakura 43 · e mais 1 |
+| Giant Germ | Demônio | 1000/100 | Mortos-vivos, Trevas | incomum | Rei dos Ladrões 32 · Panik 39 · Villager 3 43 · Yami Bakura 43 · e mais 1 |
 | Sonic Bird | Besta Alada | 1400/1000 | Tempestade | incomum | Mai (Batalha) 35 · Mai Valentine 43 · Mountain Mage 43 |
 | Gilasaurus | Dinossauro | 1400/400 | Deserto | incomum | Desert Mage 43 · Rex Raptor 43 |
 | Black Dragon's Chick | Dragão | 800/500 | Dragões, Trevas | comum | Joey Wheeler 27 · Joey (Reino) 42 · Jono 43 · Jono 2nd 43 · e mais 2 |
@@ -49,7 +49,7 @@ Fracas de propósito: dão cara nova ao começo do jogo sem o tornar mais fácil
 | Nimble Angler | Peixe | 600/100 | Mar, Tempestade | comum | Mako Tsunami 35 · Ocean Mage 43 · Villager 2 43 |
 | Ancient Gear | Máquina | 100/800 | Máquinas, Tempestade, Deserto | comum | Espa Roba 32 · Bandit Keith 43 · Villager 3 43 · Solomon Muto 44 |
 | Spirit Reaper | Zumbi | 300/200 | Magos, Mortos-vivos, Trevas, Deserto | comum | Bonz 40 · Villager 3 43 · Yami Bakura 43 · Bakura, o Ladrão 48 |
-| Newdoria | Demônio | 1200/800 | Magos, Mortos-vivos, Trevas | incomum | Rei dos Ladrões 31 · Panik 39 · Seto 43 · Yami Bakura 43 · e mais 1 |
+| Newdoria | Demônio | 1200/800 | Magos, Mortos-vivos, Trevas | incomum | Rei dos Ladrões 32 · Panik 39 · Seto 43 · Yami Bakura 43 · e mais 1 |
 | Harpie Girl | Besta Alada | 500/500 | Feras, Tempestade | comum | Mai (Batalha) 33 · Mai Valentine 43 · Mountain Mage 43 · Teana 43 |
 | Kaibaman | Guerreiro | 200/700 | Guerreiros, Máquinas, Mortos-vivos, Trevas | comum | Kaiba (Batalha) 15 · Jono 43 · Kaiba 43 · Seto 43 · e mais 1 |
 <!-- fim da tabela -->
@@ -91,7 +91,7 @@ Magician + Buster Blader = Dark Paladin**.
 | --- | --- | --- | --- |
 | Curse of the Masked Beast | Mask of Darkness + 2 Demônios | The Masked Beast 3200/1800 | Heishin 2nd 186 · Aknadin 256 |
 | Shinato's Ark | Shining Angel + 2 Fadas | Shinato, King of a Higher Plane 3300/3000 | Seto 3rd 186 · Kisara 410 |
-| Contract with the Dark Master | 1 Zumbi + 1 Demônio | Dark Master - Zorc 2700/1500 | DarkNite 146 · Aknadin 171 · Rei dos Ladrões 256 |
+| Contract with the Dark Master | 1 Zumbi + 1 Demônio | Dark Master - Zorc 2700/1500 | DarkNite 146 · Aknadin 171 · Rei dos Ladrões 256 · Yami Bakura 1024 |
 <!-- fim da tabela -->
 
 Os monstros que eles pedem valem da mão ou do campo, e os 24 rituais do disco passaram a

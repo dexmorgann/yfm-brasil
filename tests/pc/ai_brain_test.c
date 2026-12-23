@@ -48,7 +48,24 @@ s32 Duel_CalcGuardianStarMatchup(s32 a, s32 b) { (void)a; (void)b; return 0; }
 /* 101 + 102 make 110. */
 s32 Duel_CheckFusion(s32 a, s32 b) { return (a == 101 && b == 102) || (a == 102 && b == 101) ? 110 : 0; }
 s32 Duel_CheckEquip(s32 a, s32 b) { (void)a; (void)b; return 0; }
-s32 Duel_CheckRitual(DuelRitualResult *out, s32 id) { (void)out; (void)id; return 0; }
+/* Card 130 is a ritual, which can take place when `brings` says so. */
+static int brings, takes;
+s32 Duel_CheckRitual(DuelRitualResult *out, s32 id) { assert(!out); return id == 130 ? brings : 0; }
+s32 Duel_RitualTaken(void) { return takes; }
+/* Of a mod: 120 destroys the strongest alone, 121 is another Fake Trap, 122 an
+ * Acid Trap Hole for up to 4000, 123 one that does something else instead. */
+static const MonsterEffect alone_goes[] = {
+    {.action = MONSTER_DO_DESTROY, .target = MONSTER_TARGET_OPPONENT, .type = -1, .attribute = -1, .which = MONSTER_WHICH_STRONGEST},
+    {.action = MONSTER_DO_BOOST, .target = MONSTER_TARGET_OWN, .type = -2, .attribute = 3, .attack = 300, .each = MONSTER_EACH_ALL,
+     .each_type = 5, .each_attribute = -1},
+};
+int Cards_CardEffects(int id, const MonsterEffect **effects) { *effects = id == 120 ? alone_goes : 0; return id == 120 ? 2 : 0; }
+int Cards_CardEffectsEx(int id, const MonsterEffectEx **effects) { (void)id; *effects = 0; return 0; }
+int Cards_CardEffectsReplace(int id) { return id == 120 || id == 123; }
+int Cards_TrapId(int id) { return id == 121 ? 690 : id == 122 || id == 123 ? 685 : id >= 681 && id <= 690 ? id : 0; }
+int Cards_TrapThreshold(int id, int fallback) { return id == 122 ? 4000 : fallback; }
+int Tables_TrapThreshold(int trap, int retail) { return trap == 2 ? 1700 : retail; }
+void Tables_EquipBoost(int equip, int monster, int *attack, int *defense) { *attack = equip + monster; *defense = 0; }
 
 /* One chunk of a save state. */
 struct MemoriesState { int loading, has; unsigned char bytes[256]; size_t size; };
@@ -250,6 +267,61 @@ int main(void)
         place(OWN, 106, HM_DOWN);
         assert(asked(1) == 2 && gAi_Selection.bytes[10] == FOE);
     }
+
+    /* What the cards do is what the game says they do. */
+    {
+        HmEffect does[HM_FX_MAX];
+        HmRite one = {0};
+        int attack = 1, defense = 1, itself = 0;
+        assert(rules.stops(121) == 9999 && rules.stops(122) == 4000 && !rules.stops(123) && !rules.stops(100));
+        assert(rules.stops(681) == 500 && rules.stops(683) == 1700 && rules.stops(685) == 3000 && rules.stops(686) >= 9999);
+        assert(!rules.stops(687) && rules.stops(690) == 9999);
+        assert(rules.played(120, does, &itself) == 2 && itself && does[0].which == HM_WHICH_STRONGEST && !does[0].of);
+        assert(does[0].action == HM_DO_DESTROY && does[0].target == HM_TARGET_OPPONENT && !does[0].conds && !does[0].each_of);
+        assert(does[1].of == 255 && does[1].each_of == 6 && does[1].conds == 1);
+        assert(!rules.played(337, does, &itself) && !itself);
+        rules.boost(300, 7, &attack, &defense);
+        assert(attack == 307 && !defense);
+        assert(!rules.rite(130, &one));
+        brings = 104;
+        takes = 0x204;
+        assert(rules.rite(130, &one) && one.result == 104 && one.field == 4 && one.hand == 2);
+    }
+
+    /* A ritual: set in the hand phase, and done in the field phase of the same
+       turn, when it brings more than the hand has. */
+    stats(130, 22, 0, 0);
+    duel_begins(AI_LEVEL_FAIR, 38);
+    place(HAND + 4, 130, 0);
+    takes = 0x200;
+    assert(asked(0) == 1 && gAi_Selection.bytes[0] == HAND + 4 && !gAi_Selection.bytes[1]);
+    assert(gAi_Selection.bytes[6] == OWN_BACK && gAi_Selection.bytes[8] == 1);
+    place(HAND + 4, 0, 0);
+    place(OWN_BACK, 130, HM_DOWN);
+    gDuel_aSideStates[1].hand[4] = -1;
+    assert(asked(1) == 2 && gAi_Selection.bytes[9] == OWN_BACK && gAi_Selection.bytes[10] == OWN_BACK);
+    /* What it takes from the hand comes out of the deck: one card with fewer
+       than twenty left, none with fewer than ten. */
+    {
+        HmRite one = {0};
+        const u8 drawn = gDuel_aSideStates[1].deck_draw_cursor;
+        gDuel_aSideStates[1].deck_draw_cursor = 20;
+        assert(rules.rite(130, &one) && one.hand == 2);
+        gDuel_aSideStates[1].deck_draw_cursor = 21;
+        assert(!rules.rite(130, &one));
+        takes = 0x101;
+        assert(rules.rite(130, &one) && one.hand == 1 && one.field == 1);
+        gDuel_aSideStates[1].deck_draw_cursor = 31;
+        assert(!rules.rite(130, &one));
+        takes = 7;
+        assert(rules.rite(130, &one) && one.field == 7 && !one.hand);
+        gDuel_aSideStates[1].deck_draw_cursor = drawn;
+    }
+    brings = 0;
+    assert(asked(1) == 3);
+    duel_begins(AI_LEVEL_FAIR, 38);
+    place(HAND + 4, 130, 0);
+    assert(asked(0) == 1 && gAi_Selection.bytes[0] == 12 && gAi_Selection.bytes[1] == 14);
 
     /* Original: not a byte is touched. */
     duel_begins(AI_LEVEL_ORIGINAL, 17);

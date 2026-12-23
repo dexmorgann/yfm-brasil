@@ -16,6 +16,10 @@ Campos de um adversário:
   ases     cartas de assinatura e o peso delas no deck (de 2048)
   magias   magias, equipamentos, armadilhas e rituais, com peso
   fracao   fração do deck que são magias
+  faz      os rituais que ele faz de verdade num duelo, com o peso no deck
+           (90 são umas duas cópias); os que só estão em `magias` são prêmio.
+           Sem os tributos no deck, a carta só ocupa a mão dele
+           (notes/rituais.md)
 
 E dos que não são do disco (RIVAIS e HISTORIA):
   copia    o adversário do disco que empresta o que falta: o modo de jogar e a
@@ -556,6 +560,7 @@ HISTORIA = {
               "Soul Hunter": 18, "Ushi Oni": 18, "Zoa": 5, "Bickuribox": 12, "Dokurorider": 18, "Pyramid Turtle": 16,
               "Giant Germ": 16, "Psycho-Puppet": 16, "Dragon Seeker": 14,
               "Dark Master - Zorc": 12, "Newdoria": 16},
+        faz={"Contract with the Dark Master": 90},
         magias={"Yami": 2.5, "Dark Energy": 1.5, "Sword of Dark Destruction": 1.5, "Dark Hole": .8, "Black Pendant": 1,
                 "Resurrection of Chakra": .6, "Bad Reaction to Simochi": .8, "Crush Card": .4, "Shadow Spell": .8,
                 "Contract with the Dark Master": .7}),
@@ -589,11 +594,12 @@ HISTORIA = {
         ases={"Zera The Mant": 8, "Skull Knight": 14, "Cosmo Queen": 8, "Zoa": 14, "Chakra": 16, "Fiend's Mirror": 20,
               "Air Eater": 16, "Summoned Skull": 14, "Dark Necrofear": 8, "Necrolancer the Timelord": 10,
               "King of Yamimakai": 20, "B. Skull Dragon": 3,
-              "The Masked Beast": 5, "Dark Master - Zorc": 10},
+              "The Masked Beast": 5, "Dark Master - Zorc": 10, "Mask of Darkness": 90},
+        faz={"Curse of the Masked Beast": 90},
         magias={"Zera Ritual": .6, "Cosmo Queen's Prayer": .5, "Beastry Mirror Ritual": .6, "Yami": 2,
                 "Dark Energy": 1.2, "Dark Hole": .8, "Crush Card": .4, "Malevolent Nuzzler": 1.2, "Shadow Spell": 1,
                 "Contruct of Mask": .5,
-                "Curse of the Masked Beast": .6, "Contract with the Dark Master": .6, "Ritual Weapon": .4, "Hammer Shot": .4}),
+                "Contract with the Dark Master": .6, "Ritual Weapon": .4, "Hammer Shot": .4}),
     # Só no Duelo Livre: quem treina bastante contra um deles os encontra
     "mai-batalha": dict(
         nome={"en": "Mai (Battle City)", "pt": "Mai (Batalha)"}, rosto={"duelist": "Mai Valentine", "saturation": 115},
@@ -647,7 +653,8 @@ NOVAS_NO_JOGO = {
     "Mai Valentine": {"Amazoness Swords Woman": 14, "Sonic Bird": 24, "Harpie Girl": 40},
     "Bandit Keith": {"Barrel Dragon": 3, "UFO Turtle": 24, "Ancient Gear": 40, "7 Completed": 12},
     "Shadi": {"Shining Angel": 22, "Silent Swordsman LV3": 20},
-    "Yami Bakura": {"Dark Necrofear": 4, "Mystic Tomato": 24, "Giant Germ": 14, "Spirit Reaper": 24, "Newdoria": 24},
+    "Yami Bakura": {"Dark Necrofear": 4, "Mystic Tomato": 24, "Giant Germ": 14, "Spirit Reaper": 24, "Newdoria": 24,
+                    "Contract with the Dark Master": 90},
     "Pegasus": {"Dark Magician Girl": 4, "Silent Magician LV4": 24},
     "Isis": {"Cure Mermaid": 24, "Draining Shield": 6},
     "Kaiba": {"Vorse Raider": 14, "Luster Dragon": 12, "Kaibaman": 24, "Enemy Controller": 8},

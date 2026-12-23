@@ -5,8 +5,8 @@
 
 Tem o tamanho do disco americano e os nomes, números e tabelas que o projeto publica em notes/ (jogo_falso.py, do
 editor fácil). O resto é meu e mínimo: os roteiros dos adversários, as cenas da campanha (cenas_da_historia.py) e, no
-lugar das animações do duelo, um programa de seis instruções que diz que elas acabaram. Onde ficam figuras, sons e modelos
-há zeros. Nada aqui vem do jogo.
+lugar das animações do duelo, um programa de onze instruções que conta até sete e diz que elas acabaram. Onde ficam
+figuras, sons e modelos há zeros. Nada aqui vem do jogo.
 
 --celular serve ao aplicativo do Android (e ao do macOS). Ele lê os valores iniciais das variáveis do jogo no executável
 do disco, em vez de levá-los no programa: sem eles não acha nem os arquivos. Vão tirados dos objetos da versão de 32 bits
@@ -37,8 +37,9 @@ EXE, SU, WA = "SLUS_014.11", "DATA/SU.MRG", "DATA/WA_MRG.MRG"
 ARQUIVOS = [(EXE, 24, 1902592), (SU, 954, 2537472), ("DATA/SD_SE.DAT", 2193, 1521664), ("DATA/SD_BGM.DAT", 2936, 14675968),
             (WA, 10102, 37748736), ("DATA/MODEL.MRG", 28534, 351019008), ("DATA/MASTER.XA", 199930, 5742592),
             ("DATA/MOVIE.STR", 202734, 35430400)]
-# Registrados no setor 0: o motor de som do jogo os toma por ausentes (SD_InitDataSourceFlags) e segue calado.
-CALADOS = ("DATA/SD_SE.DAT", "DATA/MASTER.XA")
+# Registrado no setor 0: o motor de som do jogo o toma por ausente (SD_InitDataSourceFlags) e segue calado. As vozes
+# (MASTER.XA) ficam, em silêncio: o Dark Hole e o Dragon Capture Jar esperam a deles tocar.
+CALADOS = ("DATA/SD_SE.DAT",)
 
 # O que identifica cada módulo na memória (config/slus_01411/overlays.json, tools/pc/build_config.py).
 MODULOS = {"safecheck2003": 0x16, "free_duel": 0x13, "password": 0x15, "name_entry": 0x15, "overworld_before_coup": 0x14,
@@ -175,9 +176,11 @@ def montar(celular=False):
     for terreno in range(7):
         disco.por(WA, (ROTEIROS_DO_DUELO + terreno * UM_TERRENO + NA_MAO) * SETOR, mao)
         disco.por(WA, (ROTEIROS_DO_DUELO + terreno * UM_TERRENO + NO_CAMPO) * SETOR, campo)
-    # A animação que já acabou: progress = 1 e gDuelEffect_bRequestFinished = 1.
+    # Uma animação sem nada para ver, que passa por todos os passos que o jogo espera de alguma (o Raigeki conta cinco,
+    # um por coluna): progress++, e no sétimo gDuelEffect_bRequestFinished = 1.
     for setor in os_modulos["duel_effects"][1]:
-        disco.por(WA, setor * SETOR + 0x2B0, struct.pack("<6I", 0x24080001, 0xA0E8001D, 0x3C09800A, 0xA128B261, 0x03E00008, 0))
+        disco.por(WA, setor * SETOR + 0x2B0, struct.pack("<11I", 0x90E8001D, 0x25080001, 0xA0E8001D, 0x2D090007, 0x15200004, 0,
+                                                         0x3C09800A, 0x24080001, 0xA128B261, 0x03E00008, 0))
     disco.por(WA, CENAS, cenas_da_historia.montar())
     for nome in ("overworld_before_coup", "overworld_after_coup"):
         arquivo, setores, carga = os_modulos[nome]

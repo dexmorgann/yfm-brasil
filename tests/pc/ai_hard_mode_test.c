@@ -27,7 +27,7 @@ static int ritual(int id) { return id == 700; }
 /* A mod's table: star 11 beats Saturn (3) by 1000 and nothing else counts. */
 static int custom_matchup(int a, int d) { return a == 11 && d == 3 ? 1000 : a == 3 && d == 11 ? -1000 : 0; }
 static int effects_of(int id, HmEffect *out);
-static const HmRules rules = {card, fusion, equip, terrain, ritual, effects_of};
+static const HmRules rules = {card, fusion, equip, terrain, ritual, effects_of, 0, 0, 0, 0};
 static HmOptions opts(void)
 {
     HmOptions o = {1,1,1,1,1,1,1,4,6000,50,150,1,1,1,1};

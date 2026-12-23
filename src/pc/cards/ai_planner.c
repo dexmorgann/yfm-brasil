@@ -37,16 +37,6 @@ typedef struct {
 
 static int strength(HmCard c) { return max(c.attack, c.defense - WALL_DISCOUNT); }
 
-static HmCard as_played(const HmBoard *b, const HmOptions *o, const HmRules *r, HmCard c)
-{
-    if (o->effective && monster(c)) {
-        int bonus = r->terrain(c.type, b->terrain);
-        c.attack = clamp(c.attack + bonus);
-        c.defense = clamp(c.defense + bonus);
-    }
-    return c;
-}
-
 /* The hand's monsters from the strongest down, equal ones in hand order: how
  * many, with their places in `order`. */
 static int by_strength(const HmBoard *b, const HmCard *hand, int *order)
@@ -193,17 +183,20 @@ static Play best_replacement(const HmBoard *b, const HmOptions *o, const HmRules
     return best;
 }
 
-/* The most ATK a trap stops, House of Adhesive Tape to Widespread Ruin, or 0. */
-static int trap_limit(HmCard c)
+/* The most ATK whose attack this set trap stops: the disc's six, House of
+ * Adhesive Tape to Widespread Ruin, unless the rules know better. */
+static int trap_limit(const HmRules *r, HmCard c)
 {
     static const int limits[] = {500, 1000, 1500, 2000, 3000, 9999};
-    return c.type == 21 && c.effect >= 681 && c.effect <= 686 ? limits[c.effect - 681] : 0;
+    if (c.type != 21) return 0;
+    if (r->stops) return r->stops(c.id);
+    return c.effect >= 681 && c.effect <= 686 ? limits[c.effect - 681] : 0;
 }
 
 /* The trap that would stop the opponent's strongest monster, if it is the
  * only one or another of ours still stands behind the trap: its place in the
  * hand, or -1. */
-static int stopping_trap(const HmBoard *b)
+static int stopping_trap(const HmBoard *b, const HmRules *r)
 {
     int i, foe = 0, foes = 0, best = -1, room = 0;
     for (i = 0; i < 5; i++) {
@@ -214,7 +207,9 @@ static int stopping_trap(const HmBoard *b)
     }
     if (!room || !foe || (foes > 1 && !occupied(b->own))) return -1;
     for (i = 0; i < b->hand_count; i++) {
-        if (trap_limit(b->hand[i]) < foe) continue;
+        /* The smallest that will do; one that only stops the attack is the
+           last of them on the disc, and here. */
+        if (trap_limit(r, b->hand[i]) < foe) continue;
         if (best < 0 || b->hand[i].effect < b->hand[best].effect) best = i;
     }
     return best;
@@ -228,11 +223,21 @@ static int strongest_foe(const HmBoard *b)
     return top;
 }
 
-/* Whether a magic card destroys that monster. */
-static int destroys(HmCard c, HmCard foe)
+/* Whether a magic card destroys the opponent's monster at `top`, as far as
+ * anyone can tell: by what its own data says, and by what the disc's card it
+ * plays as does. */
+static int destroys(const HmBoard *b, const HmRules *r, HmCard c, int top)
 {
+    const HmCard foe = b->enemy[top];
+    HmEffect list[HM_FX_MAX];
+    int i, n = 0, alone = 0;
     if (c.type != 20) return 0;
-    return c.effect == 336 || c.effect == 337 || (c.effect == 661 && foe.attack >= 1500) || removal_type(c.effect) == foe.type;
+    if (r->played) n = min(r->played(c.id, list, &alone), HM_FX_MAX);
+    for (i = 0; i < n; i++)
+        if (list[i].action == HM_DO_DESTROY && (list[i].target == HM_TARGET_OPPONENT || list[i].target == HM_TARGET_ALL) &&
+            (fx_takes(b->enemy, &list[i]) & (1u << top))) return 1;
+    return !alone && (c.effect == 336 || c.effect == 337 ||
+                      (foe.id > 0 && ((c.effect == 661 && foe.attack >= 1500) || removal_type(c.effect) == foe.type)));
 }
 
 /* How much stronger that monster is than `play` and all there is in play. */
@@ -250,9 +255,35 @@ static int clearing_card(const HmBoard *b, const HmOptions *o, const HmRules *r,
     const int top = strongest_foe(b);
     int i, best = -1, most = 0, score, target, first;
     if (top < 0 || past_everything(b, play, b->enemy[top]) < WORTH_CLEARING) return -1;
-    for (i = 0; i < b->hand_count; i++) if (destroys(b->hand[i], b->enemy[top])) {
+    for (i = 0; i < b->hand_count; i++) if (destroys(b, r, b->hand[i], top)) {
         score = spell(b, o, r, b->hand[i], &target, &first);
         if (score > most) { most = score; best = i; }
+    }
+    return best;
+}
+
+/* The ritual that does more than `play` would, and that this turn may do: its
+ * place in the hand, or -1. As a fusion must be, its monster is stronger by
+ * GAIN_PER_CARD for each card more it takes from the hand; and it is no
+ * answer to a monster that would only destroy it too. */
+static int ritual_card(const HmBoard *b, const HmBoard *known, const HmOptions *o, const HmRules *r, const AiTurn *turn,
+                       const Play *play)
+{
+    const int alone = play->count ? strength(play->card) - GAIN_PER_CARD * (play->count - 1) : 0;
+    int i, first, best = -1, most = 0;
+    if (!o->spells || !r->rite || occupied(b->back) == 5) return -1;
+    for (i = 0; i < min(b->hand_count, 5); i++) if (b->hand[i].type == 22) {
+        HmRite rite = {0, 0, 0};
+        HmCard out;
+        int gain;
+        if (!r->rite(b->hand[i].id, &rite) || rite.hand >= o->materials) continue;
+        out = fielded(b, o, r, r->card(rite.result));
+        gain = strength(out) - GAIN_PER_CARD * rite.hand - alone;
+        if (gain <= most || (turn->cap && out.attack > turn->cap)) continue;
+        if (!survives(known, o, out) && !beats_one(b, o, out)) continue;
+        if (rite_worth(b, o, r, b->hand[i], &first) <= 0) continue;
+        most = gain;
+        best = i;
     }
     return best;
 }
@@ -325,7 +356,7 @@ static int false_trap(const HmBoard *b, const HmOptions *o, const HmRules *r)
     return -1;
 }
 
-int AiPlanner_Lure(const HmBoard *b)
+int AiPlanner_Lure(const HmBoard *b, const HmRules *r)
 {
     const int top = prey(b);
     int i, able = 0, foes = 0, limit = 0, ambush = -1, bait = -1;
@@ -334,7 +365,7 @@ int AiPlanner_Lure(const HmBoard *b)
         const HmCard c = b->own[i];
         const int hidden = (c.flags & HM_DOWN) && !(c.flags & HM_DEFENSE);
         foes += b->enemy[i].id != 0;
-        limit = max(limit, trap_limit(b->back[i]));
+        limit = max(limit, trap_limit(r, b->back[i]));
         if (!monster(c) || (c.flags & HM_USED)) continue;
         if (c.attack > b->enemy[top].attack) {
             able++;
@@ -368,7 +399,7 @@ HmDecision AiPlanner_Hand(const HmBoard *b, const HmOptions *o, const HmRules *r
     int order[HM_HAND], n, i, from, room = free_zone(b);
 
     s_plan_rules = r;
-    for (i = 0; i < b->hand_count; i++) hand[i] = as_played(b, o, r, b->hand[i]);
+    for (i = 0; i < b->hand_count; i++) hand[i] = fielded(b, o, r, b->hand[i]);
     n = by_strength(b, hand, order);
     if (turn->tricks) {
         if (room && (from = ambusher(b, o, hand, order, n)) >= 0) {
@@ -388,6 +419,7 @@ HmDecision AiPlanner_Hand(const HmBoard *b, const HmOptions *o, const HmRules *r
         if (!room) play = best_replacement(b, o, r, turn, hand, 0);
         fusion = best_fusion(b, o, r, turn, hand, &play);
         if (fusion.count) play = fusion;
+        if ((from = ritual_card(b, &known, o, r, turn, &play)) >= 0) return lay(b, from, 1);
         if (turn->clears && (from = clearing_card(b, o, r, &play)) >= 0) return lay(b, from, 0);
         /* Against a monster it sees, and can neither beat nor survive, the
            wall that holds, or the trap that stops it, is the strongest card
@@ -397,11 +429,12 @@ HmDecision AiPlanner_Hand(const HmBoard *b, const HmOptions *o, const HmRules *r
                 play = (Play){hand[order[i]], {order[i]}, 1, -1, 0, 0};
                 break;
             }
-            if (turn->traps && (!turn->walls || i == n) && (from = stopping_trap(b)) >= 0) {
+            if (turn->traps && (!turn->walls || i == n) && (from = stopping_trap(b, r)) >= 0) {
                 return lay(b, from, 1);
             }
         }
     }
+    if (!n && (from = ritual_card(b, &known, o, r, turn, &play)) >= 0) return lay(b, from, 1);
     if (!n && turn->clears && (from = clearing_card(b, o, r, &play)) >= 0) return lay(b, from, 0);
     /* What the planner makes of the hand's other cards: played when it does
        more, at once, than the monster would; or when no monster can be. */
@@ -409,8 +442,9 @@ HmDecision AiPlanner_Hand(const HmBoard *b, const HmOptions *o, const HmRules *r
     for (i = 0; i < b->hand_count; i++) if (monster(b->hand[i])) rest.hand[i] = (HmCard){0};
     /* A card that would destroy a single monster is kept for a stronger one. */
     if (turn->clears && play.count && occupied(b->enemy) == 1) {
-        const HmCard foe = (from = strongest_foe(b)) >= 0 ? b->enemy[from] : (HmCard){0};
-        for (i = 0; i < b->hand_count; i++) if (destroys(b->hand[i], foe)) rest.hand[i] = (HmCard){0};
+        int foe = 0;
+        while (!b->enemy[foe].id) foe++;
+        for (i = 0; i < b->hand_count; i++) if (destroys(b, r, b->hand[i], foe)) rest.hand[i] = (HmCard){0};
     }
     plain.fusion = 0;
     magic = Hm_PlanHand(&rest, &plain, r);

@@ -33,7 +33,7 @@ depende do nível de dificuldade.
 | --: | --- | --: | --: | --: | --- | --: | --: |
 | 1 | **Mokuba Kaiba** | 881 | 49% | 10 | Shadi | 1565 | 71% |
 | 2 | Rex Raptor | 974 | 49% | 11 | **Panik** | 1625 | 48% |
-| 3 | **Téa Gardner** | 1049 | 88% | 12 | Yami Bakura | 1684 | 42% |
+| 3 | **Téa Gardner** | 1049 | 88% | 12 | Yami Bakura | 1671 | 39% |
 | 4 | Weevil Underwood | 1134 | 37% | 13 | **Para & Dox** | 1740 | 68% |
 | 5 | **Bonz** | 1209 | 57% | 14 | Pegasus | 1793 | 34% |
 | 6 | Mai Valentine | 1299 | 66% | 15 | **Arkana** | 1850 | 38% |

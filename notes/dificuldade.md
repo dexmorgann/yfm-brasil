@@ -27,6 +27,9 @@ As exceções, todas de propósito:
   50). Uma carta sua virada não conta: ele não sabe o que é, e joga o mais forte;
 - uma magia ou equipamento sai no lugar do monstro só quando faz bem mais que ele
   naquele turno (e só é guardada para a hora certa a partir de 30);
+- com a carta ritual e tudo o que ela pede, na mão ou em campo, ele faz o ritual (a
+  partir de 30), se quem vem é 100 de ATK mais forte por carta gasta do que o que ele
+  jogaria e não cairia à toa ([quem faz](rituais.md#os-adversários-também-fazem));
 - com menos de 10 cartas no deck ele para de fundir, porque quem fica sem cartas
   perde;
 - em dois níveis fáceis ele se distrai de vez em quando.
@@ -106,14 +109,16 @@ magia para quando já têm um monstro em campo. Aqui:
   nem no deck, nem nas suas cartas viradas, nem para os chefes que no disco espiam.
 - **Fundem em qualquer turno**, também depois de perder a primeira fusão, e sem limite
   de ATK. Se a mão não tem fusão, não há fusão. Com os decks desta edição isso dá uma
-  fusão no primeiro turno em 33% dos duelos, na média: de 20% (Mokuba, Nitemare) a
-  54% (Mountain Mage). Um deck inicial seu tem uma na mão em 65% das vezes.
+  fusão no primeiro turno em 21% dos duelos, na média: de 7% (DarkNite) a 44% (Jono).
+  A sua primeira mão, com um deck inicial, tem uma que vale a pena em 62% das vezes; a
+  deles, em 33%, porque trocam peças fracas por monstros que já vêm fortes.
 - **Com menos de 10 cartas no deck**, em vez de parar, fundem duas cartas quando nada
   do que têm segura o seu monstro.
 - **Magia na hora certa, com ou sem monstro em campo**: se o seu melhor monstro está
   400 de ATK ou mais acima de tudo o que ele tem ou pode baixar, uma carta que o
-  destrua (Raigeki, Dark Hole, Crush Card, a que destrói o tipo dele) sai antes de
-  qualquer monstro. Contra um monstro só, que ele consegue vencer, ela é guardada.
+  destrua (Raigeki, Dark Hole, Crush Card, Hammer Shot, a que destrói o tipo dele) sai
+  antes de qualquer monstro. Contra um monstro só, que ele consegue vencer, ela é
+  guardada.
 - **Às vezes tentam enganar você**, em até 4% dos turnos com o primeiro adversário e
   30% com o último, quando a mesa deixa:
   - *emboscada*: um monstro até 1000 de ATK mais forte que o seu desce virado, em
@@ -186,6 +191,19 @@ outros 18 personagens novos por até 9 (131 jogadas) e cada nível por 8 turnos.
 Todas as jogadas foram a carta mais forte ou uma das exceções daqui.
 O mesmo duelo dá as mesmas jogadas, carta por carta, no Windows, no Linux e no
 Android.
+
+As regras mais novas foram provadas uma a uma, em mesas montadas para elas, nos níveis
+Torneio KaibaCorp e Minha Dificuldade (`jogar.py --so cartas`). Sem nenhum monstro em
+campo, diante de um forte seu, o adversário usa Raigeki, Dark Hole, Dragon Capture Jar
+ou Hammer Shot; faz um ritual com as peças da mão e ataca com quem veio no mesmo turno;
+arma a Magic Cylinder, que devolve o seu ataque; e põe um monstro de 3000 em defesa
+diante de um de 4500. No padrão, também vira o seu mais forte para a defesa com o Enemy
+Controller e o vence. A conta das fusões foi conferida do mesmo jeito: em 135 duelos na
+Minha Dificuldade, Rex fundiu no primeiro turno em 27 (20%; a conta dava 25%).
+
+No nível **Original (PS1)** quem joga é o roteiro do disco, que não vem com o projeto.
+Os testes usam um roteiro mínimo no lugar dele: provam que o nível funciona, não como o
+PS1 joga. O que se diz aqui sobre o PS1 vem do [estudo dos roteiros](ai-scripts.md).
 
 **Falta jogar com o disco** para sentir se cada nível tem o peso que o nome promete;
 se algum ficar fora, é uma linha em `ai_levels.c`.

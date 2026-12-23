@@ -49,7 +49,7 @@ MONSTROS_POR_DECK = 46
 SIMPLES_POR_DECK = 30
 MAIOR_PESO = 100    # cerca de duas cópias; com 154 já seriam sempre três
 INCLINACAO = 3.0
-PESO_RITUAL = 3      # a IA não faz rituais: o cartão está lá para ser prêmio
+PESO_RITUAL = 3      # o de quem não tem os tributos: o cartão está lá para ser prêmio ("faz" nas fichas, para quem tem)
 # Em quantas mãos de cinco um adversário tem uma fusão que vale a pena, e com
 # quantas cartas a mais (e quantas cópias de cada) se chega lá. Se ele a faz,
 # quem decide é o nível de dificuldade (src/pc/ai/levels.c).
@@ -312,6 +312,9 @@ def pesar_deck(cartas, ficha, monstros, parceiras=()):
     soma = sum(outras.values())
     magias = {n: PESO_RITUAL for n in rituais}
     magias.update({n: max(1, p * (de_magia - PESO_RITUAL * len(rituais)) / soma) for n, p in outras.items()})
+    # Os rituais que ele faz de verdade: entram no lugar de monstros, e não
+    # das outras magias dele.
+    magias.update(ficha.get("faz", {}))
     base = {n: ficha["tipos"].get(cartas[n]["tipo"], .4) for n in monstros if n not in parceiras}
 
     def com(inclinacao, vezes):

@@ -32,6 +32,21 @@ int Hm_StarBonus(int a, int b)
     return retail_star_bonus(a, b);
 }
 
+/* What an equip adds to the ATK and the DEF of a monster. */
+static void equip_bonus(const HmRules *r, HmCard equipment, int monster_id, int *attack, int *defense)
+{
+    *attack = *defense = equipment.effect == 657 ? 1000 : 500;
+    if (r->boost) r->boost(equipment.id, monster_id, attack, defense);
+}
+static HmCard equipped(const HmRules *r, HmCard c, HmCard equipment)
+{
+    int attack, defense;
+    equip_bonus(r, equipment, c.id, &attack, &defense);
+    c.attack = clamp(c.attack + attack);
+    c.defense = clamp(c.defense + defense);
+    return c;
+}
+
 int Hm_KeepValue(HmCard c)
 {
     if (!c.id) return 0;
@@ -51,8 +66,11 @@ int Hm_KeepValue(HmCard c)
  * effect whose conditions are not on the board, are worth half: the board
  * cannot say how many it would be or whether it fires. */
 #define HM_HALF(n) ((n) / 2)
-static int spell(const HmBoard *b, const HmOptions *o, const HmRules *r,
-                 HmCard c, int *target, int *first);
+/* Hidden cards arrive redacted (id=-1), with no secret identity or stats,
+ * and are taken as 1800 ATK. */
+#define HM_UNSEEN 1800
+static int disc_spell(const HmBoard *b, const HmOptions *o, const HmRules *r,
+                      HmCard c, int *target, int *first);
 static HmDecision attacks(const HmBoard *b, const HmOptions *o);
 /* Damage is worth 4 a point, and a lethal amount is worth the duel: the
  * opponent's LP for the AI's damage, the AI's own for the player's. */
@@ -119,10 +137,12 @@ static int fx_boost(const HmBoard *b, const HmOptions *o, const HmEffect *e, int
     score = e->each ? HM_HALF(after - before) : after - before;
     return side ? -score : score;
 }
+/* Whether a card is of the type an effect is limited to (HmEffect's `of` and
+ * `each_of`). Attributes are not on this board: one of any is taken. */
+static int of_type(HmCard c, int of) { return !of || c.type == of - 1; }
 /* The monsters a "for_each" of the enemy at `slot` counts, as the game
  * does (monster_effects_duel.c's counted()): the owner side's face-up
- * monsters, the other side's or both. -1 when it cannot be known: the type
- * and attribute filters are not on this board. */
+ * monsters, the other side's or both, of the type it counts. */
 static int fx_each_count(const HmBoard *b, const HmEffect *e, int side)
 {
     int own = 0, enemy = 0, i;
@@ -130,14 +150,60 @@ static int fx_each_count(const HmBoard *b, const HmEffect *e, int side)
     /* A face-down monster is not counted yet; the hidden enemy's id (-1) is
        one, as counted() takes a card that is there. */
     for (i = 0; i < 5; i++) {
-        if (b->own[i].id > 0 && !(b->own[i].flags & HM_DOWN)) own++;
-        if (b->enemy[i].id && !(b->enemy[i].flags & HM_DOWN)) enemy++;
+        if (b->own[i].id > 0 && !(b->own[i].flags & HM_DOWN) && of_type(b->own[i], e->each_of)) own++;
+        if (b->enemy[i].id && !(b->enemy[i].flags & HM_DOWN) && of_type(b->enemy[i], e->each_of)) enemy++;
     }
     /* whose is relative to the effect's owner, as counted() reads it. */
     if (e->each == HM_EACH_OWN) return side ? enemy : own;
     if (e->each == HM_EACH_OPPONENT) return side ? own : enemy;
     if (e->each == HM_EACH_ALL) return own + enemy;
     return -1;
+}
+/* The monsters of `row` a destroy or a defense takes, a bit each: every one of
+ * its type, or the strongest or the weakest of them. A hidden one is taken for
+ * an ordinary monster, and is no reason not to: it is there. */
+static unsigned fx_takes(const HmCard *row, const HmEffect *e)
+{
+    unsigned mask = 0;
+    int i, attack, best = 0;
+    for (i = 0; i < 5; i++) {
+        if (!row[i].id || (row[i].id > 0 && !of_type(row[i], e->of))) continue;
+        if (e->action == HM_DO_DEFENSE && (row[i].flags & HM_DEFENSE)) continue;
+        attack = row[i].id < 0 ? HM_UNSEEN : row[i].attack;
+        if (e->which != HM_WHICH_ALL) {
+            if (mask && (e->which == HM_WHICH_STRONGEST ? attack <= best : attack >= best)) continue;
+            mask = 0;
+            best = attack;
+        }
+        mask |= 1u << i;
+    }
+    return mask;
+}
+/* A monster as strong as it will be on this field: its terrain's bonus, and
+ * what its own "face_up" boosts give it there. */
+static HmCard fielded(const HmBoard *b, const HmOptions *o, const HmRules *r, HmCard c)
+{
+    HmEffect list[HM_FX_MAX];
+    int i, n, bonus;
+    if (!o->effective || !monster(c)) return c;
+    bonus = r->terrain(c.type, b->terrain);
+    c.attack = clamp(c.attack + bonus);
+    c.defense = clamp(c.defense + bonus);
+    if (!o->effects || !r->effects) return c;
+    n = min(r->effects(c.id, list), HM_FX_MAX);
+    for (i = 0; i < n; i++) {
+        const HmEffect *e = &list[i];
+        int count;
+        if (e->when != HM_WHEN_FACE_UP || e->action != HM_DO_BOOST || e->conds) continue;
+        if (e->target != HM_TARGET_SELF && e->target != HM_TARGET_OWN && e->target != HM_TARGET_ALL) continue;
+        if (e->target != HM_TARGET_SELF && !of_type(c, e->of)) continue;
+        count = fx_each_count(b, e, 0);
+        /* It will be there to be counted too. */
+        if ((e->each == HM_EACH_OWN || e->each == HM_EACH_ALL) && of_type(c, e->each_of)) count++;
+        c.attack = clamp(c.attack + e->attack * count);
+        c.defense = clamp(c.defense + e->defense * count);
+    }
+    return c;
 }
 /* The damage the enemy at `slot` does the AI with its "combat" effects. */
 static int fx_combat_damage(const HmBoard *b, int slot)
@@ -187,13 +253,15 @@ static int fx_worth(const HmBoard *b, const HmOptions *o, const HmRules *r, int 
         case HM_DO_HEAL: worth = fx_heal(b, side, e->amount, e->each); break;
         case HM_DO_BOOST: worth = fx_boost(b, o, e, side, slot); break;
         case HM_DO_DESTROY: {
+            const HmCard *row = side ? b->own : b->enemy;
+            const unsigned taken = fx_takes(row, e);
             int j;
             /* "battle" takes only the monster it battles, which is not known
                before the attack: nothing here (the battle's own score has it). */
             if (e->target == HM_TARGET_BATTLE) break;
             for (j = 0; j < 5; j++) {
-                const HmCard *c = side ? &b->own[j] : &b->enemy[j];
-                if (!c->id || (e->target == HM_TARGET_SELF && j != slot)) continue;
+                const HmCard *c = &row[j];
+                if (!(taken & (1u << j)) || (e->target == HM_TARGET_SELF && j != slot)) continue;
                 worth += c->id < 0 ? 1400 : value(*c) + 400;
             }
             if (e->each) worth = HM_HALF(worth);
@@ -204,7 +272,7 @@ static int fx_worth(const HmBoard *b, const HmOptions *o, const HmRules *r, int 
                 HmCard magic = r->card(e->card);
                 int target = 0, first = 0;
                 magic.type = 20;
-                worth = spell(b, o, r, magic, &target, &first);
+                worth = disc_spell(b, o, r, magic, &target, &first);
             }
             break;
         default: worth = 0;
@@ -248,10 +316,9 @@ static int enemy_pierces(const HmBoard *b, int enemy_slot, HmCard c, int own_slo
     return 0;
 }
 
-/* Hidden cards arrive redacted (id=-1), with no secret identity or stats,
- * and are taken as 1800 ATK; so is a monster the opponent may still play
- * (`unknown`). Enemies in `dead` are gone by then. */
-#define HM_UNSEEN 1800
+/* What an enemy threatens `c` with (HM_UNSEEN for a hidden one); so does a
+ * monster the opponent may still play (`unknown`). Enemies in `dead` are gone
+ * by then. */
 /* Enemy `e`'s battle edge on own `c` (HmBoard.hit): only a field monster has one. */
 static int threat_edge(const HmBoard *b, int e, HmCard c, int defense)
 {
@@ -626,12 +693,165 @@ static int guarded(const HmBoard *b)
     return loss + hit + (hit > 0 && hit >= b->lp ? HM_WIN / 2 : 0);
 }
 
+/* How well a row holds the field: its best monster counts whole and each of
+ * the others a quarter, for one stronger than the best goes through them all. */
+static int row_strength(const HmCard *row)
+{
+    int i, best = 0, sum = 0;
+    for (i = 0; i < 5; i++) if (monster(row[i])) {
+        best = max(best, value(row[i]));
+        sum += value(row[i]);
+    }
+    return best + (sum - best) / 4;
+}
+
+/* An own zone with another monster in it, or none: what was worked out for
+ * the one that was there is not true of it. */
+static void put(HmBoard *b, int slot, HmCard c)
+{
+    c.zone = 0;
+    b->own[slot] = c;
+    b->own_fx_count[slot] = 0;
+    b->own_shields[slot] = b->own_immune[slot] = b->own_pierce[slot] = 0;
+}
+
+/* What a ritual that can take place now is worth, 0 when it is not worth
+ * doing: how much better the field is with its monster than with the ones it
+ * takes from there, and the attacks that monster opens, for it may attack at
+ * once. Good monsters go for a better one only when the opponent shows one
+ * that beats them and not it. */
+static int rite_worth(const HmBoard *b, const HmOptions *o, const HmRules *r, HmCard c, int *first)
+{
+    HmBoard next = *b;
+    HmOptions cheap = *o;
+    HmRite rite = {0, 0, 0};
+    int i, foe = 0, mine = 0, worth, before, after;
+    *first = 0;
+    if (!r->rite) return r->ritual(c.id) ? 2000 : 0;
+    if (!r->rite(c.id, &rite)) return 0;
+    for (i = 0; i < 5; i++) {
+        if (b->enemy[i].id > 0) foe = max(foe, b->enemy[i].attack);
+        mine = max(mine, b->own[i].attack);
+        if (rite.field & (1u << i)) put(&next, i, (HmCard){0});
+    }
+    for (i = 0; i < 5 && next.own[i].id; i++) {}
+    if (i == 5) return 0;
+    put(&next, i, fielded(b, o, r, r->card(rite.result)));
+    worth = row_strength(next.own) - row_strength(b->own);
+    if (worth <= 0 && (mine >= foe || next.own[i].attack <= foe)) return 0;
+    cheap.budget = min(128, o->budget);
+    before = attacks(b, &cheap).score;
+    after = attacks(&next, &cheap).score;
+    if (before >= HM_WIN) return 0;                     /* the duel is won with what is there */
+    if (after <= before && before > 0) return 1;        /* what it would take attacks first */
+    *first = after > before;
+    return max(worth, 1) + max(0, after - before);
+}
+
+/* What the "card_effects" of a magic card do on this board, in the units the
+ * disc's cards are weighed in: each entry on what the ones before it left. */
+static int own_effects(const HmBoard *b, const HmOptions *o, const HmRules *r, const HmEffect *list, int n, int *first)
+{
+    HmBoard next = *b, still = *b; /* still: with the monsters it destroys gone, and nothing else changed */
+    int i, j, score = 0, changed = 0, unsure = 0;
+    for (i = 0; i < n; i++) {
+        const HmEffect *e = &list[i];
+        const int own = e->target == HM_TARGET_OWN || e->target == HM_TARGET_OTHERS || e->target == HM_TARGET_ALL;
+        const int foe = e->target == HM_TARGET_OPPONENT || e->target == HM_TARGET_ALL;
+        const int count = fx_each_count(&next, e, 0);
+        const unsigned lost = own ? fx_takes(next.own, e) : 0, taken = foe ? fx_takes(next.enemy, e) : 0;
+        int worth = 0;
+        switch (e->action) {
+        case HM_DO_DAMAGE: worth = fx_damage(next.enemy_lp, e->amount * count, 0); break;
+        case HM_DO_HEAL: worth = fx_heal(&next, 0, e->amount * count, 0); break;
+        case HM_DO_DESTROY:
+            for (j = 0; j < 5; j++) {
+                if (taken & (1u << j)) {
+                    worth += next.enemy[j].id < 0 ? 1400 : value(next.enemy[j]) + 600;
+                    next.enemy[j] = still.enemy[j] = (HmCard){0};
+                }
+                if (lost & (1u << j)) {
+                    worth -= value(next.own[j]) + 600;
+                    next.own[j] = still.own[j] = (HmCard){0};
+                }
+            }
+            break;
+        case HM_DO_DEFENSE:
+            for (j = 0; j < 5; j++) {
+                if (taken & (1u << j)) next.enemy[j].flags |= HM_DEFENSE;
+                if (lost & (1u << j)) next.own[j].flags |= HM_DEFENSE;
+            }
+            changed |= (taken | lost) != 0;
+            unsure |= e->conds;
+            break;
+        case HM_DO_BOOST:
+            for (j = 0; j < 5; j++) {
+                HmCard *mine = &next.own[j], *theirs = &next.enemy[j];
+                if (own && monster(*mine) && of_type(*mine, e->of)) {
+                    mine->attack = clamp(mine->attack + e->attack * count);
+                    mine->defense = clamp(mine->defense + e->defense * count);
+                }
+                if (foe && theirs->id > 0 && of_type(*theirs, e->of)) {
+                    const int was = value(*theirs);
+                    theirs->attack = clamp(theirs->attack + e->attack * count);
+                    theirs->defense = clamp(theirs->defense + e->defense * count);
+                    theirs->worth += was - value(*theirs);
+                }
+            }
+            changed = 1;
+            unsure |= e->conds;
+            break;
+        case HM_DO_MAGIC:
+            /* The disc's effect of that card, and nothing a mod gave it. */
+            if (e->card > 0) {
+                HmCard magic = r->card(e->card);
+                int target, before;
+                magic.type = 20;
+                worth = disc_spell(&next, o, r, magic, &target, &before);
+                *first |= before;
+            }
+            break;
+        case HM_DO_CHANGE_FIELD: worth = max(0, terrain_delta(&next, r, e->card) * 2); break;
+        default: break;
+        }
+        score += e->conds ? HM_HALF(worth) : worth;
+    }
+    /* A monster turned or changed is worth the attacks that opens, and the
+       card goes before them. */
+    if (changed) {
+        HmOptions cheap = *o;
+        int gain, worth;
+        cheap.budget = min(128, o->budget);
+        gain = attacks(&next, &cheap).score - attacks(&still, &cheap).score;
+        worth = max(0, gain) + guarded(&still) - guarded(&next);
+        *first |= gain > 0;
+        score += unsure ? HM_HALF(worth) : worth;
+    }
+    return max(0, score);
+}
+
 /* Returns utility and an own-field target (equips only); *first is set when
  * the value is a better attack sequence, so the card goes before the
  * attacks. Unknown effects are left set, never speculatively activated. The
  * live game resolves all effects. */
 static int spell(const HmBoard *b, const HmOptions *o, const HmRules *r,
                  HmCard c, int *target, int *first)
+{
+    HmEffect list[HM_FX_MAX];
+    int n, alone = 0, score = 0;
+    *target = 0; *first = 0;
+    if (c.type == 20 && r->played && c.id > 0 && (n = r->played(c.id, list, &alone)) > 0) {
+        score = own_effects(b, o, r, list, min(n, HM_FX_MAX), first);
+        if (alone) return score;
+    }
+    n = *first;
+    score += disc_spell(b, o, r, c, target, first);
+    *first |= n;
+    return score;
+}
+
+static int disc_spell(const HmBoard *b, const HmOptions *o, const HmRules *r,
+                      HmCard c, int *target, int *first)
 {
     int i, score = 0, id = c.effect, amount, type = removal_type(id);
     *target = 0; *first = 0;
@@ -703,18 +923,17 @@ static int spell(const HmBoard *b, const HmOptions *o, const HmRules *r,
         for (i = 0; i < 5; i++) if (monster(b->own[i]) && r->equip(c.id, b->own[i].id)) {
             HmBoard next = *b;
             HmOptions cheap = *o;
-            int bonus = id == 657 ? 1000 : 500, gain;
+            int attack, defense, gain;
             cheap.budget = min(128, o->budget);
-            next.own[i].attack = clamp(next.own[i].attack + bonus);
-            next.own[i].defense = clamp(next.own[i].defense + bonus);
-            gain = bonus + max(0, attacks(&next, &cheap).score - attacks(b, &cheap).score);
+            equip_bonus(r, c, b->own[i].id, &attack, &defense);
+            next.own[i] = equipped(r, b->own[i], c);
+            gain = max(attack, defense) + max(0, attacks(&next, &cheap).score - attacks(b, &cheap).score);
             if (gain > score) { score = gain; *target = i + 1; }
         }
         *first = score > 0; /* the bonus helps any attack it comes before */
         return score;
     }
-    if (c.type == 22 && r->ritual(c.id)) return 2000;
-    return 0;
+    return c.type == 22 ? rite_worth(b, o, r, c, first) : 0;
 }
 
 HmDecision Hm_PlanField(const HmBoard *b, const HmOptions *o, const HmRules *r,
@@ -872,15 +1091,9 @@ static HmCard combine(HandSearch *s, HmCard a, HmCard b)
     HmCard out = {0};
     int id = s->r->fusion(a.id, b.id);
     if (id) {
-        out = s->r->card(id);
-        if (s->o->effective) {
-            int bonus = s->r->terrain(out.type, s->b->terrain);
-            out.attack = clamp(out.attack + bonus); out.defense = clamp(out.defense + bonus);
-        }
+        out = fielded(s->b, s->o, s->r, s->r->card(id));
     } else if (monster(a) && b.type == 23 && s->r->equip(b.id, a.id)) {
-        out = a;
-        out.attack = clamp(out.attack + (b.effect == 657 ? 1000 : 500));
-        out.defense = clamp(out.defense + (b.effect == 657 ? 1000 : 500));
+        out = equipped(s->r, a, b);
     }
     return out;
 }
@@ -910,10 +1123,7 @@ HmDecision Hm_PlanHand(const HmBoard *b, const HmOptions *o, const HmRules *r)
         HmCard c = b->hand[i];
         if (!c.id) continue;
         if (monster(c)) {
-            if (o->effective) {
-                int bonus = r->terrain(c.type, b->terrain);
-                c.attack = clamp(c.attack + bonus); c.defense = clamp(c.defense + bonus);
-            }
+            c = fielded(b, o, r, c);
             s.path[0] = i;
             consider_monster(&s, c, 1, -1);
         } else {
@@ -921,7 +1131,9 @@ HmDecision Hm_PlanHand(const HmBoard *b, const HmOptions *o, const HmRules *r)
             for (j = 0; j < 5; j++) if (!b->back[j].id) { slot = j + 6; break; }
             if (c.type == 22 && slot < 0) continue;
             target = 0;
-            score = o->spells ? spell(b, o, r, c, &target, &first) : 0;
+            /* A ritual still in the deck ("window") would come in for a card
+               of the hand, which may be the very monster it takes. */
+            score = o->spells && (c.type != 22 || i < 5) ? spell(b, o, r, c, &target, &first) : 0;
             /* Traps are reactive even when ai_effect gives them a useful
              * tactical analogue: set them for the duel's trigger logic,
              * never try to cast them as a Magic card. */
@@ -938,12 +1150,9 @@ HmDecision Hm_PlanHand(const HmBoard *b, const HmOptions *o, const HmRules *r)
                 /* Rituals are set first: the field controller checks tributes. */
                 s.best.selection[8] = !immediate;
                 if (c.type == 23 && immediate && target && o->guardian) {
-                    HmCard equipped = b->own[target - 1], identity = r->card(equipped.id);
-                    int bonus = c.effect == 657 ? 1000 : 500;
-                    equipped.attack = clamp(equipped.attack + bonus);
-                    equipped.defense = clamp(equipped.defense + bonus);
-                    equipped.star = identity.star; equipped.star2 = identity.star2;
-                    s.best.selection[7] = Hm_ChooseStar(b, o, equipped, b->pinned);
+                    HmCard armed = equipped(r, b->own[target - 1], c), identity = r->card(armed.id);
+                    armed.star = identity.star; armed.star2 = identity.star2;
+                    s.best.selection[7] = Hm_ChooseStar(b, o, armed, b->pinned);
                 }
             }
         }
@@ -957,12 +1166,8 @@ HmDecision Hm_PlanHand(const HmBoard *b, const HmOptions *o, const HmRules *r)
         for (depth = 2; depth <= o->materials && s.nodes < o->budget; depth++) {
             bounded.materials = depth;
             for (i = 0; i < b->hand_count && s.nodes < o->budget; i++) {
-                HmCard c = b->hand[i];
+                HmCard c = fielded(b, o, r, b->hand[i]);
                 if (!monster(c)) continue;
-                if (o->effective) {
-                    int bonus = r->terrain(c.type, b->terrain);
-                    c.attack = clamp(c.attack + bonus); c.defense = clamp(c.defense + bonus);
-                }
                 s.path[0] = i;
                 fusion_search(&s, c, 1u << i, 1, -1);
             }

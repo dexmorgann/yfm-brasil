@@ -4,7 +4,7 @@
 #undef NDEBUG
 #endif
 #include "pc/cards/ai_levels.h"
-#include "pc/cards/ai_planner.h"
+#include "pc/cards/ai_planner.c" /* its own functions too */
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -120,7 +120,7 @@ static void check_rolls(void)
 /* --- the hand -------------------------------------------------------------- */
 
 enum { STRONG = 1, EVEN, STURDY, WEAK, WALL, TITAN, PARTNER_A, PARTNER_B, FUSED, BOTH_WEAK, TRIPLE, SWORD, RAIGEKI,
-       TRAP_1500, TRAP_ANY, BURN, CARDS };
+       TRAP_1500, TRAP_ANY, BURN, SLAYER, BLADE, HAMMER, CONTROLLER, CYLINDER, RITE, ECHO, CARDS };
 /* id, effect, type, attack, defense, star, star2, flags, worth, zone */
 static const HmCard cards[CARDS] = {
     [STRONG] = {STRONG, STRONG, 1, 1800, 1000, 1, 2, 0, 0, 0},
@@ -139,6 +139,13 @@ static const HmCard cards[CARDS] = {
     [TRAP_1500] = {TRAP_1500, 683, 21, 0, 0, 0, 0, 0, 0, 0},
     [TRAP_ANY] = {TRAP_ANY, 686, 21, 0, 0, 0, 0, 0, 0, 0},
     [BURN] = {BURN, 347, 20, 0, 0, 0, 0, 0, 0, 0},
+    [SLAYER] = {SLAYER, SLAYER, 1, 1700, 1000, 1, 2, 0, 0, 0},      /* and 500 for each of TITAN's type */
+    [BLADE] = {BLADE, 301, 23, 0, 0, 0, 0, 0, 0, 0},                /* 800 ATK, to type 1 */
+    [HAMMER] = {HAMMER, 337, 20, 0, 0, 0, 0, 0, 0, 0},              /* destroys the strongest alone */
+    [CONTROLLER] = {CONTROLLER, 349, 20, 0, 0, 0, 0, 0, 0, 0},      /* puts the strongest in defense */
+    [CYLINDER] = {CYLINDER, 690, 21, 0, 0, 0, 0, 0, 0, 0},          /* stops any attack */
+    [RITE] = {RITE, 670, 22, 0, 0, 0, 0, 0, 0, 0},
+    [ECHO] = {ECHO, 347, 20, 0, 0, 0, 0, 0, 0, 0},                  /* 1000 of damage, and what it says of itself */
 };
 static HmCard card(int id) { return id > 0 && id < CARDS ? cards[id] : cards[0]; }
 static int pair(int a, int b, int x, int y) { return (a == x && b == y) || (a == y && b == x); }
@@ -147,10 +154,44 @@ static int fusion(int a, int b)
     return pair(a, b, PARTNER_A, PARTNER_B) ? FUSED : pair(a, b, PARTNER_A, WEAK) ? BOTH_WEAK :
         pair(a, b, FUSED, WEAK) ? TRIPLE : 0;
 }
-static int equip(int sword, int monster) { return sword == SWORD && monster > 0 && monster < SWORD; }
+static int equip(int sword, int monster)
+{
+    return (sword == SWORD && monster > 0 && monster < SWORD) || (sword == BLADE && cards[monster].type == 1);
+}
 static int terrain(int type, int field) { return field == 1 && type == 2 ? 500 : field == 1 && type == 1 ? -500 : 0; }
-static int ritual(int id) { (void)id; return 0; }
-static const HmRules rules = {card, fusion, equip, terrain, ritual, 0};
+static HmRite can_do;   /* what the ritual card does now: result 0 for nothing */
+static int rite(int id, HmRite *out) { assert(id == RITE); *out = can_do; return can_do.result != 0; }
+static int ritual(int id) { HmRite any; return rite(id, &any); }
+static int effects(int id, HmEffect *out)
+{
+    if (id != SLAYER) return 0;
+    out[0] = (HmEffect){.when = HM_WHEN_FACE_UP, .action = HM_DO_BOOST, .target = HM_TARGET_SELF, .attack = 500,
+                        .each = HM_EACH_OPPONENT, .each_of = 4 + 1};
+    return 1;
+}
+static void boost(int sword, int monster, int *attack, int *defense)
+{
+    (void)monster;
+    *attack = sword == BLADE ? 800 : 500;
+    *defense = sword == BLADE ? 0 : 500;
+}
+static int by_itself(int id, HmEffect *out, int *alone)
+{
+    *alone = id == HAMMER || id == CONTROLLER;
+    if (id == ECHO) {
+        out[0] = (HmEffect){.action = HM_DO_MAGIC, .card = ECHO};
+        out[1] = (HmEffect){.action = HM_DO_DESTROY, .target = HM_TARGET_ALL, .of = 1 + 1};
+        out[2] = (HmEffect){.action = HM_DO_HEAL, .amount = 300, .conds = 1};
+        return 3;
+    }
+    if (!*alone) return 0;
+    out[0] = (HmEffect){.action = id == HAMMER ? HM_DO_DESTROY : HM_DO_DEFENSE, .target = HM_TARGET_OPPONENT, .which = HM_WHICH_STRONGEST};
+    return 1;
+}
+static int stops(int id) { return id == TRAP_1500 ? 1500 : id == TRAP_ANY || id == CYLINDER ? 9999 : 0; }
+static const HmRules rules = {card, fusion, equip, terrain, ritual, effects, boost, by_itself, stops, rite};
+/* The disc's cards alone, for which the last four say nothing new. */
+static const HmRules disc = {card, fusion, equip, terrain, ritual, 0, 0, 0, 0, 0};
 
 static HmBoard board(const int *hand, int count)
 {
@@ -397,32 +438,32 @@ static void check_tricks(void)
     b = HAND(WEAK);
     foe(&b, 1, PARTNER_A);
     hidden(&b, 3, STRONG);
-    assert(AiPlanner_Lure(&b) == 3);
+    assert(AiPlanner_Lure(&b, &rules) == 3);
     b.enemy_lp = 900;
-    assert(AiPlanner_Lure(&b) == -1);
+    assert(AiPlanner_Lure(&b, &rules) == -1);
     b.enemy_lp = 8000;
     b.own[3].flags = 0;
-    assert(AiPlanner_Lure(&b) == -1);
+    assert(AiPlanner_Lure(&b, &rules) == -1);
     b.own[3].flags = HM_DOWN | HM_USED;
-    assert(AiPlanner_Lure(&b) == -1);
+    assert(AiPlanner_Lure(&b, &rules) == -1);
     b.own[3].flags = HM_DOWN | HM_DEFENSE;
-    assert(AiPlanner_Lure(&b) == -1);
+    assert(AiPlanner_Lure(&b, &rules) == -1);
     b.own[3].flags = HM_DOWN;
     b.pinned = 1;
-    assert(AiPlanner_Lure(&b) == -1);
+    assert(AiPlanner_Lure(&b, &rules) == -1);
     b.pinned = 0;
     b.enemy_pinned = 1;
-    assert(AiPlanner_Lure(&b) == -1);
+    assert(AiPlanner_Lure(&b, &rules) == -1);
     b.enemy_pinned = 0;
     own(&b, 0, EVEN);                                   /* two that win the fight win it now */
-    assert(AiPlanner_Lure(&b) == -1);
+    assert(AiPlanner_Lure(&b, &rules) == -1);
     memset(&b.own[0], 0, sizeof b.own[0]);
     b.enemy[1].attack = 700;                            /* and 1100 of damage is worth more than waiting */
-    assert(AiPlanner_Lure(&b) == -1);
+    assert(AiPlanner_Lure(&b, &rules) == -1);
     b.enemy[1].attack = 900;
     b.enemy[1].star = 9;                                /* a star that makes up for it */
     b.own[3].star = 10;
-    assert(Hm_StarBonus(9, 10) || AiPlanner_Lure(&b) == 3);
+    assert(Hm_StarBonus(9, 10) || AiPlanner_Lure(&b, &rules) == 3);
 
     /* The bait: a 500 stays in attack before the trap that stops a 2700, and
        only while that is the one attack there can be. */
@@ -430,13 +471,13 @@ static void check_tricks(void)
     foe(&b, 1, TITAN);
     hidden(&b, 2, WEAK);
     hidden(&b, 4, PARTNER_A);
-    assert(AiPlanner_Lure(&b) == -1);
+    assert(AiPlanner_Lure(&b, &rules) == -1);
     b.back[0] = card(TRAP_1500);
-    assert(AiPlanner_Lure(&b) == -1);
+    assert(AiPlanner_Lure(&b, &rules) == -1);
     b.back[1] = card(TRAP_ANY);
-    assert(AiPlanner_Lure(&b) == 4);
+    assert(AiPlanner_Lure(&b, &rules) == 4);
     foe(&b, 0, WEAK);
-    assert(AiPlanner_Lure(&b) == -1);
+    assert(AiPlanner_Lure(&b, &rules) == -1);
 
     /* The false trap: what does nothing now, while this side holds the field. */
     b = HAND(STRONG, RAIGEKI, SWORD);
@@ -460,6 +501,219 @@ static void check_tricks(void)
     assert(played(&b, &o, &turn, &d) != RAIGEKI);       /* and this is no time for games */
 }
 
+/* What a card of a mod does is read from its data, not from the disc's card
+ * it passes for: an equip by its own bonus, a magic card by its own effects, a
+ * trap by the attacks it stops, and a monster by what it gains on this field. */
+static void check_cards_of_a_mod(void)
+{
+    AiTurn turn = {2, 0, 0, 1, 1, 0, 0};
+    HmOptions o = options();
+    HmDecision d;
+    HmBoard b = HAND(SWORD, STRONG, BLADE, WEAK);
+    int target, first;
+    d = AiPlanner_Hand(&b, &o, &rules, &turn);
+    assert(d.selection[0] == 12 && d.selection[1] == 13 && !d.selection[2]);   /* 2600 over 2300 */
+    d = AiPlanner_Hand(&b, &o, &disc, &turn);
+    assert(d.selection[0] == 12 && d.selection[1] == 11);                      /* the same, for all the disc knows */
+    b = HAND(WEAK);
+    b.back[1] = card(BLADE);
+    own(&b, 0, WEAK);
+    own(&b, 2, STRONG);
+    own(&b, 3, EVEN);
+    foe(&b, 1, TITAN);
+    b.enemy[1].attack = 2550;                           /* 2600 beats it; 2300 would not */
+    d = AiPlanner_PlanField(&b, &o, &rules, 0);
+    assert(d.result == 2 && d.selection[9] == 7 && d.selection[10] >= 3 && d.selection[10] <= 4);
+
+    /* The one that fights the dragons is as strong as what it sees makes it. */
+    b = HAND(STRONG, SLAYER, WEAK);
+    turn.cards = 0;
+    assert(played(&b, &o, &turn, &d) == STRONG);
+    foe(&b, 0, TITAN);
+    foe(&b, 1, TITAN);
+    assert(played(&b, &o, &turn, &d) == SLAYER);        /* 2700 */
+    b.enemy[0].flags = b.enemy[1].flags = HM_DOWN;      /* nobody has seen them */
+    b.enemy[0].id = b.enemy[1].id = -1;
+    assert(played(&b, &o, &turn, &d) == STRONG);
+
+    /* One monster destroyed, the strongest: worth that one, not all three. */
+    b = HAND(HAMMER, WEAK);
+    foe(&b, 0, WEAK);
+    foe(&b, 1, TITAN);
+    foe(&b, 2, STRONG);
+    assert(spell(&b, &o, &rules, card(HAMMER), &target, &first) == 2700 + 600);
+    assert(spell(&b, &o, &disc, card(HAMMER), &target, &first) == 500 + 2700 + 1800 + 3 * 600);
+    assert(destroys(&b, &rules, card(HAMMER), 1) && !destroys(&b, &rules, card(HAMMER), 2));
+    assert(played(&b, &o, &turn, &d) == HAMMER && !d.selection[8]);
+    turn.clears = 1;                                    /* My Difficulty, with 2700 against 500 */
+    assert(played(&b, &o, &turn, &d) == HAMMER && !d.selection[8]);
+    memset(&b.enemy[1], 0, sizeof b.enemy[1]);
+    memset(&b.enemy[2], 0, sizeof b.enemy[2]);
+    assert(played(&b, &o, &turn, &d) == WEAK);          /* not for a 500 */
+    turn.clears = 0;
+
+    /* A card that plays itself again plays the disc's effect of it, once; it
+       destroys on both sides, and what may not happen counts for half. */
+    b = HAND(ECHO);
+    b.lp = 2000;
+    foe(&b, 0, STRONG);
+    foe(&b, 1, TITAN);
+    assert(spell(&b, &o, &rules, card(ECHO), &target, &first) == 2 * 4000 + (1800 + 600) + 300 * 3 / 2);
+    own(&b, 4, STRONG);
+    assert(spell(&b, &o, &rules, card(ECHO), &target, &first) == 2 * 4000 + 300 * 3 / 2);
+
+    /* 1800 for 2700/1000 only once it is turned to defense: before the
+       attack, and only while it stands in the way. */
+    b = HAND(WEAK);
+    b.back[4] = card(CONTROLLER);
+    own(&b, 1, STRONG);
+    foe(&b, 3, TITAN);
+    b.enemy[3].defense = 1000;
+    d = AiPlanner_PlanField(&b, &o, &rules, 0);
+    assert(d.result == 2 && d.selection[9] == 10 && d.selection[10] == 10);
+    b.back[4] = card(0);
+    b.enemy[3].flags = HM_DEFENSE;
+    d = AiPlanner_PlanField(&b, &o, &rules, 0);
+    assert(d.result == 2 && d.selection[9] == 2 && d.selection[10] == 59);
+    b.back[4] = card(CONTROLLER);
+    assert(!spell(&b, &o, &rules, card(CONTROLLER), &target, &first)); /* it is there already */
+    b.enemy[3].flags = 0;
+    b.enemy[3].defense = 2500;                          /* and 1800 does not beat 2500 */
+    assert(!spell(&b, &o, &rules, card(CONTROLLER), &target, &first));
+
+    /* The trap that turns an attack back is set as one that destroys is, and
+       after it: what stops the attack and ends the attacker is better. */
+    turn.traps = 1;
+    b = HAND(STRONG, CYLINDER, WEAK);
+    b.enemy[1] = card(TITAN);
+    assert(played(&b, &o, &turn, &d) == CYLINDER && d.selection[6] == 6 && d.selection[8] == 1);
+    b.hand[2] = card(TRAP_ANY);
+    assert(played(&b, &o, &turn, &d) == TRAP_ANY);
+    b = HAND(WEAK);                                     /* and is good for the bait */
+    foe(&b, 1, TITAN);
+    hidden(&b, 2, WEAK);
+    b.back[1] = card(CYLINDER);
+    assert(AiPlanner_Lure(&b, &rules) == 2 && AiPlanner_Lure(&b, &disc) == -1);
+}
+
+static HmRite brings(int result, unsigned field, int hand) { return (HmRite){result, field, hand}; }
+
+/* A ritual is one more play of the turn: made when its monster is worth more
+ * than the one that would come down, the cards and the monsters it takes. */
+static void check_rituals(void)
+{
+    AiTurn turn = {4, 0, 0, 1, 1, 0, 0};
+    HmOptions o = options();
+    HmDecision d;
+    HmBoard b = HAND(WEAK, RITE, STRONG, WEAK, EVEN);
+    int i;
+    can_do = brings(0, 0, 0);
+    assert(played(&b, &o, &turn, &d) == EVEN);          /* not now */
+    can_do = brings(TRIPLE, 0, 2);
+    assert(played(&b, &o, &turn, &d) == RITE && d.selection[6] == 6 && d.selection[8] == 1 && !d.selection[1]);
+    can_do = brings(TRIPLE, 0, 3);
+    assert(played(&b, &o, &turn, &d) == RITE);
+    o.materials = 3;                                    /* four cards are more than it can put together */
+    assert(played(&b, &o, &turn, &d) == EVEN);
+    o.materials = 4;
+    turn.cards = 0;                                     /* it waits for no turn that fuses */
+    assert(played(&b, &o, &turn, &d) == RITE);
+    can_do = brings(STRONG, 0, 1);                      /* no better than what is in the hand */
+    assert(played(&b, &o, &turn, &d) == EVEN);
+    can_do = brings(TITAN, 0, 2);
+    turn.cap = 2500;                                    /* nor more than this one may make */
+    assert(played(&b, &o, &turn, &d) == EVEN);
+    turn.cap = 0;
+    assert(played(&b, &o, &turn, &d) == RITE);
+    o.spells = 0;                                       /* it does not know how */
+    assert(played(&b, &o, &turn, &d) == EVEN);
+    o.spells = 1;
+    turn.slip = 1;                                      /* or has its mind elsewhere */
+    assert(played(&b, &o, &turn, &d) == STRONG);
+    turn.slip = 0;
+    for (i = 0; i < 5; i++) b.back[i] = card(TRAP_1500); /* there is nowhere to set it */
+    assert(played(&b, &o, &turn, &d) == EVEN);
+    memset(b.back, 0, sizeof b.back);
+
+    /* The fusion of the same turn: two cards for 2400, three for 3000. */
+    b = HAND(RITE, PARTNER_A, PARTNER_B, WEAK, STRONG);
+    turn.cards = 2;
+    can_do = brings(TRIPLE, 0, 1);
+    assert(played(&b, &o, &turn, &d) == RITE);
+    can_do = brings(STURDY, 0, 1);
+    assert(played(&b, &o, &turn, &d) != RITE && d.selection[1] && !d.selection[2]);
+    turn.cards = 3;
+    can_do = brings(TRIPLE, 0, 2);
+    assert(played(&b, &o, &turn, &d) != RITE && d.selection[2]); /* the same monster for as many cards */
+    can_do = brings(TITAN, 0, 2);
+    assert(played(&b, &o, &turn, &d) != RITE);
+
+    /* With what is on the field, even in a turn that fuses nothing: three weak
+       ones for it, but not three that are as good, unless they are beaten. */
+    turn.cards = 0;
+    b = HAND(RITE, WEAK, STRONG);
+    can_do = brings(TRIPLE, 1 | 2 | 8, 0);
+    own(&b, 0, WEAK);
+    own(&b, 1, PARTNER_A);
+    own(&b, 3, WEAK);
+    assert(played(&b, &o, &turn, &d) == RITE);
+    own(&b, 0, TITAN);
+    own(&b, 1, TITAN);
+    own(&b, 3, TITAN);
+    assert(played(&b, &o, &turn, &d) == STRONG);
+    foe(&b, 2, TITAN);
+    assert(played(&b, &o, &turn, &d) == STRONG);        /* they hold it */
+    b.enemy[2].attack = 2900;
+    b.enemy[2].defense = 2900;
+    assert(played(&b, &o, &turn, &d) == RITE);          /* and here only it does */
+    b.enemy[2].attack = b.enemy[2].defense = 3500;
+    assert(played(&b, &o, &turn, &d) != RITE);          /* and here not even it */
+
+    /* A hand without monsters. */
+    b = HAND(RITE, SWORD);
+    own(&b, 0, WEAK);
+    own(&b, 1, PARTNER_A);
+    own(&b, 3, WEAK);
+    assert(played(&b, &o, &turn, &d) == RITE && d.selection[8] == 1);
+
+    /* One still in the deck would take the place of a card of the hand. */
+    b = HAND(WEAK, STRONG, WEAK, WEAK, WEAK, RITE);
+    can_do = brings(TRIPLE, 0, 1);
+    turn.cards = 4;
+    assert(played(&b, &o, &turn, &d) == STRONG);
+
+    /* The field phase of the same turn does it: before the attacks when they
+       get better, after them when what it takes can attack first; and never
+       when the duel is won without it. */
+    b = HAND(WEAK, WEAK);
+    b.back[2] = card(RITE);
+    can_do = brings(TRIPLE, 0, 2);
+    d = AiPlanner_PlanField(&b, &o, &rules, 0);
+    assert(d.result == 2 && d.selection[9] == 8 && d.selection[10] == 8);
+    own(&b, 1, STRONG);
+    foe(&b, 2, TITAN);
+    d = AiPlanner_PlanField(&b, &o, &rules, 0);
+    assert(d.selection[9] == 8 && d.selection[10] == 8);
+    can_do = brings(TRIPLE, 2, 0);
+    foe(&b, 2, WEAK);
+    b.enemy[2].flags = HM_DEFENSE;                      /* 1800 will do for it, and then comes the ritual */
+    d = AiPlanner_PlanField(&b, &o, &rules, 0);
+    assert(d.selection[9] == 2 && d.selection[10] == 58);
+    memset(&b.enemy[2], 0, sizeof b.enemy[2]);
+    b.own[1].flags = HM_USED;
+    d = AiPlanner_PlanField(&b, &o, &rules, 0);
+    assert(d.selection[9] == 8);
+    b.own[1].flags = 0;
+    b.enemy_lp = 1700;
+    d = AiPlanner_PlanField(&b, &o, &rules, 0);
+    assert(d.selection[9] == 2 && d.selection[10] == 58);
+    can_do = brings(0, 0, 0);
+    b.enemy_lp = 8000;
+    b.own[1].flags = HM_USED;
+    d = AiPlanner_PlanField(&b, &o, &rules, 0);
+    assert(d.result == 3);                              /* it waits */
+}
+
 /* --- any board at all ------------------------------------------------------ */
 
 static unsigned random_state = 2026;
@@ -467,7 +721,8 @@ static int random_below(int n) { random_state = random_state * 1103515245u + 123
 
 static void check_any_board(void)
 {
-    int round, fused = 0, plain = 0;
+    static const int behind[] = {SWORD, RAIGEKI, TRAP_1500, TRAP_ANY, BURN, BLADE, HAMMER, CONTROLLER, CYLINDER, RITE};
+    int round, fused = 0, plain = 0, rites = 0, from_the_back[CARDS] = {0};
     for (round = 0; round < 60000; round++) {
         const int window = random_below(4) ? 5 : 20;
         int hand[HM_HAND], i, j, best = -1, monsters = 0, full = 1, blocked;
@@ -483,13 +738,19 @@ static void check_any_board(void)
             if (b.enemy[i].id && !random_below(3)) b.enemy[i].flags = HM_DEFENSE;
             if (b.enemy[i].id && !random_below(4)) { memset(&b.enemy[i], 0, sizeof b.enemy[i]); b.enemy[i].id = -1; b.enemy[i].flags = HM_DOWN; }
             if (random_below(2) && (j = random_below(TRIPLE + 1))) own(&b, i, j);
-            if (!random_below(4)) b.back[i] = card(TRAP_1500 + random_below(2));
+            if (!random_below(4)) b.back[i] = card(behind[random_below((int)(sizeof behind / sizeof *behind))]);
             full &= b.own[i].id != 0;
         }
         b.pinned = !random_below(8);
         b.enemy_pinned = !random_below(8);
         o.spells = random_below(2);
         o.guardian = random_below(2);
+        can_do = brings(random_below(3) ? 0 : 1 + random_below(TRIPLE), 0, random_below(4));
+        for (i = 0; can_do.result && i < 5; i++) if (b.own[i].id && !random_below(3)) can_do.field |= 1u << i;
+        d = AiPlanner_PlanField(&b, &o, &rules, 0);
+        assert(d.result == 3 || (d.result == 2 && d.selection[9] >= 1 && d.selection[9] <= 10));
+        assert(d.result == 3 || (d.selection[9] > 5 ? b.back[d.selection[9] - 6].id : b.own[d.selection[9] - 1].id));
+        if (d.result == 2 && d.selection[9] > 5) from_the_back[b.back[d.selection[9] - 6].id]++;
         d = AiPlanner_Hand(&b, &o, &rules, &turn);
         if (!d.result) continue;
         assert(d.result == 1);
@@ -504,6 +765,11 @@ static void check_any_board(void)
         if (turn.cards < 2) assert(i == 1);
         else assert(i <= turn.cards);
         fused += i > 1;
+        /* A ritual is set, never played from the hand, and only a real one. */
+        if (b.hand[d.selection[0] - 11].type == 22) {
+            assert(i == 1 && d.selection[6] > 5);
+            if (d.selection[0] - 11 < 5 && can_do.result && o.spells) { assert(d.selection[8] == 1); rites++; }
+        }
         /* On a turn that does not fuse, with room and no monster it sees and
            must hold against, what comes down is the strongest monster. */
         for (i = 0; i < window; i++) if (b.hand[i].type < 20) {
@@ -521,7 +787,9 @@ static void check_any_board(void)
             plain++;
         }
     }
-    assert(fused > 1000 && plain > 100);
+    assert(fused > 1000 && plain > 100 && rites > 100);
+    assert(from_the_back[SWORD] > 100 && from_the_back[BLADE] > 100 && from_the_back[HAMMER] > 100);
+    assert(from_the_back[CONTROLLER] > 100 && from_the_back[RITE] > 100 && !from_the_back[CYLINDER]);
 }
 
 int main(void)
@@ -537,6 +805,8 @@ int main(void)
     check_defense();
     check_magic();
     check_tricks();
+    check_cards_of_a_mod();
+    check_rituals();
     check_any_board();
     puts("ai levels: ok");
     return 0;
