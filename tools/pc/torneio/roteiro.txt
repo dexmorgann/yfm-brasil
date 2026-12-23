@@ -832,7 +832,7 @@ mahad-mago: Onde você jogar, haverá uma carta com o meu rosto. / Para um mago,
 # Kisara, que saiu do labirinto.
 == kisara
 @onde 05D8
-@se-uma teana-salva magos-vencidos-cedo
+@se-uma teana-salva magos-vencidos-cedo saiu-do-labirinto
 @derrota repete
 - Uma mulher de cabelo branco está sentada junto à porta, de costas para a parede.
 = A white-haired woman is sitting by the door, her back to the wall.
@@ -936,7 +936,7 @@ rei-dos-ladroes: Então faça o que quiser, principezinho. Enterre. Afunde. Esqu
 # O reflexo de cinco mil anos.
 == yami-yugi
 @onde 0575 0585
-@se-uma magos-vencidos magos-vencidos-cedo
+@se secmeton-vencido anubisius-vencido atenza-vencida martis-vencido kepura-vencido
 @derrota repete
 - Numa tumba vazia, a água parada devolve um reflexo. / Ele chega um pouco atrasado.
 = In an empty tomb, still water gives back a reflection. / It arrives a little late.
@@ -981,10 +981,12 @@ yami-yugi: Escute. Lá, vão lhe oferecer uma vitória fácil e uma difícil. / 
 - Na água, o reflexo agora se move na mesma hora.
 = In the water, the reflection now moves at the very same time.
 
-# Aknadin, o sexto. Quem vai pelo Grande Santuário o enfrenta diante da
-# passagem secreta; quem vai do labirinto direto ao Santuário das Trevas o
-# encontra lá dentro, depois de Neku, e só o ouve: dali não se volta para salvar.
-== *aknadin-confessa
+# Aknadin, o sexto, diante da passagem secreta.
+== aknadin
+@onde 05D9
+@se magos-vencidos
+- Diante da passagem secreta há um velho. / Metade do rosto dele vive na sombra.
+= An old man stands before the secret passage. / Half his face lives in shadow.
 aknadin: Então é você. / Eu esperava que o menino do Simon fosse mais alto.
 = So it is you. / I expected Simon's boy to be taller.
 aknadin: Sou Aknadin, da Casa das Trevas. O sexto. / Pode cuspir. Os outros já cuspiram.
@@ -993,8 +995,15 @@ aknadin: Sim, eu abri a Câmara Proibida para Heishin. Com esta mão. / Ele prom
 = Yes, I opened the Forbidden Chamber for Heishin. With this hand. / He promised my son a throne.
 aknadin: O meu filho nem sabe que tem pai. / Ele se chama Seto.
 = My son does not even know he has a father. / His name is Seto.
+aknadin: Se você passar por aqui, um de vocês dois não volta. / Eu já perdi o direito de ter um filho. / Não vou perder o filho.
+= If you go through here, one of you two will not come back. / I have already lost the right to have a son. / I will not lose the son.
+- Ele põe as cartas na pedra, com cuidado, como quem põe a mesa.
+= He lays his cards on the stone with care, like someone setting a table.
+!duelo aknadin 06 7220
 
-== *aknadin-avisa
+== aknadin-venceu
+aknadin: Basta... / Simon teria orgulho. Ele sempre foi o melhor de nós. E o mais teimoso.
+= Enough... / Simon would be proud. He was always the best of us. And the most stubborn.
 aknadin: Ouça. Heishin não entra na Câmara sem alguém do nosso sangue. / Quando me recusei a abri-la outra vez, ele sorriu. / Entendi tarde demais: ele já tinha outro.
 = Listen. Heishin cannot enter the Chamber without someone of our blood. / When I refused to open it again, he smiled. / I understood too late: he already had another.
 aknadin: Ele vai usar o meu menino como chave. / E Seto acha que é ele quem está usando Heishin.
@@ -1006,36 +1015,258 @@ aknadin: Quando chegar a sua vez... / ...escolha melhor do que eu.
 - O velho sai do caminho. / Ele parece mais leve.
 = The old man steps out of the way. / He looks lighter.
 
-== aknadin
+
+# ===== A volta, a qualquer hora ===============================================
+#
+# No disco, do labirinto até a Teana estar a salvo, e do Santuário das Trevas até os créditos, os duelos vêm em fila: não há
+# mapa nem loja no meio, não se salva, e quem é vencido ali só aparece no Duelo Livre de quem chega ao fim. Aqui, antes de
+# cada um deles dá para voltar à cidade, e a história espera onde parou. Valem também com as cenas novas desligadas.
+
+== *sair-do-labirinto
+jono: Dá pra ver a saída daqui. / A Teana é durona, ela aguenta. Quer seguir, ou voltar pra cidade e arrumar o deck?
+= I can see the way out from here. / Teana's tough, she'll hang on. Wanna keep going, or head back to the city and fix your deck?
+? Seguir pelo labirinto -> segue | Voltar à cidade -> volta
+= Go on through the labyrinth | Go back to the city
+:volta
+jono: Beleza. Quando estiver pronto, me procura na arena.
+= All right. When you're ready, look for me at the arena.
+!sem-retrato
+!marca saiu-do-labirinto
+!tira foi-buscar-a-teana
+!sai 3F
+!mapa 15
+:segue
+!tira magos-vencidos-cedo
+
+# O texto do disco põe essa marca na primeira vez em que os irmãos perdem. Nas outras, a pergunta vem antes de eles falarem.
+== labirinto
+@na-marca labirinto-vencido
+@sempre
++ sair-do-labirinto
+
+== labirinto-de-novo
+@onde 05F2
+@se labirinto-vencido
+@sempre
++ sair-do-labirinto
+
+== seto-no-labirinto
+@no-duelo Seto 2nd
+@uma-vez seto-no-labirinto
+@sempre
+[seto]: Ou volte quando estiver pronto. / A garota espera aqui. Eu também.
+= Or come back when you are ready. / The girl will wait here. So will I.
+? Duelar agora -> segue | Voltar à cidade -> volta
+= Duel now | Go back to the city
+:volta
+!marca saiu-do-labirinto
+!tira foi-buscar-a-teana
+!sai 04
+!mapa 15
+:segue
+
+# Na arena, o Jono daria outra vez a notícia de que levaram a Teana.
+== volta-ao-labirinto
+@na-marca jono-avisou
+@em-vez-do-original
+@se saiu-do-labirinto
+@sem teana-salva
+@sempre
+[jono]: E aí, NOME? A Teana ainda tá lá dentro. / Pronto pra voltar?
+= Hey, NOME. Teana's still in there. / Ready to go back?
+? Voltar ao labirinto -> vai | Ainda não -> nao
+= Go back to the labyrinth | Not yet
+:nao
+[jono]: Tá. Mas não demora...
+= Okay. But don't take too long...
+!sai 02
+!mapa 15
+:vai
+!marca foi-buscar-a-teana
+!sai 02
+!musica 7160
+!se seto-no-labirinto seto
+!imagem 38 00
+!entra 2E
+[irmaos]: Eles voltaram! / Ninguém nunca volta!
+= They came back! / Nobody ever comes back!
+!duelo-do-disco Labyrinth Mage
+:seto
+!imagem 38 00
+jono: Direita, direita, esquerda, direita! / Dessa vez eu decorei!
+= Right, right, left, right! / I learned it by heart this time!
+!sem-retrato
+!imagem 22 00
+!entra 04
+[seto]: Voltou. / Eu já ia mandar buscar.
+= You came back. / I was about to send for you.
+!duelo-do-disco Seto 2nd
+
+# Com os cinco Sumos Magos já vencidos, o disco iria do labirinto direto ao Santuário das Trevas, e o Seto nem seria
+# enfrentado. Agora o caminho é o mesmo para todos, e ele dá aqui o recado que daria depois do quinto.
+== caminho-aberto
+@depois-de 05F4
+@se secmeton-vencido anubisius-vencido atenza-vencida martis-vencido kepura-vencido
+@sem magos-vencidos
+@sempre
+!pagina
+!sai 02
+- No corredor da arena, alguém espera encostado na parede.
+= Someone is waiting in the arena corridor, leaning on the wall.
+seto: Os cinco Sumos Magos já caíram. / E você ainda achou tempo para passear no meu labirinto.
+= All five High Mages have fallen. / And you still found the time to stroll through my labyrinth.
+seto: Só resta o Santuário das Trevas de Heishin. / Volte ao Grande Santuário. Eu abro a passagem.
+= Only Heishin's Dark Shrine is left. / Go back to the Vast Shrine. I will open the way.
+!marca magos-vencidos
+
+== antes-do-neku
+@no-duelo Guardian Neku
+@uma-vez neku-espera
+@sempre
+[neku]: Ou quer arrumar esse deck primeiro? / Vá. A passagem fica aberta para quem venceu Sebek.
+= Or do you want to fix that deck first? / Go. The way stays open for whoever beat Sebek.
+? Duelar agora -> segue | Voltar à cidade -> volta
+= Duel now | Go back to the city
+:volta
+!sai 24
+!mapa 15
+:segue
+
+== antes-do-heishin
+@no-duelo Heishin 2nd
+@uma-vez heishin-espera
+@sempre
+[heishin]: Ou fuja, se preferir. / A escada é a mesma para subir e para descer.
+= Or run, if you prefer. / The stairs are the same, going up or coming down.
+? Duelar agora -> segue | Voltar à cidade -> volta
+= Duel now | Go back to the city
+:volta
+!sai 33
+!mapa 15
+:segue
+
+# Quem perdeu para o Heishin no golpe, como a história quer, encontra os dois no Duelo Livre depois de vencer este.
+== antes-do-seto
+@no-duelo Seto 3rd
+@uma-vez seto-espera
+@sempre
+!libera Heishin
+[seto]: Ou vá buscar o que você tem de melhor. / Não quero ouvir depois que foi azar.
+= Or go and get the best you have. / I will not have you call it bad luck afterwards.
+? Duelar agora -> segue | Voltar à cidade -> volta
+= Duel now | Go back to the city
+:volta
+!sai 04
+!mapa 15
+:segue
+
+== antes-do-darknite
+@no-duelo DarkNite
+@uma-vez darknite-espera
+@sempre
+[darknite]: Ou prefere trocar umas cartas antes? / Dormi milhares de anos. Espero mais uma tarde.
+= Or would you rather swap a few cards first? / I slept for thousands of years. I can wait one more afternoon.
+? Duelar agora -> segue | Voltar à cidade -> volta
+= Duel now | Go back to the city
+:volta
+!sai 25
+!mapa 15
+:segue
+
+== antes-do-nitemare
+@no-duelo Nitemare
+@uma-vez nitemare-espera
+@sempre
+[nitemare]: OU VÁ BUSCAR CARTAS MELHORES!!! / EU ESPERO!!! EU QUERO O SEU MELHOR JOGO!!!
+= OR GO GET BETTER CARDS!!! / I'LL WAIT!!! I WANT YOUR BEST GAME!!!
+? Duelar agora -> segue | Voltar à cidade -> volta
+= Duel now | Go back to the city
+:volta
+!sai 26
+!mapa 15
+:segue
+
+# E, no Grande Santuário, a passagem leva direto a quem ficou esperando.
+== *passagem
+- A passagem secreta do Grande Santuário continua aberta.
+= The secret way in the Vast Shrine is still open.
+? Entrar -> vai | Agora não -> nao
+= Go in | Not now
+:vai
+
+== volta-ao-neku
 @onde 05D9
-@se magos-vencidos
-- Diante da passagem secreta há um velho. / Metade do rosto dele vive na sombra.
-= An old man stands before the secret passage. / Half his face lives in shadow.
-+ aknadin-confessa
-aknadin: Se você passar por aqui, um de vocês dois não volta. / Eu já perdi o direito de ter um filho. / Não vou perder o filho.
-= If you go through here, one of you two will not come back. / I have already lost the right to have a son. / I will not lose the son.
-- Ele põe as cartas na pedra, com cuidado, como quem põe a mesa.
-= He lays his cards on the stone with care, like someone setting a table.
-!duelo aknadin 06 7220
+@em-vez-do-original
+@se neku-espera
+@sem heishin-espera
+@sempre
++ passagem
+!imagem 33 00
+!musica 7170
+!entra 24
+[neku]: Sebek ainda está no chão, sabia? / Ele diz que está só descansando.
+= Sebek is still on the floor, you know. / He says he is only resting.
+!duelo-do-disco Guardian Neku
+:nao
 
-== aknadin-venceu
-aknadin: Basta... / Simon teria orgulho. Ele sempre foi o melhor de nós. E o mais teimoso.
-= Enough... / Simon would be proud. He was always the best of us. And the most stubborn.
-+ aknadin-avisa
+== volta-ao-heishin
+@onde 05D9
+@em-vez-do-original
+@se heishin-espera
+@sem seto-espera
+@sempre
++ passagem
+!imagem 33 00
+!musica 7170
+!entra 33
+[heishin]: Eu disse que era a mesma escada.
+= I told you they were the same stairs.
+!duelo-do-disco Heishin 2nd
+:nao
 
-== aknadin-na-escada
-@depois-de 05C7
-@se magos-vencidos-cedo
-@sem aknadin-vencido
-@uma-vez aknadin-contou
-!acende
-- No escuro do Santuário das Trevas, um velho está parado na escada. / Metade do rosto dele vive na sombra.
-= In the gloom of the Dark Shrine, an old man stands on the stairs. / Half his face lives in shadow.
-+ aknadin-confessa
-aknadin: Eu vim impedir você de subir. Mas ouvi Sebek cair, e depois Neku. / Simon teria orgulho. Ele sempre foi o melhor de nós. E o mais teimoso.
-= I came to stop you from going up. But I heard Sebek fall, and then Neku. / Simon would be proud. He was always the best of us. And the most stubborn.
-+ aknadin-avisa
-!apaga
+== volta-ao-seto
+@onde 05D9
+@em-vez-do-original
+@se seto-espera
+@sem darknite-espera
+@sempre
++ passagem
+!imagem 35 00
+!musica 7180
+!entra 04
+[seto]: Ninguém tocou nos itens. Nem eu. / Quero tomá-los de você olhando nos seus olhos.
+= Nobody has touched the items. Not even me. / I want to look you in the eye when I take them.
+!duelo-do-disco Seto 3rd
+:nao
+
+== volta-ao-darknite
+@onde 05D9
+@em-vez-do-original
+@se darknite-espera
+@sem nitemare-espera
+@sempre
++ passagem
+!imagem 35 00
+!musica 71C0
+!entra 25
+[darknite]: Voltou. / Quase comecei o fim do mundo sem você.
+= You are back. / I nearly started the end of the world without you.
+!duelo-do-disco DarkNite
+:nao
+
+== volta-ao-nitemare
+@onde 05D9
+@em-vez-do-original
+@se nitemare-espera
+@sempre
++ passagem
+!imagem 35 00
+!musica 71C0
+!entra 26
+[nitemare]: VOLTOU!!! EU SABIA!!! / NINGUÉM RESISTE A MAIS UM JOGO!!!
+= YOU CAME BACK!!! I KNEW IT!!! / NOBODY CAN RESIST ONE MORE GAME!!!
+!duelo-do-disco Nitemare
+:nao
 
 
 # ===== Depois do fim ==========================================================

@@ -5,8 +5,8 @@
  * The disc's story is one script and one bank of texts, and neither changes.
  * A scene of a mod's is a text of its own that the game's text box reads at a
  * point of that story: before or after the text a box opens with, in its
- * place, or where a text sets a story flag. After it the disc's own goes on where it
- * was. A mod gives them in "story/scenes.json":
+ * place, where a text sets a story flag, or where one starts a duel. After it
+ * the disc's own goes on where it was. A mod gives them in "story/scenes.json":
  *
  *   {"scenes": [
  *       {"id": "fortune", "before": "0x051F",
@@ -20,6 +20,10 @@
  *   at_flag    a story flag: the scene is told where a text sets it
  *   instead    the scene stands in the disc's place: the string is not told,
  *              or the flag is not set and the text that set it ends
+ *   at_duel    a duelist, or a list of them: the scene is told where a text of
+ *              the disc's starts the campaign's duel with it, which starts when
+ *              the scene ends, unless it opens the map. It has a "once": that
+ *              is how the text, back at the duel, knows it was told
  *   if, unless story flags that must be set, or clear
  *   any        story flags of which one is enough
  *   beat, not_beat   duelists the save must have, or not have, a win against
@@ -94,6 +98,9 @@ const unsigned char *Story_After(int id);
  * *instead says that it stands in place of the flag and of the rest of the
  * text. */
 const unsigned char *Story_AtFlag(int flag, const unsigned char *setting, int *instead);
+/* The text at `starting` starts a duel with `duelist`: the scene to tell
+ * first, or NULL. */
+const unsigned char *Story_BeforeDuel(int duelist, const unsigned char *starting);
 /* Text_StartCampaignDuel, its operands read: the scene to go back to. */
 void Story_DuelStarts(void);
 /* Main_RunDuel, once the campaign's next scene is chosen: a scene's duel is

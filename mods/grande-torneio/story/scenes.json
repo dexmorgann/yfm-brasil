@@ -380,7 +380,8 @@
    "won": "0x9D",
    "any": [
     "0x3F",
-    "0x6D"
+    "0x6D",
+    "0xAD"
    ],
    "unless": "0x9D",
    "loss": "again"
@@ -407,9 +408,12 @@
    "setting": "cenas",
    "once": "0xA2",
    "won": "0xA3",
-   "any": [
-    "0x5D",
-    "0x6D"
+   "if": [
+    "0x35",
+    "0x37",
+    "0x39",
+    "0x3B",
+    "0x3D"
    ],
    "unless": "0xA3",
    "loss": "again"
@@ -423,12 +427,96 @@
    "unless": "0xA6"
   },
   {
-   "id": "aknadin-na-escada",
-   "follows": "0x05C7",
-   "setting": "cenas",
-   "once": "0xA7",
-   "if": "0x6D",
-   "unless": "0xA6"
+   "id": "labirinto",
+   "at_flag": "0x3E"
+  },
+  {
+   "id": "labirinto-de-novo",
+   "before": "0x05F2",
+   "if": "0x3E"
+  },
+  {
+   "id": "seto-no-labirinto",
+   "at_duel": "Seto 2nd",
+   "once": "0xAE"
+  },
+  {
+   "id": "volta-ao-labirinto",
+   "at_flag": "0x5B",
+   "instead": true,
+   "if": "0xAD",
+   "unless": "0x3F"
+  },
+  {
+   "id": "caminho-aberto",
+   "follows": "0x05F4",
+   "if": [
+    "0x35",
+    "0x37",
+    "0x39",
+    "0x3B",
+    "0x3D"
+   ],
+   "unless": "0x5D"
+  },
+  {
+   "id": "antes-do-neku",
+   "at_duel": "Guardian Neku",
+   "once": "0xA8"
+  },
+  {
+   "id": "antes-do-heishin",
+   "at_duel": "Heishin 2nd",
+   "once": "0xA9"
+  },
+  {
+   "id": "antes-do-seto",
+   "at_duel": "Seto 3rd",
+   "once": "0xAA"
+  },
+  {
+   "id": "antes-do-darknite",
+   "at_duel": "DarkNite",
+   "once": "0xAB"
+  },
+  {
+   "id": "antes-do-nitemare",
+   "at_duel": "Nitemare",
+   "once": "0xAC"
+  },
+  {
+   "id": "volta-ao-neku",
+   "before": "0x05D9",
+   "instead": true,
+   "if": "0xA8",
+   "unless": "0xA9"
+  },
+  {
+   "id": "volta-ao-heishin",
+   "before": "0x05D9",
+   "instead": true,
+   "if": "0xA9",
+   "unless": "0xAA"
+  },
+  {
+   "id": "volta-ao-seto",
+   "before": "0x05D9",
+   "instead": true,
+   "if": "0xAA",
+   "unless": "0xAB"
+  },
+  {
+   "id": "volta-ao-darknite",
+   "before": "0x05D9",
+   "instead": true,
+   "if": "0xAB",
+   "unless": "0xAC"
+  },
+  {
+   "id": "volta-ao-nitemare",
+   "before": "0x05D9",
+   "instead": true,
+   "if": "0xAC"
   },
   {
    "id": "epilogo",

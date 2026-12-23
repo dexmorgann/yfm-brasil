@@ -670,26 +670,195 @@ right to have a son.{page}I will not lose the son.{page}{face aknadin off}He lay
 stone with care, like
 someone setting a table.{page}{duel aknadin 06 7220}{end}
 
-[aknadin-na-escada]
-{f8 15 A0}In the gloom of the Dark Shrine,
-an old man stands on the stairs.{page}Half his face lives in shadow.{page}{face aknadin}So it is you.{page}I expected Simon's
-boy to be taller.{page}I am Aknadin, of the House
-of Darkness. The sixth.{page}Go ahead and spit. The
-others already have.{page}Yes, I opened the
-Forbidden Chamber for
-Heishin. With this hand.{page}He promised my son a throne.{page}My son does not even
-know he has a father.{page}His name is Seto.{page}I came to stop you from
-going up. But I heard
-Sebek fall, and then Neku.{page}Simon would be proud. He
-was always the best of
-us. And the most stubborn.{page}Listen. Heishin cannot
-enter the Chamber without
-someone of our blood.{page}When I refused to open
-it again, he smiled.{page}I understood too late:
-he already had another.{page}He means to use my boy as a key.{page}And Seto believes that he
-is the one using Heishin.{page}Once, I had to choose between
-my son and a throne for my son.{page}I chose wrong.{page}When your turn comes...{page}...choose better than I did.{page}{face aknadin off}The old man steps
-out of the way.{page}He looks lighter.{page}{f8 15 A1}{f8 16}{end}
+[labirinto]
+{fx 42 00}I can see the way out from here.{page}Teana's tough, she'll hang on.
+Wanna keep going, or head back
+to the city and fix your deck?{page}{choice 02}«Go on through the labyrinth»
+«Go back to the city»
+{choose 80 @segue @volta}
+
+{:@volta}
+All right. When you're ready,
+look for me at the arena.{page}{fx 42 80}{set 40AD}{set C05C}{fx 3F 80}{f8 11 00}{f8 14 0F}{end}
+
+{:@segue}
+{set C06D}{fx 42 80}{f8 16}{end}
+
+[labirinto-de-novo]
+{fx 42 00}I can see the way out from here.{page}Teana's tough, she'll hang on.
+Wanna keep going, or head back
+to the city and fix your deck?{page}{choice 02}«Go on through the labyrinth»
+«Go back to the city»
+{choose 80 @segue @volta}
+
+{:@volta}
+All right. When you're ready,
+look for me at the arena.{page}{fx 42 80}{set 40AD}{set C05C}{fx 3F 80}{f8 11 00}{f8 14 0F}{end}
+
+{:@segue}
+{set C06D}{fx 42 80}{f8 16}{end}
+
+[seto-no-labirinto]
+Or come back when you are ready.{page}The girl will wait
+here. So will I.{page}{choice 02}«Duel now»
+«Go back to the city»
+{choose 80 @segue @volta}
+
+{:@volta}
+{set 40AD}{set C05C}{fx 04 80}{f8 11 00}{f8 14 0F}{end}
+
+{:@segue}
+{f8 16}{end}
+
+[volta-ao-labirinto]
+Hey, {call L125A}. Teana's
+still in there.{page}Ready to go back?{page}{choice 02}«Go back to the labyrinth»
+«Not yet»
+{choose 80 @vai @nao}
+
+{:@nao}
+Okay. But don't take too long...{page}{fx 02 80}{f8 11 00}{f8 14 0F}{end}
+
+{:@vai}
+{set 405C}{fx 02 80}{f8 0E 60 71}{if 00AE @seto}{f8 15 A1}{state 05 38 00}{f8 15 A0}{fx 2E 00}They came back!{page}Nobody ever comes back!{page}{f8 11 00}{f8 0D 1F B9 BA 00 10 72}{end}
+
+{:@seto}
+{f8 15 A1}{state 05 38 00}{f8 15 A0}{fx 42 00}Right, right, left, right!{page}I learned it by heart this time!{page}{fx 42 80}{f8 15 A1}{state 05 22 00}{f8 15 A0}{fx 04 00}You came back.{page}I was about to send for you.{page}{f8 11 00}{f8 0D 20 BB BC 00 40 72}{end}
+
+[caminho-aberto]
+{page}{fx 02 80}Someone is waiting in the arena
+corridor, leaning on the wall.{page}{fx 44 00}All five High Mages have fallen.{page}And you still found the time
+to stroll through my labyrinth.{page}Only Heishin's Dark
+Shrine is left.{page}Go back to the Vast Shrine.
+I will open the way.{page}{set 405D}{fx 44 80}{f8 16}{end}
+
+[antes-do-neku]
+Or do you want to
+fix that deck first?{page}Go. The way stays open
+for whoever beat Sebek.{page}{choice 02}«Duel now»
+«Go back to the city»
+{choose 80 @segue @volta}
+
+{:@volta}
+{fx 24 80}{f8 11 00}{f8 14 0F}{end}
+
+{:@segue}
+{f8 16}{end}
+
+[antes-do-heishin]
+Or run, if you prefer.{page}The stairs are the same,
+going up or coming down.{page}{choice 02}«Duel now»
+«Go back to the city»
+{choose 80 @segue @volta}
+
+{:@volta}
+{fx 33 80}{f8 11 00}{f8 14 0F}{end}
+
+{:@segue}
+{f8 16}{end}
+
+[antes-do-seto]
+{set 46E8}Or go and get the best you have.{page}I will not have you call
+it bad luck afterwards.{page}{choice 02}«Duel now»
+«Go back to the city»
+{choose 80 @segue @volta}
+
+{:@volta}
+{fx 04 80}{f8 11 00}{f8 14 0F}{end}
+
+{:@segue}
+{f8 16}{end}
+
+[antes-do-darknite]
+Or would you rather
+swap a few cards first?{page}I slept for thousands of years.
+I can wait one more afternoon.{page}{choice 02}«Duel now»
+«Go back to the city»
+{choose 80 @segue @volta}
+
+{:@volta}
+{fx 25 80}{f8 11 00}{f8 14 0F}{end}
+
+{:@segue}
+{f8 16}{end}
+
+[antes-do-nitemare]
+OR GO GET BETTER CARDS!!!{page}I'LL WAIT!!! I WANT
+YOUR BEST GAME!!!{page}{choice 02}«Duel now»
+«Go back to the city»
+{choose 80 @segue @volta}
+
+{:@volta}
+{fx 26 80}{f8 11 00}{f8 14 0F}{end}
+
+{:@segue}
+{f8 16}{end}
+
+[volta-ao-neku]
+The secret way in the
+Vast Shrine is still open.{page}{choice 02}«Go in»
+«Not now»
+{choose 80 @vai @nao}
+
+{:@vai}
+{f8 15 A1}{state 05 33 00}{f8 15 A0}{f8 0E 70 71}{fx 24 00}Sebek is still on
+the floor, you know.{page}He says he is only resting.{page}{f8 11 00}{f8 0D 22 A0 A1 06 20 72}{end}
+
+{:@nao}
+{f8 16}{end}
+
+[volta-ao-heishin]
+The secret way in the
+Vast Shrine is still open.{page}{choice 02}«Go in»
+«Not now»
+{choose 80 @vai @nao}
+
+{:@vai}
+{f8 15 A1}{state 05 33 00}{f8 15 A0}{f8 0E 70 71}{fx 33 00}I told you they were
+the same stairs.{page}{f8 11 00}{f8 0D 23 A2 A3 06 30 72}{end}
+
+{:@nao}
+{f8 16}{end}
+
+[volta-ao-seto]
+The secret way in the
+Vast Shrine is still open.{page}{choice 02}«Go in»
+«Not now»
+{choose 80 @vai @nao}
+
+{:@vai}
+{f8 15 A1}{state 05 35 00}{f8 15 A0}{f8 0E 80 71}{fx 04 00}Nobody has touched the
+items. Not even me.{page}I want to look you in
+the eye when I take them.{page}{f8 11 00}{f8 0D 24 A4 A5 00 40 72}{end}
+
+{:@nao}
+{f8 16}{end}
+
+[volta-ao-darknite]
+The secret way in the
+Vast Shrine is still open.{page}{choice 02}«Go in»
+«Not now»
+{choose 80 @vai @nao}
+
+{:@vai}
+{f8 15 A1}{state 05 35 00}{f8 15 A0}{f8 0E C0 71}{fx 25 00}You are back.{page}I nearly started the end
+of the world without you.{page}{f8 11 00}{f8 0D 25 A6 A7 00 50 72}{end}
+
+{:@nao}
+{f8 16}{end}
+
+[volta-ao-nitemare]
+The secret way in the
+Vast Shrine is still open.{page}{choice 02}«Go in»
+«Not now»
+{choose 80 @vai @nao}
+
+{:@vai}
+{f8 15 A1}{state 05 35 00}{f8 15 A0}{f8 0E C0 71}{fx 26 00}YOU CAME BACK!!! I KNEW IT!!!{page}NOBODY CAN RESIST
+ONE MORE GAME!!!{page}{f8 11 00}{f8 0D 26 A8 A9 00 60 72}{end}
+
+{:@nao}
+{f8 16}{end}
 
 [epilogo]
 {f8 15 A1}{state 05 08 00}{f8 15 A0}Five thousand years

@@ -30,6 +30,7 @@ typedef struct {
     int strings[LIST_MAX], string_count, follows, at_flag, instead;
     int set[LIST_MAX], set_count, clear[LIST_MAX], clear_count, any[LIST_MAX], any_count;
     int beat[LIST_MAX], beat_count, not_beat[LIST_MAX], not_beat_count;
+    int at_duel[LIST_MAX], at_duel_count;
     int once, won;                     /* flags, 0 none */
     int to_shop, again;
     int off;                           /* its setting is: never told, but its duelist is still the story's */
@@ -137,14 +138,19 @@ static int read_scene(const char *mod, const JsonValue *entry, int index, Scene 
         (scene->any_count = read_list(mod, where, entry, "any", FLAGS, scene->any)) < 0 ||
         (scene->beat_count = read_list(mod, where, entry, "beat", DUELISTS, scene->beat)) < 0 ||
         (scene->not_beat_count = read_list(mod, where, entry, "not_beat", DUELISTS, scene->not_beat)) < 0 ||
+        (scene->at_duel_count = read_list(mod, where, entry, "at_duel", DUELISTS, scene->at_duel)) < 0 ||
         (scene->at_flag = read_flag(mod, where, entry, "at_flag")) < 0 ||
         (scene->once = read_flag(mod, where, entry, "once")) < 0 ||
         (scene->won = read_flag(mod, where, entry, "won")) < 0 ||
         (scene->to_shop = read_word(mod, where, entry, "after", "shop")) < 0 ||
         (scene->again = read_word(mod, where, entry, "loss", "again")) < 0)
         return 0;
-    if (!scene->string_count && !scene->at_flag) {
-        Mods_Note(mod, "%s: a scene is told \"before\" a string, or \"follows\" it, or \"at_flag\"", where);
+    if (!scene->string_count && !scene->at_flag && !scene->at_duel_count) {
+        Mods_Note(mod, "%s: a scene is told \"before\" a string, or \"follows\" it, or \"at_flag\", or \"at_duel\"", where);
+        return 0;
+    }
+    if (scene->at_duel_count && !scene->once) {
+        Mods_Note(mod, "%s: a scene told \"at_duel\" has a \"once\"", where);
         return 0;
     }
     return 1;
@@ -577,6 +583,22 @@ const unsigned char *Story_AtFlag(int flag, const unsigned char *setting, int *i
         if (scenes[i].at_flag != flag || !holds(&scenes[i])) continue;
         *instead = scenes[i].instead;
         return start(&scenes[i]);
+    }
+    return NULL;
+}
+
+const unsigned char *Story_BeforeDuel(int duelist, const unsigned char *starting)
+{
+    int i, j;
+    if (!in_campaign()) return NULL;
+    /* A scene that starts one itself has told what there was to tell. */
+    for (i = 0; i < scene_count; i++) {
+        if (Text_Within(starting, scenes[i].text, scenes[i].size)) return NULL;
+    }
+    for (i = 0; i < scene_count; i++) {
+        for (j = 0; j < scenes[i].at_duel_count && scenes[i].at_duel[j] != duelist; j++) {
+        }
+        if (j < scenes[i].at_duel_count && holds(&scenes[i])) return start(&scenes[i]);
     }
     return NULL;
 }

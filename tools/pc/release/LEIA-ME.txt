@@ -59,6 +59,11 @@ O que esta edição muda no jogo
   Egito e vai direto para o torneio; aqui nenhuma resposta pula nada.
 - Cenas e personagens novos no meio dela. Quinze pessoas aparecem pelo caminho e
   chamam para um duelo; quase todos os convites podem ser recusados.
+- O fim do jogo tem volta. No original, quem entrava no labirinto ou no Santuário
+  das Trevas só saía vencendo todos, um atrás do outro, sem salvar. Aqui, antes de
+  cada duelo, dá para voltar à cidade, salvar, mexer no deck e enfrentar no Duelo
+  Livre quem acabou de perder. A história espera onde parou: no labirinto, fale com
+  Jono na arena; no fim, entre no Grande Santuário.
 - O torneio da KaibaCorp tem 18 duelos em vez de 9. Mokuba, Téa, Bonz, Mako,
   Espa Roba, Panik, Para e Dox, Arkana e Joey entram um antes de cada
   adversário do disco, e a força sobe aos poucos.

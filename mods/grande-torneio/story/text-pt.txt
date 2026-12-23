@@ -649,29 +649,193 @@ um de vocês dois não volta.{page}Eu já perdi o direito
 de ter um filho.{page}Não vou perder o filho.{page}{face aknadin off}Ele põe as cartas na pedra, com
 cuidado, como quem põe a mesa.{page}{duel aknadin 06 7220}{end}
 
-[aknadin-na-escada]
-{f8 15 A0}No escuro do Santuário
-das Trevas, um velho
-está parado na escada.{page}Metade do rosto
-dele vive na sombra.{page}{face aknadin}Então é você.{page}Eu esperava que o menino
-do Simon fosse mais alto.{page}Sou Aknadin, da Casa
-das Trevas. O sexto.{page}Pode cuspir. Os
-outros já cuspiram.{page}Sim, eu abri a Câmara Proibida
-para Heishin. Com esta mão.{page}Ele prometeu um
-trono ao meu filho.{page}O meu filho nem
-sabe que tem pai.{page}Ele se chama Seto.{page}Eu vim impedir você de
-subir. Mas ouvi Sebek
-cair, e depois Neku.{page}Simon teria orgulho. Ele
-sempre foi o melhor de
-nós. E o mais teimoso.{page}Ouça. Heishin não
-entra na Câmara sem
-alguém do nosso sangue.{page}Quando me recusei a abri-la
-outra vez, ele sorriu.{page}Entendi tarde demais:
-ele já tinha outro.{page}Ele vai usar o meu
-menino como chave.{page}E Seto acha que é ele
-quem está usando Heishin.{page}Uma vez, tive de escolher
-entre o meu filho e um
-trono para o meu filho.{page}Escolhi errado.{page}Quando chegar a sua vez...{page}...escolha melhor do que eu.{page}{face aknadin off}O velho sai do caminho.{page}Ele parece mais leve.{page}{f8 15 A1}{f8 16}{end}
+[labirinto]
+{fx 42 00}Dá pra ver a saída daqui.{page}A Teana é durona, ela aguenta.
+Quer seguir, ou voltar pra
+cidade e arrumar o deck?{page}{choice 02}«Seguir pelo labirinto»
+«Voltar à cidade»
+{choose 80 @segue @volta}
+
+{:@volta}
+Beleza. Quando estiver
+pronto, me procura na arena.{page}{fx 42 80}{set 40AD}{set C05C}{fx 3F 80}{f8 11 00}{f8 14 0F}{end}
+
+{:@segue}
+{set C06D}{fx 42 80}{f8 16}{end}
+
+[labirinto-de-novo]
+{fx 42 00}Dá pra ver a saída daqui.{page}A Teana é durona, ela aguenta.
+Quer seguir, ou voltar pra
+cidade e arrumar o deck?{page}{choice 02}«Seguir pelo labirinto»
+«Voltar à cidade»
+{choose 80 @segue @volta}
+
+{:@volta}
+Beleza. Quando estiver
+pronto, me procura na arena.{page}{fx 42 80}{set 40AD}{set C05C}{fx 3F 80}{f8 11 00}{f8 14 0F}{end}
+
+{:@segue}
+{set C06D}{fx 42 80}{f8 16}{end}
+
+[seto-no-labirinto]
+Ou volte quando estiver pronto.{page}A garota espera aqui. Eu também.{page}{choice 02}«Duelar agora»
+«Voltar à cidade»
+{choose 80 @segue @volta}
+
+{:@volta}
+{set 40AD}{set C05C}{fx 04 80}{f8 11 00}{f8 14 0F}{end}
+
+{:@segue}
+{f8 16}{end}
+
+[volta-ao-labirinto]
+E aí, {call L125A}? A Teana
+ainda tá lá dentro.{page}Pronto pra voltar?{page}{choice 02}«Voltar ao labirinto»
+«Ainda não»
+{choose 80 @vai @nao}
+
+{:@nao}
+Tá. Mas não demora...{page}{fx 02 80}{f8 11 00}{f8 14 0F}{end}
+
+{:@vai}
+{set 405C}{fx 02 80}{f8 0E 60 71}{if 00AE @seto}{f8 15 A1}{state 05 38 00}{f8 15 A0}{fx 2E 00}Eles voltaram!{page}Ninguém nunca volta!{page}{f8 11 00}{f8 0D 1F B9 BA 00 10 72}{end}
+
+{:@seto}
+{f8 15 A1}{state 05 38 00}{f8 15 A0}{fx 42 00}Direita, direita,
+esquerda, direita!{page}Dessa vez eu decorei!{page}{fx 42 80}{f8 15 A1}{state 05 22 00}{f8 15 A0}{fx 04 00}Voltou.{page}Eu já ia mandar buscar.{page}{f8 11 00}{f8 0D 20 BB BC 00 40 72}{end}
+
+[caminho-aberto]
+{page}{fx 02 80}No corredor da arena, alguém
+espera encostado na parede.{page}{fx 44 00}Os cinco Sumos Magos já caíram.{page}E você ainda achou tempo para
+passear no meu labirinto.{page}Só resta o Santuário
+das Trevas de Heishin.{page}Volte ao Grande Santuário.
+Eu abro a passagem.{page}{set 405D}{fx 44 80}{f8 16}{end}
+
+[antes-do-neku]
+Ou quer arrumar
+esse deck primeiro?{page}Vá. A passagem fica aberta
+para quem venceu Sebek.{page}{choice 02}«Duelar agora»
+«Voltar à cidade»
+{choose 80 @segue @volta}
+
+{:@volta}
+{fx 24 80}{f8 11 00}{f8 14 0F}{end}
+
+{:@segue}
+{f8 16}{end}
+
+[antes-do-heishin]
+Ou fuja, se preferir.{page}A escada é a mesma para
+subir e para descer.{page}{choice 02}«Duelar agora»
+«Voltar à cidade»
+{choose 80 @segue @volta}
+
+{:@volta}
+{fx 33 80}{f8 11 00}{f8 14 0F}{end}
+
+{:@segue}
+{f8 16}{end}
+
+[antes-do-seto]
+{set 46E8}Ou vá buscar o que
+você tem de melhor.{page}Não quero ouvir
+depois que foi azar.{page}{choice 02}«Duelar agora»
+«Voltar à cidade»
+{choose 80 @segue @volta}
+
+{:@volta}
+{fx 04 80}{f8 11 00}{f8 14 0F}{end}
+
+{:@segue}
+{f8 16}{end}
+
+[antes-do-darknite]
+Ou prefere trocar
+umas cartas antes?{page}Dormi milhares de anos.
+Espero mais uma tarde.{page}{choice 02}«Duelar agora»
+«Voltar à cidade»
+{choose 80 @segue @volta}
+
+{:@volta}
+{fx 25 80}{f8 11 00}{f8 14 0F}{end}
+
+{:@segue}
+{f8 16}{end}
+
+[antes-do-nitemare]
+OU VÁ BUSCAR CARTAS MELHORES!!!{page}EU ESPERO!!! EU QUERO
+O SEU MELHOR JOGO!!!{page}{choice 02}«Duelar agora»
+«Voltar à cidade»
+{choose 80 @segue @volta}
+
+{:@volta}
+{fx 26 80}{f8 11 00}{f8 14 0F}{end}
+
+{:@segue}
+{f8 16}{end}
+
+[volta-ao-neku]
+A passagem secreta do Grande
+Santuário continua aberta.{page}{choice 02}«Entrar»
+«Agora não»
+{choose 80 @vai @nao}
+
+{:@vai}
+{f8 15 A1}{state 05 33 00}{f8 15 A0}{f8 0E 70 71}{fx 24 00}Sebek ainda está no chão, sabia?{page}Ele diz que está só descansando.{page}{f8 11 00}{f8 0D 22 A0 A1 06 20 72}{end}
+
+{:@nao}
+{f8 16}{end}
+
+[volta-ao-heishin]
+A passagem secreta do Grande
+Santuário continua aberta.{page}{choice 02}«Entrar»
+«Agora não»
+{choose 80 @vai @nao}
+
+{:@vai}
+{f8 15 A1}{state 05 33 00}{f8 15 A0}{f8 0E 70 71}{fx 33 00}Eu disse que era a mesma escada.{page}{f8 11 00}{f8 0D 23 A2 A3 06 30 72}{end}
+
+{:@nao}
+{f8 16}{end}
+
+[volta-ao-seto]
+A passagem secreta do Grande
+Santuário continua aberta.{page}{choice 02}«Entrar»
+«Agora não»
+{choose 80 @vai @nao}
+
+{:@vai}
+{f8 15 A1}{state 05 35 00}{f8 15 A0}{f8 0E 80 71}{fx 04 00}Ninguém tocou nos itens. Nem eu.{page}Quero tomá-los de você
+olhando nos seus olhos.{page}{f8 11 00}{f8 0D 24 A4 A5 00 40 72}{end}
+
+{:@nao}
+{f8 16}{end}
+
+[volta-ao-darknite]
+A passagem secreta do Grande
+Santuário continua aberta.{page}{choice 02}«Entrar»
+«Agora não»
+{choose 80 @vai @nao}
+
+{:@vai}
+{f8 15 A1}{state 05 35 00}{f8 15 A0}{f8 0E C0 71}{fx 25 00}Voltou.{page}Quase comecei o fim
+do mundo sem você.{page}{f8 11 00}{f8 0D 25 A6 A7 00 50 72}{end}
+
+{:@nao}
+{f8 16}{end}
+
+[volta-ao-nitemare]
+A passagem secreta do Grande
+Santuário continua aberta.{page}{choice 02}«Entrar»
+«Agora não»
+{choose 80 @vai @nao}
+
+{:@vai}
+{f8 15 A1}{state 05 35 00}{f8 15 A0}{f8 0E C0 71}{fx 26 00}VOLTOU!!! EU SABIA!!!{page}NINGUÉM RESISTE
+A MAIS UM JOGO!!!{page}{f8 11 00}{f8 0D 26 A8 A9 00 60 72}{end}
+
+{:@nao}
+{f8 16}{end}
 
 [epilogo]
 {f8 15 A1}{state 05 08 00}{f8 15 A0}Cinco mil anos depois,

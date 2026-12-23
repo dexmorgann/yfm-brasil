@@ -105,8 +105,14 @@ int Duelists_Find(const char *identity)
 }
 int Duelists_Named(const char *text)
 {
+    static const struct { const char *name; int duelist; } disc_names[] = {
+        {"Simon Muran", 1}, {"Kaiba", 17}, {"Seto 2nd", 32}, {"Guardian Neku", 34}, {"Heishin 2nd", 35},
+        {"Seto 3rd", 36}, {"DarkNite", 37}, {"Nitemare", 38}};
+    size_t i;
     if (text[0] >= '0' && text[0] <= '9') return atoi(text);
-    return !strcmp(text, "Simon Muran") ? 1 : !strcmp(text, "Kaiba") ? 17 : -1;
+    for (i = 0; i < sizeof disc_names / sizeof disc_names[0]; i++)
+        if (!strcmp(text, disc_names[i].name)) return disc_names[i].duelist;
+    return -1;
 }
 unsigned short *Duelists_RecordSlot(void *state, int duelist)
 {
@@ -368,6 +374,35 @@ static void in_turn(void)
     assert(!strcmp(told_last, "a"));
 }
 
+/* Where a text starts a duel: told once, and not over a scene's own. */
+static void before_a_duel(void)
+{
+    const unsigned char *first, *text;
+    build("{\"scenes\": ["
+          "{\"id\": \"door\", \"at_duel\": [\"Kaiba\", \"Simon Muran\"], \"if\": \"0x47\", \"once\": \"0x70\"},"
+          "{\"id\": \"back\", \"before\": \"0x05D9\", \"instead\": true}]}",
+          "[door]\nOr later?{page}{end}\n[back]\n{f8 11 00}{f8 0D 11 86 87 00 10 72}{end}\n");
+    assert(!notes);
+    assert(!Story_BeforeDuel(17, disc) && !flags[0x70]);          /* its flag is clear */
+    flags[0x47] = 1;
+    assert(!Story_BeforeDuel(16, disc));
+    gMain_bActiveModeState = MODE_FREE_DUEL;
+    assert(!Story_BeforeDuel(17, disc) && !flags[0x70]);
+    gMain_bActiveModeState = MODE_CAMPAIGN;
+    text = Story_Text(0x5D9, disc, &first);
+    assert(text != disc && !Story_BeforeDuel(17, find(text, 0xF8, 0x0D) + 2) && !flags[0x70]);
+    assert(Story_BeforeDuel(17, disc) && flags[0x70] && !strcmp(told_last, "door"));
+    assert(!Story_BeforeDuel(17, disc));
+    flags[0x70] = 0;
+    assert(Story_BeforeDuel(1, disc) && !Story_BeforeDuel(1, disc));
+    /* With no "once" it would be told again and again. */
+    quiet = 1;
+    build("{\"scenes\": [{\"id\": \"door\", \"at_duel\": \"17\"}]}", "[door]\nOr later?{end}\n");
+    quiet = 0;
+    assert(notes == 1 && strstr(noted, "\"once\""));
+    assert(!Story_BeforeDuel(17, disc));
+}
+
 /* The text starts the duel at `at`, and the game reads it (Text_StartCampaignDuel). */
 static void duel_starts(const unsigned char *at)
 {
@@ -590,6 +625,7 @@ static void shipped(const char *folder)
             const JsonValue *before = follows ? follows : Json_Member(scene, "before"), *wanted = Json_Member(scene, "if"), *one;
             const JsonValue *any = Json_Member(scene, "any");
             const JsonValue *flag = Json_Member(scene, "at_flag"), *beat = Json_Member(scene, "beat");
+            const JsonValue *duel = Json_Member(scene, "at_duel");
             const char *id = Json_String(Json_Member(scene, "id"), "?");
             const unsigned char *first = NULL, *text;
             const int kept = strcmp(Json_String(Json_Member(scene, "setting"), ""), off) != 0;
@@ -613,6 +649,8 @@ static void shipped(const char *folder)
             told_last[0] = '\0';
             if (flag) {
                 found = Story_AtFlag((int)Json_Number(flag, 0), disc, &instead) != NULL;
+            } else if (duel) {
+                found = Story_BeforeDuel(Duelists_Named(Json_String(duel, "")), disc) != NULL;
             } else {
                 /* Others may stand at the same place, one a visit. */
                 one = Json_TypeOf(before) == JSON_ARRAY ? Json_At(before, 0) : before;
@@ -642,6 +680,7 @@ int main(int argc, char **argv)
     when_they_are_told();
     around_a_text();
     in_turn();
+    before_a_duel();
     portraits_and_duels();
     mistakes();
     drop_files();

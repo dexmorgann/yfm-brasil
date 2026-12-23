@@ -17,6 +17,8 @@
   vida, até a cena de depois do Kaiba;
 - perder: perder para um adversário novo acaba o jogo, como para os do disco (a cena em que se perde deles é do disco);
 - salvar: quem salva na loja, fecha o programa, abre de novo e carrega enfrenta o mesmo adversário que enfrentaria;
+- parada: em cada duelo do fim em que agora se pode voltar à cidade, quem volta salva, fecha o programa, abre de novo, acha no
+  Duelo Livre quem acabou de vencer, duela com ele outra vez e segue a história de onde parou;
 - livre: um adversário novo já vencido está na segunda página do Duelo Livre, dá as cartas da opção escolhida e o jogo
   volta para lá; um que ainda não apareceu fica trancado;
 - zerada: com a história no fim, todos os personagens que ela traz estão no Duelo Livre;
@@ -59,6 +61,8 @@ PULADO = 77
 CAMPANHA, DUELO, MAPA, DUELO_LIVRE, FIM_DE_JOGO, CREDITOS = 2, 3, 5, 6, 12, 15      # src/game/main_modes.h
 ESPERA_ESCOLHA = 0x0D                                        # o comando do roteiro que abre a loja (notes/torneio.md)
 PRIMEIRO_NOVO, TEXTO_DO_AVISO = 40, 0x20
+COLUNAS_DO_LIVRE = 5
+HISTORIA_NO_MENU = 5                                         # MAIN_MENU_SELECTION_CAMPAIGN; a de baixo é o Duelo Livre
 NOME_DO_JOGADOR = 0x801B125A                                 # onde os textos o leem
 CARTAS = 5
 DA_EDICAO = ("cartas-novas", "decks-iniciais", "equilibrio", "grande-torneio")
@@ -102,6 +106,8 @@ class Partida(yfm_control.Game):
         ambiente = {chave if chave.startswith("MEMORIES_") else "MEMORIES_MOD_" + chave.upper().replace("-", "_"): str(valor)
                     for chave, valor in ambiente.items()}
         self.no_escuro = []                                  # as falas que esperaram o jogador com a tela apagada
+        registro = Path(pasta) / "game.log"                  # o de outra partida na mesma pasta continua nele
+        self.lido = registro.stat().st_size if registro.is_file() else 0
         super().__init__(executable=programa, out=pasta, env=ambiente,
                          settings={"language": idioma, "card_drops": CARTAS, "skip_intro": 1}, command_timeout=paciencia,
                          timeout=paciencia)
@@ -181,6 +187,74 @@ class Partida(yfm_control.Game):
             self.duelar()
         return quem
 
+    def gravar(self):
+        """Na loja, a primeira escolha é salvar; depois, as perguntas do cartão. Se o arquivo do save foi mesmo escrito."""
+        def salvos():
+            return {f: f.stat().st_mtime_ns for f in (self.out / "user/saves").glob("*.sav")}
+        self.ate_a_loja()
+        antes = salvos()
+        for _ in range(9):
+            self.press("cross", hold=3, after=30)
+            if salvos() != antes:
+                return True
+        return False
+
+    def carregar(self, para=CAMPANHA):
+        """Do título, com o programa recém-aberto: Continuar, o cartão e, no menu que se abre, a história ou o Duelo Livre."""
+        self.menu()
+        self.goto("title")
+        self.step(60)
+        for _ in range(20):
+            if self.u8("gMainMenu_bShadeLevel"):
+                break
+            self.press("start", hold=4, after=26)
+        self.step(90)
+        self.press("down", hold=4, after=30)                 # Continuar
+        for _ in range(14):
+            if self.u8("gMain_bMenuID") >= HISTORIA_NO_MENU:
+                break
+            self.press("cross", hold=4, after=50)
+        self.do_menu(para)
+
+    def do_menu(self, para):
+        """Do menu de quem já carregou o jogo para a história ou para o Duelo Livre."""
+        self.wait_until(lambda g: g.resident("main_menu"), 900, every=10, what="o menu")
+        self.step(90)
+        quer = HISTORIA_NO_MENU + (para == DUELO_LIVRE)
+        for _ in range(12):
+            if self.u8("gMain_bMenuID") == quer:
+                break
+            self.press("down" if self.u8("gMain_bMenuID") < quer else "up", hold=4, after=30)
+        for _ in range(6):
+            if self.mode() == para:
+                return
+            self.press("cross", hold=4, after=50)
+        raise RuntimeError(f"o menu parou na opção {self.u8('gMain_bMenuID')}, no modo {self.mode()}")
+
+    def fechar_aviso(self):
+        """O texto com que o Duelo Livre às vezes se abre."""
+        self.step(120)
+        for _ in range(12):
+            if not self.u8("gFreeDuel_bScreenFlags") & TEXTO_DO_AVISO:
+                break
+            self.press("cross", hold=3, after=20)
+
+    def no_livre(self, quem):
+        """No Duelo Livre, um duelo contra este do disco, vencido, e a volta à tela. O placar dele."""
+        self.fechar_aviso()
+        for botao, vezes in ("right", quem % COLUNAS_DO_LIVRE), ("down", quem // COLUNAS_DO_LIVRE):
+            for _ in range(vezes):
+                self.press(botao, hold=4, after=30)
+        for _ in range(20):
+            self.press("cross", hold=4, after=50)
+            if self.mode() == DUELO:
+                break
+        contra = self.u8("gDuel_bOpponentID")
+        self.duelar()
+        self.wait_until(lambda g: g.mode() == DUELO_LIVRE, 900, every=10, what="a volta ao Duelo Livre")
+        self.step(200)
+        return contra, self.u16("gDuel_awPlayerDeck", PLACAR + 4 * quem)
+
     def no_bau(self):
         """Quantas cartas o jogador tem fora do deck: as do disco e as que os mods trazem, que ficam noutra tabela."""
         novas = self.u32("gCard_nCount") - yfm_control.CARDS
@@ -242,27 +316,10 @@ def salvar(abrir, pasta, vitorias):
         for _ in range(vitorias):
             g.ate_o_do_torneio()
             g.duelar()
-        g.ate_a_loja()
-        for _ in range(9):                                   # a primeira escolha é salvar; depois, as perguntas do cartão
-            g.press("cross", hold=3, after=30)
-            if list((pasta / "user/duelists").glob("*.txt")):
-                break
-        else:
+        if not g.gravar():
             erros.append("não salvou")
     with abrir(pasta) as g:
-        g.menu()
-        g.goto("title")
-        g.step(60)
-        for _ in range(20):
-            if g.u8("gMainMenu_bShadeLevel"):
-                break
-            g.press("start", hold=4, after=26)
-        g.step(90)
-        g.press("down", hold=4, after=30)                    # Continuar
-        for _ in range(14):
-            if g.mode() == CAMPANHA:
-                break
-            g.press("cross", hold=4, after=50)
+        g.carregar()
         quem = g.ate_o_duelo()                               # nem as visitas já feitas voltam
     confere(erros, f"salvo depois de {vitorias} vitórias, o próximo", quem, ordem()[vitorias])
     return erros, f"salvou depois de {vitorias}; carregado, o próximo é o {quem}"
@@ -277,11 +334,7 @@ def livre(abrir, pasta):
             vencidos.append(g.ate_o_duelo())
             g.duelar()
         g.goto("free_duel")
-        g.step(120)
-        for _ in range(12):
-            if not g.u8("gFreeDuel_bScreenFlags") & TEXTO_DO_AVISO:
-                break
-            g.press("cross", hold=3, after=20)
+        g.fechar_aviso()
         for _ in range(8):
             if g.u32("gFreeDuel_nPage") == 1:
                 break
@@ -353,10 +406,11 @@ PROVAS = {
     "tudo": [(tudo,)], "desfecho": [(historia.desfecho, quem) for quem in ("aknadin", "ladrao")],
     "retratos": [(historia.retratos,)], "outro_mod": [(historia.outro_mod,)], "estado": [(historia.estado,)],
     "idiomas": [(historia.idiomas, idioma) for idioma in (2, 3, 4, 5)],
+    "parada": [(historia.parada, onde) for onde in historia.PARADAS],
     "salvar": [(salvar, v) for v in (12, 5, 2, 1)], "abertura": [(historia.abertura, qual) for qual in historia.ABERTURAS],
     "decks": [(historia.decks, 9)], "livre": [(livre,)], "zerada": [(historia.zerada,)],
     "versoes": [(versoes,)], "perder": [(perder, 3), (perder, 1)], "desligar": [(desligar, mod) for mod in DA_EDICAO]}
-NO_PC = ("historia", "do_disco", "desfecho", "retratos", "outro_mod", "estado", "idiomas", "abertura", "decks", "livre", "zerada",
+NO_PC = ("historia", "do_disco", "desfecho", "retratos", "outro_mod", "estado", "parada", "idiomas", "abertura", "decks", "livre", "zerada",
          "versoes", "desligar")
 
 

@@ -20,6 +20,10 @@ feita](notes/processo.md).
 - **A história do disco, inteira e na ordem**, com cenas novas e 15 encontros pelo
   caminho ([como ficou](notes/historia.md)). O atalho do original, que pulava o Egito e
   ia direto para o torneio, não existe mais.
+- **O fim do jogo tem volta.** No original, do labirinto e do Santuário das Trevas não se
+  saía: era vencer um atrás do outro, sem salvar. Aqui dá para voltar à cidade antes de
+  cada duelo, e todo adversário vencido fica logo no Duelo Livre
+  ([como é](notes/historia.md#por-que-não-dava-mais-para-voltar)).
 - **Torneio KaibaCorp com 18 duelos** em vez de 9, com a força subindo aos poucos
   ([a tabela](notes/torneio.md)).
 - **27 personagens do desenho e do mangá**, com nome, rosto e baralho próprios, também

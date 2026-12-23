@@ -137,7 +137,7 @@ def quem_e(numero):
 def contadas(g):
     """As cenas novas que começaram desde a última vez, pelo registro do programa."""
     with open(g.log_path, encoding="utf-8", errors="replace") as registro:
-        registro.seek(getattr(g, "lido", 0))
+        registro.seek(g.lido)
         texto = registro.read()
         g.lido = registro.tell()
     return re.findall(r"story: ([\w-]+)$", texto, re.M)
@@ -247,7 +247,6 @@ SAIR_DO_VALE = {0x0575: [1], 0x0585: [1]}
 NA_ARENA = {0x05D8: [1, 2]}                                       # da loja escondida para a arena, e sair
 LABIRINTO = [0, 0, 1, 0]                                          # o caminho certo
 RESGATE = {0x05D8: [1], 0x05F2: LABIRINTO}                        # a Teana foi levada; o Seto espera no fim
-RESGATE_E_SEGUIR = {0x05D8: [1], 0x05F2: LABIRINTO + [0]}         # com os cinco Sumos Magos já vencidos, ele abre passagem
 
 # Quem aceita tudo, vence tudo e vai buscar a Teana assim que o Jono avisa.
 ACEITA = [
@@ -256,15 +255,19 @@ ACEITA = [
     (VALE, SAIR_DO_VALE), MAR, (LOJA_ESCONDIDA, NA_ARENA), FLORESTA, (LOJA_ESCONDIDA, RESGATE), LOJA_ESCONDIDA,
     LOJA_ESCONDIDA, MONTANHA, LOJA_ESCONDIDA, DESERTO, CAMPINA, (VALE, SAIR_DO_VALE), (VALE, SAIR_DO_VALE), GRANDE_SANTUARIO]
 
-# Quem recusa cada convite da primeira vez, perde da segunda e só vai atrás da Teana depois dos cinco Sumos Magos: o jogo
-# original tem esse outro caminho até o fim, que não passa pelo Grande Santuário.
+# Quem recusa cada convite da primeira vez, perde da segunda e só vai atrás da Teana depois dos cinco Sumos Magos: no jogo
+# original, daí até os créditos não havia mais volta. Este volta à cidade em todo lugar em que agora pode.
 RECUSA = [
     PALACIO, (PALACIO, {0x0505: [1]}), LOJA, PRACA, PRACA, PRACA, PRACA, SANTUARIO, (ARENA, {0x0517: [2]}), ARENA, PRACA,
     SANTUARIO, SANTUARIO, SANTUARIO, SANTUARIO, ARENA, ARENA, PALACIO,
     PALACIO, (VALE, NO_VALE), PALACIO, (VALE, COM_O_MAPA), PALACIO, PALACIO, PALACIO, (VALE, SAIR_DO_VALE), (VALE, SAIR_DO_VALE),
     ARENA, LOJA_ESCONDIDA, LOJA_ESCONDIDA, (VALE, SAIR_DO_VALE), (VALE, SAIR_DO_VALE), MAR, FLORESTA, MONTANHA, DESERTO,
     CAMPINA, (VALE, SAIR_DO_VALE), (VALE, SAIR_DO_VALE), LOJA_ESCONDIDA, LOJA_ESCONDIDA, LOJA_ESCONDIDA, LOJA_ESCONDIDA,
-    (LOJA_ESCONDIDA, RESGATE_E_SEGUIR)]
+    (LOJA_ESCONDIDA, NA_ARENA), (LOJA_ESCONDIDA, NA_ARENA), (LOJA_ESCONDIDA, RESGATE), (LOJA_ESCONDIDA, NA_ARENA),
+    LOJA_ESCONDIDA] + [GRANDE_SANTUARIO] * 11
+VOLTAS = {"labirinto": [1], "volta-ao-labirinto": [1, 0, 0], "seto-no-labirinto": [1]}
+for quem in ("neku", "heishin", "seto", "darknite", "nitemare"):
+    VOLTAS |= {f"antes-do-{quem}": [1], f"volta-ao-{quem}": [1, 0]}
 OPCIONAIS = [nome for nome in roteiro.COM_DUELO if nome not in ("ladrao", "aknadin")]
 
 # O que cada uma encontra, na ordem. "deck" é a fala sobre o deck inicial, que muda com o tema que saiu.
@@ -292,14 +295,15 @@ ESPERADO = {
     @12 duelo:19 duelo:20 duelo:4 duelo:5
     @15 mana-maga duelo:mana-maga mana-maga-venceu loja
     @3 mahad-mago duelo:mahad-mago mahad-mago-venceu
-    @4 duelo:21 duelo:22 @15 @1 duelo:23 duelo:24 @15 duelo:31 duelo:32
+    @4 duelo:21 duelo:22 @15 @1 duelo:23 duelo:24 @15 duelo:31 labirinto seto-no-labirinto duelo:32
     @15 kisara duelo:kisara kisara-venceu loja @15 loja
     @6 duelo:25 duelo:26
     @15 rei-dos-ladroes duelo:rei-dos-ladroes rei-dos-ladroes-venceu loja
     @2 duelo:27 duelo:28 @8 duelo:29 duelo:30
     @3 yami-yugi duelo:yami-yugi yami-yugi-venceu @3
     @9 aknadin duelo:aknadin aknadin-venceu
-    duelo:33 duelo:34 duelo:35 duelo:36 duelo:37 duelo:38 epilogo créditos""",
+    duelo:33 antes-do-neku duelo:34 antes-do-heishin duelo:35 antes-do-seto duelo:36
+    antes-do-darknite duelo:37 antes-do-nitemare duelo:38 epilogo créditos""",
     "recusa": """
     deck @14 duelo:1 @14 @13 cartas-em-branco loja
     @10 isis-sacerdotisa @10 mana
@@ -325,7 +329,13 @@ ESPERADO = {
     @15 kisara loja @15 rei-dos-ladroes loja
     @15 kisara-volta perde:kisara rei-dos-ladroes-volta perde:rei-dos-ladroes kisara-volta duelo:kisara kisara-venceu loja
     @15 rei-dos-ladroes-volta duelo:rei-dos-ladroes rei-dos-ladroes-venceu loja
-    @15 duelo:31 duelo:33 duelo:34 aknadin-na-escada duelo:35 duelo:36 duelo:37 duelo:38 epilogo créditos""",
+    @15 duelo:31 labirinto @15 volta-ao-labirinto @15 volta-ao-labirinto duelo:31 labirinto-de-novo seto-no-labirinto
+    @15 volta-ao-labirinto duelo:32 caminho-aberto @15 loja
+    @9 aknadin duelo:aknadin aknadin-venceu
+    duelo:33 antes-do-neku @9 volta-ao-neku @9 volta-ao-neku duelo:34 antes-do-heishin @9 volta-ao-heishin
+    @9 volta-ao-heishin duelo:35 antes-do-seto @9 volta-ao-seto @9 volta-ao-seto duelo:36
+    antes-do-darknite @9 volta-ao-darknite @9 volta-ao-darknite duelo:37
+    antes-do-nitemare @9 volta-ao-nitemare @9 volta-ao-nitemare duelo:38 epilogo créditos""",
 }
 # As cenas que ficam quando a opção "Cenas novas na história" é desligada: só a que tira o atalho do começo.
 SEMPRE = {ficha["id"] for ficha, _ in roteiro._cenas() if "setting" not in ficha}
@@ -351,16 +361,22 @@ def no_escuro(g):
     return [f"a tela estava apagada na fala {fala}" for fala in g.no_escuro]
 
 
+def do_fim(g, veio):
+    """O que a história deixa: o fim marcado, e no Duelo Livre todos os do disco que ela viu perder, com o Heishin do golpe."""
+    vencidos = {int(passo[6:]) for passo in sem_respostas(veio) if re.fullmatch(r"duelo:\d+", passo)} | {HEISHIN}
+    fora = [str(quem) for quem in sorted(vencidos) if not marca(g, roteiro.LIVRE + quem)]
+    return ([f"não estão no Duelo Livre: {', '.join(fora)}"] if fora else []) + (
+        [] if marca(g, ZERADA) else ["o fim da história não ficou marcado"])
+
+
 def historia(abrir, pasta, rota):
     """A história inteira, do título aos créditos."""
     recusas = rota == "recusa"
     with abrir(pasta, idioma=1 if recusas else 6) as g:
         novo_jogo(g)
-        veio = seguir(g, RECUSA if recusas else ACEITA, {nome: [1] for nome in OPCIONAIS} if recusas else None,
+        veio = seguir(g, RECUSA if recusas else ACEITA, {nome: [1] for nome in OPCIONAIS} | VOLTAS if recusas else None,
                       perder={HEISHIN: 1, **{nome: 1 for nome in OPCIONAIS if recusas}})
-        erros = comparar(sem_respostas(veio), ESPERADO[rota].split()) + no_escuro(g)
-        if not marca(g, ZERADA):
-            erros.append("o fim da história não ficou marcado")
+        erros = comparar(sem_respostas(veio), ESPERADO[rota].split()) + no_escuro(g) + do_fim(g, veio)
     return erros, f"{sum(isinstance(p, str) and p.startswith(('duelo:', 'perde:')) for p in veio)} duelos até os créditos"
 
 
@@ -448,9 +464,7 @@ def do_disco(abrir, pasta):
     with abrir(pasta, opcoes={"grande-torneio": {"cenas": 0}}) as g:
         novo_jogo(g)
         veio = seguir(g, passeio + ACEITA[2:], respostas, perder={HEISHIN: 1})
-        erros = comparar(sem_respostas(veio), "@14 janela @14 duelo:1".split() + so_deles) + no_escuro(g)
-        if not marca(g, ZERADA):
-            erros.append("o fim da história não ficou marcado")
+        erros = comparar(sem_respostas(veio), "@14 janela @14 duelo:1".split() + so_deles) + no_escuro(g) + do_fim(g, veio)
     return erros, f"{sum(isinstance(p, str) and p.startswith(('duelo:', 'perde:')) for p in veio)} duelos até os créditos"
 
 
@@ -498,6 +512,51 @@ def desfecho(abrir, pasta, quem):
     fim = sem_respostas(veio)[-2:]
     esperado = [f"perde:{'bakura-ladrao' if egito else 'aknadin'}", "fim de jogo"]
     return [] if fim == esperado else [f"veio {fim}, e não {esperado}"], " ".join(fim)
+
+
+# Onde o fim da história agora tem volta: a cena de depois de vencer quem veio antes, quem é ele, quem vem a seguir, e o que
+# fazer para chegar a este na volta. No disco, nada disso tinha saída.
+DO_LABIRINTO, DA_PASSAGEM = (LOJA_ESCONDIDA, {0x05D8: [1]}), GRANDE_SANTUARIO
+PARADAS = {
+    "labirinto": (0xB9, 31, 31, DO_LABIRINTO), "seto-no-labirinto": (0xB9, 31, 32, DO_LABIRINTO),
+    "antes-do-neku": (0x9E, 33, 34, DA_PASSAGEM), "antes-do-heishin": (0xA0, 34, 35, DA_PASSAGEM),
+    "antes-do-seto": (0xA2, 35, 36, DA_PASSAGEM), "antes-do-darknite": (0xA4, 36, 37, DA_PASSAGEM),
+    "antes-do-nitemare": (0xA6, 37, 38, DA_PASSAGEM)}
+
+
+def parada(abrir, pasta, onde):
+    """Quem para ali volta à cidade, salva na loja e fecha o programa. Depois, acha no Duelo Livre quem acabou de vencer, e não
+    quem ainda não venceu; vence-o de novo ali, e a história segue de onde estava, sem repetir ninguém."""
+    cena, vencido, proximo, volta = PARADAS[onde]
+    no_labirinto, fim = volta == DO_LABIRINTO, list(PARADAS)[2:]
+    # Tudo o que veio antes, as cenas com duelo também, menos a Teana, para quem ainda está atrás dela.
+    marcas = [0x20, 0x26, 0x6F, 0x47, 0x51, 0x54, 0x35, 0x37, 0x5B, 0x5C]
+    marcas += [] if no_labirinto else [0x39, 0x3B, 0x3D, 0x3E, 0x3F, 0x5D]
+    marcas += [roteiro.COM_DUELO[quem] + parte for quem in roteiro.COM_DUELO for parte in range(3)]
+    marcas += [roteiro.marca(nome.replace("antes-do-", "") + "-espera") for nome in fim[:fim.index(onde)]] if onde in fim else []
+    with abrir(pasta) as g:
+        g.comecar(cena=cena, marcas=marcas)
+        veio = seguir(g, [LOJA_ESCONDIDA], {onde: [1], 0x05F2: LABIRINTO}, ate=lambda g: g.na_loja())
+        erros = comparar(sem_respostas(veio)[-2:], [onde, f"@{LOJA_ESCONDIDA}"]) + no_escuro(g)
+        if not g.gravar():
+            erros.append("não salvou")
+    with abrir(pasta) as g:
+        g.carregar(DUELO_LIVRE)
+        g.step(120)
+        for quem, aberto in {proximo: False, vencido: True}.items():
+            if bool(g.u8("gFreeDuel_abGridAvailable", quem)) != aberto:
+                erros.append(f"o {quem} {'não ' if aberto else ''}está no Duelo Livre")
+        contra, vitorias = g.no_livre(vencido)
+        if (contra, vitorias) != (vencido, 1):
+            erros.append(f"no Duelo Livre, duelou com o {contra} e tem {vitorias} vitórias sobre o {vencido}")
+        g.press("circle", hold=4, after=60)
+        g.do_menu(CAMPANHA)
+        veio = sem_respostas(seguir(g, [volta], ate=lambda g: g.mode() == DUELO))
+        chegou = g.u8("gDuel_bOpponentID")
+        erros += no_escuro(g)
+        if chegou != proximo or any(passo.startswith("duelo:") for passo in veio):
+            erros.append(f"na volta veio {' '.join(veio)}, e o duelo é com o {chegou}, e não com o {proximo}")
+    return erros, f"vencido o {vencido}, salvou; no Duelo Livre, venceu-o de novo; na volta, o {chegou}"
 
 
 def estado(abrir, pasta):

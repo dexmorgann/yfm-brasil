@@ -8,6 +8,8 @@ O roteiro, linha por linha:
     @onde 053C 051F         ela vem antes do texto original com um desses números
     @depois-de 05D6         ou depois dele
     @na-marca 6E            ou onde um texto põe essa marca da história
+    @no-duelo Seto 3rd      ou logo antes de um texto começar esse duelo do disco,
+                            que vem depois dela; pede @uma-vez
     @em-vez-do-original     no lugar do original, que não é contado
     @se marca, @sem marca   só com a marca posta, só sem ela (MARCAS e DO_JOGO)
     @se-uma marca marca     com pelo menos uma delas
@@ -17,12 +19,20 @@ O roteiro, linha por linha:
     @derrota repete         perder o duelo não é fim de jogo: dá para tentar outra vez
 
     simon: Fala.            a fala de alguém, com o retrato (RETRATOS ou um adversário novo)
+    [simon]: Fala.          a dele quando já está em cena, grande: sem retrato
     - Narração.             sem retrato
     = Line.                 a linha de cima em inglês
     ? Sim -> a | Não -> b   uma pergunta, e para que rótulo cada resposta vai
     :a                      um rótulo                 -> a      vai para ele
     !se marca a             vai para ele com a marca posta; !sem, sem ela
     !duelo quem campo musica          o duelo, que fecha a cena
+    !duelo-do-disco Seto 3rd          um do disco, com o que vem depois dele
+    !mapa 15                o mapa aberto nesse lugar, que também fecha a cena
+    !marca nome             põe uma marca; !tira, apaga
+    !libera Heishin         põe no Duelo Livre um adversário do disco
+    !musica 7180            troca a música
+    !entra 24               a figura grande de alguém entra em cena; !sai 24
+    !sem-retrato            tira o retrato de quem falou por último, antes disso
     !imagem 05 00           troca o fundo; !escurece 1E  apaga e acende a tela
     !acende                 acende a tela, que o texto original deixou apagada; !apaga
     !pagina                 fecha a página que o texto original deixou aberta
@@ -40,8 +50,9 @@ from pathlib import Path
 
 from adversarios import HISTORIA, JOGO, RIVAIS
 
-# A opção do mod que liga as cenas. Desligada, fica a história do disco, sem o
-# atalho do começo (a cena @sempre), e o torneio de 18.
+# A opção do mod que liga as cenas. Desligada, fica a história do disco com o que
+# as cenas @sempre mudam (não há mais atalho no começo, e do fim se pode voltar à
+# cidade) e o torneio de 18.
 OPCAO = {"key": "cenas", "label": "Cenas novas na história", "type": "bool", "default": 1, "restart": True,
          "description": "Desligado, fica só a história do disco. O torneio de 18 continua."}
 
@@ -59,17 +70,29 @@ COM_DUELO = {                       # conhecida, vencida, contou
 MARCAS = {
     "cartas-em-branco": 0x79, "sonho-do-kaiba": 0x83, "so-o-bakura": 0x8A, "a-pedra-do-pegasus": 0x8B,
     "vespera": 0x8C, "de-onde-voce-e": 0x8D, "chegada": 0x8E,
+    # Os duelos em fila do fim: até onde o jogador já chegou.
+    "neku-espera": 0xA8, "heishin-espera": 0xA9, "seto-espera": 0xAA, "darknite-espera": 0xAB,
+    "nitemare-espera": 0xAC, "saiu-do-labirinto": 0xAD, "seto-no-labirinto": 0xAE,
 }
 RIVAL_VENCIDO = 0xD0                # mais o lugar do rival no torneio
 TEMA = 0x100                        # 0x100 a 0x10B, os temas de iniciais.py
 # As que o próprio jogo põe.
 DO_JOGO = {
-    "seto-vencido": 0x26, "atenza-vencida": 0x39, "teana-salva": 0x3F, "voltou-ao-egito": 0x47,
-    "mapa-das-ruinas": 0x51, "mapa-dos-santuarios": 0x54, "magos-vencidos": 0x5D, "festival": 0x6F,
-    # Os cinco Sumos Magos vencidos antes de saber da Teana: o jogo põe esta no
-    # lugar da outra, e do labirinto vai direto ao Santuário das Trevas.
-    "magos-vencidos-cedo": 0x6D,
+    "seto-vencido": 0x26, "voltou-ao-egito": 0x47, "mapa-das-ruinas": 0x51, "mapa-dos-santuarios": 0x54,
+    "festival": 0x6F,
+    # Os cinco Sumos Magos: mar, floresta, montanha, deserto e campina.
+    "secmeton-vencido": 0x35, "anubisius-vencido": 0x37, "atenza-vencida": 0x39, "martis-vencido": 0x3B,
+    "kepura-vencido": 0x3D,
+    "labirinto-vencido": 0x3E, "teana-salva": 0x3F, "jono-avisou": 0x5B, "foi-buscar-a-teana": 0x5C,
+    # Os cinco vencidos, com a Teana a salvo: o Grande Santuário abre. Se ela
+    # ainda está presa, o jogo põe a outra no lugar, e do labirinto vai direto
+    # ao Santuário das Trevas, sem volta; aqui não mais ("a volta", no roteiro).
+    "magos-vencidos": 0x5D, "magos-vencidos-cedo": 0x6D,
 }
+LIVRE = 0x6E0                       # mais o número do adversário: está no Duelo Livre
+# Os números de quem uma cena do roteiro cita, entre os do disco.
+NO_DISCO = {"Heishin": 0x08, "Labyrinth Mage": 0x1F, "Seto 2nd": 0x20, "Guardian Neku": 0x22, "Heishin 2nd": 0x23,
+            "Seto 3rd": 0x24, "DarkNite": 0x25, "Nitemare": 0x26}
 
 # Os retratos pequenos que toda cena do disco tem ({fx NN}).
 RETRATOS = {"simon": 0x41, "jono": 0x42, "teana": 0x43, "seto": 0x44, "heishin": 0x46, "yugi": 0x49, "joey": 0x4B,
@@ -111,6 +134,22 @@ def marca(nome):
         if achado[1] in RIVAIS and qual == 1:
             return RIVAL_VENCIDO + list(RIVAIS).index(achado[1])
     raise Erro(f"marca desconhecida: {nome}")
+
+
+def no_disco(nome):
+    if nome not in NO_DISCO:
+        raise Erro(f"falta o número de {nome} em NO_DISCO")
+    return NO_DISCO[nome]
+
+
+@functools.lru_cache(maxsize=None)
+def duelo_do_disco(nome):
+    """O código com que o texto do disco começa o duelo contra ele, com as cenas de depois, o terreno e a música."""
+    texto_ = (ROTEIRO.parents[3] / "languages/pt.txt").read_text(encoding="utf-8")
+    codigos = set(re.findall(r"\{f8 0D %02X [^}]*\}" % no_disco(nome), texto_))
+    if len(codigos) != 1:
+        raise Erro(f"o duelo contra {nome} começa de {len(codigos)} jeitos nos textos do disco")
+    return codigos.pop()
 
 
 # --- leitura -------------------------------------------------------------------
@@ -162,7 +201,7 @@ def ler(caminho=ROTEIRO):
                            {"pt": [r[0].strip() for r in respostas], "en": em_ingles}))
         elif linha.startswith("!"):
             comando, *valores = linha[1:].split()
-            passos.append((n, comando, *valores))
+            passos.append((n, comando, *([" ".join(valores)] if comando in ("duelo-do-disco", "libera") else valores)))
         elif linha.startswith("- "):
             passos.append((n, "fala", None, {"pt": linha[2:].strip(), "en": ingles()}))
         else:
@@ -260,7 +299,7 @@ def escrever(passos, idioma):
             if not aberto and tipo != "rotulo":
                 raise Erro(f"linha {n}: nada chega aqui")
             if tipo == "fala":
-                quem = None if valores[0] in EM_CENA else valores[0]
+                quem = None if valores[0] in EM_CENA or (valores[0] or "").startswith("[") else valores[0]
                 saida.append(_troca(na_tela, quem))
                 na_tela = quem
                 try:
@@ -293,6 +332,22 @@ def escrever(passos, idioma):
                 campo, musica = (valores[1:] + ["00", "7200"][len(valores) - 1:])[:2]
                 saida.append(f"{{duel {valores[0]} {campo} {musica}}}{{end}}\n\n")
                 aberto = False
+            elif tipo in ("imagem", "entra", "sai") and na_tela:
+                raise Erro(f"linha {n}: !{tipo} com o retrato de {na_tela} na tela: antes, !sem-retrato")
+            elif tipo == "sem-retrato":
+                saida.append(_troca(na_tela, None))
+                na_tela = None
+            elif tipo in ("duelo-do-disco", "mapa"):
+                codigo = duelo_do_disco(valores[0]) if tipo != "mapa" else f"{{f8 14 {int(valores[0]):02X}}}"
+                saida.append(_troca(na_tela, None) + f"{{f8 11 00}}{codigo}{{end}}\n\n")
+                aberto = False
+            elif tipo in ("marca", "tira", "libera"):
+                numero = LIVRE + no_disco(valores[0]) if tipo == "libera" else marca(valores[0])
+                saida.append(f"{{set {numero | (0xC000 if tipo == 'tira' else 0x4000):04X}}}")
+            elif tipo == "musica":
+                saida.append(f"{{f8 0E {valores[0][2:]} {valores[0][:2]}}}")
+            elif tipo in ("entra", "sai"):
+                saida.append(f"{{fx {valores[0]} {'00' if tipo == 'entra' else '80'}}}")
             elif tipo == "imagem":
                 saida.append("{f8 15 A1}{state 05 %s}{f8 15 A0}" % " ".join(valores))
             elif tipo == "escurece":
@@ -339,6 +394,8 @@ def _montar():
                 cena[no_jogo] = numeros if len(numeros) > 1 else numeros[0]
         if "na-marca" in suas:
             cena["at_flag"] = f"0x{marca(suas['na-marca'][0]):X}"
+        if "no-duelo" in suas:
+            cena["at_duel"] = " ".join(suas["no-duelo"])
         if "em-vez-do-original" in suas:
             cena["instead"] = True
         if "sempre" not in suas:
@@ -401,7 +458,7 @@ def texto(idioma):
 # --- a tela, acesa ou apagada ---------------------------------------------------------
 
 CODIGO = re.compile(r"\{(?:f8 15 (?P<tela>[0-9A-F]{2})|:(?P<rotulo>[^}]+)|(?:jump|if \w+|choose \w+) (?P<para>[^}]+)|"
-                    r"(?P<pagina>page)|(?P<fim>end)|(?P<duelo>f8 0D|duel)[^}]*)\}")
+                    r"(?P<pagina>page)|(?P<fim>end)|(?P<duelo>f8 0D|f8 14|duel)[^}]*)\}")
 
 
 @functools.lru_cache(maxsize=None)
@@ -448,7 +505,7 @@ def _tela_errada(cena, texto_dela, disco):
             continue
         dele, fim_dele = _tela(disco, acha.end())
         if "follows" not in cena:
-            if any(acende for acende, _ in dele):
+            if any(acende and not falou for acende, falou in dele):
                 yield f"o texto {numero} começa com a tela apagada"
             if False in fins:
                 yield "ela acaba com a tela apagada"

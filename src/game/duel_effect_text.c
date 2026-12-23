@@ -3328,6 +3328,24 @@ static void Text_LeaveForAnotherMode(DuelEffectChannel *object)
     object->streams[0] = object->streams[object->stream_index];
     object->stream_index = 0;
 }
+
+/* Where a text starts a duel, a scene a mod tells before it (story.h): over
+   the text, which goes back to the code that asked, whose two bytes are read,
+   and finds the scene told. The disc fades the music out just before the duel
+   starts, and that code asks first, for the scene to have its music. */
+static s32 Text_TellSceneBeforeDuel(DuelEffectChannel *object, s32 opponent)
+{
+    const u8 *scene;
+
+    /* No room left for one more text over the others. */
+    if (object->stream_index + 1 >= (s32)(sizeof(object->streams) / sizeof(object->streams[0]))) return 0;
+    scene = Story_BeforeDuel(opponent, object->streams[object->stream_index]);
+    if (scene == 0) return 0;
+    object->streams[object->stream_index] -= 2;
+    object->stream_index++;
+    object->streams[object->stream_index] = (u8 *)scene;
+    return 1;
+}
 #endif
 
 /*
@@ -3342,6 +3360,9 @@ static void Text_LeaveForAnotherMode(DuelEffectChannel *object)
 void Text_StartCampaignDuel(DuelEffectChannel *o)
 {
     s32 x;
+#ifdef MEMORIES_PC
+    if (Text_TellSceneBeforeDuel(o, *o->streams[o->stream_index])) return;
+#endif
     gDuel_bSide0ControllerSelector[0] = -1;
     {
         u8 *G32 *p;
@@ -3471,6 +3492,9 @@ void DuelEffect_FadeOutBgmCommand(DuelEffectChannel *command)
 
     slot = &command->streams[command->stream_index];
     cursor = *slot;
+#ifdef MEMORIES_PC
+    if (cursor[1] == 0xF8 && cursor[2] == 0x0D && Text_TellSceneBeforeDuel(command, cursor[3])) return;
+#endif
     raw = *cursor++;
     saved_raw = raw;
     opcode = saved_raw & 0x7F;

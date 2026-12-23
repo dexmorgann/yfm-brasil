@@ -8,8 +8,8 @@ Tudo isso é do mod **Grande Torneio e História** (`mods/grande-torneio`). Em
 **Jogo > Mods** há duas maneiras de ter menos (valem depois de reiniciar):
 
 - **Cenas novas na história**, nos ajustes dele: desligada, fica só a história do
-  disco, sem o atalho de que fala a próxima parte e com os 18 do torneio. Os
-  personagens das cenas aparecem no Duelo Livre quando a história acaba.
+  disco, com os 18 do torneio, sem o atalho e com a volta de que falam as duas próximas
+  partes. Os personagens das cenas aparecem no Duelo Livre quando a história acaba.
 - **O mod inteiro:** desligado, volta o jogo como no disco, com 9 no torneio e com o
   atalho.
 
@@ -28,6 +28,36 @@ do torneio. Nada avisa que uma parte do jogo foi embora.
 As duas respostas continuam lá, mas não pulam mais nada: o príncipe se deita, ouve os
 tambores do festival e sai pela janela (a cena `janela`). O Egito vem inteiro, com
 qualquer resposta.
+
+## Por que não dava mais para voltar
+
+O jogo original fecha a saída em dois lugares. Neles um duelo puxa o outro, sem mapa e
+sem loja no meio, então não se salva nem se arruma o deck. E um adversário só aparece
+no Duelo Livre de quem consegue sair de lá:
+
+- **No labirinto.** Jono conta que levaram Teana e arrasta o príncipe para lá: os
+  irmãos do labirinto, mais uma vez a cada caminho errado, e Seto no fim.
+- **No Santuário das Trevas.** Depois da passagem secreta do Grande Santuário vêm seis
+  seguidos, até os créditos: Sebek, Neku, Heishin, Seto, DarkNite e Nitemare.
+
+E havia um jeito de juntar os dois. Quem vencia os cinco Sumos Magos *antes* de buscar
+Teana ia do labirinto direto para o Santuário das Trevas, sem duelar com Seto: eram
+sete duelos sem salvar, do primeiro irmão aos créditos.
+
+Aqui, **antes de cada um desses duelos o adversário pergunta**: «Duelar agora» ou
+«Voltar à cidade». Quem volta sai no mapa, diante da loja escondida. Dá para salvar,
+mexer no deck, enfrentar no Duelo Livre quem acabou de perder e, quando quiser,
+continuar de onde parou:
+
+| Parou em | Para continuar |
+| --- | --- |
+| O labirinto | Falar com Jono na arena da loja escondida. Quem já chegou até Seto vai direto a ele. |
+| O Santuário das Trevas | Entrar no Grande Santuário: a passagem leva a quem ficou esperando. |
+
+Ninguém precisa ser vencido de novo, e as cenas compridas não se repetem. O labirinto
+agora acaba igual para todos: no duelo com Seto e, com os cinco Sumos Magos vencidos, na
+passagem do Grande Santuário. O Heishin do golpe, que quase ninguém vence naquela
+noite, entra no Duelo Livre quando o Heishin do fim perde.
 
 ## Os encontros
 
@@ -74,14 +104,10 @@ Mokuba. A força é a do deck: o ATK do monstro mais forte que ele costuma ter n
 | **Shada** | No Vale dos Reis, com o mapa dos santuários. | 1830 |
 | **Mana, a Maga** | Na loja escondida. | 1885 |
 | **Mahad, Mago Negro** | No Vale dos Reis, depois de falar com Mana. | 2290 |
-| **Kisara** | Na loja escondida, depois do labirinto (ou dos cinco Sumos Magos). | 2130 |
+| **Kisara** | Na loja escondida, depois do labirinto. | 2130 |
 | **Rei dos Ladrões** | Na loja escondida, depois de vencer a montanha. | 2230 |
 | **Yami Yugi** | No Vale dos Reis, com os cinco Sumos Magos vencidos. | 2420 |
 | **Aknadin** ⚔ | No Grande Santuário, diante da passagem secreta. | 2440 |
-
-O jogo original tem dois caminhos até o fim: salvar Teana durante a caça aos Sumos
-Magos ou só depois dela. Os dois continuam valendo. No segundo não se passa pelo
-Grande Santuário, e Aknadin aparece mais adiante, sem duelo.
 
 Depois dos créditos do último duelo vem um epílogo.
 
@@ -136,8 +162,8 @@ isis-sacerdotisa: Não o acorde. Ele já ganhou de três guardas hoje.
   `languages/pt.txt`: o número está entre colchetes, logo acima.
 - `@uma-vez` guarda no save que ela já foi contada. As marcas livres vão de `70` a
   `11F`; as desta edição estão na [tabela abaixo](#as-marcas).
-- `@sempre` conta a cena mesmo com a opção *Cenas novas na história* desligada. Só a
-  da janela tem.
+- `@sempre` conta a cena mesmo com a opção *Cenas novas na história* desligada. Só têm
+  a da janela e as da volta à cidade.
 - O resto do que se pode escrever (duelo, imagem, marcas, blocos) está no começo de
   [`cenas.py`](../tools/pc/torneio/cenas.py).
 
@@ -149,6 +175,7 @@ python3 tools/pc/build_game32.py                                 # leva os mods 
 python3 tools/pc/torneio/testes/jogar.py --so abertura           # nenhuma resposta do começo pula o Egito
 python3 tools/pc/torneio/testes/jogar.py --so historia           # do título aos créditos, por dois caminhos
 python3 tools/pc/torneio/testes/jogar.py --so do_disco           # e com as cenas novas desligadas
+python3 tools/pc/torneio/testes/jogar.py --so parada             # em cada volta: salvar, Duelo Livre e continuar
 ```
 
 Uma cena nova muda a ordem que o teste espera: acrescente-a a `ESPERADO`, em
@@ -159,6 +186,7 @@ Uma cena nova muda a ordem que o teste espera: acrescente-a a `ESPERADO`, em
 | Marcas | De quem |
 | --- | --- |
 | `70` a `A7` | as cenas: quem já apareceu, quem já foi vencido, o que já foi contado |
+| `A8` a `AE` | as voltas à cidade: até onde o jogador já chegou |
 | `D0` a `D8` | os nove rivais do torneio |
 | `100` a `10B` | o tema do deck inicial |
 
@@ -184,6 +212,7 @@ cima de um baralho.{page}{f8 16}{end}
 | --- | --- |
 | `before`, `follows` | o texto do jogo que ela antecede, ou a que se segue |
 | `at_flag` | a marca da história em que ela é contada |
+| `at_duel` | um adversário: ela é contada onde um texto do disco começa o duelo com ele, que vem depois dela (a não ser que ela abra o mapa). Pede `once` |
 | `instead` | no lugar do original, que não é contado |
 | `if`, `unless`, `any` | marcas que precisam estar postas, apagadas, ou pelo menos uma posta |
 | `beat`, `not_beat` | adversários já vencidos, ou ainda não |
@@ -223,12 +252,14 @@ o [disco de mentira](torneio.md#o-que-já-foi-visto-e-o-que-falta), de três man
 
 - em português, aceitando todos os convites e salvando Teana no meio: 66 duelos;
 - em inglês, recusando cada convite, perdendo na segunda vez e ganhando na terceira,
-  e salvando Teana por último: 73 duelos;
+  salvando Teana por último e voltando à cidade em todo lugar em que se pode: 76 duelos;
 - com *Cenas novas na história* desligada, voltando para o quarto na primeira noite:
   51 duelos, os do disco e os 18 do torneio.
 
 Cada cena veio na hora dela, nenhuma se repetiu fora de hora e nenhuma fala esperou o
-jogador com a tela apagada. As três maneiras de responder a Simon no começo levam ao
+jogador com a tela apagada. Nas três, todo adversário vencido está no Duelo Livre no fim.
+Em cada uma das sete voltas também se salvou na loja, fechou-se o programa, enfrentou-se
+no Duelo Livre quem tinha acabado de perder, e a história seguiu de onde parou. As três maneiras de responder a Simon no começo levam ao
 mesmo Egito, perder um duelo obrigatório acaba o jogo, e depois dos créditos todos os
 personagens estão no Duelo Livre.
 
