@@ -88,7 +88,13 @@ void Mods_Note(const char *id, const char *format, ...)
 }
 int Language_Current(void) { return 0; }
 const char *Language_Label(int language) { (void)language; return ""; }
-char *Language_Listing(size_t *length) { (void)length; return NULL; }
+static const char *language_listing;    /* the language's pack, for the one test that has it */
+char *Language_Listing(size_t *length)
+{
+    char *text = language_listing ? malloc(strlen(language_listing) + 1) : NULL;
+    if (text) *length = strlen(strcpy(text, language_listing));
+    return text;
+}
 void Language_Drop(void) {}
 int Log_Wanted(LogChannel channel) { (void)channel; return 1; }
 void Log_Printf(LogChannel channel, const char *format, ...)
@@ -411,12 +417,13 @@ static void the_games_own_words(void)
 static void forget_text(void)
 {
     int i;
-    for (i = 0; i < unit_count; i++) {
-        TextUnit *unit = units[i];
+    for (i = language_unit ? -1 : 0; i < unit_count; i++) {
+        TextUnit *unit = i < 0 ? language_unit : units[i];
         if (!arena || unit->data < arena || unit->data >= arena + ARENA_SIZE) free(unit->data);
         unit->data = NULL;
         TextListing_Free(unit);
     }
+    language_unit = NULL;
     free(units);
     free(overrides);
     units = NULL;
@@ -648,6 +655,47 @@ static void a_code_cut_by_the_end_is_not_read(void)
     forget_text();
 }
 
+/* A text of the port's own that ends in a jump to a label it has not (a scene
+ * of the campaign that goes on in the game's, free_duel/story.h) lands in the
+ * mod's text, else the language's, else the disc's. */
+static const char *after_the_jump(const unsigned char *text, size_t size)
+{
+    static char letters[32];
+    size_t i = 0;
+    const unsigned char *to;
+    assert(text && size > 4 && text[0] == Glyphs_Code('Z') && text[1] == 0xFD);
+    to = Text_Retarget((unsigned char *)text + 2, (unsigned)(text[2] | text[3] << 8));
+    if (((uintptr_t)to & 0xFFFF0000u) == bases[TEXT_BANK_DIALOG]) {
+        snprintf(letters, sizeof letters, "disc %04X", (unsigned)((uintptr_t)to & 0xFFFF));
+        return letters;
+    }
+    for (; to[i] < 0xF0; i++) letters[i] = (char)('A' - 1 + to[i]);
+    letters[i] = '\0';
+    return letters;
+}
+
+static void the_ports_own_goes_on_in_what_is_read(void)
+{
+    static const char jumps[] = "@bank dialog\n[FE82]\nZ{jump L2000}\n[FE81]\nZ{jump L3000}\n[FE80]\nZ{jump L4000}\n";
+    static const char pack[] = "@bank dialog\n[0501]\nA{jump L2000}\n{:L2000}\nPACK{end}\n{:L3000}\nPACKS{end}\n";
+    static const char *const expected[][3] = {{"disc 2000", "disc 3000", "disc 4000"}, {"PACK", "PACKS", "disc 4000"},
+                                              {"MOD", "PACKS", "disc 4000"}};
+    size_t size, i, j;
+    for (i = 0; i < 3; i++) {
+        overrides = calloc(0x10000, sizeof(*overrides));
+        assert(overrides);
+        language_listing = pack;
+        if (i > 0) add_language();
+        if (i > 1) load("@bank dialog\n[0502]\nB{jump L2000}\n{:L2000}\nMOD{end}\n");
+        for (j = 0; j < 3; j++) {
+            const unsigned char *text = Text_CompileOwn(jumps, 0xFE82 - (int)j, &size);
+            assert(!strcmp(after_the_jump(text, size), expected[i][j]));
+        }
+        forget_text();
+    }
+    language_listing = NULL;
+}
+
 int main(void)
 {
     FILE *file = fopen("results_names_test.tmp", "wb");
@@ -678,6 +726,7 @@ int main(void)
     a_span_past_the_copy_is_said();
     a_third_unit_takes_a_copys_place();
     a_code_cut_by_the_end_is_not_read();
+    the_ports_own_goes_on_in_what_is_read();
     puts("results_names_test: ok");
     return 0;
 }

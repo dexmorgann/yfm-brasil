@@ -2,8 +2,12 @@
  "copy": "Mage Soldier",
  "name": "Panik",
  "slot": 45,
+ "face": {
+  "card": "King of Yamimakai"
+ },
  "campaign": {
   "before": "Yami Bakura",
+  "flag": "0xD5",
   "title": {
    "en": "Challenge Match #6",
    "pt": "Desafio nº 6"
@@ -11,11 +15,13 @@
   "intro": {
    "en": [
     "Look around you... It's\ngetting dark, isn't it?",
-    "In my castle of shadows,\nno one ever sees the\nfinal blow coming."
+    "In my castle of shadows,\nno one ever sees the\nfinal blow coming.",
+    "But the night has a master,\nkid, and it isn't me.\nHe is already on his way."
    ],
    "pt": [
     "Olhe em volta... Está ficando\nescuro, não está?",
-    "No meu castelo de sombras,\nninguém vê o golpe final\nchegando."
+    "No meu castelo de sombras,\nninguém vê o golpe final\nchegando.",
+    "Mas a noite tem dono, garoto,\ne não sou eu.\nEle já está vindo."
    ]
   },
   "won": {

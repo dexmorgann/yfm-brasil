@@ -1,0 +1,14 @@
+{
+ "pow": {
+  "cartas-novas:masked-dragon:1": 48,
+  "cartas-novas:gilasaurus:1": 48
+ },
+ "tec": {
+  "cartas-novas:masked-dragon:1": 29,
+  "cartas-novas:gilasaurus:1": 29
+ },
+ "bcd": {
+  "cartas-novas:masked-dragon:1": 48,
+  "cartas-novas:gilasaurus:1": 48
+ }
+}

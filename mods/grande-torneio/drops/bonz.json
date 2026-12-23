@@ -2,7 +2,7 @@
  "pow": {
   "replace": true,
   "Ryu-kishin": 45,
-  "Shadow Specter": 47,
+  "Shadow Specter": 48,
   "Zombie Warrior": 45,
   "The Snake Hair": 45,
   "Sangan": 45,
@@ -26,12 +26,11 @@
   "Claw Reacher": 45,
   "Dark Shade": 45,
   "Mech Mole Zombie": 48,
-  "Phantom Ghost": 47,
+  "Phantom Ghost": 48,
   "Flame Ghost": 45,
-  "Midnight Fiend": 47,
+  "Midnight Fiend": 48,
   "Wood Remains": 45,
   "Dark Assailant": 45,
-  "Meda Bat": 48,
   "Megirus Light": 48,
   "King Fog": 45,
   "Black Pendant": 5,
@@ -48,7 +47,8 @@
   "Invader from Another Dimension": 48,
   "Great Mammoth of Goldfine": 30,
   "Ghoul with an Appetite": 38,
-  "Dokurorider": 38
+  "Dokurorider": 38,
+  "cartas-novas:pyramid-turtle:1": 45
  },
  "bcd": {
   "replace": true,
@@ -79,11 +79,10 @@
   "Mech Mole Zombie": 46,
   "Phantom Ghost": 45,
   "Flame Ghost": 43,
-  "Midnight Fiend": 45,
+  "Midnight Fiend": 46,
   "Wood Remains": 43,
   "Dark Assailant": 43,
-  "Meda Bat": 45,
-  "Megirus Light": 45,
+  "Megirus Light": 46,
   "King Fog": 43,
   "Black Pendant": 22,
   "Violet Crystal": 22,
@@ -103,7 +102,8 @@
   "Ghoul with an Appetite": 36,
   "Eatgaboon": 22,
   "Goblin Fan": 11,
-  "Dokurorider": 36
+  "Dokurorider": 36,
+  "cartas-novas:pyramid-turtle:1": 43
  },
  "tec": {
   "replace": true,
@@ -137,7 +137,6 @@
   "Midnight Fiend": 29,
   "Wood Remains": 28,
   "Dark Assailant": 28,
-  "Meda Bat": 29,
   "Megirus Light": 29,
   "King Fog": 28,
   "Black Pendant": 130,
@@ -158,6 +157,7 @@
   "Ghoul with an Appetite": 23,
   "Eatgaboon": 130,
   "Goblin Fan": 85,
-  "Dokurorider": 23
+  "Dokurorider": 24,
+  "cartas-novas:pyramid-turtle:1": 28
  }
 }

@@ -1,0 +1,1075 @@
+# O roteiro das cenas novas da história. Quem o lê é cenas.py, que explica no
+# começo como ele se escreve; onde cada cena entra está em notes/historia.md.
+# Cada fala vem em português e, na linha de baixo, depois de "=", em inglês.
+# NOME é o nome que o jogador escolheu.
+
+
+# ===== A manhã no palácio: uma cena para cada tema de deck inicial ===========
+
+== *sai-de-fininho
+- Horas depois, no palácio do Faraó, o príncipe NOME sai do quarto na ponta dos pés.
+= Hours later, in the Pharaoh's palace, Prince NOME tiptoes out of his chamber.
+
+== *quase-no-portao
+- Faltam três passos para o portão. / Dois... / Um...
+= Three steps to the gate. / Two... / One...
+
+== deck-dragoes
+@onde 0501
+@se tema-dragoes
++ sai-de-fininho
+- Sob a túnica, quarenta cartas: asas, escamas e muito fogo.
+= Under his tunic, forty cards: wings, scales and a lot of fire.
+- Sozinho, um dragão jovem ainda apanha. / Mas dê a ele uma mata fechada, um corpo de pedra ou de metal... / ...e ele cresce.
+= Alone, a young dragon still takes a beating. / But give him a deep jungle, or a body of stone or metal... / ...and he grows up.
++ quase-no-portao
+
+== deck-floresta
+@onde 0501
+@se tema-floresta
++ sai-de-fininho
+- Sob a túnica, quarenta cartas que cheiram a terra molhada.
+= Under his tunic, forty cards that smell of wet earth.
+- Plantas, insetos, bichos do mato. / Um lobo e uma flor parecem pouca coisa... / ...até andarem juntos.
+= Plants, insects, beasts of the woods. / A wolf and a flower don't look like much... / ...until they walk together.
++ quase-no-portao
+
+== deck-anjos
+@onde 0501
+@se tema-anjos
++ sai-de-fininho
+- Sob a túnica, quarenta cartas que quase brilham no escuro.
+= Under his tunic, forty cards that almost glow in the dark.
+- Anjos e fadas. Gente delicada, diriam os guardas. / Nenhum deles viu o que duas fadas fazem juntas. Ou uma fada e um mago.
+= Angels and fairies. Delicate folk, the guards would say. / None of them has seen what two fairies can do together. Or a fairy and a mage.
++ quase-no-portao
+
+== deck-guerreiros
+@onde 0501
+@se tema-guerreiros
++ sai-de-fininho
+- Sob a túnica, quarenta cartas: espadas, escudos e machados.
+= Under his tunic, forty cards: swords, shields and axes.
+- Um bom guerreiro aprende com todos: com a fera, com a planta e até com a máquina.
+= A good warrior learns from everyone: from the beast, the plant and even the machine.
++ quase-no-portao
+
+== deck-magos
+@onde 0501
+@se tema-magos
++ sai-de-fininho
+- Sob a túnica, quarenta cartas cheias de livros, lâmpadas e cajados.
+= Under his tunic, forty cards full of books, lamps and staffs.
+- Um mago sozinho estuda. / Um mago com um raio na mão já é outra conversa.
+= A mage on his own studies. / A mage with lightning in his hand is another story.
++ quase-no-portao
+
+== deck-mar
+@onde 0501
+@se tema-mar
++ sai-de-fininho
+- Sob a túnica, quarenta cartas de um mar que ele só viu uma vez.
+= Under his tunic, forty cards from a sea he has seen only once.
+- Peixes, conchas, criaturas do fundo. / A água é mansa... / ...até alguém misturar um raio nela.
+= Fish, shells, creatures of the deep. / Water is gentle... / ...until someone stirs lightning into it.
++ quase-no-portao
+
+== deck-maquinas
+@onde 0501
+@se tema-maquinas
++ sai-de-fininho
+- Sob a túnica, quarenta cartas de ferro, molas e engrenagens.
+= Under his tunic, forty cards of iron, springs and gears.
+- Ninguém no Egito sabe quem as desenhou. / Mas ponha nelas um guerreiro ou um dragão, e elas acordam.
+= No one in Egypt knows who drew them. / But put a warrior or a dragon inside, and they wake up.
++ quase-no-portao
+
+== deck-mortos-vivos
+@onde 0501
+@se tema-mortos-vivos
++ sai-de-fininho
+- Sob a túnica, quarenta cartas que as criadas se recusam a tocar.
+= Under his tunic, forty cards the maids refuse to touch.
+- Ossos, faixas, fantasmas. / Dizem que os mortos aceitam qualquer companhia: um guerreiro, um mago... / ...ou um dragão.
+= Bones, bandages, ghosts. / They say the dead take any company: a warrior, a mage... / ...or a dragon.
++ quase-no-portao
+
+== deck-feras
+@onde 0501
+@se tema-feras
++ sai-de-fininho
+- Sob a túnica, quarenta cartas que não param quietas.
+= Under his tunic, forty cards that won't sit still.
+- Garras, presas, penas. / Uma fera caça melhor na mata, e melhor ainda em bando.
+= Claws, fangs, feathers. / A beast hunts better among the plants, and better still in a pack.
++ quase-no-portao
+
+== deck-trevas
+@onde 0501
+@se tema-trevas
++ sai-de-fininho
+- Sob a túnica, quarenta cartas que Simon jamais aprovaria.
+= Under his tunic, forty cards that Simon would never approve of.
+- Demônios, sombras, asas negras. / Um demônio nas costas de um dragão não pede licença a ninguém.
+= Fiends, shadows, black wings. / A fiend on a dragon's back asks no one for leave.
++ quase-no-portao
+
+== deck-tempestade
+@onde 0501
+@se tema-tempestade
++ sai-de-fininho
+- Sob a túnica, quarenta cartas que estalam quando ele encosta nelas.
+= Under his tunic, forty cards that crackle when he touches them.
+- Raios e asas. / O trovão gosta de água... / ...e gosta ainda mais de um bom mago.
+= Lightning and wings. / Thunder is fond of water... / ...and fonder still of a good mage.
++ quase-no-portao
+
+== deck-deserto
+@onde 0501
+@se tema-deserto
++ sai-de-fininho
+- Sob a túnica, quarenta cartas ásperas como areia.
+= Under his tunic, forty cards as rough as sand.
+- Rochas, lagartos gigantes, ossos muito antigos. / A pedra guarda quem dorme dentro dela... / ...e obedece a quem tem magia.
+= Rocks, giant lizards, very old bones. / Stone keeps whoever sleeps inside it... / ...and obeys whoever has magic.
++ quase-no-portao
+
+
+# ===== O Egito, antes do golpe ================================================
+
+# A sacerdotisa Isis, na praça.
+== isis-sacerdotisa
+@onde 051F
+@sem voltou-ao-egito
+@derrota repete
+- Num canto da praça, uma mulher de branco põe cartas sobre um pano de linho.
+= In a corner of the square, a woman in white is laying cards on a linen cloth.
+isis-sacerdotisa: Sente-se, meu príncipe. / Não tema. Ninguém mais me ouviu chamá-lo assim.
+= Sit down, my prince. / Have no fear. No one else heard me call you that.
+isis-sacerdotisa: Sou Isis, sacerdotisa do templo. As cartas me mostram o que ainda não é.
+= I am Isis, a priestess of the temple. The cards show me what is not yet.
+isis-sacerdotisa: Hoje elas mostram um enigma de ouro, em pedaços... / ...e alguém que dorme dentro dele.
+= Today they show a golden puzzle, in pieces... / ...and someone asleep inside it.
+isis-sacerdotisa: Ouço também seis vozes que juraram silêncio. / Só que agora são cinco.
+= I also hear six voices that swore silence. / Only now there are five.
+isis-sacerdotisa: Quer ver mais? Então jogue comigo. / O futuro só se abre para quem o enfrenta.
+= Do you wish to see more? Then play against me. / The future opens only to those who face it.
+? Duelar -> duelo | Ir embora -> nao
+= Duel | Leave
+:duelo
+isis-sacerdotisa: Que as estrelas escolham as cartas... / ...e você, o que fazer com elas.
+= Let the stars choose the cards... / ...and you, what to do with them.
+!duelo isis-sacerdotisa
+:nao
+isis-sacerdotisa: Vá em paz. O futuro sabe esperar.
+= Go in peace. The future knows how to wait.
+
+== isis-sacerdotisa-volta
+isis-sacerdotisa: O pano continua estendido, meu príncipe. / Quer ver o que falta?
+= The cloth is still laid out, my prince. / Do you wish to see the rest?
+? Duelar -> duelo | Ir embora -> nao
+= Duel | Leave
+:duelo
+isis-sacerdotisa: Então embaralhe você. O destino já conhece as minhas mãos.
+= Then you shuffle. Fate already knows my hands.
+!duelo isis-sacerdotisa
+:nao
+isis-sacerdotisa: Vá em paz.
+= Go in peace.
+
+== isis-sacerdotisa-venceu
+isis-sacerdotisa: Eu já sabia que perderia. / Só queria saber como.
+= I already knew that I would lose. / I only wished to know how.
+isis-sacerdotisa: Agora escute. Eu vi você dormir por muito tempo. / Mais do que dura um reino.
+= Now listen. I saw you sleep for a very long time. / Longer than a kingdom lasts.
+isis-sacerdotisa: Quando acordar, uma mulher com o meu nome vai enfrentá-lo. / Perdoe-a. Ela só quer o que eu quero: / que você ache o caminho de casa.
+= When you wake, a woman with my name will stand against you. / Forgive her. She only wants what I want: / for you to find your way home.
+- Um grupo de crianças passa correndo entre os dois. / Quando a poeira baixa, só resta o pano de linho.
+= A group of children runs between the two of them. / When the dust settles, only the linen cloth is left.
+
+# Mana, atrás do jarro, no Santuário ou, para quem volta, na praça.
+== mana
+@onde 053C 051F
+@sem festival voltou-ao-egito
+@derrota repete
+- Algo se mexe atrás de um jarro do tamanho de uma pessoa.
+= Something moves behind a jar as tall as a person.
+mana: Psiu! NOME! Aqui! / Não olhe! Finja que está admirando o jarro!
+= Psst! NOME! Over here! / Don't look! Pretend you're admiring the jar!
+mana: Sou eu, a Mana! Fugi da aula. / Meu mestre quer que eu decore as dez estrelas guardiãs e quem vence quem... / ...e eu empaquei na terceira.
+= It's me, Mana! I sneaked out of class. / My master wants me to learn the ten guardian stars and which one beats which... / ...and I got stuck on the third.
+mana: E ele anda esquisito, sabe? Não dorme. / Fica repetindo: 'um dos seis falou'. / Seis o quê!? Ele não me conta! Diz que não é coisa de aprendiz.
+= And he's been acting odd, you know? He won't sleep. / He keeps muttering: 'one of the six has talked'. / Six what!? He won't tell me! He says it's not for apprentices.
+mana: Já sei! Se eu ganhar de você num duelo, ele vai ver que eu não sou mais criança!
+= I know! If I beat you in a duel, he'll see I'm not a child anymore!
+? Duelar -> duelo | Agora não -> nao
+= Duel | Not now
+:duelo
+mana: Oba! Eu embaralho! / Não, espera... Caiu uma. / Pronto!
+= Yay! I'll shuffle! / No, wait... I dropped one. / There!
+!duelo mana
+:nao
+mana: Aaah... Tá bom. / Se mudar de ideia, eu estou aqui. Atrás do jarro.
+= Aww... All right. / If you change your mind, I'll be here. Behind the jar.
+
+== mana-volta
+mana: Psiu! Você voltou! / Veio duelar comigo ou veio admirar o jarro?
+= Psst! You came back! / Are you here to duel me or to admire the jar?
+? Duelar -> duelo | Admirar o jarro -> jarro
+= Duel | Admire the jar
+:duelo
+mana: Desta vez não caiu nenhuma!
+= I didn't drop any this time!
+!duelo mana
+:jarro
+- É um belo jarro.
+= It is a very fine jar.
+
+== mana-venceu
+mana: Perdi! Mas foi por pouco! / ...Tá, não foi por pouco.
+= I lost! But it was close! / ...Okay, it wasn't close.
+mana: Só que agora eu entendi as estrelas! / O Sol vence a Lua, a Lua vence Vênus, Vênus vence Mercúrio... / ...e Mercúrio vence o Sol! É uma roda!
+= But now I get the stars! / The Sun beats the Moon, the Moon beats Venus, Venus beats Mercury... / ...and Mercury beats the Sun! It's a wheel!
+mana: E a estrela certa vale quinhentos pontos! / Por que é que ele não explica assim?
+= And the right star is worth five hundred points! / Why can't he explain it like that?
+mana: Se encontrar o mestre Mahad na noite do festival, você não me viu, hein!
+= If you run into Master Mahad on the night of the festival, you never saw me, okay?
+- O jarro se afasta devagar. / Ele tem pés.
+= The jar moves slowly away. / It has feet.
+
+# O velho da loja e as seis cartas em branco, que Yugi vai achar na mão (0559).
+== cartas-em-branco
+@onde 053E
+@em-vez-do-original
+@sem voltou-ao-egito
+@uma-vez cartas-em-branco
+velho: Espere aí, rapaz. Guardei uma coisa pra você.
+= Hold on, lad. I've been keeping something for you.
+velho: Vieram numa caravana do vale. Seis cartas em branco. / Ninguém compra carta sem desenho.
+= They came with a caravan from the valley. Six blank cards. / Nobody buys a card with no picture.
+velho: Tentei pintar uma. A tinta escorreu. / Tentei queimar outra. O fogo apagou.
+= I tried to paint one. The ink ran right off. / I tried to burn another. The fire went out.
+velho: Leve. É de graça. / Toda vez que eu conto essas seis, parece que elas estão me contando também.
+= Take them. No charge. / Every time I count those six, it feels like they're counting me back.
+- NOME guarda as seis cartas em branco junto ao peito.
+= NOME tucks the six blank cards away, close to his heart.
+velho: Fome. É isso. Elas têm cara de quem está com fome. / ...Mas e então? O que vai ser hoje?
+= Hungry. That's it. They look hungry. / ...So, then. What'll it be today?
+
+# Mahad, à porta do Santuário, na noite do festival.
+== mahad
+@onde 053C
+@se festival
+@sem voltou-ao-egito
+@derrota repete
+- Longe da festa, alguém vigia a porta do santuário.
+= Far from the feast, someone is watching the door of the shrine.
+mahad: Alto! / ...Príncipe NOME? Sozinho, numa noite destas?
+= Halt! / ...Prince NOME? Alone, on a night like this?
+mahad: Sou Mahad, mago da corte. Esta porta já foi minha. / Hoje só me deixam olhar para ela.
+= I am Mahad, mage of the court. This door was once mine to guard. / Now I am only allowed to look at it.
+mahad: Ouça bem. Talvez eu não possa dizer isto outra vez.
+= Listen well. I may not get to say this again.
+mahad: Seis de nós sabem onde os antigos feiticeiros selaram o tesouro proibido. / Simon é um. Isis, Shada, Karim e eu, também. / O sexto pediu que o seu nome nunca fosse dito. Nós juramos calar.
+= Six of us know where the ancient sorcerers sealed the forbidden treasure. / Simon is one. So are Isis, Shada, Karim and I. / The sixth asked that his name never be spoken. We swore our silence.
+mahad: Alguém falou, meu príncipe. / Eu sinto na pedra. Alguma coisa foi aberta.
+= Someone has talked, my prince. / I can feel it in the stone. Something has been opened.
+!se seto-vencido venceu-o-seto
+mahad: Dizem que esta noite você vai enfrentar Seto, o favorito de Heishin. / Meça-se comigo antes.
+= They say you are to face Seto tonight, Heishin's favorite. / Test yourself against me first.
+-> pergunta
+:venceu-o-seto
+mahad: Dizem que você derrotou Seto, o favorito de Heishin. / Mostre-me como.
+= They say you defeated Seto, Heishin's favorite. / Show me how.
+:pergunta
+? Duelar -> duelo | Agora não -> nao
+= Duel | Not now
+:duelo
+mahad: Não vou me conter. Os homens de Heishin também não vão.
+= I will not hold back. Neither will Heishin's men.
+!duelo mahad 00 7220
+:nao
+mahad: Então vá, e volte inteiro. Eu fico com a porta.
+= Go, then, and come back in one piece. I will stay with the door.
+- Passos na escada. Mahad some na sombra.
+= Footsteps on the stairs. Mahad fades into the shadows.
+
+== mahad-volta
+mahad: A porta continua aqui. Eu também. / Quer tentar?
+= The door is still here. So am I. / Will you try?
+? Duelar -> duelo | Agora não -> nao
+= Duel | Not now
+:duelo
+mahad: Com calma. Olhe a mesa toda antes de olhar a sua mão.
+= Steady. Look at the whole field before you look at your hand.
+!duelo mahad 00 7220
+:nao
+mahad: Eu espero.
+= I shall wait.
+- Passos na escada. Mahad some na sombra.
+= Footsteps on the stairs. Mahad fades into the shadows.
+
+== mahad-venceu
+mahad: Basta. / Você não joga como um menino que foge pela janela.
+= Enough. / You do not play like a boy who climbs out of windows.
+mahad: Leve isto: há outras seis estrelas, em outra roda. / Marte vence Júpiter, Júpiter vence Saturno, e Saturno vence Urano. / Urano vence Plutão, Plutão vence Netuno, e Netuno vence Marte.
+= Take this with you: six more stars turn on another wheel. / Mars beats Jupiter, Jupiter beats Saturn, and Saturn beats Uranus. / Uranus beats Pluto, Pluto beats Neptune, and Neptune beats Mars.
+!sem mana-contou sem-mana
+mahad: Ensine isso à minha aprendiz. Ela só presta atenção em você. / E diga que eu vi o jarro andar.
+= Teach that to my apprentice. You are the only one she listens to. / And tell her that I saw the jar walk.
+:sem-mana
+mahad: Se o pior vier, eu não fugirei do Egito. / Minha alma ficará no vale, com os reis, à sua espera.
+= If the worst should come, I will not flee Egypt. / My soul will remain in the valley, with the kings, waiting for you.
+- Passos na escada. Quando NOME se vira de volta, não há mais ninguém.
+= Footsteps on the stairs. When NOME turns back, there is no one there.
+
+# Jono, na arena, depois do duelo com o Seto.
+== de-onde-voce-e
+@onde 052C
+@em-vez-do-original
+@se seto-vencido
+@sem voltou-ao-egito
+@uma-vez de-onde-voce-e
+jono: NOME! Tava falando de você agora mesmo!
+= NOME! I was just talking about you!
+jono: Cara, a gente joga junto faz um tempão, e eu nem sei onde você mora!
+= Man, we've been playing together for ages, and I don't even know where you live!
+? No palácio -> palacio | Longe daqui -> longe
+= At the palace | Far from here
+:palacio
+jono: Hah! Boa! E eu sou o Faraó! / Teana! Vem fazer uma reverência aqui pro príncipe!
+= Hah! Good one! And I'm the Pharaoh! / Teana! Come and bow to the prince here!
+teana: Jono... Deixa ele em paz.
+= Jono... Leave him alone.
+-> mesa
+:longe
+jono: Longe, é? Tá bom, não precisa contar. / Todo mundo tem os seus rolos.
+= Far, huh? Fine, you don't have to tell me. / Everybody's got their own troubles.
+:mesa
+jono: Escuta. Se um dia você não tiver pra onde ir, tem um lugar pra você na nossa mesa. / Sempre. Falou?
+= Listen. If you ever have nowhere to go, there's a seat for you at our table. / Always. Got it?
+# Daqui o texto do jogo segue: "Já tá ficando tarde... Quer jogar mais uma?"
+-> L1DE5
+
+# O ladrão, no palácio, na noite do golpe: é preciso passar por ele.
+== ladrao
+@onde 053F
+- O corredor do palácio está escuro. / Não há guardas. No chão, uma lança partida.
+= The palace corridor is dark. / There are no guards. On the floor lies a broken spear.
+bakura-ladrao: Não se dê ao trabalho de gritar. Quem não está dormindo já correu.
+= Don't bother shouting. Whoever isn't asleep has already run.
+bakura-ladrao: O principezinho, de volta da farra! / E pela porta da frente. Que falta de costume.
+= The little prince, back from his revels! / And by the front door. How unlike you.
+bakura-ladrao: Bakura. Guarde o nome. Um dia vão dizer 'rei' antes dele.
+= Bakura. Remember the name. One day they'll say 'king' before it.
+bakura-ladrao: Ontem à noite segui um velho sacerdote até o vale. Metade do rosto dele vive na sombra. / Ele pôs a mão na rocha, e a rocha se abriu... / ...para um homem de capuz.
+= Last night I followed an old priest to the valley. Half his face lives in shadow. / He laid his hand on the rock, and the rock opened... / ...for a man in a hood.
+bakura-ladrao: Agora todo mundo quer a mesma coisa: o Item que falta. O da sua família. / Eu só cheguei primeiro.
+= Now everyone wants the same thing: the missing Item. Your family's. / I just got here first.
+bakura-ladrao: Diga onde ele está. / Ou aposte nas cartas, se tiver coragem.
+= Tell me where it is. / Or stake it on the cards, if you have the nerve.
+- Não há para onde fugir.
+= There is nowhere to run.
+!duelo bakura-ladrao 00 7210
+
+== ladrao-venceu
+bakura-ladrao: Tsc. Cartas de palácio... E não é que mordem?
+= Tch. Palace cards... And they bite after all.
+bakura-ladrao: Fique com o seu tesouro. Eu roubo de quem o roubar de você.
+= Keep your treasure. I'll steal it from whoever steals it from you.
+bakura-ladrao: Ouça. Muitos pés, subindo a escadaria. / E nenhum deles é dos seus.
+= Listen. Many feet, coming up the stairs. / And none of them are on your side.
+bakura-ladrao: Boa noite, principezinho. / Esta vai ser comprida.
+= Good night, little prince. / This one is going to be long.
+- Um vulto salta a janela do corredor. / Lá embaixo, alguma coisa se quebra.
+= A shadow leaps from the corridor window. / Somewhere below, something breaks.
+
+# A primeira noite: o príncipe foi para a cama antes do festival (a marca 6E).
+== janela
+@na-marca 6E
+@em-vez-do-original
+!imagem 05 00
+- O quarto do príncipe está em silêncio...
+= The prince's chamber is silent...
+- Pela janela entram o som dos tambores e o cheiro de pão doce. / É noite de festival.
+= Drums and the smell of sweet bread drift in by the window. / It is the night of the festival.
+- NOME tenta dormir. Vira para um lado. Vira para o outro... / Os tambores não param. / ...
+= NOME tries to sleep. Turns to one side. Turns to the other... / The drums will not stop. / ...
+!escurece 1E
+- Um lençol amarrado na janela. Um pulo no jardim...
+= A bedsheet tied to the window. A jump into the garden...
+simon: Meu príncipe? Trouxe um chá para ajudá-lo a... / ... / De novo pela janela!? Ai, estas minhas pernas...
+= My prince? I brought you some tea to help you... / ... / By the window again!? Oh, these old legs of mine...
+
+
+# ===== O torneio da KaibaCorp =================================================
+
+# Solomon Muto, na primeira loja.
+== solomon
+@onde 054A 056B
+@sem mokuba-vencido
+@volta loja
+@derrota repete
+- O sino da porta toca.
+= The bell on the door rings.
+solomon: Yugi! Esqueceu o almoço! De novo!
+= Yugi! You forgot your lunch! Again!
+yugi: Vovô!? Veio até aqui só por causa disso?
+= Grandpa!? You came all this way just for that?
+solomon: Ho ho! E para ver o meu neto ser campeão, ora essa!
+= Ho ho! And to see my grandson become a champion, of course!
+solomon: Já lhe contei de onde veio esse Enigma? De uma tumba, no Vale dos Reis. / Na tampa da caixa havia uma frase. Levei vinte anos para ler: / 'Acordem-no com cuidado. Ele dorme mal.'
+= Did I ever tell you where that Puzzle came from? A tomb in the Valley of the Kings. / There was a line on the lid of the box. It took me twenty years to read it: / 'Wake him gently. He sleeps badly.'
+yugi: ...Quem escreveria uma coisa dessas?
+= ...Who would write a thing like that?
+solomon: Alguém que gostava muito dele. / Agora, cartas na mesa! Um aquecimento com o seu velho avô!
+= Someone who was very fond of him. / Now, cards on the table! A warm-up with your old grandpa!
+? Duelar -> duelo | Depois, vovô -> nao
+= Duel | Later, Grandpa
+:duelo
+solomon: Assim é que se fala! E nada de pena de mim!
+= That's the spirit! And don't you go easy on me!
+!duelo solomon 00 71D0
+:nao
+solomon: Eu fico aqui, experimentando as revistas.
+= I'll be right here, trying out the magazines.
+
+== solomon-volta
+solomon: A sopa ainda está quente, e o meu baralho também! / Vamos?
+= The soup is still warm, and so is my deck! / Shall we?
+? Duelar -> duelo | Depois, vovô -> nao
+= Duel | Later, Grandpa
+:duelo
+solomon: Ho ho! Prepare-se!
+= Ho ho! Get ready!
+!duelo solomon 00 71D0
+:nao
+solomon: Estes jovens, sempre com pressa...
+= Young people, always in a hurry...
+
+== solomon-venceu
+solomon: Ho ho ho! Você nem me deixou juntar as cinco partes!
+= Ho ho ho! You didn't even let me gather the five pieces!
+solomon: Se um dia ganhar uma perna ou um braço, guarde! / Exodia, com as cinco partes na mão, vence qualquer duelo.
+= If you ever win a leg or an arm, hold on to it! / Exodia, with all five pieces in your hand, wins any duel.
+solomon: Agora coma. Ninguém salva o mundo de barriga vazia.
+= Now eat. Nobody saves the world on an empty stomach.
+yugi: Salvar o mundo? Vovô, é só um torneio...
+= Save the world? Grandpa, it's only a tournament...
+solomon: Era o que eu dizia das tumbas.
+= That's what I used to say about tombs.
+
+# Mokuba conta o sonho do irmão.
+== sonho-do-kaiba
+@onde 056D
+@uma-vez sonho-do-kaiba
+mokuba: Ei, Yugi! Calma, hoje eu vim só comprar uma carta pro meu irmão.
+= Hey, Yugi! Relax, I'm only here to buy a card for my brother today.
+mokuba: Ele não dorme direito desde que aquele Cetro foi parar lá em casa. / Fala dormindo. De uma mulher de cabelo branco, numa jaula... / ...e dele, com a chave na mão.
+= He hasn't slept right since that Rod ended up at our house. / He talks in his sleep. About a white-haired woman in a cage... / ...and him, holding the key.
+mokuba: Aí aparece um dragão. Branco também. / E ele acorda quase sorrindo!
+= Then a dragon shows up. A white one, too. / And he wakes up almost smiling!
+yugi: Mokuba... Você contou isso pra mais alguém?
+= Mokuba... Have you told anyone else about this?
+mokuba: Claro que não! E você também não! / Se ele souber, eu fico sem mesada até o próximo torneio!
+= Of course not! And neither will you! / If he finds out, there goes my allowance until the next tournament!
+
+# Joey e o baralho do Reino dos Duelistas.
+== joey-reino
+@onde 056E
+@volta loja
+@derrota repete
+joey: Yugi! Tava te procurando! / Olha o que eu achei no fundo da mochila!
+= Yugi! I've been looking for you! / Check out what I found at the bottom of my bag!
+yugi: Não acredito... O seu baralho do Reino dos Duelistas!
+= No way... Your deck from Duelist Kingdom!
+joey: O próprio! Baby Dragon, Time Wizard, a turma toda! / Foi com ele que eu paguei a operação da minha irmã.
+= The very same! Baby Dragon, Time Wizard, the whole gang! / This deck paid for my sister's operation.
+joey: Aí eu fiquei pensando... Será que o cara que eu era lá ainda ganha de alguém? / Só tem um jeito de saber. Bora?
+= So I got to thinking... Could the guy I was back then still beat anybody? / Only one way to find out. You in?
+? Duelar -> duelo | Depois -> nao
+= Duel | Later
+:duelo
+joey: É isso aí! E sem dó, hein!
+= That's what I'm talking about! And no mercy!
+!duelo joey-reino 00 71D0
+:nao
+joey: Beleza. Eu espero. Só não me deixa ficar com saudade!
+= That's cool. I'll wait. Just don't let me get all sentimental!
+
+== joey-reino-volta
+joey: E aí, Yugi? O baralho da ilha ainda tá aqui, doido pra jogar!
+= So, Yugi? The island deck's still here, dying to play!
+? Duelar -> duelo | Depois -> nao
+= Duel | Later
+:duelo
+joey: Vamos nessa!
+= Let's do it!
+!duelo joey-reino 00 71D0
+:nao
+joey: Tranquilo, cara.
+= No sweat, man.
+
+== joey-reino-venceu
+joey: Hahaha! Perdi, e foi a melhor coisa do meu dia!
+= Hahaha! I lost, and it's the best thing that's happened to me all day!
+joey: Sabe do que eu lembrei? Naquela época eu não sabia nada de nada... / ...mas tinha você do lado.
+= Know what I remembered? Back then I didn't know a thing... / ...but I had you right there with me.
+joey: Esse aqui volta pra mochila. Mas o baralho de hoje, cara... / Esse você só vê na final!
+= This one goes back in the bag. But the deck I've got now, man... / You're not seeing that one till the finals!
+
+# Yugi e o príncipe, na mente dos dois.
+== yugi
+@onde 0570
+@volta loja
+@derrota repete
+- O barulho da loja vai sumindo. / De repente, só existe um corredor com duas portas.
+= The noise of the shop fades away. / Suddenly there is only a hallway with two doors.
+yugi: NOME? / ...Você está aí?
+= NOME? / ...Are you there?
+yugi: Desde que o Shadi abriu esta porta, eu consigo bater nela. Acho que você também.
+= Ever since Shadi opened this door, I've been able to knock on it. I guess you can, too.
+yugi: Eu vi um pedaço do seu sonho. Uma janela. Tambores. / E alguém bem velhinho correndo atrás de você.
+= I saw a piece of your dream. A window. Drums. / And someone very old running after you.
+yugi: Você sente falta dele, né?
+= You miss him, don't you?
+- ...
+= ...
+yugi: Lá fora, todo mundo torce por mim. / Mas quem ganha aqueles duelos somos nós dois.
+= Out there, everyone cheers for me. / But it's the two of us who win those duels.
+yugi: Então eu queria saber: como é jogar contra você? / Só uma vez. Sem troféu, sem plateia.
+= So I was wondering: what's it like to play against you? / Just once. No trophy, no audience.
+? Duelar -> duelo | Outra hora -> nao
+= Duel | Another time
+:duelo
+yugi: Oba! E não me deixa ganhar. Eu ia perceber.
+= All right! And don't let me win. I'd notice.
+!duelo yugi 00 71E0
+:nao
+yugi: Tudo bem. É só bater na porta.
+= That's okay. Just knock on the door.
+
+== yugi-volta
+- O corredor. As duas portas. Uma delas está encostada.
+= The hallway. The two doors. One of them is ajar.
+yugi: Oi, NOME. Quer jogar agora?
+= Hi, NOME. Want to play now?
+? Duelar -> duelo | Outra hora -> nao
+= Duel | Another time
+:duelo
+yugi: Valendo!
+= Here we go!
+!duelo yugi 00 71E0
+:nao
+yugi: Tudo bem. Eu deixo a porta aberta.
+= That's okay. I'll leave the door open.
+
+== yugi-venceu
+yugi: Você joga do jeito que eu sempre quis jogar. Sem medo. / ...Não. Com medo, mas joga assim mesmo. Foi isso que eu vi agora.
+= You play the way I always wanted to. Without fear. / ...No. You're afraid, but you play anyway. That's what I just saw.
+yugi: Ainda tem quatro cartas em branco. / Eu vou te levar pra casa, NOME. É uma promessa.
+= There are still four blank cards. / I'm going to get you home, NOME. That's a promise.
+- A porta se fecha devagar. / A loja volta, com barulho e tudo.
+= The door closes softly. / The shop comes back, noise and all.
+
+# Bakura, livre do Anel.
+== so-o-bakura
+@onde 0571
+@uma-vez so-o-bakura
+bakura: Yugi? Posso entrar? / Prometo que agora sou só eu.
+= Yugi? May I come in? / I promise it's only me now.
+yugi: Bakura! Você está bem?
+= Bakura! Are you all right?
+bakura: Acho que sim. Está tão quieto aqui dentro. / Eu tinha esquecido como era.
+= I think so. It's so quiet in here. / I'd forgotten what that was like.
+bakura: Mas a voz do Anel disse uma coisa antes de sumir. / E não era para você. Era para o outro. / 'Diga ao principezinho que eu ainda estou na escadaria.'
+= But the voice in the Ring said something before it went away. / And it wasn't for you. It was for the other one. / 'Tell the little prince I'm still on the stairs.'
+bakura: Isso quer dizer alguma coisa?
+= Does that mean anything to you?
+yugi: Pra mim, não. / Mas alguém aqui dentro acabou de ficar de pé.
+= Not to me. / But someone in here just stood up.
+
+# Pegasus e a pedra que inspirou as cartas.
+== a-pedra-do-pegasus
+@onde 0572
+@uma-vez a-pedra-do-pegasus
+pegasus: Yugi-boy! Desfaça essa cara. / Vim sem o Olho e sem rancor.
+= Yugi-boy! Don't make that face. / I come without the Eye and without a grudge.
+pegasus: Trouxe uma fotografia. Foi diante desta pedra, no Egito, que eu sonhei com as cartas.
+= I brought you a photograph. It was in front of this stone, in Egypt, that I dreamed up the cards.
+pegasus: Veja só: um rapaz, e seis figuras em volta dele, com a mão no peito. / Cinco têm rosto. O do sexto foi apagado a martelo.
+= Look here: a young man, with six figures around him, hands on their hearts. / Five have faces. The sixth one's was hammered away.
+pegasus: E aqui no canto alguém riscou outra coisa, às escondidas: / uma mulher e um dragão.
+= And here in the corner somebody scratched something else, in secret: / a woman and a dragon.
+pegasus: Pedras são como desenhos animados, Yugi-boy. / A melhor parte é a que falta!
+= Stones are like cartoons, Yugi-boy. / The best part is the one that's missing!
+yugi: NOME... Você conheceu essa gente?
+= NOME... Did you know these people?
+- ... / Do outro lado da porta, alguém faz que sim.
+= ... / On the other side of the door, someone nods.
+
+# Véspera da final.
+== vespera
+@onde 0573
+@uma-vez vespera
+yugi: Téa... Se eu ganhar, o último Item vem pras cartas. / E aí ele vai embora.
+= Téa... If I win, the last Item goes into the cards. / And then he leaves.
+tea: O príncipe? Você quer que ele fique?
+= The prince? Do you want him to stay?
+yugi: Quero. / ...Mas não se pede isso pra quem está com saudade de casa.
+= I do. / ...But you can't ask that of someone who's homesick.
+tea: Então vence, Yugi. E se despede direito. / Quase ninguém tem essa chance.
+= Then win, Yugi. And say goodbye properly. / Hardly anyone ever gets the chance.
+yugi: Você ouviu, né, NOME? / ...Tudo bem. Vamos juntos até o fim.
+= You heard that, didn't you, NOME? / ...It's okay. We'll go to the end together.
+
+
+# ===== De volta ao Egito ======================================================
+
+== chegada
+@depois-de 057B
+@uma-vez chegada
+!pagina
+- Junto ao peito dele, seis cartas. / Nenhuma está em branco. / Uma ainda está morna, como se alguém a segurasse do outro lado.
+= Close to his heart, six cards. / None of them is blank. / One is still warm, as if someone were holding it from the other side.
+
+# Mana, que cresceu, na loja escondida.
+== mana-maga
+@onde 05D8
+@derrota repete
+- No fundo da loja há um jarro grande demais para o lugar.
+= At the back of the shop stands a jar far too big for the place.
+mana-maga: Psiu. / ...NOME? É você mesmo?
+= Psst. / ...NOME? Is it really you?
+!sem mana-conhecida apresenta
+mana-maga: Eu disse que ficava atrás do jarro. Só não achei que ia ser por tanto tempo.
+= I told you I'd be behind the jar. I just didn't think it would be for this long.
+-> mahad
+:apresenta
+mana-maga: Sou a Mana, aprendiz do mestre Mahad. / A gente brincava no jardim do palácio, lembra?
+= I'm Mana, Master Mahad's apprentice. / We used to play in the palace garden, remember?
+:mahad
+mana-maga: O mestre Mahad não fugiu. Quando os magos entraram no vale, ele ficou na porta das tumbas. / Ele selou a própria alma numa pedra, pra ninguém passar. / Nem eu consegui chegar perto.
+= Master Mahad didn't run. When the mages entered the valley, he stood at the door of the tombs. / He sealed his own soul in a stone so that no one could pass. / Not even I could get near it.
+mana-maga: O resto eu aprendi sozinha. As dez estrelas. Todas elas.
+= The rest I learned on my own. The ten stars. Every one of them.
+mana-maga: Se você vai enfrentar os Sumos Magos, eu preciso ter certeza. / Duele comigo, NOME. A sério.
+= If you're going to face the High Mages, I need to be sure. / Duel me, NOME. For real.
+? Duelar -> duelo | Ainda não -> nao
+= Duel | Not yet
+:duelo
+mana-maga: Desta vez não vai cair nenhuma carta.
+= This time I'm not dropping any cards.
+!duelo mana-maga
+:nao
+mana-maga: Tudo bem. Esperar eu já sei.
+= That's all right. Waiting, I know how to do.
+
+== mana-maga-volta
+mana-maga: Psiu. Está pronto?
+= Psst. Are you ready?
+? Duelar -> duelo | Ainda não -> nao
+= Duel | Not yet
+:duelo
+mana-maga: Então venha com tudo!
+= Then give it everything you've got!
+!duelo mana-maga
+:nao
+mana-maga: Eu não saio daqui.
+= I'm not going anywhere.
+
+== mana-maga-venceu
+mana-maga: Ele ia gostar de ter visto isso. / Ia fingir que não. Mas ia.
+= He would have loved to see that. / He'd have pretended not to. But he would.
+mana-maga: Vá ao Vale dos Reis, NOME. A pedra não me responde... / ...mas foi por você que ele prometeu esperar.
+= Go to King's Valley, NOME. The stone won't answer me... / ...but you're the one he promised to wait for.
+mana-maga: E se ele perguntar de mim, diga que eu decorei os nomes.
+= And if he asks about me, tell him that I learned the names.
+
+# Shada, entre as tumbas.
+== shada
+@onde 0575 0585
+@se mapa-dos-santuarios
+@derrota repete
+- Um homem está parado entre dois túmulos. Ele olha fixo para o peito do príncipe.
+= A man stands between two tombs. He is staring at the prince's chest.
+shada: Não se mova. Estou vendo se é você mesmo que mora aí dentro.
+= Do not move. I am checking whether it is really you who lives in there.
+shada: Sou Shada, um dos seis que juraram. / Eu enxergo a mentira dentro das pessoas. É um dom triste.
+= I am Shada, one of the six who swore. / I can see the lies inside people. It is a sad gift.
+shada: Quando o segredo escapou, olhei dentro de Isis, de Karim e de Mahad. Estavam limpos. / Simon Muran deu a vida pelo dele. / Falta o sexto. Ninguém o vê desde aquela noite.
+= When the secret got out, I looked inside Isis, Karim and Mahad. They were clean. / Simon Muran gave his life for his. / That leaves the sixth. No one has seen him since that night.
+shada: Antes de confiar num príncipe que voltou dos mortos, quero ver como ele joga.
+= Before I trust a prince who came back from the dead, I want to see how he plays.
+? Duelar -> duelo | Recusar -> nao
+= Duel | Refuse
+:duelo
+shada: Jogue sem mentir. Eu vou saber.
+= Play without lying. I will know.
+!duelo shada
+:nao
+shada: Quem não deve, não teme. / Eu espero.
+= The honest have nothing to fear. / I shall wait.
+
+== shada-volta
+shada: De novo diante de mim. Desta vez, deixa que eu veja?
+= Before me once more. Will you let me see, this time?
+? Duelar -> duelo | Recusar -> nao
+= Duel | Refuse
+:duelo
+shada: Jogue sem mentir.
+= Play without lying.
+!duelo shada
+:nao
+shada: Eu espero.
+= I shall wait.
+
+== shada-venceu
+shada: É você. / E há outro garoto na sua lembrança, de um lugar sem areia. / Ele ainda torce por você.
+= It is you. / And there is another boy in your memory, from a place without sand. / He is still cheering for you.
+shada: Vá ao palácio, meu príncipe. Karim nunca saiu de lá. / Dizem que ele pesa os crimes de Heishin, um por um.
+= Go to the palace, my prince. Karim never left it. / They say he is weighing Heishin's crimes, one by one.
+shada: Se alguém quebrar o silêncio e disser o nome do sexto, será ele.
+= If anyone will break the silence and speak the name of the sixth, it will be him.
+
+# Karim, nas ruínas do palácio.
+== karim
+@onde 057D
+@se mapa-das-ruinas
+@derrota repete
+- Nos escombros da sala do trono, um homem empilha pedrinhas em dois montes.
+= In the rubble of the throne room, a man is stacking pebbles into two piles.
+karim: Uma pedra para cada injustiça. Este monte é o de Heishin. / Já não cabe na sala.
+= One pebble for each injustice. This pile is Heishin's. / It no longer fits in the room.
+karim: Sou Karim. Eu era juiz aqui. Só me sobrou a contagem.
+= I am Karim. I was a judge here. The counting is all I have left.
+karim: E você é o príncipe NOME. Conheço esses passos. / Já fugiram muito por este corredor.
+= And you are Prince NOME. I know those steps. / They ran away down this hall many a time.
+karim: Quer o nome do sexto? Eu jurei calar. / Só quebro um juramento por algo que pese mais do que ele. / Ponha as suas cartas no outro prato da balança.
+= You want the name of the sixth? I swore my silence. / I will only break an oath for something that weighs more. / Put your cards on the other side of the scale.
+? Duelar -> duelo | Recusar -> nao
+= Duel | Refuse
+:duelo
+karim: Que pese o que tiver de pesar.
+= Let it weigh what it must.
+!duelo karim
+:nao
+karim: Então o juramento pesa mais. / Volte quando tiver o que pôr no prato.
+= Then the oath is heavier. / Come back when you have something to put on the scale.
+- Ele volta às pedrinhas. O resto do palácio está em silêncio.
+= He goes back to his pebbles. The rest of the palace is silent.
+
+== karim-volta
+karim: A balança continua no mesmo lugar. O outro prato, vazio.
+= The scale is where you left it. The other side is empty.
+? Duelar -> duelo | Recusar -> nao
+= Duel | Refuse
+:duelo
+karim: Que pese o que tiver de pesar.
+= Let it weigh what it must.
+!duelo karim
+:nao
+karim: Mais uma pedrinha, então.
+= One more pebble, then.
+- Ele volta à contagem. O resto do palácio está em silêncio.
+= He goes back to his count. The rest of the palace is silent.
+
+== karim-venceu
+karim: Pendeu para o seu lado. Que seja.
+= It has tipped your way. So be it.
+karim: O sexto se chama Aknadin. Ele vem da Casa das Trevas. / Só alguém daquele sangue abre a Câmara Proibida. / Por isso o juramento dele valia mais do que os nossos.
+= The sixth is called Aknadin. He comes from the House of Darkness. / Only someone of that blood can open the Forbidden Chamber. / That is why his oath was worth more than ours.
+karim: Por ouro ele não faria isso, meu príncipe. / Procure por quem ele faria.
+= He would never have done it for gold, my prince. / Look for the one he would do it for.
+- Karim se levanta, sacode a poeira e sai sem levar nenhuma pedra.
+= Karim gets up, shakes off the dust and leaves without taking a single stone.
+
+# Mahad, a pedra no vale.
+== mahad-mago
+@onde 0575 0585
+@se mana-maga-contou
+@derrota repete
+- Entre as tumbas há uma pedra com a figura de um mago. / Ela está quente.
+= Among the tombs stands a stone with the figure of a mage. / It is warm.
+mahad-mago: ...NOME. / Eu disse que esperaria. A pedra é paciente. Eu estou aprendendo.
+= ...NOME. / I said that I would wait. Stone is patient. I am learning.
+mahad-mago: Já não sou só Mahad. / Sou o que fica de um homem quando lhe tiram o medo.
+= I am no longer only Mahad. / I am what is left of a man once his fear is taken away.
+mahad-mago: Os magos que guardam o Santuário das Trevas não terão pena de você. / Que eu seja o primeiro a não ter.
+= The mages who guard the Dark Shrine will show you no mercy. / Let me be the first.
+? Duelar -> duelo | Ainda não -> nao
+= Duel | Not yet
+:duelo
+mahad-mago: Mana está vendo? / ...Não. Melhor assim. Ela me deixa nervoso.
+= Is Mana watching? / ...No. Just as well. She makes me nervous.
+!duelo mahad-mago 00 7220
+:nao
+mahad-mago: A pedra não tem pressa.
+= Stone is in no hurry.
+
+== mahad-mago-volta
+- A pedra continua quente.
+= The stone is still warm.
+mahad-mago: Agora, meu príncipe?
+= Now, my prince?
+? Duelar -> duelo | Ainda não -> nao
+= Duel | Not yet
+:duelo
+mahad-mago: Mostre-me.
+= Show me.
+!duelo mahad-mago 00 7220
+:nao
+mahad-mago: A pedra não tem pressa.
+= Stone is in no hurry.
+
+== mahad-mago-venceu
+mahad-mago: O meu príncipe virou rei, e ninguém avisou a pedra.
+= My prince has become a king, and no one told the stone.
+mahad-mago: E Mana? Decorou os nomes? Os dez?
+= And Mana? Did she learn the names? All ten?
+- NOME faz que sim.
+= NOME nods.
+mahad-mago: Então já não tenho o que ensinar. / Diga a ela que o jarro nunca me enganou.
+= Then I have nothing left to teach. / Tell her that the jar never fooled me.
+mahad-mago: Onde você jogar, haverá uma carta com o meu rosto. / Para um mago, não é pouco.
+= Wherever you play, there will be a card with my face. / For a mage, that is no small thing.
+
+# Kisara, que saiu do labirinto.
+== kisara
+@onde 05D8
+@se-uma teana-salva magos-vencidos-cedo
+@derrota repete
+- Uma mulher de cabelo branco está sentada junto à porta, de costas para a parede.
+= A white-haired woman is sitting by the door, her back to the wall.
+kisara: Você é o príncipe. Meu nome é Kisara.
+= You are the prince. My name is Kisara.
+!sem teana-salva ainda-la
+kisara: Eu saí do labirinto na mesma noite que a sua amiga.
+= I left the labyrinth on the same night as your friend.
+-> jaula
+:ainda-la
+kisara: Acabo de sair do labirinto dos magos. A sua amiga ainda está lá.
+= I have just come out of the mages' labyrinth. Your friend is still in there.
+:jaula
+kisara: Quem abriu a minha jaula foi Seto. Sem dizer nada. / Como da outra vez, quando ele era só um menino.
+= It was Seto who opened my cage. Without a word. / Just like the other time, when he was only a boy.
+kisara: Dizem que ele é um monstro. / Eu sei o que é um monstro. Eu carrego um.
+= They say he is a monster. / I know what a monster is. I carry one.
+kisara: É branco, é enorme, e quer sair. / Se você ficar de pé diante dele... talvez consiga trazer Seto de volta.
+= It is white, it is enormous, and it wants out. / If you can stand before it... perhaps you can bring Seto back.
+? Duelar -> duelo | Recusar -> nao
+= Duel | Refuse
+:duelo
+kisara: Perdoe-me. Eu não consigo pedir a ele que pegue leve.
+= Forgive me. I cannot ask it to go easy on you.
+!duelo kisara 00 7240
+:nao
+kisara: Eu entendo. Quase todos correm.
+= I understand. Almost everyone runs.
+
+== kisara-volta
+kisara: Você voltou. Ele também está acordado.
+= You came back. It is awake, too.
+? Duelar -> duelo | Recusar -> nao
+= Duel | Refuse
+:duelo
+kisara: Fique de pé. É só isso que eu peço.
+= Stay on your feet. That is all I ask.
+!duelo kisara 00 7240
+:nao
+kisara: Eu entendo.
+= I understand.
+
+== kisara-venceu
+kisara: Você não correu. / Só uma outra pessoa nunca correu.
+= You did not run. / Only one other person never ran.
+kisara: Seto acha que um trono conserta o que fizeram com ele. / No fim, ele vai tentar derrubar você também.
+= Seto thinks a throne can mend what was done to him. / In the end, he will try to bring you down as well.
+kisara: Quando chegar a hora de escolher, escolha ele. / Um tesouro se toma de volta. / Não é uma ordem. É a única coisa que eu tenho para pedir.
+= When the time comes to choose, choose him. / A treasure can be taken back. / That is not an order. It is the only thing I have to ask for.
+
+# O ladrão, que já é rei.
+== rei-dos-ladroes
+@onde 05D8
+@se atenza-vencida ladrao-vencido
+@derrota repete
+- Alguém está sentado no balcão, comendo as uvas do velho. / O velho finge que não vê.
+= Someone is sitting on the counter, eating the old man's grapes. / The old man pretends not to notice.
+rei-dos-ladroes: Principezinho! Como você demorou! / Eu avisei que a noite ia ser comprida.
+= Little prince! You took your time! / I did tell you it would be a long night.
+rei-dos-ladroes: Agora me chamam de rei, sabia? / O reino é pequeno: tudo o que não estiver bem trancado.
+= They call me king now, did you know? / It's a small kingdom: everything that isn't locked up tight.
+rei-dos-ladroes: Ouvi dizer que você anda juntando os Itens. / Que gentileza a sua, carregar tudo num saco só!
+= I hear you've been gathering the Items. / How kind of you, carrying them all in a single bag!
+rei-dos-ladroes: ...Por que me olha assim? / Parece até que já me viu com outro rosto.
+= ...Why do you look at me like that? / As if you'd seen me wearing another face.
+rei-dos-ladroes: Aposto a minha vida contra o Anel. / É a única coisa aqui que eu não roubei.
+= I'll stake my life against the Ring. / It's the only thing here I didn't steal.
+? Duelar -> duelo | Recusar -> nao
+= Duel | Refuse
+:duelo
+rei-dos-ladroes: Vamos ver quem é o rei de quê.
+= Let's see who is king of what.
+!duelo rei-dos-ladroes 06 7220
+:nao
+rei-dos-ladroes: Sem pressa. Ladrão apressado acaba virando guarda.
+= No rush. A thief in a hurry ends up a guard.
+
+== rei-dos-ladroes-volta
+rei-dos-ladroes: Ainda tem uva. E eu ainda quero o Anel.
+= There are grapes left. And I still want the Ring.
+? Duelar -> duelo | Recusar -> nao
+= Duel | Refuse
+:duelo
+rei-dos-ladroes: Até que enfim.
+= At last.
+!duelo rei-dos-ladroes 06 7220
+:nao
+rei-dos-ladroes: Sem pressa.
+= No rush.
+
+== rei-dos-ladroes-venceu
+rei-dos-ladroes: Hah... Perdi a vida no jogo. / Venha buscar, se souber onde eu guardo.
+= Hah... I gambled my life away. / Come and collect it, if you know where I keep it.
+rei-dos-ladroes: Um pedaço de mim já mora naquele Anel. Encostei nele uma vez só. / Bastou.
+= A piece of me already lives in that Ring. I only touched it once. / Once was enough.
+rei-dos-ladroes: Então faça o que quiser, principezinho. Enterre. Afunde. Esqueça. / Eu tenho tempo. / A gente se vê na escadaria.
+= So do as you please, little prince. Bury it. Sink it. Forget it. / I have time. / See you on the stairs.
+- As uvas acabaram. / A bolsa de moedas do velho, também.
+= The grapes are gone. / So is the old man's coin purse.
+
+# O reflexo de cinco mil anos.
+== yami-yugi
+@onde 0575 0585
+@se-uma magos-vencidos magos-vencidos-cedo
+@derrota repete
+- Numa tumba vazia, a água parada devolve um reflexo. / Ele chega um pouco atrasado.
+= In an empty tomb, still water gives back a reflection. / It arrives a little late.
+yami-yugi: Eu me perguntava quando você viria olhar.
+= I was wondering when you would come and look.
+yami-yugi: Cinco mil anos, NOME. / Enquanto você dormia, alguém tinha de ficar acordado. Fui eu.
+= Five thousand years, NOME. / While you slept, someone had to stay awake. That was me.
+yami-yugi: Joguei com as mãos do Yugi. / Venci duelos em seu nome, sem saber qual era o nome.
+= I played with Yugi's hands. / I won duels in your name without knowing what the name was.
+yami-yugi: Agora só falta o Santuário das Trevas. / Se vai levar para lá tudo o que nós somos, prove que aguenta o peso.
+= Now only the Dark Shrine is left. / If you mean to carry all that we are in there, prove you can bear the weight.
+? Duelar -> duelo | Ainda não -> nao
+= Duel | Not yet
+:duelo
+yami-yugi: Então embaralhe. Nós dois sabemos o que está em jogo.
+= Then shuffle. We both know what is at stake.
+!duelo yami-yugi 00 71F0
+:nao
+yami-yugi: Um reflexo não tem para onde ir.
+= A reflection has nowhere else to be.
+
+== yami-yugi-volta
+- A água continua parada. O reflexo espera.
+= The water is still. The reflection is waiting.
+yami-yugi: Pronto?
+= Ready?
+? Duelar -> duelo | Ainda não -> nao
+= Duel | Not yet
+:duelo
+yami-yugi: Então embaralhe.
+= Then shuffle.
+!duelo yami-yugi 00 71F0
+:nao
+yami-yugi: Um reflexo não tem para onde ir.
+= A reflection has nowhere else to be.
+
+== yami-yugi-venceu
+yami-yugi: Procurei um adversário assim a vida inteira. / Era só olhar para baixo.
+= I looked for an opponent like that my whole life. / All I had to do was look down.
+yami-yugi: Escute. Lá, vão lhe oferecer uma vitória fácil e uma difícil. / O Yugi escolheria a difícil. Faça como ele.
+= Listen. In there, they will offer you an easy victory and a hard one. / Yugi would choose the hard one. Do as he would.
+- Na água, o reflexo agora se move na mesma hora.
+= In the water, the reflection now moves at the very same time.
+
+# Aknadin, o sexto. Quem vai pelo Grande Santuário o enfrenta diante da
+# passagem secreta; quem vai do labirinto direto ao Santuário das Trevas o
+# encontra lá dentro, depois de Neku, e só o ouve: dali não se volta para salvar.
+== *aknadin-confessa
+aknadin: Então é você. / Eu esperava que o menino do Simon fosse mais alto.
+= So it is you. / I expected Simon's boy to be taller.
+aknadin: Sou Aknadin, da Casa das Trevas. O sexto. / Pode cuspir. Os outros já cuspiram.
+= I am Aknadin, of the House of Darkness. The sixth. / Go ahead and spit. The others already have.
+aknadin: Sim, eu abri a Câmara Proibida para Heishin. Com esta mão. / Ele prometeu um trono ao meu filho.
+= Yes, I opened the Forbidden Chamber for Heishin. With this hand. / He promised my son a throne.
+aknadin: O meu filho nem sabe que tem pai. / Ele se chama Seto.
+= My son does not even know he has a father. / His name is Seto.
+
+== *aknadin-avisa
+aknadin: Ouça. Heishin não entra na Câmara sem alguém do nosso sangue. / Quando me recusei a abri-la outra vez, ele sorriu. / Entendi tarde demais: ele já tinha outro.
+= Listen. Heishin cannot enter the Chamber without someone of our blood. / When I refused to open it again, he smiled. / I understood too late: he already had another.
+aknadin: Ele vai usar o meu menino como chave. / E Seto acha que é ele quem está usando Heishin.
+= He means to use my boy as a key. / And Seto believes that he is the one using Heishin.
+aknadin: Uma vez, tive de escolher entre o meu filho e um trono para o meu filho. / Escolhi errado.
+= Once, I had to choose between my son and a throne for my son. / I chose wrong.
+aknadin: Quando chegar a sua vez... / ...escolha melhor do que eu.
+= When your turn comes... / ...choose better than I did.
+- O velho sai do caminho. / Ele parece mais leve.
+= The old man steps out of the way. / He looks lighter.
+
+== aknadin
+@onde 05D9
+@se magos-vencidos
+- Diante da passagem secreta há um velho. / Metade do rosto dele vive na sombra.
+= An old man stands before the secret passage. / Half his face lives in shadow.
++ aknadin-confessa
+aknadin: Se você passar por aqui, um de vocês dois não volta. / Eu já perdi o direito de ter um filho. / Não vou perder o filho.
+= If you go through here, one of you two will not come back. / I have already lost the right to have a son. / I will not lose the son.
+- Ele põe as cartas na pedra, com cuidado, como quem põe a mesa.
+= He lays his cards on the stone with care, like someone setting a table.
+!duelo aknadin 06 7220
+
+== aknadin-venceu
+aknadin: Basta... / Simon teria orgulho. Ele sempre foi o melhor de nós. E o mais teimoso.
+= Enough... / Simon would be proud. He was always the best of us. And the most stubborn.
++ aknadin-avisa
+
+== aknadin-na-escada
+@depois-de 05C7
+@se magos-vencidos-cedo
+@sem aknadin-vencido
+@uma-vez aknadin-contou
+- No escuro do Santuário das Trevas, um velho está parado na escada. / Metade do rosto dele vive na sombra.
+= In the gloom of the Dark Shrine, an old man stands on the stairs. / Half his face lives in shadow.
++ aknadin-confessa
+aknadin: Eu vim impedir você de subir. Mas ouvi Sebek cair, e depois Neku. / Simon teria orgulho. Ele sempre foi o melhor de nós. E o mais teimoso.
+= I came to stop you from going up. But I heard Sebek fall, and then Neku. / Simon would be proud. He was always the best of us. And the most stubborn.
++ aknadin-avisa
+
+
+# ===== Depois do fim ==========================================================
+
+# Yugi, cinco mil anos depois do reinado do príncipe.
+== epilogo
+@depois-de 05D6
+!imagem 08 00
+- Cinco mil anos depois, na Cidade Dominó...
+= Five thousand years later, in Domino City...
+joey: Yugi! Acorda, cara! Você cochilou de novo!
+= Yugi! Wake up, man! You dozed off again!
+yugi: Hã? / ...Tive um sonho. Com ele.
+= Huh? / ...I had a dream. About him.
+yugi: Ele virou rei. Um dos bons. / E em toda noite de festival o palácio ficava vazio... / ...porque o Faraó tinha saído pela janela.
+= He became king. One of the good ones. / And on every festival night the palace stood empty... / ...because the Pharaoh had gone out by the window.
+joey: Hahaha! Esse é dos meus!
+= Hahaha! That's my kind of guy!
+solomon: Yugi! Chegou isto do museu! / Acharam no Vale dos Reis, na mesma tumba do seu Enigma!
+= Yugi! This came from the museum! / They found it in the Valley of the Kings, in the same tomb as your Puzzle!
+- Uma pedra. Um rapaz, e seis figuras em volta dele. / Nesta, as seis têm rosto.
+= A stone. A young man, with six figures around him. / On this one, all six have faces.
+yugi: Ele mandou fazer o sexto de novo...
+= He had the sixth one carved again...
+kaiba: E no canto? / Um homem, uma mulher e um dragão, indo embora. Para onde?
+= And in the corner? / A man, a woman and a dragon, walking away. Where to?
+joey: Kaiba!? Desde quando você liga pra pedra velha?
+= Kaiba!? Since when do you care about old rocks?
+kaiba: Não ligo. / ...Quanto o museu quer por ela?
+= I don't. / ...How much does the museum want for it?
+- Atrás da pedra há uma frase, riscada às pressas. / A letra é de quem nunca prestou atenção na aula. / 'Yugi: agora eu durmo bem.'
+= There is a line on the back of the stone, scratched in a hurry. / The hand of someone who never paid attention in class. / 'Yugi: I sleep well now.'
+yugi: ... / Boa noite, NOME.
+= ... / Good night, NOME.

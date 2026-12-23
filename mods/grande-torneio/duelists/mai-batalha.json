@@ -1,0 +1,16 @@
+{
+ "copy": "Isis",
+ "name": {
+  "en": "Mai (Battle City)",
+  "pt": "Mai (Batalha)"
+ },
+ "slot": 64,
+ "face": {
+  "duelist": "Mai Valentine",
+  "saturation": 115
+ },
+ "unlock": {
+  "beat": "Mai Valentine",
+  "wins": 5
+ }
+}

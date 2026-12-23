@@ -1,0 +1,11 @@
+{
+ "copy": "Bandit Keith",
+ "name": {
+  "en": "Joey (Kingdom)",
+  "pt": "Joey (Reino)"
+ },
+ "slot": 54,
+ "face": {
+  "dialog": "0x4B"
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "copy": "Seto 2nd",
+ "name": {
+  "en": "Kaiba (Battle City)",
+  "pt": "Kaiba (Batalha)"
+ },
+ "slot": 66,
+ "face": {
+  "duelist": "Kaiba",
+  "saturation": 115
+ },
+ "unlock": {
+  "beat": "Kaiba",
+  "wins": 5
+ }
+}

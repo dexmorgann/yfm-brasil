@@ -2,8 +2,12 @@
  "copy": "Teana",
  "name": "Téa Gardner",
  "slot": 41,
+ "face": {
+  "duelist": "Teana"
+ },
  "campaign": {
   "before": "Weevil Underwood",
+  "flag": "0xD1",
   "title": {
    "en": "Challenge Match #2",
    "pt": "Desafio nº 2"
@@ -11,11 +15,13 @@
   "intro": {
    "en": [
     "Surprise, Yugi! My shift is\nover, so I signed up too!",
-    "We're friends, but don't think\nI'm going easy on you!"
+    "We're friends, but don't think\nI'm going easy on you!",
+    "Dancing, dueling... The secret\nis the same: knowing when to\ntake the next step."
    ],
    "pt": [
     "Surpresa, Yugi! Meu turno na\nloja acabou e eu me inscrevi!",
-    "Somos amigos, mas não pense\nque vou pegar leve com você!"
+    "Somos amigos, mas não pense\nque vou pegar leve com você!",
+    "Dançar, duelar... O segredo é\no mesmo: saber a hora do\npróximo passo."
    ]
   },
   "won": {

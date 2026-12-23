@@ -70,7 +70,7 @@ int Starter_DeckAt(int index, unsigned short cards[STARTER_DECK_SIZE], const cha
  * may weight any of them.
  *
  * A written deck still wins: NameEntry_BuildStarterDeck asks for one first,
- * then for these, then reads the disc's rows. The pools of every applied mod
+ * then for a theme (below), then for these, then reads the disc's rows. The pools of every applied mod
  * add up, in the order the mods load, as the decks do. */
 
 /* How many pools the applied mods offer; 0 when none do. */
@@ -93,5 +93,27 @@ int Starter_HasPools(void);
  * bounded number of tries so a pool of three cards or fewer cannot hang the
  * new game, and the last draw stands. */
 int Starter_DealPools(unsigned (*next_random)(void), unsigned short cards[STARTER_DECK_SIZE]);
+
+/* --- themes ----------------------------------------------------------------
+ *
+ * "starter_themes" is a list of {"name", "weight", "flag", "pools"}, each
+ * "pools" a list as "starter_pools" is, drawing forty: one theme is picked at
+ * random for each new game, by weight, and the deck is dealt from its pools.
+ * Themes are asked for after a written deck and before plain pools; the ones
+ * of every applied mod add up, as the decks do. "flag" is a story flag
+ * (campaign_flags.h) the new game starts with, by which a scene may know what
+ * deck the player was dealt (free_duel/story.h). */
+
+/* How many themes the applied mods offer; 0 when none do. */
+int Starter_ThemeCount(void);
+
+/* Pick a theme with the first number of `next_random` and deal its deck with
+ * the next ones, as Starter_DealPools does; its flag, or 0, in *flag. 1 when a
+ * deck was dealt; 0, and *flag left alone, when no theme that weighs anything
+ * is offered. */
+int Starter_DealTheme(unsigned (*next_random)(void), unsigned short cards[STARTER_DECK_SIZE], int *flag);
+
+/* The same of the theme at `index` (0 to Starter_ThemeCount() - 1), for the tests. */
+int Starter_DealThemeAt(int index, unsigned (*next_random)(void), unsigned short cards[STARTER_DECK_SIZE], int *flag);
 
 #endif

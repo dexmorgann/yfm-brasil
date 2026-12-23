@@ -2,8 +2,12 @@
  "copy": "Jono",
  "name": "Joey Wheeler",
  "slot": 48,
+ "face": {
+  "dialog": "0x4B"
+ },
  "campaign": {
   "before": "Kaiba",
+  "flag": "0xD8",
   "title": {
    "en": "Challenge Match #9",
    "pt": "Desafio nº 9"

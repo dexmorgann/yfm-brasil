@@ -28,6 +28,7 @@
 #include "pc/cards/art.h"
 #include "pc/cards/disc_picture.h"
 #include "pc/render/texture_pack.h"
+#include "pc/text/by_language.h"
 #include "pc/text/glyphs.h"
 #include "pc/guest/low_memory.h"
 #include <ctype.h>
@@ -363,6 +364,8 @@ extern unsigned char gFreeDuel_abGridAvailable[];
  * here because that header does not compile outside a game unit, which is why
  * cards.c addresses the save by offset too. */
 #define SAVE_DUELIST_RECORDS 0x51C
+/* The story's last opponent, Nitemare, is in Free Duel (Text_UnlockDuelist). */
+#define STORY_OVER_FLAG (FREE_DUEL_UNLOCK_FLAG_BASE + FREE_DUEL_STORY_OPPONENT_INDEX_END - 1)
 
 unsigned short *Duelists_RecordSlot(void *state, int duelist)
 {
@@ -446,6 +449,11 @@ int Duelists_Unlocked(const void *state, int duelist)
      * conditions to is answered here instead, and the screen leaves its flag
      * alone (Duelists_HasUnlock). */
     if (one && one->rival >= 0 && !one->has_unlock) return Rivals_Met(one->rival, wins_against(state, duelist));
+    /* Nor does one of a story's scenes stand there before the story has it.
+     * Once the story is over all do, those the player walked past too: the
+     * credits keep the flag that shows the last opponent here. */
+    if (one && !one->has_unlock && Story_HasDuel(duelist))
+        return wins_against(state, duelist) > 0 || Campaign_TestStoryFlag(STORY_OVER_FLAG) != 0;
     if (!one || !one->has_unlock) return 1;
     /* The tower's (pc/tower/tower.h): read from the save's progress in it,
      * which the save's own records do not hold -- a tower duel is not a
@@ -759,9 +767,6 @@ static int taken_identity(const char *identity)
     return 0;
 }
 
-/* One duelist: an object as "duelists" holds them, or as a file of its own
- * in "duelists/" holds one. `named` is the identity the file's own name
- * gives it, NULL when the entry names itself. `index` is for the notes. */
 /* "face": {"dialog": "0x4B"}, {"duelist": name} or {"card": name, "crop":
  * [x, y, side]}, with the colors a card's "picture" may take. */
 static void read_face(const char *mod, const JsonValue *value, int index, Duelist *one)
@@ -796,11 +801,14 @@ static void read_face(const char *mod, const JsonValue *value, int index, Duelis
     DiscPicture_ReadColors(value, &one->face.colors);
 }
 
+/* One duelist: an object as "duelists" holds them, or as a file of its own
+ * in "duelists/" holds one. `named` is the identity the file's own name
+ * gives it, NULL when the entry names itself. `index` is for the notes. */
 static void read_one_duelist(const char *mod, const char *mod_directory, const JsonValue *entry, int index,
                              const char *named)
 {
     const char *copy = Json_String(Json_Member(entry, "copy"), NULL);
-    const char *name = Json_String(Json_Member(entry, "name"), NULL);
+    const char *name = Json_String(ByLanguage(Json_Member(entry, "name")), NULL);
     const char *key = named ? named : Json_String(Json_Member(entry, "id"), NULL);
     const JsonValue *over = Json_Member(entry, "replace");
     const JsonValue *where = Json_Member(entry, "slot");

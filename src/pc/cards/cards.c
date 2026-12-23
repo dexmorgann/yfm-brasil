@@ -26,7 +26,7 @@
 #include "pc/platform/ui_config.h"
 #include "pc/free_duel/duelists.h"
 #include "pc/text/glyphs.h"
-#include "pc/text/language.h"
+#include "pc/text/by_language.h"
 #include "card_foil.h"
 #include "pc/text/text.h"
 #include "pc/mods/mods.h"
@@ -1830,20 +1830,6 @@ static int entry_file(const JsonValue *entry, const char *key, const char *direc
     return 0;
 }
 
-/* A card's text in this launch's language: "description" is a string, for
- * every language, or an object of them by language code ("pt", "en"), of which
- * "en" (else the first) stands for a language it does not have. */
-static const char *entry_description(const JsonValue *entry)
-{
-    const JsonValue *text = Json_Member(entry, "description");
-    if (Json_TypeOf(text) == JSON_OBJECT) {
-        const JsonValue *mine = Json_Member(text, Language_Code(Language_Current()));
-        if (!mine) mine = Json_Member(text, "en");
-        text = mine ? mine : Json_At(text, 0);
-    }
-    return Json_String(text, NULL);
-}
-
 static void add_entry(const char *mod, const char *directory, int index, const JsonValue *entry, BuildContext *context)
 {
     const JsonValue *replace = Json_Member(entry, "replace");
@@ -1851,7 +1837,7 @@ static void add_entry(const char *mod, const char *directory, int index, const J
     const JsonValue *stars = Json_Member(entry, "stars");
     const char *name = Json_String(Json_Member(entry, "name"), NULL);
     const char *setting = Json_String(Json_Member(entry, "count_setting"), NULL);
-    const char *description = entry_description(entry);
+    const char *description = Json_String(ByLanguage(Json_Member(entry, "description")), NULL);
     char title_path[1200] = "", field_path[1200] = ""; /* in a refresh: the PNGs read only for a card that had another */
     unsigned title_says = 0, field_says = 0;
     const JsonValue *password_value = Json_Member(entry, "password");

@@ -1,0 +1,17 @@
+{
+ "pow": {
+  "cartas-novas:mystic-tomato:1": 48,
+  "cartas-novas:giant-germ:1": 48,
+  "cartas-novas:dark-necrofear:1": 24
+ },
+ "tec": {
+  "cartas-novas:mystic-tomato:1": 29,
+  "cartas-novas:giant-germ:1": 29,
+  "cartas-novas:dark-necrofear:1": 14
+ },
+ "bcd": {
+  "cartas-novas:mystic-tomato:1": 48,
+  "cartas-novas:giant-germ:1": 48,
+  "cartas-novas:dark-necrofear:1": 24
+ }
+}

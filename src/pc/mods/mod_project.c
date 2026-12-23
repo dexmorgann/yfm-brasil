@@ -21,7 +21,8 @@ const char *const ModProject_AddedFields[] = {
 };
 
 const char *const ModProject_Members[] = {
-    "limits", "chest_overflow", "equip_bonus_default", "trap_thresholds", "starter", "starter_pools", "guardian_stars", "packs",
+    "limits", "chest_overflow", "equip_bonus_default", "trap_thresholds", "starter", "starter_pools",
+    "starter_themes", "guardian_stars", "packs",
     "tower", "data", "ui", NULL
 };
 

@@ -143,6 +143,12 @@ FUSOES = [("Queen's Knight", "King's Knight", "Jack's Knight")]
 LINHAS, LETRAS = 8, 20
 
 
+def referencia(nome):
+    """Como os arquivos dos mods chamam uma carta: as do disco, pelo nome; uma daqui, por "mod:chave:cópia", que é a
+    única maneira de o jogo achar as de um mod (Cards_Named, src/pc/cards/cards.c)."""
+    return next((f"cartas-novas:{nova['id']}:1" for nova in CARTAS if nova["nome"] == nome), nome)
+
+
 def linhas(texto):
     """O texto quebrado como o jogo o quebra: nos espaços, 20 letras a linha."""
     saida = [""]
@@ -182,12 +188,14 @@ def mod():
         "id": "cartas-novas", "name": "Cartas novas", "version": "1.0", "author": "recomp-br",
         "description": f"{len(CARTAS)} cartas da geração seguinte, com a figura de uma carta parecida do seu disco em "
                        "outras cores (notes/mais-cartas.md).",
-        "enabled": True,
+        # Depois dele: os decks do equilíbrio substituem os do disco, e estas
+        # cartas entram nos que ficarem.
+        "enabled": True, "after": ["equilibrio"],
         "cards": [{
             "id": nova["id"], "copy": nova["base"], "name": nova["nome"],
             "description": {"en": nova["en"], "pt": nova["pt"]},
             "picture": nova["figura"], "model": nova["figura"]["card"],
             "type": nova["tipo"], "attribute": nova["atributo"], "level": nova["nivel"],
             "attack": nova["atk"], "defense": nova["defesa"], "drops": False} for nova in CARTAS],
-        "fusions": [{"with": [a, b], "result": c} for a, b, c in FUSOES],
+        "fusions": [{"with": [referencia(a), referencia(b)], "result": referencia(c)} for a, b, c in FUSOES],
     }

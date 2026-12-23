@@ -1,0 +1,14 @@
+{
+ "copy": "High Mage Anubisius",
+ "name": {
+  "en": "Thief King Bakura",
+  "pt": "Rei dos Ladrões"
+ },
+ "slot": 60,
+ "face": {
+  "duelist": "Yami Bakura",
+  "hue": 330,
+  "saturation": 130,
+  "light": 78
+ }
+}

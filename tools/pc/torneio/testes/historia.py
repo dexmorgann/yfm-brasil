@@ -1,15 +1,29 @@
-"""As provas da história, que jogar.py roda: um jogo novo começa no título, com o nome digitado, e segue pelo Egito,
-pelo torneio e pela volta, como um jogador. As cenas são as de cenas_da_historia.py."""
+"""As provas da história, que jogar.py roda: um jogo novo começa no título, com o nome digitado, e segue pelo Egito, pelo
+torneio e pela volta, como um jogador, até os créditos.
+
+As cenas do disco são as de cenas_da_historia.py; as novas, as de mods/grande-torneio/story, cujo nome o programa escreve no
+registro quando elas começam (MEMORIES_TRACE=mods)."""
+import json
+import re
 import struct
+import sys
 from collections import deque
+from pathlib import Path
 
-import cenas_da_historia as cenas
-import disco_de_mentira as mentira
+RAIZ = Path(__file__).resolve().parents[4]
+sys.path[:0] = [str(RAIZ / "tools/pc/torneio")]
 
-CAMPANHA, DUELO, MAPA, FIM_DE_JOGO, CREDITOS = 2, 3, 5, 12, 15      # src/game/main_modes.h
+import cenas as roteiro                      # noqa: E402
+import cenas_da_historia as cenas            # noqa: E402
+import disco_de_mentira as mentira           # noqa: E402
+
+CAMPANHA, DUELO, MAPA, DUELO_LIVRE, FIM_DE_JOGO, CREDITOS = 2, 3, 5, 6, 12, 15      # src/game/main_modes.h
 SELOS = 0x418                                # onde o save guarda as marcas da história, a partir do deck
-PALACIO, ARENA, PRACA, SANTUARIO, LOJA = 14, 12, 10, 11, 13         # lugares do mapa da cidade
+PALACIO, ARENA, PRACA, SANTUARIO, LOJA, LOJA_ESCONDIDA = 14, 12, 10, 11, 13, 15      # lugares do mapa da cidade
+VALE, GRANDE_SANTUARIO, MAR, FLORESTA, MONTANHA, DESERTO, CAMPINA = 3, 9, 4, 1, 6, 2, 8      # e os do mapa grande
 HEISHIN = 8                                  # o duelo do golpe, que a história perde
+ZERADA = 0x706                               # venceu o último do disco: a marca que os créditos deixam (duelists.c)
+PRIMEIRO_NOVO = 40
 BOTOES = {0x1000: "up", 0x2000: "right", 0x4000: "down", 0x8000: "left"}
 
 
@@ -18,8 +32,9 @@ def marca(g, numero):
     return bool(g.u8("gDuel_awPlayerDeck", SELOS + (numero >> 3)) & 0x80 >> (numero & 7))
 
 
-def novo_jogo(g):
-    """Do título ao começo da história, como quem joga: Novo Jogo, algumas letras e FIM."""
+def novo_jogo(g, demora=0):
+    """Do título ao começo da história, como quem joga: Novo Jogo, algumas letras e FIM. `demora` são os quadros a mais que se
+    fica na tela do nome: o jogo sorteia um número a cada um, e o deck inicial sai do que estiver na vez."""
     g.menu()
     g.goto("title")
     g.step(60)
@@ -30,7 +45,7 @@ def novo_jogo(g):
     g.step(90)
     g.press("cross", hold=4, after=30)
     g.wait_until(lambda g: g.u32(0x80168000) == mentira.MODULOS["name_entry"], 900, every=10, what="a tela do nome")
-    g.step(60)
+    g.step(60 + demora)
     g.press_until(lambda g: len(g.player_name()) >= 4, "cross", every=24, what="o nome")
     g.press_until(lambda g: g.mode() == CAMPANHA, ["start", "cross"], every=40, what="o começo da história")
 
@@ -55,15 +70,46 @@ def caminho(g, destino):
     raise RuntimeError(f"no mapa, não há caminho do lugar {aqui} ao {destino}")
 
 
-def ir(g, destino):
-    """Anda no mapa até o lugar e entra nele."""
-    g.wait_until(lambda g: g.u8("gMain_bActiveModeState") & 0x40, 600, what="o mapa")
-    g.step(20)
+def andar(g, destino):
     for botao in caminho(g, destino):
         g.press(botao, hold=3, after=60)
     assert g.u8("gCampaignMap_Location") == destino, f"foi parar no lugar {g.u8('gCampaignMap_Location')}, e não no {destino}"
+
+
+def ir(g, destino):
+    """Anda no mapa até o lugar e entra nele. Os lugares de 10 em diante são os da cidade, que no mapa grande é o 0."""
+    g.wait_until(lambda g: g.u8("gMain_bActiveModeState") & 0x40, 600, what="o mapa")
+    g.step(20)
+    aqui = g.u8("gCampaignMap_Location")
+    if aqui < 10 <= destino:
+        andar(g, 0)
+        g.press("cross", hold=3, after=1)
+        g.wait_until(lambda g: g.u8("gCampaignMap_Location") >= 10, 600, what="a cidade")
+        g.step(120)
+    elif destino < 10 <= aqui:
+        g.press("circle", hold=3, after=1)
+        g.wait_until(lambda g: g.u8("gCampaignMap_Location") < 10, 600, what="o mapa grande")
+        g.step(120)
+    andar(g, destino)
     g.press("cross", hold=3, after=1)
     g.wait_until(lambda g: g.mode() != MAPA, 900, what="a entrada no lugar")
+
+
+def quem_e(numero):
+    """Um adversário novo pelo nome da ficha dele; um do disco, pelo número."""
+    if numero < PRIMEIRO_NOVO:
+        return str(numero)
+    fichas = {json.loads(f.read_text(encoding="utf-8"))["slot"]: f.stem for f in (RAIZ / "mods/grande-torneio/duelists").glob("*.json")}
+    return fichas[numero]
+
+
+def contadas(g):
+    """As cenas novas que começaram desde a última vez, pelo registro do programa."""
+    with open(g.log_path, encoding="utf-8", errors="replace") as registro:
+        registro.seek(getattr(g, "lido", 0))
+        texto = registro.read()
+        g.lido = registro.tell()
+    return re.findall(r"story: ([\w-]+)$", texto, re.M)
 
 
 def primeira_e_sair(g, texto, vez, quantas):
@@ -75,38 +121,62 @@ def primeira_e_sair(g, texto, vez, quantas):
     return quantas - 1 if vez >= 2 and (cena in (0x2C, 0x2F) or 0x60 <= cena < 0x74 or cena >= 0xB1) else 0
 
 
-def seguir(g, passeio, escolher=primeira_e_sair, ate=lambda g: False, perder=(HEISHIN,), passos=6000):
-    """Segue a história e conta o que houve: ("cena", n), ("duelo", quem), ("loja", texto), ("mapa", lugar), ("fim",).
+def seguir(g, passeio, respostas=None, escolher=primeira_e_sair, ate=lambda g: False, perder=None, passos=9000):
+    """Segue a história e conta o que houve, em ordem: "@14" (entrou no lugar 14 do mapa), o nome de uma cena nova, "duelo:7",
+    "perde:8", "loja", "créditos", "fim de jogo" e as respostas dadas, (texto, vez, qual).
 
-    Passa as falas, responde às perguntas com escolher(g, texto, vez, quantas), ganha os duelos (menos os de `perder`), sai das
-    lojas e, a cada vez que o mapa abre, vai ao próximo lugar de `passeio`; para quando ele acaba ou quando `ate` diz."""
-    passeio, diario, texto, vez, cena, na_mesma = deque(passeio), [], None, 0, None, False
+    Passa as falas, sai das lojas e ganha os duelos, menos os de `perder` ({quem: quantas vezes}). A cada vez que o mapa abre,
+    vai ao próximo lugar de `passeio`, que pode trazer o que responder ali: (lugar, {texto ou cena nova: [respostas]}); o que
+    ele não disser é de `respostas`, do mesmo jeito, depois a primeira opção de uma cena nova e escolher(g, texto, vez, quantas)
+    de um texto do disco. Para quando o passeio acaba, quando `ate` diz, no fim de jogo ou nos créditos."""
+    perguntam = {ficha["id"] for ficha, passos_dela in roteiro._cenas() if any(passo[1] == "pergunta" for passo in passos_dela)}
+    passeio, perder = deque(passeio), dict({HEISHIN: 1} if perder is None else perder)
+    respostas = {chave: deque(lista) for chave, lista in (respostas or {}).items()}
+    daqui, diario, esperando, texto, vez, cena, na_mesma = {}, [], deque(), None, 0, None, False
+
+    def resposta(chave, padrao):
+        for lista in (daqui.get(chave), respostas.get(chave)):
+            if lista:
+                return lista.popleft()
+        return padrao()
+
     for _ in range(passos):
+        for nome in contadas(g):
+            diario.append(nome)
+            if nome in perguntam:
+                esperando.append(nome)
         modo = g.mode()
         if ate(g):
             return diario
         if modo == DUELO:
             quem = g.u8("gDuel_bOpponentID")
-            diario.append(("duelo", quem))
-            g.duelar(vencer=quem not in perder)
+            perde = perder.get(quem, perder.get(quem_e(quem), 0)) > 0
+            if perde:
+                chave = quem if quem in perder else quem_e(quem)
+                perder[chave] -= 1
+            diario.append(f"{'perde' if perde else 'duelo'}:{quem_e(quem)}")
+            g.duelar(vencer=not perde)
             cena = None
+            esperando.clear()
         elif modo == MAPA:
             if not passeio:
                 return diario
-            diario.append(("mapa", passeio[0]))
-            ir(g, passeio.popleft())
+            lugar, daqui = passeio[0] if isinstance(passeio[0], tuple) else (passeio[0], {})
+            daqui = {chave: deque(lista) for chave, lista in daqui.items()}
+            passeio.popleft()
+            diario.append(f"@{lugar}")
+            ir(g, lugar)
             cena = None
         elif modo in (FIM_DE_JOGO, CREDITOS):
-            return diario + [("fim" if modo == FIM_DE_JOGO else "créditos",)]
+            return diario + ["fim de jogo" if modo == FIM_DE_JOGO else "créditos"]
         elif modo != CAMPANHA:
             g.step(4)
         else:
             if cena != g.u8("gCampaignSceneIndex"):
                 cena, texto = g.u8("gCampaignSceneIndex"), None
-                diario.append(("cena", cena))
             if g.na_loja():
                 if not na_mesma:
-                    diario.append(("loja", g.u16("gScript_SavePromptSceneOperand")))
+                    diario.append("loja")
                 na_mesma = True
                 while g.u8("gDialog_bChoice") < g.u8("gDialog_bChoiceCount") - 1:
                     g.press("down", hold=3, after=6)
@@ -114,18 +184,207 @@ def seguir(g, passeio, escolher=primeira_e_sair, ate=lambda g: False, perder=(HE
                 continue
             na_mesma = False
             if g.u8("gText_aChannels", 0x51) & 0x1F == 1:            # a fala espera uma resposta
-                if texto != g.u16("gText_aChannels", 0x36):
-                    texto, vez = g.u16("gText_aChannels", 0x36), 0
-                qual = escolher(g, texto, vez, g.u8("gDialog_bChoiceCount"))
-                diario.append(("resposta", texto, vez, qual))
-                vez += 1
-                if vez > 40:
-                    break
-                while g.u8("gDialog_bChoice") < qual:
+                quantas = g.u8("gDialog_bChoiceCount")
+                if esperando:
+                    nome = esperando.popleft()
+                    qual = resposta(nome, lambda: 0)
+                    diario.append((nome, qual))
+                else:
+                    if texto != g.u16("gText_aChannels", 0x36):
+                        texto, vez = g.u16("gText_aChannels", 0x36), 0
+                    qual = resposta(texto, lambda: escolher(g, texto, vez, quantas))
+                    diario.append((f"{texto:04X}", vez, qual))
+                    vez += 1
+                    if vez > 40:
+                        break
+                while g.u8("gDialog_bChoice") < min(qual, quantas - 1):
                     g.press("down", hold=3, after=6)
             g.passar_fala()
     raise RuntimeError(f"a história não anda: {diario[-8:]}")
 
 
-def duelos(diario):
-    return [item[1] for item in diario if item[0] == "duelo"]
+def sem_respostas(diario):
+    """O diário sem as respostas, e com o tema do deck inicial, que muda a cada jogo novo, trocado por "deck"."""
+    return [re.sub(r"^deck-.*", "deck", passo) for passo in diario if isinstance(passo, str)]
+
+
+# --- as partidas ---------------------------------------------------------------
+
+NO_VALE = {0x0575: [1, 2], 0x0585: [1, 2]}                        # perguntar das ruínas e sair, na primeira visita
+COM_O_MAPA = {0x0575: [0, 0, 2], 0x0585: [0, 0, 2]}               # dar o mapa, olhar o mapa da câmara e voltar
+SAIR_DO_VALE = {0x0575: [1], 0x0585: [1]}
+NA_ARENA = {0x05D8: [1, 2]}                                       # da loja escondida para a arena, e sair
+LABIRINTO = [0, 0, 1, 0]                                          # o caminho certo
+RESGATE = {0x05D8: [1], 0x05F2: LABIRINTO}                        # a Teana foi levada; o Seto espera no fim
+RESGATE_E_SEGUIR = {0x05D8: [1], 0x05F2: LABIRINTO + [0]}         # com os cinco Sumos Magos já vencidos, ele abre passagem
+
+# Quem aceita tudo, vence tudo e vai buscar a Teana assim que o Jono avisa.
+ACEITA = [
+    PALACIO, PALACIO, LOJA, PRACA, PRACA, SANTUARIO, ARENA, SANTUARIO, SANTUARIO, ARENA, ARENA, PALACIO,
+    PALACIO, (VALE, NO_VALE), PALACIO, (VALE, COM_O_MAPA), PALACIO, (VALE, SAIR_DO_VALE), ARENA, LOJA_ESCONDIDA,
+    (VALE, SAIR_DO_VALE), MAR, (LOJA_ESCONDIDA, NA_ARENA), FLORESTA, (LOJA_ESCONDIDA, RESGATE), LOJA_ESCONDIDA,
+    LOJA_ESCONDIDA, MONTANHA, LOJA_ESCONDIDA, DESERTO, CAMPINA, (VALE, SAIR_DO_VALE), (VALE, SAIR_DO_VALE), GRANDE_SANTUARIO]
+
+# Quem recusa cada convite da primeira vez, perde da segunda e só vai atrás da Teana depois dos cinco Sumos Magos: o jogo
+# original tem esse outro caminho até o fim, que não passa pelo Grande Santuário.
+RECUSA = [
+    PALACIO, (PALACIO, {0x0505: [1]}), LOJA, PRACA, PRACA, PRACA, PRACA, SANTUARIO, (ARENA, {0x0517: [2]}), ARENA, PRACA,
+    SANTUARIO, SANTUARIO, SANTUARIO, SANTUARIO, ARENA, ARENA, PALACIO,
+    PALACIO, (VALE, NO_VALE), PALACIO, (VALE, COM_O_MAPA), PALACIO, PALACIO, PALACIO, (VALE, SAIR_DO_VALE), (VALE, SAIR_DO_VALE),
+    ARENA, LOJA_ESCONDIDA, LOJA_ESCONDIDA, (VALE, SAIR_DO_VALE), (VALE, SAIR_DO_VALE), MAR, FLORESTA, MONTANHA, DESERTO,
+    CAMPINA, (VALE, SAIR_DO_VALE), (VALE, SAIR_DO_VALE), LOJA_ESCONDIDA, LOJA_ESCONDIDA, LOJA_ESCONDIDA, LOJA_ESCONDIDA,
+    (LOJA_ESCONDIDA, RESGATE_E_SEGUIR)]
+OPCIONAIS = [nome for nome in roteiro.COM_DUELO if nome not in ("ladrao", "aknadin")]
+
+# O que cada uma encontra, na ordem. "deck" é a fala sobre o deck inicial, que muda com o tema que saiu.
+DO_TORNEIO_ATE_O_KAIBA = """
+    loja duelo:mokuba loja duelo:9 loja duelo:tea loja duelo:10 sonho-do-kaiba loja duelo:bonz loja duelo:11 {joey}
+    loja duelo:12 loja duelo:espa-roba loja duelo:13 {yugi}
+    loja duelo:14 so-o-bakura loja duelo:para-e-dox loja duelo:15 a-pedra-do-pegasus loja duelo:arkana loja duelo:16
+    vespera loja duelo:joey loja duelo:17 chegada
+"""
+ESPERADO = {
+    "aceita": """
+    deck @14 duelo:1 @14 @13 cartas-em-branco loja
+    @10 isis-sacerdotisa duelo:isis-sacerdotisa isis-sacerdotisa-venceu
+    @10 mana duelo:mana mana-venceu
+    @11 @12 duelo:2 duelo:4 duelo:5 duelo:6
+    @11 @11 mahad duelo:mahad mahad-venceu
+    @12 duelo:3 duelo:7 duelo:3 @12 de-onde-voce-e duelo:3
+    @14 ladrao duelo:bakura-ladrao ladrao-venceu perde:8
+    solomon duelo:solomon solomon-venceu
+    """ + DO_TORNEIO_ATE_O_KAIBA.format(
+        joey="joey-reino duelo:joey-reino joey-reino-venceu loja duelo:mako",
+        yugi="yugi duelo:yugi yugi-venceu loja duelo:panik") + """
+    @14 duelo:18 @3 @14 @3 @14 karim duelo:karim karim-venceu
+    @3 shada duelo:shada shada-venceu
+    @12 duelo:19 duelo:20 duelo:4 duelo:5
+    @15 mana-maga duelo:mana-maga mana-maga-venceu loja
+    @3 mahad-mago duelo:mahad-mago mahad-mago-venceu
+    @4 duelo:21 duelo:22 @15 @1 duelo:23 duelo:24 @15 duelo:31 duelo:32
+    @15 kisara duelo:kisara kisara-venceu loja @15 loja
+    @6 duelo:25 duelo:26
+    @15 rei-dos-ladroes duelo:rei-dos-ladroes rei-dos-ladroes-venceu loja
+    @2 duelo:27 duelo:28 @8 duelo:29 duelo:30
+    @3 yami-yugi duelo:yami-yugi yami-yugi-venceu @3
+    @9 aknadin duelo:aknadin aknadin-venceu
+    duelo:33 duelo:34 duelo:35 duelo:36 duelo:37 duelo:38 epilogo créditos""",
+    "recusa": """
+    deck @14 duelo:1 @14 @13 cartas-em-branco loja
+    @10 isis-sacerdotisa @10 mana
+    @10 isis-sacerdotisa-volta perde:isis-sacerdotisa mana-volta perde:mana
+        isis-sacerdotisa-volta duelo:isis-sacerdotisa isis-sacerdotisa-venceu
+    @10 mana-volta duelo:mana mana-venceu
+    @11 @12 duelo:2 @12 duelo:3 duelo:7 duelo:3 @10 @11
+    @11 mahad @11 mahad-volta perde:mahad mahad-volta duelo:mahad mahad-venceu @11
+    @12 de-onde-voce-e duelo:3 @12 duelo:3
+    @14 ladrao duelo:bakura-ladrao ladrao-venceu perde:8
+    solomon
+    """ + DO_TORNEIO_ATE_O_KAIBA.format(
+        joey="joey-reino loja duelo:mako joey-reino-volta perde:joey-reino joey-reino-volta duelo:joey-reino joey-reino-venceu",
+        yugi="yugi loja duelo:panik yugi-volta perde:yugi yugi-volta duelo:yugi yugi-venceu") + """
+    @14 duelo:18 @3 @14 @3
+    @14 karim @14 karim-volta perde:karim karim-volta duelo:karim karim-venceu @14
+    @3 shada @3 shada-volta perde:shada shada-volta duelo:shada shada-venceu
+    @12 duelo:19 duelo:20 duelo:4 duelo:5
+    @15 mana-maga loja @15 mana-maga-volta perde:mana-maga mana-maga-volta duelo:mana-maga mana-maga-venceu loja
+    @3 mahad-mago @3 mahad-mago-volta perde:mahad-mago mahad-mago-volta duelo:mahad-mago mahad-mago-venceu
+    @4 duelo:21 duelo:22 @1 duelo:23 duelo:24 @6 duelo:25 duelo:26 @2 duelo:27 duelo:28 @8 duelo:29 duelo:30
+    @3 yami-yugi @3 yami-yugi-volta perde:yami-yugi yami-yugi-volta duelo:yami-yugi yami-yugi-venceu
+    @15 kisara loja @15 rei-dos-ladroes loja
+    @15 kisara-volta perde:kisara rei-dos-ladroes-volta perde:rei-dos-ladroes kisara-volta duelo:kisara kisara-venceu loja
+    @15 rei-dos-ladroes-volta duelo:rei-dos-ladroes rei-dos-ladroes-venceu loja
+    @15 duelo:31 duelo:33 duelo:34 aknadin-na-escada duelo:35 duelo:36 duelo:37 duelo:38 epilogo créditos""",
+}
+# Os três jeitos de responder ao Simon no começo: fugir do palácio na hora, continuar ouvindo até ele se cansar, e voltar para
+# o quarto quando ele manda. No jogo original, os dois últimos pulam o Egito inteiro.
+ABERTURAS = {
+    "fugir": ([PALACIO], {}),
+    "ouvir": ([PALACIO], {0x0501: [1, 1, 1, 1]}),
+    "quarto": ([PALACIO, PALACIO], {0x0502: [1, 1]}),
+}
+
+
+def comparar(veio, esperado):
+    """Onde os dois diários se separam, ou nada."""
+    for i, (um, outro) in enumerate(zip(veio + ["(acabou)"], esperado + ["(acabou)"])):
+        if um != outro:
+            return [f"depois de {' '.join(esperado[max(0, i - 4):i]) or 'nada'}, veio {um}, e não {outro}"]
+    return []
+
+
+def historia(abrir, pasta, rota):
+    """A história inteira, do título aos créditos."""
+    recusas = rota == "recusa"
+    with abrir(pasta, idioma=1 if recusas else 6) as g:
+        novo_jogo(g)
+        veio = seguir(g, RECUSA if recusas else ACEITA, {nome: [1] for nome in OPCIONAIS} if recusas else None,
+                      perder={HEISHIN: 1, **{nome: 1 for nome in OPCIONAIS if recusas}})
+        erros = comparar(sem_respostas(veio), ESPERADO[rota].split())
+        if not marca(g, ZERADA):
+            erros.append("o fim da história não ficou marcado")
+    return erros, f"{sum(isinstance(p, str) and p.startswith(('duelo:', 'perde:')) for p in veio)} duelos até os créditos"
+
+
+def zerada(abrir, pasta):
+    """Com a história no fim, todos os que ela traz estão no Duelo Livre, mesmo quem o jogador nunca encontrou. Os do torneio só
+    entram vencidos, e o fim não chega sem isso; as outras versões, depois de tantas vitórias sobre quem elas são."""
+    with abrir(pasta) as g:
+        g.comecar(marcas=[ZERADA])
+        g.step(60)
+        g.goto("free_duel")
+        g.step(120)
+        fichas = [json.loads(f.read_text(encoding="utf-8")) for f in (RAIZ / "mods/grande-torneio/duelists").glob("*.json")]
+        abertos = {ficha["slot"] for ficha in fichas if g.u8("gFreeDuel_abExtraAvailable", ficha["slot"])}
+    esperados = {ficha["slot"] for ficha in fichas if "campaign" not in ficha and "unlock" not in ficha}
+    return ([f"{quem_e(n)} não está lá" for n in sorted(esperados - abertos)] +
+            [f"{quem_e(n)} não devia estar lá" for n in sorted(abertos - esperados)]), f"{len(abertos)} personagens da história"
+
+
+def abertura(abrir, pasta, qual):
+    """Nenhuma resposta do começo pula o Egito: depois dela, o mapa abre, e a noite do golpe só vem depois do Seto."""
+    passeio, respostas = ABERTURAS[qual]
+    with abrir(pasta) as g:
+        novo_jogo(g)
+        veio = sem_respostas(seguir(g, passeio + [PRACA, ARENA], respostas))
+        golpe = marca(g, 0x6E)
+    duelos = [passo for passo in veio if passo.startswith(("duelo:", "perde:"))]
+    erros = [f"pulou para o golpe: {' '.join(veio)}"] if golpe or f"perde:{HEISHIN}" in veio else []
+    if "duelo:2" not in duelos or "duelo:4" not in duelos:
+        erros.append(f"não encontrou a Teana e os aldeões na arena: {' '.join(veio)}")
+    return erros, " ".join(veio)
+
+
+def desfecho(abrir, pasta, quem):
+    """Perder um duelo obrigatório dos novos acaba o jogo, como os do disco."""
+    egito = quem == "ladrao"
+    with abrir(pasta) as g:
+        if egito:
+            novo_jogo(g)
+            veio = seguir(g, [PALACIO, ARENA, ARENA, PALACIO], perder={"bakura-ladrao": 1})
+        else:
+            g.comecar(cena=cenas.VENCEU_O_KAIBA, marcas=[0x20, 0x26, roteiro.marca("ladrao-vencido")])
+            veio = seguir(g, [PALACIO, (VALE, NO_VALE), PALACIO, (VALE, COM_O_MAPA), ARENA, MAR, FLORESTA, (LOJA_ESCONDIDA, RESGATE),
+                              MONTANHA, DESERTO, CAMPINA, GRANDE_SANTUARIO],
+                          {nome: [1] for nome in OPCIONAIS}, perder={"aknadin": 1})
+    fim = sem_respostas(veio)[-2:]
+    esperado = [f"perde:{'bakura-ladrao' if egito else 'aknadin'}", "fim de jogo"]
+    return [] if fim == esperado else [f"veio {fim}, e não {esperado}"], " ".join(fim)
+
+
+def decks(abrir, pasta, partidas):
+    """Jogos novos começados em horas diferentes: os temas variam, e cada deck vale e tem uma carta nova."""
+    import iniciais
+    erros, temas, decks_ = [], [], []
+    for i in range(partidas):
+        with abrir(pasta / str(i)) as g:
+            novo_jogo(g, demora=7 * i + i * i)
+            deck = struct.unpack("<40H", g.peek("gDuel_awPlayerDeck", 80))
+            tema = [t["nome"] for t in iniciais.TEMAS if marca(g, t["marca"])]
+        temas += tema
+        decks_.append(frozenset(deck))
+        if len(tema) != 1 or max(map(deck.count, deck)) > 3 or not 1 <= min(deck) or sum(c > 722 for c in deck) != 1:
+            erros.append(f"o deck {i} não vale: {tema}, {sorted(deck)}")
+    if len(set(temas)) < partidas // 3:
+        erros.append(f"os temas quase não mudam: {temas}")
+    return erros, f"{len(set(temas))} temas em {partidas} jogos novos"

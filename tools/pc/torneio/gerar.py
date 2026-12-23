@@ -1,15 +1,19 @@
 #!/usr/bin/env python3
-"""Gera os mods do torneio de 18 e dos prêmios equilibrados, e confere tudo.
+"""Gera os mods desta edição (adversários, história, prêmios, cartas novas e
+decks iniciais) e confere tudo.
 
-    python3 tools/pc/torneio/gerar.py              refaz os dois mods
+    python3 tools/pc/torneio/gerar.py              refaz os quatro mods
     python3 tools/pc/torneio/gerar.py --conferir   só confere (o ctest usa)
     python3 tools/pc/torneio/gerar.py --relatorio  mostra as tabelas
 
-Lê o que está em adversarios.py e as tabelas públicas do projeto
+Lê o que está em adversarios.py, falas.py, cenas.py (com roteiro.txt),
+cartas_novas.py e iniciais.py e as tabelas públicas do projeto
 (notes/card-catalog.csv, notes/research/fusion-and-drop-tables), e escreve:
 
     mods/equilibrio/       decks e prêmios dos 39 adversários do jogo
-    mods/grande-torneio/   os 9 rivais novos, com decks, prêmios e falas
+    mods/grande-torneio/   os personagens novos, com decks, prêmios, falas e cenas
+    mods/cartas-novas/     as cartas novas, e quem do disco as tem
+    mods/decks-iniciais/   os temas dos decks de quem começa
 
 As regras conferidas estão em `conferir`; notes/torneio.md explica os números.
 """
@@ -24,8 +28,14 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from adversarios import FAIXAS, JOGO, RARIDADE_FIXA, RARIDADE_MAGIA, RIVAIS, TORNEIO, VITRINE  # noqa: E402
+from adversarios import (FAIXAS, HISTORIA, JOGO, NOVAS_NO_JOGO, RARIDADE_FIXA, RARIDADE_MAGIA, RIVAIS,  # noqa: E402
+                         TORNEIO, VITRINE)
+import cartas_novas  # noqa: E402
+import cenas  # noqa: E402
 import falas  # noqa: E402
+import iniciais  # noqa: E402
+
+FICHAS = {**JOGO, **RIVAIS, **HISTORIA}
 
 TOTAL = 2048
 MAGIAS = ("Magic", "Trap", "Ritual", "Equip")
@@ -54,6 +64,8 @@ MINIMO = {"super": 12, "ultra": 9, "lendaria": 7}
 # chance máxima de uma super rara ou melhor é multiplicada por isto.
 GENEROSIDADE = [(1500, .6), (1950, .75), (2300, .88), (9999, 1.0)]
 ASSINATURA = 1.4     # uma carta de assinatura cai mais no dono dela
+# As cartas novas nos prêmios dos adversários do disco.
+PESO_DAS_NOVAS = {"comum": 60, "incomum": 48, "rara": 40, "super": 32, "ultra": 22, "lendaria": 12}
 
 
 def ler_cartas():
@@ -73,9 +85,41 @@ def ler_cartas():
         elif carta["magia"]:
             carta["raridade"] = por_efeito.get(carta["nome"], "incomum")
         else:
-            poder = max(carta["atk"], int(carta["def"] * .62))
-            carta["raridade"] = [nome for nome, piso in FAIXAS if poder >= piso][-1]
+            carta["raridade"] = raridade_pela_forca(carta)
     return cartas
+
+
+def raridade_pela_forca(carta):
+    poder = max(carta["atk"], int(carta["def"] * .62))
+    return [nome for nome, piso in FAIXAS if poder >= piso][-1]
+
+
+def com_novas(cartas):
+    """As 722 do disco e, com os números seguintes, as de cartas_novas.py."""
+    todas = dict(cartas)
+    for i, nova in enumerate(cartas_novas.CARTAS):
+        carta = {"id": 723 + i, "nome": nova["nome"], "tipo": nova["tipo"], "magia": False, "nova": True,
+                 "atk": nova["atk"], "def": nova["defesa"]}
+        todas[nova["nome"]] = {**carta, "raridade": raridade_pela_forca(carta)}
+    return todas
+
+
+def herdar_fusoes(fusoes):
+    """Uma carta nova funde como a sua carta base, e mais as de
+    cartas_novas.FUSOES."""
+    todas = {carta: dict(com) for carta, com in fusoes.items()}
+    familias = {}
+    for nova in cartas_novas.CARTAS:
+        familias.setdefault(nova["base"], []).append(nova["nome"])
+    for a, com in fusoes.items():
+        for b, resultado in com.items():
+            for x in [a] + familias.get(a, []):
+                for y in [b] + familias.get(b, []):
+                    todas.setdefault(x, {})[y] = resultado
+    for a, b, resultado in cartas_novas.FUSOES:
+        todas.setdefault(a, {})[b] = resultado
+        todas.setdefault(b, {})[a] = resultado
+    return todas
 
 
 def ler_decks_originais():
@@ -155,7 +199,8 @@ def afinidade(carta, ficha, original):
 
 
 def escolher_monstros(cartas, ficha, original, quantos):
-    notas = {nome: afinidade(carta, ficha, original) for nome, carta in cartas.items() if nome not in ficha["ases"]}
+    notas = {nome: afinidade(carta, ficha, original) for nome, carta in cartas.items()
+             if nome not in ficha["ases"] and not carta.get("nova")}
     ordem = sorted((n for n in notas if notas[n] > 0), key=lambda n: (-notas[n], cartas[n]["id"]))
     return ordem[:max(0, quantos - len(ficha["ases"]))]
 
@@ -171,7 +216,8 @@ def completar_simples(cartas, ficha, monstros):
     def nota(carta):
         poder = max(carta["atk"], int(carta["def"] * .62))
         return ficha["tipos"].get(carta["tipo"], 0) * 400 + poder
-    ordem = sorted((c for c in cartas.values() if not c["magia"] and not rara(c) and c["nome"] not in tem),
+    ordem = sorted((c for c in cartas.values()
+                    if not c["magia"] and not rara(c) and c["nome"] not in tem and not c.get("nova")),
                    key=lambda c: (-nota(c), c["id"]))
     return [c["nome"] for c in ordem[:falta]]
 
@@ -226,7 +272,8 @@ def escolher_parceiras(cartas, fusoes, ficha, monstros, deck):
         melhor, quanto = None, .004
         for nome in fusoes:
             carta = cartas[nome]
-            if nome in escolhidas or nome in ficha["ases"] or rara(carta) or carta["atk"] > ficha["teto"]:
+            if nome in escolhidas or nome in ficha["ases"] or rara(carta) or carta["atk"] > ficha["teto"] or \
+                    carta.get("nova"):
                 continue
             com = {**numero, nome: COPIAS_PARCEIRA}
             ganho = sum(pares_de_fusao(cartas, fusoes, com, ficha, nome).values())
@@ -446,6 +493,32 @@ IGUAIS = (["Ocean Mage", "Forest Mage", "Mountain Mage", "Desert Mage", "Meadow 
           ["High Mage Secmeton", "High Mage Anubisius", "High Mage Atenza", "High Mage Martis", "High Mage Kepura"])
 
 
+def acrescentar(pesos, novas):
+    """`pesos` como o jogo o deixa quando um mod só acrescenta cartas: elas
+    com o peso que têm, e as outras com o que sobra (tables.c, apply)."""
+    resto = TOTAL - sum(novas.values())
+    soma = sum(w for n, w in pesos.items() if n not in novas)
+    partes = {n: w * resto for n, w in pesos.items() if n not in novas}
+    saida = {n: parte // soma for n, parte in partes.items()}
+    for n in sorted(partes, key=lambda n: -(partes[n] % soma))[:resto - sum(saida.values())]:
+        saida[n] += 1
+    return {**{n: w for n, w in saida.items() if w}, **novas}
+
+
+def premios_das_novas(cartas):
+    """O que cada adversário do disco passa a dar: as cartas novas do deck
+    dele, com o peso de uma carta de assinatura da mesma raridade."""
+    saida = {}
+    for nome, novas in NOVAS_NO_JOGO.items():
+        generoso = next(vezes for ate, vezes in GENEROSIDADE if JOGO[nome]["forca"] < ate)
+        pesos = {n: round(PESO_DAS_NOVAS[cartas[n]["raridade"]] * (generoso if rara(cartas[n]) else 1)) for n in novas}
+        saida[nome] = {"pow": pesos, "tec": {n: max(1, round(w * .6)) for n, w in pesos.items()},
+                       "bcd": {n: w for n, w in pesos.items() if ORDEM[cartas[n]["raridade"]] < ORDEM["ultra"]}}
+    todas = {n: round(PESO[cartas[n]["raridade"]] * .6) for n in cartas if cartas[n].get("nova") and rara(cartas[n])}
+    saida[VITRINE] = {"pow": todas, "tec": dict(todas)}
+    return saida
+
+
 def conferir(cartas, decks, premios):
     """Cada regra que o equilíbrio promete; devolve as que não valem."""
     erros = []
@@ -471,8 +544,8 @@ def conferir(cartas, decks, premios):
         if nome in JOGO:
             for premio in premios[nome].values():
                 do_jogo |= set(premio)
-    faltam = [n for n in cartas if n not in do_jogo]
-    if len(cartas) != 722 or faltam:
+    faltam = [n for n, carta in cartas.items() if n not in do_jogo and not carta.get("nova")]
+    if sum(not carta.get("nova") for carta in cartas.values()) != 722 or faltam:
         erros.append(f"{len(faltam)} cartas não caem de ninguém do jogo: {', '.join(faltam[:8])}")
     # Nada de grind sem fim nem de carta boa em excesso.
     for nome, (chance, quem) in melhores_chances(premios).items():
@@ -488,11 +561,10 @@ def conferir(cartas, decks, premios):
     for antes, depois, a, b in zip(ordem, ordem[1:], forcas, forcas[1:]):
         if not 35 <= b - a <= 110:
             erros.append(f"torneio: de {antes} ({a:.0f}) para {depois} ({b:.0f})")
-    fichas = {**JOGO, **RIVAIS}
     for nome, deck in decks.items():
         real = melhor_da_mao(cartas, deck)
-        if abs(real - fichas[nome]["forca"]) > 25:
-            erros.append(f"{nome}: a melhor da mão é {real:.0f}, e a força pedida, {fichas[nome]['forca']}")
+        if abs(real - FICHAS[nome]["forca"]) > 25:
+            erros.append(f"{nome}: a melhor da mão é {real:.0f}, e a força pedida, {FICHAS[nome]['forca']}")
     # Adversários do mesmo degrau valem o mesmo: nenhum é o "melhor farm".
     for grupo in IGUAIS:
         valores = [valor(cartas, premios[n]["pow"]) for n in grupo]
@@ -530,7 +602,8 @@ def ordem_do_torneio():
 # --- escrita -----------------------------------------------------------------
 
 def por_id(cartas, pesos):
-    return {n: pesos[n] for n in sorted(pesos, key=lambda n: cartas[n]["id"])}
+    """Um deck ou um prêmio como vai para o arquivo: na ordem dos números, cada carta como o jogo a acha."""
+    return {cartas_novas.referencia(n): pesos[n] for n in sorted(pesos, key=lambda n: cartas[n]["id"])}
 
 
 def gravar(caminho, dado):
@@ -538,8 +611,16 @@ def gravar(caminho, dado):
     caminho.write_text(json.dumps(dado, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
-def arquivos(cartas, decks, premios):
-    """O que os dois mods têm: {caminho: conteúdo}."""
+def duelista(chave, ficha, slot):
+    """O duelists/<chave>.json de quem não é do disco."""
+    saida = {"copy": ficha["copia"], "name": ficha["nome"], "slot": slot, "face": ficha["rosto"]}
+    if "libera" in ficha:
+        saida["unlock"] = ficha["libera"]
+    return saida
+
+
+def arquivos(cartas, decks, premios, das_novas):
+    """O que os mods têm: {caminho: conteúdo}."""
     saida = {}
     for nome in list(JOGO) + [VITRINE]:
         tres = {p: {"replace": True, **por_id(cartas, w)} for p, w in premios[nome].items()}
@@ -547,41 +628,51 @@ def arquivos(cartas, decks, premios):
         if nome in decks:
             saida[f"mods/equilibrio/decks/{nome}.json"] = {"replace": True, **por_id(cartas, decks[nome])}
     saida["mods/equilibrio/mod.json"] = {
-        "id": "equilibrio", "name": "Prêmios equilibrados", "version": "1.0", "author": "recomp-br",
+        "id": "equilibrio", "name": "Prêmios equilibrados", "version": "1.1", "author": "recomp-br",
         "description": "As 722 cartas caem de algum adversário, cada um dá o que tem no deck, e a chance segue a "
                        "raridade (notes/torneio.md).",
         "enabled": True}
     saida["mods/grande-torneio/mod.json"] = {
-        "id": "grande-torneio", "name": "Grande Torneio KaibaCorp", "version": "1.0", "author": "recomp-br",
-        "description": "O torneio da KaibaCorp com 18 adversários em vez de 9; os novos também entram no Duelo Livre "
-                       "(notes/torneio.md).",
-        "enabled": True}
-    for i, chave in enumerate(ordem_do_torneio()):
-        if chave not in RIVAIS:
-            continue
-        ficha = RIVAIS[chave]
-        saida[f"mods/grande-torneio/duelists/{chave}.json"] = {
-            "copy": ficha["copia"], "name": ficha["nome"], "slot": 40 + i // 2,
-            "campaign": {"before": ficha["antes"], **falas.FALAS[chave]}}
+        "id": "grande-torneio", "name": "Grande Torneio e História", "version": "1.1", "author": "recomp-br",
+        "description": f"O torneio da KaibaCorp com 18 adversários em vez de 9, e cenas e personagens novos na "
+                       f"história: ao todo, {len(RIVAIS) + len(HISTORIA)} duelistas a mais, que também entram no "
+                       "Duelo Livre (notes/torneio.md, notes/historia.md).",
+        "enabled": True, "after": ["cartas-novas"]}
+    rivais = [chave for chave in ordem_do_torneio() if chave in RIVAIS]
+    for i, chave in enumerate(rivais + list(HISTORIA)):
+        ficha = FICHAS[chave]
+        entrada = saida[f"mods/grande-torneio/duelists/{chave}.json"] = duelista(chave, ficha, 40 + i)
+        if chave in RIVAIS:
+            entrada["campaign"] = {"before": ficha["antes"], "flag": f"0x{cenas.RIVAL_VENCIDO + i:X}",
+                                   **falas.FALAS[chave]}
         saida[f"mods/grande-torneio/decks/{chave}.json"] = {"replace": True, **por_id(cartas, decks[chave])}
         saida[f"mods/grande-torneio/drops/{chave}.json"] = {
             p: {"replace": True, **por_id(cartas, w)} for p, w in premios[chave].items()}
+    saida["mods/cartas-novas/mod.json"] = cartas_novas.mod()
+    for nome, novas in NOVAS_NO_JOGO.items():
+        saida[f"mods/cartas-novas/decks/{nome}.json"] = por_id(cartas, novas)
+    for nome, tres in das_novas.items():
+        saida[f"mods/cartas-novas/drops/{nome}.json"] = {p: por_id(cartas, w) for p, w in tres.items() if w}
+    saida["mods/decks-iniciais/mod.json"] = iniciais.mod(cartas, lambda pesos: por_id(cartas, pesos))
+    saida["mods/grande-torneio/story/scenes.json"] = cenas.cenas_json()
+    for idioma in ("pt", "en"):
+        saida[f"mods/grande-torneio/story/text-{idioma}.txt"] = cenas.texto(idioma)
     return saida
 
 
 def relatorio(cartas, fusoes, decks, premios):
-    fichas = {**JOGO, **RIVAIS}
     print("adversário            cartas  ATK médio  melhor da mão  raras S/A  valor POW/BCD/TEC  mãos com fusão")
     for nome in [n for n in JOGO if n not in TORNEIO][:8] + ordem_do_torneio() + \
-            [n for n in JOGO if n not in TORNEIO][8:]:
+            [n for n in JOGO if n not in TORNEIO][8:] + list(HISTORIA):
         deck = decks[nome]
         tres = premios[nome]
         frac = sum(w for n, w in tres["pow"].items() if rara(cartas[n])) / TOTAL
-        titulo = ("+ " + RIVAIS[nome]["nome"]) if nome in RIVAIS else nome
+        titulo = nome if nome in JOGO else "+ " + (FICHAS[nome]["nome"] if isinstance(FICHAS[nome]["nome"], str) else
+                                                   FICHAS[nome]["nome"]["pt"])
         print(f"{titulo:22}{len(deck):5}{forca_do_deck(cartas, deck):10.0f}{melhor_da_mao(cartas, deck):13.0f}"
               f"{frac:12.0%}   " + " ".join(f"{valor(cartas, tres[p]):5.1f}" for p in ("pow", "bcd", "tec")) +
-              f"{maos_com_fusao(cartas, fusoes, deck, fichas[nome]):11.0%}  " + maiores_fusoes(
-                  cartas, fusoes, deck, fichas[nome]))
+              f"{maos_com_fusao(cartas, fusoes, deck, FICHAS[nome]):11.0%}  " + maiores_fusoes(
+                  cartas, fusoes, deck, FICHAS[nome]))
     print("\nem quantas vitórias (S/A, 1 prêmio) cada carta sai no melhor lugar:")
     grupos = {}
     for nome, (chance, quem) in melhores_chances({n: p for n, p in premios.items() if n != VITRINE}).items():
@@ -599,6 +690,11 @@ def relatorio(cartas, fusoes, decks, premios):
             for carta in set().union(*tres.values()):
                 fontes[carta] = fontes.get(carta, 0) + 1
     contagem = sorted(fontes.values())
+    print("\ncartas novas (raridade, 1 em quantas vitórias no melhor lugar, com quem):")
+    chances = melhores_chances({n: p for n, p in premios.items() if n != VITRINE})
+    for nome in [n for n, carta in cartas.items() if carta.get("nova")]:
+        donos = [n for n, tres in premios.items() if n != VITRINE and any(nome in premio for premio in tres.values())]
+        print(f"  {nome:26}{cartas[nome]['raridade']:9}{1 / chances[nome][0]:4.0f}  {', '.join(donos)}")
     print(f"\nadversários por carta: mínimo {contagem[0]}, mediana {contagem[len(contagem) // 2]}, "
           f"máximo {contagem[-1]}; cartas com um só: {sum(v == 1 for v in contagem)}")
 
@@ -608,26 +704,45 @@ def main():
     opcoes.add_argument("--conferir", action="store_true")
     opcoes.add_argument("--relatorio", action="store_true")
     opcoes = opcoes.parse_args()
-    cartas = ler_cartas()
-    for nome, ficha in {**JOGO, **RIVAIS}.items():
+    do_disco = ler_cartas()
+    cartas = com_novas(do_disco)
+    erros = cartas_novas.conferir(do_disco) + falas.conferir() + cenas.conferir()
+    for nome, ficha in FICHAS.items():
         for carta in list(ficha["ases"]) + list(ficha["magias"]):
-            if carta not in cartas:
+            if carta not in (do_disco if nome in JOGO else cartas):
                 sys.exit(f"adversarios.py: {nome} tem uma carta que não existe: {carta!r}")
             if cartas[carta]["magia"] != (carta in ficha["magias"]):
                 sys.exit(f"adversarios.py: {nome}: {carta!r} está na lista errada")
     originais = ler_decks_originais()
-    fusoes = ler_fusoes(cartas)
-    decks = montar_decks(cartas, fusoes, originais, JOGO, completar=True)
-    decks.update(montar_decks(cartas, fusoes, originais, RIVAIS, completar=False))
-    fichas = {**JOGO, **RIVAIS}
-    premios = {nome: montar_premios(cartas, fichas[nome], deck) for nome, deck in decks.items()}
-    igualar(cartas, fichas, decks, premios)
-    premios[VITRINE] = vitrine(cartas, premios)
-    erros = conferir(cartas, decks, premios) + falas.conferir()
+    fusoes_do_disco = ler_fusoes(do_disco)
+    fusoes = herdar_fusoes(fusoes_do_disco)
+    decks = montar_decks(do_disco, fusoes_do_disco, originais, JOGO, completar=True)
+    for fichas in (RIVAIS, HISTORIA):
+        decks.update(montar_decks(cartas, fusoes, originais, fichas, completar=False))
+    premios = {nome: montar_premios(cartas, FICHAS[nome], deck) for nome, deck in decks.items()}
+    igualar(cartas, FICHAS, decks, premios)
+    premios[VITRINE] = vitrine(do_disco, premios)
+    # Só com as 722 (o mod das cartas novas desligado) as regras já valem, e
+    # com elas também: é este o jogo que sai da caixa.
+    do_jogo = {nome: deck for nome, deck in decks.items() if nome not in HISTORIA}
+    erros += conferir(cartas, do_jogo, {nome: premios[nome] for nome in list(do_jogo) + [VITRINE]})
+    das_novas = premios_das_novas(cartas)
+    finais = {nome: acrescentar(deck, NOVAS_NO_JOGO.get(nome, {})) for nome, deck in decks.items()}
+    premios_finais = {nome: {qual: acrescentar(premio, das_novas.get(nome, {}).get(qual, {}))
+                             for qual, premio in tres.items()} for nome, tres in premios.items()}
+    erros += [f"com as cartas novas: {erro}" for erro in conferir(cartas, finais, premios_finais)]
+    ninguem = [n for n, carta in cartas.items() if carta.get("nova") and
+               sum(any(n in premio for premio in tres.values()) for nome, tres in premios_finais.items()
+                   if nome != VITRINE) < 2]
+    if ninguem:
+        erros.append(f"cartas novas com menos de dois donos: {', '.join(ninguem)}")
+    dos_temas, base, medidas = iniciais.conferir(RAIZ, cartas, fusoes)
+    erros += dos_temas
     if opcoes.relatorio:
-        relatorio(cartas, fusoes, decks, premios)
-    saida = {caminho: json.dumps(dado, ensure_ascii=False, indent=1) + "\n"
-             for caminho, dado in arquivos(cartas, decks, premios).items()}
+        relatorio(cartas, fusoes, finais, premios_finais)
+        iniciais.relatorio(base, medidas)
+    saida = {caminho: dado if isinstance(dado, str) else json.dumps(dado, ensure_ascii=False, indent=1) + "\n"
+             for caminho, dado in arquivos(cartas, decks, premios, das_novas).items()}
     if opcoes.conferir:
         for caminho, texto in saida.items():
             arquivo = RAIZ / caminho
@@ -637,12 +752,14 @@ def main():
         print("erro:", erro, file=sys.stderr)
     if not opcoes.conferir and not opcoes.relatorio and not erros:
         for pasta in ("mods/equilibrio/decks", "mods/equilibrio/drops", "mods/grande-torneio/decks",
-                      "mods/grande-torneio/drops", "mods/grande-torneio/duelists"):
+                      "mods/grande-torneio/drops", "mods/grande-torneio/duelists", "mods/cartas-novas/decks",
+                      "mods/cartas-novas/drops"):
             shutil.rmtree(RAIZ / pasta, ignore_errors=True)
         for caminho, texto in saida.items():
             (RAIZ / caminho).parent.mkdir(parents=True, exist_ok=True)
             (RAIZ / caminho).write_text(texto, encoding="utf-8")
-        print(f"{len(saida)} arquivos escritos; {len(cartas)} cartas, todas com quem as dê")
+        print(f"{len(saida)} arquivos escritos; {len(cartas)} cartas, todas com quem as dê; "
+              f"{len(FICHAS)} adversários; {len(cenas.CENAS)} cenas")
     return 1 if erros else 0
 
 

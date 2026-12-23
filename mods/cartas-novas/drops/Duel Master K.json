@@ -1,0 +1,20 @@
+{
+ "pow": {
+  "cartas-novas:dark-magician-girl:1": 20,
+  "cartas-novas:buster-blader:1": 13,
+  "cartas-novas:panther-warrior:1": 20,
+  "cartas-novas:jinzo:1": 13,
+  "cartas-novas:insect-queen:1": 20,
+  "cartas-novas:dark-necrofear:1": 20,
+  "cartas-novas:barrel-dragon:1": 13
+ },
+ "tec": {
+  "cartas-novas:dark-magician-girl:1": 20,
+  "cartas-novas:buster-blader:1": 13,
+  "cartas-novas:panther-warrior:1": 20,
+  "cartas-novas:jinzo:1": 13,
+  "cartas-novas:insect-queen:1": 20,
+  "cartas-novas:dark-necrofear:1": 20,
+  "cartas-novas:barrel-dragon:1": 13
+ }
+}

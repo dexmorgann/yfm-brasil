@@ -26,7 +26,7 @@ MANIFEST_KEYS = ("id", "name", "version", "author", "description", "library", "e
                  "conflicts", "priority", "settings", "fusions", "equips", "rituals", "drops", "decks", "duelists", "text",
                  "font",
                  "chest_overflow", "terrain_bonus", "trap_thresholds", "equip_bonus_default", "passwords",
-                 "starter", "starter_pools", "limits", "guardian_stars", "packs", "pack_shop", "card_text_colors", "card_layout",
+                 "starter", "starter_pools", "starter_themes", "limits", "guardian_stars", "packs", "pack_shop", "card_text_colors", "card_layout",
                  "palette_ramps", "title", "menu", "ui", "tower", "card_types", "attributes", "fields",
                  "models")
 

@@ -2,8 +2,12 @@
  "copy": "Ocean Mage",
  "name": "Mako Tsunami",
  "slot": 43,
+ "face": {
+  "card": "High Tide Gyojin"
+ },
  "campaign": {
   "before": "Bandit Keith",
+  "flag": "0xD3",
   "title": {
    "en": "Challenge Match #4",
    "pt": "Desafio nº 4"
@@ -11,10 +15,12 @@
   "intro": {
    "en": [
     "Can you smell the sea, Yugi?\nThe tide is coming in!",
+    "My father used to say the sea\nremembers everything. Today it\ntold me about a desert. Odd!",
     "The ocean is my duel field,\nand I'll drag you down\nto the bottom of it!"
    ],
    "pt": [
     "Sente o cheiro do mar, Yugi?\nÉ a maré subindo!",
+    "Meu pai dizia que o mar lembra\nde tudo. Hoje ele me falou de\num deserto. Que estranho!",
     "O oceano é o meu campo de\nduelo, e eu vou te levar\npro fundo!"
    ]
   },

@@ -3,7 +3,7 @@
   "replace": true,
   "Hitotsu-me Giant": 43,
   "Ryu-kishin": 43,
-  "Battle Ox": 36,
+  "Battle Ox": 37,
   "Mountain Warrior": 46,
   "Saggi the Dark Clown": 46,
   "Sangan": 43,
@@ -28,7 +28,7 @@
   "Meda Bat": 46,
   "Embryonic Beast": 46,
   "Prevent Rat": 43,
-  "Wicked Mirror": 45,
+  "Wicked Mirror": 46,
   "Megirus Light": 46,
   "Gorgon Egg": 46,
   "King Fog": 43,
@@ -43,10 +43,10 @@
   "Needle Ball": 46,
   "Fungi of the Musk": 46,
   "Invader from Another Dimension": 46,
-  "Wretched Ghost of the Attic": 45,
+  "Wretched Ghost of the Attic": 46,
   "Little Chimera": 46,
-  "Obese Marmot of Nefariousness": 46,
-  "Hiro's Shadow Scout": 46
+  "Hiro's Shadow Scout": 46,
+  "cartas-novas:giant-rat:1": 43
  },
  "bcd": {
   "replace": true,
@@ -57,7 +57,7 @@
   "Saggi the Dark Clown": 44,
   "Sangan": 41,
   "Kuriboh": 44,
-  "Castle of Dark Illusions": 41,
+  "Castle of Dark Illusions": 42,
   "Mask of Darkness": 44,
   "Job-change Mirror": 44,
   "Sleeping Lion": 41,
@@ -65,7 +65,7 @@
   "The Shadow Who Controls the Dark": 44,
   "Dig Beak": 44,
   "Dark Prisoner": 44,
-  "Ancient Brain": 41,
+  "Ancient Brain": 42,
   "Claw Reacher": 41,
   "Dark Shade": 41,
   "Gate Deeg": 44,
@@ -96,10 +96,10 @@
   "Needle Ball": 44,
   "Fungi of the Musk": 44,
   "Invader from Another Dimension": 44,
-  "Wretched Ghost of the Attic": 43,
+  "Wretched Ghost of the Attic": 44,
   "Little Chimera": 44,
-  "Obese Marmot of Nefariousness": 44,
-  "Hiro's Shadow Scout": 44
+  "Hiro's Shadow Scout": 44,
+  "cartas-novas:giant-rat:1": 41
  },
  "tec": {
   "replace": true,
@@ -130,7 +130,7 @@
   "Meda Bat": 32,
   "Embryonic Beast": 32,
   "Prevent Rat": 30,
-  "Wicked Mirror": 31,
+  "Wicked Mirror": 32,
   "Megirus Light": 32,
   "Gorgon Egg": 32,
   "King Fog": 30,
@@ -149,10 +149,10 @@
   "Needle Ball": 32,
   "Fungi of the Musk": 32,
   "Invader from Another Dimension": 32,
-  "Wretched Ghost of the Attic": 31,
+  "Wretched Ghost of the Attic": 32,
   "Little Chimera": 32,
-  "Obese Marmot of Nefariousness": 32,
   "Hiro's Shadow Scout": 32,
-  "Crush Card": 19
+  "Crush Card": 19,
+  "cartas-novas:giant-rat:1": 30
  }
 }

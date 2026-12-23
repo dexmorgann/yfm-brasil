@@ -1,4 +1,4 @@
-"""Quem é quem no torneio de 18: tema, força e cartas de assinatura.
+"""Quem é quem: tema, força e cartas de assinatura de cada adversário.
 
 Este é o arquivo para mexer quando quiser mudar um adversário; depois rode
 `python3 tools/pc/torneio/gerar.py`, que refaz os mods e confere as regras
@@ -15,6 +15,16 @@ Campos de um adversário:
   magias   magias, equipamentos, armadilhas e rituais, com peso
   fracao   fração do deck que são magias
   raras    fração dos prêmios (S/A POW) que são super raras ou melhores
+
+E dos que não são do disco (RIVAIS e HISTORIA):
+  copia    o adversário do disco que empresta o que falta: o modo de jogar e a
+           etapa da dificuldade
+  rosto    de onde sai o retrato, sempre do disco do jogador: um personagem que
+           ele já tem ("dialog", "duelist") ou a carta de assinatura ("card"),
+           com outras cores se for o caso. Um PNG na pasta `portraits` do
+           jogador, com o nome da chave, entra no lugar (notes/torneio.md)
+  libera   as condições para aparecer no Duelo Livre; sem isso, aparece depois
+           de vencido na história
 """
 
 TERRENOS = {"Forest": 330, "Wasteland": 331, "Mountain": 332, "Sogen": 333, "Umi": 334, "Yami": 335}
@@ -325,48 +335,56 @@ VITRINE = "Duel Master K"
 RIVAIS = {
     "mokuba": dict(
         nome="Mokuba Kaiba", antes="Rex Raptor", copia="Seto", forca=880, teto=1300, raras=0.05, fracao=0.09,
+        rosto={"duelist": "Kaiba", "saturation": 45, "light": 92},
         tipos={"Fiend": 1.2, "Machine": 1, "Beast": 1, "Beast-Warrior": 1},
         ases={"Kaiser Dragon": 2, "Saggi the Dark Clown": 50, "Ryu-kishin": 50, "Hitotsu-me Giant": 40, "Battle Ox": 9,
-              "Kuriboh": 30, "Cyber-Stein": 24, "La Jinn the Mystical Genie": 4},
+              "Kuriboh": 30, "Cyber-Stein": 24, "La Jinn the Mystical Genie": 4, "Giant Rat": 14},
         magias={"Crush Card": .3, "Sparks": 2, "Red Medicine": 2, "Stop Defense": 1, "Yami": 1.5}),
     "tea": dict(
         nome="Téa Gardner", antes="Weevil Underwood", copia="Teana", forca=1050, teto=1500, raras=0.07, fracao=0.14,
+        rosto={"duelist": "Teana"},
         tipos={"Fairy": 2, "Spellcaster": 1.2, "Winged Beast": .5},
         ases={"Firewing Pegasus": 3, "Shining Friendship": 40, "Dark Witch": 9, "Fairy's Gift": 30, "Maha Vailo": 16, "Petit Angel": 30,
-              "Happy Lover": 36, "Water Omotics": 26, "Magician of Faith": 24, "Spirit of the Harp": 24},
+              "Happy Lover": 36, "Water Omotics": 26, "Magician of Faith": 24, "Spirit of the Harp": 24,
+              "Shining Angel": 24, "Dark Magician Girl": 2},
         magias={"Swords of Revealing Light": .3, "Dian Keto the Cure Master": .5, "Elf's Light": 2, "Red Medicine": 2, "Soul of the Pure": 1, "Mooyan Curry": 1.5, "Horn of Light": 1,
                 "Sogen": 1.5}),
     "bonz": dict(
         nome="Bonz", antes="Mai Valentine", copia="Villager 3", forca=1210, teto=1650, raras=0.09, fracao=0.14,
+        rosto={"card": "Pumpking the King of Ghosts"},
         tipos={"Zombie": 2.4, "Fiend": .8},
         ases={"Ushi Oni": 3, "Soul Hunter": 2, "Armored Zombie": 40, "Dragon Zombie": 36, "Clown Zombie": 40, "Pumpking the King of Ghosts": 10,
-              "The Snake Hair": 30, "Crass Clown": 26, "Great Mammoth of Goldfine": 3, "Dokurorider": 5},
+              "The Snake Hair": 30, "Crass Clown": 26, "Great Mammoth of Goldfine": 3, "Dokurorider": 5, "Pyramid Turtle": 30},
         magias={"Violet Crystal": 2, "Yami": 2, "Eatgaboon": 1, "Hinotama": 1.5, "Goblin Fan": .8,
                 "Black Pendant": 1}),
     "mako": dict(
         nome="Mako Tsunami", antes="Bandit Keith", copia="Ocean Mage", forca=1360, teto=1800, raras=0.11, fracao=0.16,
+        rosto={"card": "High Tide Gyojin"},
         tipos={"Fish": 2, "Aqua": 1.3, "Sea Serpent": 1.8},
         ases={"Sea King Dragon": 5, "Aqua Dragon": 3, "Great White": 30, "7 Colored Fish": 18, "Kairyu-shin": 18, "Jellyfish": 36, "Fortress Whale": 4,
-              "Deepsea Shark": 12, "Man-eating Black Shark": 8, "Amphibious Bugroth": 18, "Spike Seadra": 26},
+              "Deepsea Shark": 12, "Man-eating Black Shark": 8, "Amphibious Bugroth": 18, "Spike Seadra": 26, "The Legendary Fisherman": 10, "Cure Mermaid": 22},
         magias={"Umi": 4, "Power of Kaishin": 1.5, "Steel Shell": 1.5, "Fortress Whale's Oath": .7,
                 "Goblin's Secret Remedy": 1, "Bear Trap": .8}),
     "espa-roba": dict(
         nome="Espa Roba", antes="Shadi", copia="Bandit Keith", forca=1500, teto=1850, raras=0.12, fracao=0.17,
+        rosto={"card": "Jinzo #7"},
         tipos={"Machine": 2, "Thunder": 1.2, "Warrior": .5},
         ases={"Launcher Spider": 5, "Cyber Soldier": 30, "Giant Mech-soldier": 22, "Mechanicalchacer": 18, "Machine King": 8,
               "Royal Guard": 14, "Oscillo Hero": 30, "Labyrinth Tank": 4, "Cyber Commander": 24,
-              "Holograh": 24},
+              "Holograh": 24, "Jinzo": 5, "UFO Turtle": 24},
         magias={"Megamorph": .5, "Machine Conversion Factory": 1.5, "Electro-whip": 1.5, "Reverse Trap": 1.2,
                 "Fake Trap": 1.2, "Invisible Wire": 1, "Cyber Shield": 1, "Dark-piercing Light": 1.2}),
     "panik": dict(
         nome="Panik", antes="Yami Bakura", copia="Mage Soldier", forca=1625, teto=1900, raras=0.14, fracao=0.20,
+        rosto={"card": "King of Yamimakai"},
         tipos={"Fiend": 2.2, "Zombie": .7, "Spellcaster": .5},
         ases={"Fiend's Mirror": 4, "Castle of Dark Illusions": 40, "King of Yamimakai": 14, "Reaper of the Cards": 36, "Barox": 36,
-              "Metal Guardian": 36, "Dark Chimera": 24, "Air Eater": 8, "Dragon Seeker": 7},
+              "Metal Guardian": 36, "Dark Chimera": 24, "Air Eater": 8, "Dragon Seeker": 7, "Giant Germ": 24},
         magias={"Yami": 4, "Swords of Revealing Light": .6, "Sword of Dark Destruction": 1.5, "Dark Energy": 1.2,
                 "Invisible Wire": 1, "Shadow Spell": .8, "Stop Defense": 1.2, "Beastry Mirror Ritual": .5}),
     "para-e-dox": dict(
         nome="Para & Dox", antes="Pegasus", copia="Labyrinth Mage", forca=1740, teto=1950, raras=0.16, fracao=0.18,
+        rosto={"card": "Gate Guardian"},
         tipos={"Warrior": 1.2, "Insect": 1, "Thunder": 1.2, "Rock": 1, "Machine": .7},
         ases={"Labyrinth Wall": 30, "Wall Shadow": 24, "Jirai Gumo": 12, "Dungeon Worm": 22, "Monster Tamer": 20,
               "Guardian of the Labyrinth": 20, "Labyrinth Tank": 7, "Sanga of the Thunder": 3, "Kazejin": 3,
@@ -375,20 +393,233 @@ RIVAIS = {
                 "House of Adhesive Tape": 1, "Laser Cannon Armor": 1, "Umi": 1}),
     "arkana": dict(
         nome="Arkana", antes="Isis", copia="High Mage Martis", forca=1850, teto=2000, raras=0.18, fracao=0.22,
+        rosto={"card": "Dark Magician", "hue": 80},
         tipos={"Spellcaster": 2.4, "Fiend": .7, "Warrior": .4},
         ases={"Dark Magician": 8, "Illusionist Faceless Mage": 36, "Dark Elf": 18, "Gemini Elf": 20,
               "Skull Knight": 3, "Musician King": 24, "Mask of Shine & Dark": 5, "Rogue Doll": 30,
-              "Magician of Black Chaos": 1},
+              "Magician of Black Chaos": 1, "Apprentice Magician": 20},
         magias={"Dark Magic Ritual": .5, "Spellbinding Circle": 1.2, "Shadow Spell": 1, "Book of Secret Arts": 2,
                 "Yami": 2, "Bear Trap": 1, "Bad Reaction to Simochi": 1, "Dark Hole": .6, "Contruct of Mask": .5}),
     "joey": dict(
         nome="Joey Wheeler", antes="Kaiba", copia="Jono", forca=1955, teto=2050, raras=0.20, fracao=0.18,
+        rosto={"dialog": "0x4B"},
         tipos={"Warrior": 2, "Beast-Warrior": 1.2, "Dragon": 1},
         ases={"Red-eyes B. Dragon": 8, "Flame Swordsman": 24, "Axe Raider": 26, "Baby Dragon": 18, "Time Wizard": 16,
               "Thousand Dragon": 7, "Garoozis": 24, "Rude Kaiser": 24, "Swordstalker": 14, "Hungry Burger": 8,
-              "Judge Man": 10, "Meteor B. Dragon": 1},
+              "Judge Man": 10, "Meteor B. Dragon": 1, "Gearfried the Iron Knight": 14,
+              "Panther Warrior": 8, "Rocket Warrior": 20},
         magias={"Salamandra": 2, "Kunai with Chain": 1.5, "Legendary Sword": 1.5, "Hamburger Recipe": 1,
                 "Fake Trap": 1.2, "Sogen": 2, "Bright Castle": .7, "Tremendous Fire": .5}),
+}
+
+# --- a história e o Duelo Livre ----------------------------------------------
+# Quem as cenas novas (cenas.py, roteiro-pt.txt) põem no caminho, na ordem em
+# que aparecem, e as versões que só o Duelo Livre tem. Os que se repetem são
+# versões do mesmo personagem, cada uma com o baralho da época.
+MANA = {"card": "Witch's Apprentice", "saturation": 130, "light": 115}
+HISTORIA = {
+    # O Egito, antes do golpe
+    "mana": dict(
+        nome="Mana", rosto=MANA, copia="Jono", forca=765, teto=900, raras=0.03, fracao=0.10,
+        tipos={"Spellcaster": 2, "Fairy": .7, "Beast": .4},
+        ases={"Apprentice Magician": 60, "Witch's Apprentice": 50, "Magician of Faith": 40, "Angelwitch": 30,
+              "Mystic Lamp": 30, "Lady of Faith": 14, "White Magical Hat": 14, "Kuriboh": 20,
+              "Dark Magician Girl": 1.5},
+        magias={"Book of Secret Arts": 2, "Yami": 1.5, "Red Medicine": 2, "Sparks": 2, "Goblin's Secret Remedy": .6}),
+    "isis-sacerdotisa": dict(
+        nome={"en": "Priestess Isis", "pt": "Sacerdotisa Isis"}, rosto={"duelist": "Isis"}, copia="Teana",
+        forca=740, teto=900, raras=0.03, fracao=0.11,
+        tipos={"Fairy": 1.8, "Spellcaster": .7, "Aqua": .6},
+        ases={"Hourglass of Life": 40, "Hourglass of Courage": 24, "Weather Control": 40, "Tenderness": 40,
+              "Mystical Elf": 26, "Goddess with the Third Eye": 12, "Shining Angel": 6, "Wing Egg Elf": 30},
+        magias={"Elf's Light": 2, "Soul of the Pure": .6, "Red Medicine": 3, "Sogen": 2, "Mooyan Curry": 2}),
+    "mahad": dict(
+        nome="Mahad", rosto={"card": "Dark Magician"}, copia="Villager 3", forca=870, teto=1250, raras=0.05,
+        fracao=0.13,
+        tipos={"Spellcaster": 2.2, "Rock": .4, "Fiend": .4},
+        ases={"Masked Sorcerer": 40, "Ancient Sorcerer": 30, "Djinn the Watcher of the Wind": 30, "Akakieisu": 30,
+              "Illusionist Faceless Mage": 14, "Aqua Madoor": 14, "Eldeen": 30, "Dryad": 12, "Rogue Doll": 5},
+        magias={"Book of Secret Arts": 2, "Spellbinding Circle": .8, "Yami": 2, "Shadow Spell": .5,
+                "Eternal Rest": .6, "Cursebreaker": 1}),
+    "bakura-ladrao": dict(
+        nome={"en": "Bakura the Thief", "pt": "Bakura, o Ladrão"},
+        rosto={"duelist": "Yami Bakura", "saturation": 120, "light": 85}, copia="Seto", forca=935, teto=1350,
+        raras=0.06, fracao=0.13,
+        tipos={"Zombie": 1.6, "Fiend": 1.4, "Warrior": .4},
+        ases={"The Bewitching Phantom Thief": 40, "Burglar": 40, "Pyramid Turtle": 14, "Giant Germ": 18,
+              "Armed Ninja": 20, "Doron": 30, "Dark Assailant": 16, "Vishwar Randi": 24, "Skull Stalker": 24},
+        magias={"Dark Energy": 1.5, "Yami": 2, "Violet Crystal": 1.5, "Stop Defense": 1, "Wasteland": 1.5,
+                "Black Pendant": 1}),
+    # O torneio da KaibaCorp
+    "solomon": dict(
+        nome="Solomon Muto", rosto={"duelist": "Simon Muran"}, copia="Simon Muran", forca=845, teto=1150, raras=0.05,
+        fracao=0.10,
+        tipos={"Spellcaster": 1, "Rock": 1, "Fairy": .6, "Machine": .5, "Zombie": .3},
+        ases={"Exodia the Forbidden": 2, "Right Leg of the Forbidden One": 8, "Left Leg of the Forbidden One": 8,
+              "Right Arm of the Forbidden One": 8, "Left Arm of the Forbidden One": 8, "Mystical Elf": 20,
+              "Ancient Elf": 8, "Giant Soldier of Stone": 8, "Ancient Jar": 30, "Ancient Brain": 20,
+              "Ancient Sorcerer": 16, "Mystic Lamp": 24, "Ancient Tree of Enlightenment": 30, "Time Wizard": 10},
+        magias={"Red Medicine": 2, "Dian Keto the Cure Master": .3, "Cursebreaker": 1, "Hinotama": 1.5, "Sogen": 1.5}),
+    "joey-reino": dict(
+        nome={"en": "Joey (Kingdom)", "pt": "Joey (Reino)"}, rosto={"dialog": "0x4B"}, copia="Bandit Keith",
+        forca=1395, teto=1750, raras=0.10, fracao=0.14,
+        tipos={"Warrior": 2, "Beast-Warrior": 1.2, "Dragon": .6, "Rock": .3},
+        ases={"Masaki the Legendary Swordsman": 40, "Kojikocy": 30, "Axe Raider": 24, "Garoozis": 10, "Tiger Axe": 30,
+              "Karbonala Warrior": 24, "Battle Warrior": 20, "Baby Dragon": 26, "Time Wizard": 20,
+              "Flame Swordsman": 8, "Swamp Battleguard": 8, "Lava Battleguard": 14, "Rock Ogre Grotto #1": 14,
+              "Rocket Warrior": 14, "Red-eyes B. Dragon": 2, "Thousand Dragon": 2},
+        magias={"Kunai with Chain": 1.5, "Salamandra": 1.2, "Legendary Sword": 1.5, "Sogen": 2, "Sparks": 1,
+                "Reverse Trap": .8, "Fake Trap": 1}),
+    "yugi": dict(
+        nome="Yugi Muto", rosto={"dialog": "0x49"}, copia="Shadi", forca=1655, teto=1850, raras=0.14, fracao=0.17,
+        tipos={"Spellcaster": 1.2, "Fiend": 1, "Dragon": 1, "Beast": .6, "Beast-Warrior": .6, "Warrior": .8},
+        ases={"Dark Magician": 7, "Summoned Skull": 6, "Celtic Guardian": 30, "Gaia the Fierce Knight": 8,
+              "Curse of Dragon": 10, "Feral Imp": 30, "Beaver Warrior": 24, "Winged Dragon #1": 26, "Silver Fang": 20,
+              "Mystical Elf": 20, "Mammoth Graveyard": 20, "Giant Soldier of Stone": 24, "Kuriboh": 20,
+              "Gaia the Dragon Champion": 1.5, "Magician of Black Chaos": .7},
+        magias={"Horn of the Unicorn": 1.5, "Book of Secret Arts": 1.5, "Swords of Revealing Light": .7,
+                "Spellbinding Circle": 1, "Dark Hole": .5, "Black Luster Ritual": .4, "Dark Magic Ritual": .4,
+                "Mystical Moon": 1, "Yami": 1.5}),
+    # De volta ao Egito
+    "shada": dict(
+        nome="Shada", rosto={"duelist": "Shadi", "light": 88}, copia="Mage Soldier", forca=1830, teto=1950, raras=0.15,
+        fracao=0.17,
+        tipos={"Fairy": 1.6, "Rock": 1.4, "Fiend": .5, "Warrior": .5},
+        ases={"Millennium Golem": 14, "Millennium Shield": 16, "Mystical Sand": 7, "Guardian of the Throne Room": 18,
+              "Protector of the Throne": 16, "Gyakutenno Megami": 18, "Orion the Battle King": 20,
+              "Firewing Pegasus": 5, "Stone D.": 8, "Shining Angel": 20, "Chakra": 3},
+        magias={"Curse of Millennium Shield": .8, "Bright Castle": 1, "Silver Bow and Arrow": 1.5,
+                "Winged Trumpeter": .8, "Sogen": 1.5, "Soul of the Pure": 1, "Eternal Rest": .6,
+                "Spellbinding Circle": 1, "Horn of Light": 1}),
+    "mana-maga": dict(
+        nome={"en": "Mana the Magician", "pt": "Mana, a Maga"}, rosto={**MANA, "hue": 340, "light": 100},
+        copia="Teana 2nd", forca=1885, teto=2050, raras=0.17, fracao=0.18,
+        tipos={"Spellcaster": 2.2, "Fairy": 1, "Fiend": .3},
+        ases={"Dark Magician Girl": 14, "Dark Elf": 16, "Gemini Elf": 20, "Maha Vailo": 24,
+              "Maiden of the Moonlight": 24, "Musician King": 18, "Dark Magician": 4, "Apprentice Magician": 16,
+              "Spirit of the Winds": 18, "Ill Witch": 24, "Firewing Pegasus": 4},
+        magias={"Book of Secret Arts": 2, "Elf's Light": 1, "Swords of Revealing Light": .5, "Yami": 1.5,
+                "Dian Keto the Cure Master": .7, "Bright Castle": .8, "Mooyan Curry": 1, "Spellbinding Circle": 1}),
+    "karim": dict(
+        nome="Karim", rosto={"card": "Judge Man"}, copia="Jono 2nd", forca=1935, teto=2050, raras=0.18, fracao=0.17,
+        tipos={"Warrior": 2, "Rock": 1.2, "Beast-Warrior": .8},
+        ases={"Judge Man": 14, "Empress Judge": 12, "The Judgement Hand": 30, "Performance of Sword": 14,
+              "Swordstalker": 12, "Warrior of Tradition": 18, "Millennium Golem": 10, "Mystical Sand": 6,
+              "Rabid Horseman": 10, "Skull Guardian": 7, "Marauding Captain": 16, "Black Luster Soldier": .8,
+              "Garma Sword": 4},
+        magias={"Legendary Sword": 1.5, "Axe of Despair": 1.2, "Invigoration": 1, "Sogen": 1.5,
+                "Black Luster Ritual": .4, "Garma Sword Oath": .6, "Warrior Elimination": .5, "Reverse Trap": .8,
+                "Cyber Shield": .8}),
+    "kisara": dict(
+        nome="Kisara", rosto={"card": "Maiden of the Moonlight", "saturation": 35, "light": 125},
+        copia="High Mage Secmeton", forca=2130, teto=2150, raras=0.22, fracao=0.18,
+        tipos={"Dragon": 2, "Fairy": 1.4, "Spellcaster": .4},
+        ases={"Blue-eyes White Dragon": 10, "Luster Dragon": 26, "Seiyaryu": 8, "Kaiser Dragon": 12,
+              "Fairy Dragon": 24, "LaMoon": 20, "Maiden of the Moonlight": 24, "Shining Friendship": 20,
+              "Masked Dragon": 24, "Curse of Dragon": 12, "Serpent Night Dragon": 7, "Sky Dragon": 20,
+              "Blue-eyes Ultimate Dragon": .7},
+        magias={"Dragon Treasure": 2, "Mountain": 2, "Elf's Light": 1, "Breath of Light": .6,
+                "Swords of Revealing Light": .6, "Ultimate Dragon": .4, "Dian Keto the Cure Master": .7,
+                "Horn of Light": 1}),
+    "rei-dos-ladroes": dict(
+        nome={"en": "Thief King Bakura", "pt": "Rei dos Ladrões"},
+        rosto={"duelist": "Yami Bakura", "hue": 330, "saturation": 130, "light": 78}, copia="High Mage Anubisius",
+        forca=2230, teto=2250, raras=0.24, fracao=0.18,
+        tipos={"Fiend": 2, "Zombie": 1.6},
+        ases={"Dark Necrofear": 10, "Summoned Skull": 12, "Chakra": 10, "Great Mammoth of Goldfine": 18,
+              "Soul Hunter": 18, "Ushi Oni": 18, "Zoa": 5, "Bickuribox": 12, "Dokurorider": 18, "Pyramid Turtle": 16,
+              "Giant Germ": 16, "Psycho-Puppet": 16, "Dragon Seeker": 14},
+        magias={"Yami": 2.5, "Dark Energy": 1.5, "Sword of Dark Destruction": 1.5, "Dark Hole": .8, "Black Pendant": 1,
+                "Resurrection of Chakra": .6, "Bad Reaction to Simochi": .8, "Crush Card": .4, "Shadow Spell": .8}),
+    "mahad-mago": dict(
+        nome={"en": "Mahad, Dark Mage", "pt": "Mahad, Mago Negro"}, rosto={"card": "Dark Magician", "light": 115},
+        copia="High Mage Martis", forca=2290, teto=2200, raras=0.25, fracao=0.18,
+        tipos={"Spellcaster": 2.6, "Fiend": .6, "Warrior": .3},
+        ases={"Dark Magician": 28, "Magician of Black Chaos": 3, "Skull Knight": 10, "Mask of Shine & Dark": 18,
+              "Dark Elf": 20, "Dark Magician Girl": 9, "Kazejin": 8, "Cosmo Queen": 4, "Gemini Elf": 20,
+              "Illusionist Faceless Mage": 20},
+        magias={"Book of Secret Arts": 2, "Dark Magic Ritual": .5, "Yami": 1.5, "Spellbinding Circle": 1,
+                "Shadow Spell": 1, "Swords of Revealing Light": .5, "Malevolent Nuzzler": 1.2, "Dark Hole": .7}),
+    "yami-yugi": dict(
+        nome="Yami Yugi", rosto={"dialog": "0x49", "saturation": 125, "light": 85}, copia="Labyrinth Mage", forca=2420,
+        teto=2300, raras=0.28, fracao=0.18,
+        tipos={"Spellcaster": 1.5, "Warrior": 1.5, "Fiend": 1, "Dragon": .6},
+        ases={"Dark Magician": 24, "Dark Magician Girl": 12, "Buster Blader": 12, "Black Luster Soldier": 5,
+              "Magician of Black Chaos": 5, "Summoned Skull": 18, "Gaia the Fierce Knight": 16,
+              "Gaia the Dragon Champion": 8, "Queen's Knight": 24, "King's Knight": 24, "Jack's Knight": 18,
+              "Kuriboh": 16, "Curse of Dragon": 14, "Celtic Guardian": 14},
+        magias={"Swords of Revealing Light": .8, "Black Luster Ritual": .6, "Dark Magic Ritual": .6,
+                "Book of Secret Arts": 1.5, "Legendary Sword": 1.5, "Spellbinding Circle": 1, "Dark Hole": .8,
+                "Horn of the Unicorn": 1.2, "Raigeki": .3}),
+    "aknadin": dict(
+        nome="Aknadin", rosto={"card": "Ancient Sorcerer"}, copia="Guardian Sebek", forca=2440, teto=2350, raras=0.29,
+        fracao=0.18,
+        tipos={"Fiend": 1.6, "Spellcaster": 1.6, "Zombie": .6},
+        ases={"Zera The Mant": 8, "Skull Knight": 14, "Cosmo Queen": 8, "Zoa": 14, "Chakra": 16, "Fiend's Mirror": 20,
+              "Air Eater": 16, "Summoned Skull": 14, "Dark Necrofear": 8, "Necrolancer the Timelord": 10,
+              "King of Yamimakai": 20, "B. Skull Dragon": 3},
+        magias={"Zera Ritual": .6, "Cosmo Queen's Prayer": .5, "Beastry Mirror Ritual": .6, "Yami": 2,
+                "Dark Energy": 1.2, "Dark Hole": .8, "Crush Card": .4, "Malevolent Nuzzler": 1.2, "Shadow Spell": 1,
+                "Contruct of Mask": .5}),
+    # Só no Duelo Livre: quem treina bastante contra um deles os encontra
+    "mai-batalha": dict(
+        nome={"en": "Mai (Battle City)", "pt": "Mai (Batalha)"}, rosto={"duelist": "Mai Valentine", "saturation": 115},
+        copia="Isis", forca=1980, teto=2050, raras=0.20, fracao=0.18, libera={"beat": "Mai Valentine", "wins": 5},
+        tipos={"Winged Beast": 2, "Warrior": 1, "Fairy": .4},
+        ases={"Harpie Lady": 24, "Harpie Lady Sisters": 30, "Harpie's Pet Dragon": 24, "Amazoness Swords Woman": 30,
+              "Punished Eagle": 14, "Crimson Sunbird": 12, "Monstrous Bird": 18, "Sonic Bird": 20,
+              "Beautiful Headhuntress": 18, "Empress Judge": 10, "Dragoness the Wicked Knight": 16},
+        magias={"Elegant Egotist": 1.5, "Mountain": 2.5, "Follow Wind": 1.5, "Electro-whip": 1.2, "Cyber Shield": 1.5,
+                "Harpie's Feather Duster": .6, "Shadow Spell": 1, "Mooyan Curry": .8}),
+    "joey-batalha": dict(
+        nome={"en": "Joey (Battle City)", "pt": "Joey (Batalha)"}, rosto={"dialog": "0x4B", "saturation": 120},
+        copia="Kaiba", forca=2140, teto=2100, raras=0.23, fracao=0.17, libera={"beat": "joey", "wins": 3},
+        tipos={"Warrior": 2, "Beast-Warrior": 1, "Dragon": .6},
+        ases={"Jinzo": 14, "Panther Warrior": 24, "Gearfried the Iron Knight": 26, "Rocket Warrior": 22,
+              "The Legendary Fisherman": 20, "Insect Queen": 6, "Red-eyes B. Dragon": 16, "Time Wizard": 14,
+              "Baby Dragon": 12, "Thousand Dragon": 10, "Flame Swordsman": 18, "Giltia the D. Knight": 16,
+              "Axe Raider": 14, "Marauding Captain": 14},
+        magias={"Salamandra": 1.5, "Kunai with Chain": 1.2, "Legendary Sword": 1.5, "Axe of Despair": 1, "Sogen": 1.5,
+                "Fake Trap": 1, "Metalmorph": .6, "Megamorph": .4}),
+    "kaiba-batalha": dict(
+        nome={"en": "Kaiba (Battle City)", "pt": "Kaiba (Batalha)"}, rosto={"duelist": "Kaiba", "saturation": 115},
+        copia="Seto 2nd", forca=2370, teto=2200, raras=0.27, fracao=0.18, libera={"beat": "Kaiba", "wins": 5},
+        tipos={"Dragon": 1.8, "Beast-Warrior": 1, "Fiend": .8, "Machine": .8},
+        ases={"Blue-eyes White Dragon": 24, "Blue-eyes Ultimate Dragon": 1.5, "Vorse Raider": 24, "Luster Dragon": 22,
+              "Kaiser Dragon": 16, "Judge Man": 14, "La Jinn the Mystical Genie": 14, "Battle Ox": 12, "Seiyaryu": 10,
+              "Swordstalker": 12, "Rude Kaiser": 14, "Saggi the Dark Clown": 8},
+        magias={"Crush Card": .8, "Dragon Treasure": 2, "Mountain": 1.5, "Ultimate Dragon": .5, "Megamorph": .5,
+                "Malevolent Nuzzler": 1, "Raigeki": .3, "Shadow Spell": 1}),
+}
+
+# As cartas novas que entram nos baralhos do disco: {adversário: {carta: peso,
+# de 2048}}. Vão no mod das cartas, que assim pode ser desligado sozinho.
+NOVAS_NO_JOGO = {
+    "Teana": {"Apprentice Magician": 40},
+    "Jono": {"Marauding Captain": 6},
+    "Villager 1": {"Mystic Tomato": 4},
+    "Villager 2": {"Cure Mermaid": 4},
+    "Villager 3": {"Pyramid Turtle": 8, "Giant Germ": 24},
+    "Rex Raptor": {"Gilasaurus": 10, "Masked Dragon": 3},
+    "Weevil Underwood": {"Insect Queen": 3},
+    "Mai Valentine": {"Amazoness Swords Woman": 14, "Sonic Bird": 24},
+    "Bandit Keith": {"Barrel Dragon": 3, "UFO Turtle": 24},
+    "Shadi": {"Shining Angel": 22},
+    "Yami Bakura": {"Dark Necrofear": 4, "Mystic Tomato": 24, "Giant Germ": 14},
+    "Pegasus": {"Dark Magician Girl": 4},
+    "Isis": {"Cure Mermaid": 24},
+    "Kaiba": {"Vorse Raider": 14, "Luster Dragon": 12},
+    "Mage Soldier": {"Marauding Captain": 20},
+    "Jono 2nd": {"Rocket Warrior": 18, "Gearfried the Iron Knight": 12, "Panther Warrior": 6},
+    "Teana 2nd": {"Dark Magician Girl": 6, "Shining Angel": 18},
+    "Ocean Mage": {"The Legendary Fisherman": 14},
+    "Forest Mage": {"Insect Queen": 8, "Mystic Tomato": 16},
+    "Mountain Mage": {"Luster Dragon": 14, "Sonic Bird": 14},
+    "Desert Mage": {"Giant Rat": 16, "Gilasaurus": 16},
+    "Meadow Mage": {"Queen's Knight": 14, "King's Knight": 14, "Jack's Knight": 8},
+    "Seto 2nd": {"Vorse Raider": 14},
+    "Guardian Neku": {"Buster Blader": 8},
+    "Guardian Sebek": {"Barrel Dragon": 8},
 }
 
 # A ordem em que o torneio é disputado: cada rival antes do seu adversário.

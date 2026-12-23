@@ -1,0 +1,17 @@
+{
+ "pow": {
+  "cartas-novas:panther-warrior:1": 24,
+  "cartas-novas:gearfried:1": 40,
+  "cartas-novas:rocket-warrior:1": 48
+ },
+ "tec": {
+  "cartas-novas:panther-warrior:1": 14,
+  "cartas-novas:gearfried:1": 24,
+  "cartas-novas:rocket-warrior:1": 29
+ },
+ "bcd": {
+  "cartas-novas:panther-warrior:1": 24,
+  "cartas-novas:gearfried:1": 40,
+  "cartas-novas:rocket-warrior:1": 48
+ }
+}

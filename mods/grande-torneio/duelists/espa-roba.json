@@ -2,8 +2,12 @@
  "copy": "Bandit Keith",
  "name": "Espa Roba",
  "slot": 44,
+ "face": {
+  "card": "Jinzo #7"
+ },
  "campaign": {
   "before": "Shadi",
+  "flag": "0xD4",
   "title": {
    "en": "Challenge Match #5",
    "pt": "Desafio nº 5"
@@ -11,11 +15,15 @@
   "intro": {
    "en": [
     "My powers have already shown\nme every card you hold...",
-    "And how this duel ends, too:\nwith your defeat!"
+    "And... a palace in flames? And\nan old man who won't let go of\nyour hand?",
+    "Hey, that wasn't in the script!\nI mean... in my powers!",
+    "Never mind! I know how this\nends: with your defeat!"
    ],
    "pt": [
     "Meus poderes já me mostraram\ntodas as suas cartas...",
-    "E também como isto termina:\ncom a sua derrota!"
+    "E... um palácio em chamas? E um\nvelho que não solta a sua mão?",
+    "Ei, isso não estava no roteiro!\nQuer dizer... nos meus poderes!",
+    "Não importa! Eu sei como isto\ntermina: com a sua derrota!"
    ]
   },
   "won": {

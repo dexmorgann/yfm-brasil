@@ -1,0 +1,11 @@
+{
+ "copy": "Teana",
+ "name": {
+  "en": "Priestess Isis",
+  "pt": "Sacerdotisa Isis"
+ },
+ "slot": 50,
+ "face": {
+  "duelist": "Isis"
+ }
+}

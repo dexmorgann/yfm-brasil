@@ -11,7 +11,8 @@
  *       "title": {"en": "Challenge Match #1", "pt": "Desafio nº 1"},
  *       "intro": {"en": ["So you're the famous Yugi?"], "pt": ["..."]},
  *       "won":   {"en": ["You beat Mokuba!"], "pt": ["..."]},
- *       "character": 13
+ *       "character": 13,
+ *       "flag": "0xD0"
  *   }
  *
  * "intro" is what it says before the duel and "won" what the card shop's
@@ -19,16 +20,20 @@
  * every language, or an object of lists by the language's code
  * (Language_Code; English stands for one that is missing). "character" is a
  * character of the campaign's own that stands for it (1 to 64, the number
- * text code {fx} takes); without one the duelist's portrait is shown.
+ * text code {fx} takes); without one the duelist's portrait is shown. "flag"
+ * is a story flag no other text sets (0x70 to 0x11F are free): it is set when
+ * the rival is beaten, and the credits clear it with the rest of the story,
+ * so that the rival stands there again the next time the story is played.
  *
- * Nothing of the disc's scenes changes. While the running save has no win
- * against the round's rival, the text the round opens with is the rival's
+ * Nothing of the disc's scenes changes. While the running save has not beaten
+ * the round's rival, the text the round opens with is the rival's
  * in place of the disc's, and it ends in the same {f8 0D} that starts a
  * campaign duel, so everything after it is the game's own. A win leads back
  * to the shop the player came from, and the next time out of it is either the
  * next rival or the disc's opponent; a loss is a game over, as every loss
- * of the tournament is. What was beaten is the duelist's own record in the
- * save (Duelists_RecordSlot), so it follows whichever save is loaded. */
+ * of the tournament is. What was beaten is the entry's "flag" or, without
+ * one, the duelist's own record in the save (Duelists_RecordSlot), so it
+ * follows whichever save is loaded. */
 
 struct JsonValue;
 

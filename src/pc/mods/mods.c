@@ -4000,7 +4000,7 @@ static const char *const manifest_keys[] = {
     "replay_data", "data", "textures", "assets", "cards", "audio", "min_api", "game", "requires", "after", "conflicts", "priority",
     "settings", "fusions", "equips", "rituals", "drops", "decks", "duelists", "text", "font",
     "chest_overflow", "terrain_bonus", "trap_thresholds", "equip_bonus_default", "passwords", "starter",
-    "starter_pools", "title", "menu", "limits", "guardian_stars", "attributes", "packs", "pack_shop",
+    "starter_pools", "starter_themes", "title", "menu", "limits", "guardian_stars", "attributes", "packs", "pack_shop",
     "card_text_colors", "card_layout", "palette_ramps", "ui", "tower", "card_types", "fields", "models", "script",
 };
 
@@ -4245,6 +4245,7 @@ static int read_manifest(Mod *mod, const char *directory, const char *origin)
         static const char *const tables[] = {"fusions", "equips", "rituals", "drops", "decks", "duelists",
                                              "text", "font", "terrain_bonus", "trap_thresholds",
                                              "chest_overflow", "passwords", "starter", "starter_pools",
+                                             "starter_themes",
                                              "limits", "guardian_stars", "attributes", "packs", "pack_shop",
                                              "palette_ramps", "tower", "fields"};
         for (size_t t = 0; t < sizeof(tables) / sizeof(tables[0]); t++) {

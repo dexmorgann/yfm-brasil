@@ -2,8 +2,12 @@
  "copy": "Villager 3",
  "name": "Bonz",
  "slot": 42,
+ "face": {
+  "card": "Pumpking the King of Ghosts"
+ },
  "campaign": {
   "before": "Mai Valentine",
+  "flag": "0xD2",
   "title": {
    "en": "Challenge Match #3",
    "pt": "Desafio nº 3"
@@ -11,11 +15,15 @@
   "intro": {
    "en": [
     "Heheheh... The graveyard\nis hungry today...",
-    "My zombies never stay\nburied for long!"
+    "Last night it wouldn't keep\nquiet. They all whispered:\n'He is awake.'",
+    "Who woke up, Yugi?",
+    "Oh, well. My zombies never\nstay buried for long!"
    ],
    "pt": [
     "Hihihi... O cemitério está\nfaminto hoje...",
-    "Meus zumbis nunca ficam\nenterrados por muito tempo!"
+    "Ontem à noite ele não parava\nquieto. Todos cochichavam:\n'Ele acordou.'",
+    "Quem foi que acordou, Yugi?",
+    "Tanto faz. Meus zumbis nunca\nficam enterrados por muito\ntempo!"
    ]
   },
   "won": {

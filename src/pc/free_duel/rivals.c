@@ -6,7 +6,7 @@
 #include "pc/debug/log.h"
 #include "pc/mods/json.h"
 #include "pc/mods/mods.h"
-#include "pc/text/language.h"
+#include "pc/text/by_language.h"
 #include "pc/text/text.h"
 #include "types.h"
 #include "psyq/libgte.h"
@@ -50,6 +50,7 @@ typedef struct {
     int round;                         /* into rounds */
     int duelist;                       /* its id this run, -1 without one */
     int character;                     /* {fx}'s, 0 for its portrait */
+    int flag;                          /* the story's, set by a win; 0 for the record */
     char *title, *intro, *won;         /* in this launch's language, as a listing's text; NULL none */
     const unsigned char *intro_text, *won_text;
     size_t intro_size;
@@ -74,14 +75,9 @@ extern u16 gDuel_awPlayerDeck[];       /* the running save's start (SaveDataStat
  * every language, or an object of those by language. Joined by {page}. */
 static char *read_pages(const char *mod, const char *where, const JsonValue *campaign, const char *name)
 {
-    const JsonValue *value = Json_Member(campaign, name), *page;
+    const JsonValue *value = ByLanguage(Json_Member(campaign, name)), *page;
     char *text;
     size_t used = 0;
-    if (Json_TypeOf(value) == JSON_OBJECT) {
-        const JsonValue *mine = Json_Member(value, Language_Code(Language_Current()));
-        if (!mine) mine = Json_Member(value, "en");
-        value = mine ? mine : Json_At(value, 0);
-    }
     if (!value) return NULL;
     if (!(text = malloc(PAGES_MAX))) return NULL;
     text[0] = '\0';
@@ -110,6 +106,7 @@ int Rivals_Read(const char *mod, const JsonValue *value, const char *where)
     const char *before = Json_String(Json_Member(value, "before"), NULL);
     const int opponent = before ? Duelists_Named(before) : -1;
     const long character = Json_Number(Json_Member(value, "character"), 0);
+    const long flag = Json_Number(Json_Member(value, "flag"), 0);
     Rival *rival;
     int round;
     if (Json_TypeOf(value) != JSON_OBJECT) {
@@ -132,6 +129,8 @@ int Rivals_Read(const char *mod, const JsonValue *value, const char *where)
     rival->duelist = -1;
     if (character >= 1 && character <= CHARACTER_MAX) rival->character = (int)character;
     else if (character) Mods_Note(mod, "%s: campaign's \"character\" is 1 to %d", where, CHARACTER_MAX);
+    if (flag > 0 && flag <= CAMPAIGN_FLAG_ID_MASK) rival->flag = (int)flag;
+    else if (flag) Mods_Note(mod, "%s: campaign's \"flag\" is a story flag, 0x1 to 0x%X", where, CAMPAIGN_FLAG_ID_MASK);
     rival->title = read_pages(mod, where, value, "title");
     rival->intro = read_pages(mod, where, value, "intro");
     rival->won = read_pages(mod, where, value, "won");
@@ -218,6 +217,7 @@ void Rivals_BuildText(void)
 
 static int beaten(const Rival *rival)
 {
+    if (rival->flag) return Campaign_TestStoryFlag(rival->flag) != 0;
     return Duelists_RecordSlot(gDuel_awPlayerDeck, rival->duelist)[0] > 0;
 }
 
@@ -322,7 +322,10 @@ void Rivals_AfterDuel(void)
      * and this one is what says the round is over. */
     record += gDuel_bPlayerLost != 0;
     if (*record < Tables_FreeDuelRecordCap()) ++*record;
-    if (!gDuel_bPlayerLost) return;
+    if (!gDuel_bPlayerLost) {
+        if (rival->flag) Library_UpdateCardUsedFlag(rival->flag);
+        return;
+    }
     gMain_bActiveModeState = MODE_GAME_OVER;
     gMain_bReturnMode = MODE_GAME_OVER;
 }

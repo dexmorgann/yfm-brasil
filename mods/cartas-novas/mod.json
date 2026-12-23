@@ -1,0 +1,638 @@
+{
+ "id": "cartas-novas",
+ "name": "Cartas novas",
+ "version": "1.0",
+ "author": "recomp-br",
+ "description": "28 cartas da geração seguinte, com a figura de uma carta parecida do seu disco em outras cores (notes/mais-cartas.md).",
+ "enabled": true,
+ "after": [
+  "equilibrio"
+ ],
+ "cards": [
+  {
+   "id": "masked-dragon",
+   "copy": "Winged Dragon #1",
+   "name": "Masked Dragon",
+   "description": {
+    "en": "Hides its face so that no one can tell when the fire will come.",
+    "pt": "Esconde o rosto para que ninguém saiba quando vai soltar fogo."
+   },
+   "picture": {
+    "card": "Blackland Fire Dragon",
+    "hue": 330,
+    "saturation": 100,
+    "light": 110
+   },
+   "model": "Blackland Fire Dragon",
+   "type": "Dragon",
+   "attribute": "Fire",
+   "level": 3,
+   "attack": 1400,
+   "defense": 1100,
+   "drops": false
+  },
+  {
+   "id": "mystic-tomato",
+   "copy": "Bean Soldier",
+   "name": "Mystic Tomato",
+   "description": {
+    "en": "Grew in a garden with no moon. It bites the hand that picks it.",
+    "pt": "Nasceu numa horta sem lua. Quem tenta colher leva uma mordida."
+   },
+   "picture": {
+    "card": "Griggle",
+    "hue": 340,
+    "saturation": 120,
+    "light": 95
+   },
+   "model": "Griggle",
+   "type": "Plant",
+   "attribute": "Dark",
+   "level": 4,
+   "attack": 1400,
+   "defense": 1100,
+   "drops": false
+  },
+  {
+   "id": "shining-angel",
+   "copy": "Winged Egg of New Life",
+   "name": "Shining Angel",
+   "description": {
+    "en": "A guard of the skies. Where one falls, another light comes on.",
+    "pt": "Um guarda do céu. Onde ele cai, outra luz se acende no lugar."
+   },
+   "picture": {
+    "card": "Orion the Battle King",
+    "hue": 0,
+    "saturation": 80,
+    "light": 125
+   },
+   "model": "Orion the Battle King",
+   "type": "Fairy",
+   "attribute": "Light",
+   "level": 4,
+   "attack": 1400,
+   "defense": 800,
+   "drops": false
+  },
+  {
+   "id": "marauding-captain",
+   "copy": "Dimensional Warrior",
+   "name": "Marauding Captain",
+   "description": {
+    "en": "Veteran of a thousand battles. Sends no one where he would not go.",
+    "pt": "Veterano de mil batalhas. Nunca manda a tropa aonde não iria."
+   },
+   "picture": {
+    "card": "Masaki the Legendary Swordsman",
+    "hue": 20,
+    "saturation": 90,
+    "light": 100
+   },
+   "model": "Masaki the Legendary Swordsman",
+   "type": "Warrior",
+   "attribute": "Earth",
+   "level": 3,
+   "attack": 1200,
+   "defense": 400,
+   "drops": false
+  },
+  {
+   "id": "apprentice-magician",
+   "copy": "Mystic Lamp",
+   "name": "Apprentice Magician",
+   "description": {
+    "en": "Still gets half of the spells wrong. The other half is scary.",
+    "pt": "Ainda erra metade dos feitiços, mas a outra metade assusta."
+   },
+   "picture": {
+    "card": "Eldeen",
+    "hue": 260,
+    "saturation": 110,
+    "light": 100
+   },
+   "model": "Eldeen",
+   "type": "Spellcaster",
+   "attribute": "Dark",
+   "level": 2,
+   "attack": 400,
+   "defense": 800,
+   "drops": false
+  },
+  {
+   "id": "cure-mermaid",
+   "copy": "Rainbow Marine Mermaid",
+   "name": "Cure Mermaid",
+   "description": {
+    "en": "Her song closes wounds and calms even the angriest tide.",
+    "pt": "O canto dela fecha feridas e acalma até a maré mais brava."
+   },
+   "picture": {
+    "card": "Enchanting Mermaid",
+    "hue": 90,
+    "saturation": 100,
+    "light": 110
+   },
+   "model": "Enchanting Mermaid",
+   "type": "Fish",
+   "attribute": "Water",
+   "level": 4,
+   "attack": 1500,
+   "defense": 800,
+   "drops": false
+  },
+  {
+   "id": "ufo-turtle",
+   "copy": "Cyber Soldier of Darkworld",
+   "name": "UFO Turtle",
+   "description": {
+    "en": "No one knows which star it came from. Its shell is still warm.",
+    "pt": "Ninguém sabe de que estrela veio. O casco ainda está quente."
+   },
+   "picture": {
+    "card": "Giant Turtle Who Feeds on Flames",
+    "hue": 180,
+    "saturation": 70,
+    "light": 105
+   },
+   "model": "Giant Turtle Who Feeds on Flames",
+   "type": "Machine",
+   "attribute": "Fire",
+   "level": 4,
+   "attack": 1400,
+   "defense": 1200,
+   "drops": false
+  },
+  {
+   "id": "pyramid-turtle",
+   "copy": "Dark Assailant",
+   "name": "Pyramid Turtle",
+   "description": {
+    "en": "It bears a tomb on its back and has walked for three thousand years.",
+    "pt": "Carrega um túmulo nas costas e caminha há três mil anos."
+   },
+   "picture": {
+    "card": "30,000-Year White Turtle",
+    "hue": 20,
+    "saturation": 140,
+    "light": 90
+   },
+   "model": "30,000-Year White Turtle",
+   "type": "Zombie",
+   "attribute": "Earth",
+   "level": 4,
+   "attack": 1200,
+   "defense": 1400,
+   "drops": false
+  },
+  {
+   "id": "giant-rat",
+   "copy": "The Wicked Worm Beast",
+   "name": "Giant Rat",
+   "description": {
+    "en": "Gnawed through the walls of three cities and wants a fourth.",
+    "pt": "Roeu a muralha de três cidades e ainda procura a quarta."
+   },
+   "picture": {
+    "card": "Armored Rat",
+    "hue": 330,
+    "saturation": 100,
+    "light": 85
+   },
+   "model": "Armored Rat",
+   "type": "Beast",
+   "attribute": "Earth",
+   "level": 4,
+   "attack": 1400,
+   "defense": 1450,
+   "drops": false
+  },
+  {
+   "id": "giant-germ",
+   "copy": "Sangan",
+   "name": "Giant Germ",
+   "description": {
+    "en": "Strike one and you learn too late that there were two.",
+    "pt": "Quem acerta um deles descobre tarde demais que havia dois."
+   },
+   "picture": {
+    "card": "Ameba",
+    "hue": 90,
+    "saturation": 110,
+    "light": 95
+   },
+   "model": "Ameba",
+   "type": "Fiend",
+   "attribute": "Dark",
+   "level": 2,
+   "attack": 1000,
+   "defense": 100,
+   "drops": false
+  },
+  {
+   "id": "sonic-bird",
+   "copy": "Takuhee",
+   "name": "Sonic Bird",
+   "description": {
+    "en": "It flies ahead of its own sound. The boom comes later.",
+    "pt": "Passa antes do próprio som. O estrondo só chega depois."
+   },
+   "picture": {
+    "card": "Faith Bird",
+    "hue": 180,
+    "saturation": 90,
+    "light": 105
+   },
+   "model": "Faith Bird",
+   "type": "Winged Beast",
+   "attribute": "Wind",
+   "level": 4,
+   "attack": 1400,
+   "defense": 1000,
+   "drops": false
+  },
+  {
+   "id": "gilasaurus",
+   "copy": "Trakadon",
+   "name": "Gilasaurus",
+   "description": {
+    "en": "Small, hungry and fast. In the desert, that is enough.",
+    "pt": "Pequeno, faminto e rápido. No deserto, isso basta."
+   },
+   "picture": {
+    "card": "Uraby",
+    "hue": 300,
+    "saturation": 100,
+    "light": 95
+   },
+   "model": "Uraby",
+   "type": "Dinosaur",
+   "attribute": "Earth",
+   "level": 3,
+   "attack": 1400,
+   "defense": 400,
+   "drops": false
+  },
+  {
+   "id": "dark-magician-girl",
+   "copy": "Dark Elf",
+   "name": "Dark Magician Girl",
+   "description": {
+    "en": "She learned dark magic from a great master, and laughs as she casts it.",
+    "pt": "Aprendeu a magia negra com um grande mestre, e ri enquanto a usa."
+   },
+   "picture": {
+    "card": "Witch's Apprentice",
+    "hue": 0,
+    "saturation": 130,
+    "light": 115
+   },
+   "model": "Witch's Apprentice",
+   "type": "Spellcaster",
+   "attribute": "Dark",
+   "level": 6,
+   "attack": 2000,
+   "defense": 1700,
+   "drops": false
+  },
+  {
+   "id": "buster-blader",
+   "copy": "Garma Sword",
+   "name": "Buster Blader",
+   "description": {
+    "en": "His sword was forged for a single end: to bring down dragons.",
+    "pt": "A espada dele foi forjada para um só fim: derrubar dragões."
+   },
+   "picture": {
+    "card": "Swordstalker",
+    "hue": 30,
+    "saturation": 100,
+    "light": 105
+   },
+   "model": "Swordstalker",
+   "type": "Warrior",
+   "attribute": "Earth",
+   "level": 7,
+   "attack": 2600,
+   "defense": 2300,
+   "drops": false
+  },
+  {
+   "id": "queens-knight",
+   "copy": "Karbonala Warrior",
+   "name": "Queen's Knight",
+   "description": {
+    "en": "She is the first to fight, and the king is never far from her.",
+    "pt": "É a primeira a lutar, e o rei nunca está longe dela."
+   },
+   "picture": {
+    "card": "Empress Judge",
+    "hue": 330,
+    "saturation": 120,
+    "light": 110
+   },
+   "model": "Empress Judge",
+   "type": "Warrior",
+   "attribute": "Light",
+   "level": 4,
+   "attack": 1500,
+   "defense": 1600,
+   "drops": false
+  },
+  {
+   "id": "kings-knight",
+   "copy": "Karbonala Warrior",
+   "name": "King's Knight",
+   "description": {
+    "en": "Old, calm and stubborn. Beside the queen, he calls the jack.",
+    "pt": "Velho, calmo e teimoso. Junto da rainha, chama o valete."
+   },
+   "picture": {
+    "card": "Zanki",
+    "hue": 20,
+    "saturation": 120,
+    "light": 105
+   },
+   "model": "Zanki",
+   "type": "Warrior",
+   "attribute": "Light",
+   "level": 4,
+   "attack": 1600,
+   "defense": 1400,
+   "drops": false
+  },
+  {
+   "id": "jacks-knight",
+   "copy": "Warrior of Tradition",
+   "name": "Jack's Knight",
+   "description": {
+    "en": "He comes when king and queen fight as one, and settles it.",
+    "pt": "Chega quando o rei e a rainha lutam juntos, e decide a luta."
+   },
+   "picture": {
+    "card": "Celtic Guardian",
+    "hue": 200,
+    "saturation": 110,
+    "light": 110
+   },
+   "model": "Celtic Guardian",
+   "type": "Warrior",
+   "attribute": "Light",
+   "level": 5,
+   "attack": 1900,
+   "defense": 1000,
+   "drops": false
+  },
+  {
+   "id": "panther-warrior",
+   "copy": "Rabid Horseman",
+   "name": "Panther Warrior",
+   "description": {
+    "en": "He fights only for the worthy. No one sees his blow coming.",
+    "pt": "Só luta por quem merece. O golpe dele ninguém vê chegar."
+   },
+   "picture": {
+    "card": "Tiger Axe",
+    "hue": 240,
+    "saturation": 60,
+    "light": 80
+   },
+   "model": "Tiger Axe",
+   "type": "Beast-Warrior",
+   "attribute": "Earth",
+   "level": 4,
+   "attack": 2000,
+   "defense": 1600,
+   "drops": false
+  },
+  {
+   "id": "gearfried",
+   "copy": "Monster Tamer",
+   "name": "Gearfried the Iron Knight",
+   "description": {
+    "en": "His body is iron: no weapon fits him, and none is missed.",
+    "pt": "O corpo é de ferro: nenhuma arma serve nele, nem faz falta."
+   },
+   "picture": {
+    "card": "Hard Armor",
+    "hue": 0,
+    "saturation": 30,
+    "light": 95
+   },
+   "model": "Hard Armor",
+   "type": "Warrior",
+   "attribute": "Earth",
+   "level": 4,
+   "attack": 1800,
+   "defense": 1600,
+   "drops": false
+  },
+  {
+   "id": "rocket-warrior",
+   "copy": "Kojikocy",
+   "name": "Rocket Warrior",
+   "description": {
+    "en": "Turns into a rocket, hits the mark and walks back whistling.",
+    "pt": "Vira foguete, acerta o alvo e volta a pé, como se nada fosse."
+   },
+   "picture": {
+    "card": "Cyber Commander",
+    "hue": 180,
+    "saturation": 120,
+    "light": 110
+   },
+   "model": "Cyber Commander",
+   "type": "Warrior",
+   "attribute": "Light",
+   "level": 4,
+   "attack": 1500,
+   "defense": 1300,
+   "drops": false
+  },
+  {
+   "id": "jinzo",
+   "copy": "Labyrinth Tank",
+   "name": "Jinzo",
+   "description": {
+    "en": "Half man, half machine. His eyes take traps apart.",
+    "pt": "Meio homem, meio máquina. Os olhos dele desarmam armadilhas."
+   },
+   "picture": {
+    "card": "Jinzo #7",
+    "hue": 0,
+    "saturation": 110,
+    "light": 85
+   },
+   "model": "Jinzo #7",
+   "type": "Machine",
+   "attribute": "Dark",
+   "level": 6,
+   "attack": 2400,
+   "defense": 1500,
+   "drops": false
+  },
+  {
+   "id": "insect-queen",
+   "copy": "Javelin Beetle",
+   "name": "Insect Queen",
+   "description": {
+    "en": "Every insect on the field is her subject, and her supper too.",
+    "pt": "Cada inseto do campo é seu súdito, e também o seu jantar."
+   },
+   "picture": {
+    "card": "Kwagar Hercules",
+    "hue": 90,
+    "saturation": 110,
+    "light": 100
+   },
+   "model": "Kwagar Hercules",
+   "type": "Insect",
+   "attribute": "Earth",
+   "level": 7,
+   "attack": 2200,
+   "defense": 2400,
+   "drops": false
+  },
+  {
+   "id": "legendary-fisherman",
+   "copy": "Giltia the D. Knight",
+   "name": "The Legendary Fisherman",
+   "description": {
+    "en": "He rides a shark, and is gone before anyone strikes back.",
+    "pt": "Cavalga um tubarão e some no mar antes que alguém revide."
+   },
+   "picture": {
+    "card": "High Tide Gyojin",
+    "hue": 340,
+    "saturation": 100,
+    "light": 105
+   },
+   "model": "High Tide Gyojin",
+   "type": "Warrior",
+   "attribute": "Water",
+   "level": 5,
+   "attack": 1850,
+   "defense": 1600,
+   "drops": false
+  },
+  {
+   "id": "dark-necrofear",
+   "copy": "Soul Hunter",
+   "name": "Dark Necrofear",
+   "description": {
+    "en": "The doll in her arms blinks when no one is looking.",
+    "pt": "A boneca nos braços dela pisca quando ninguém está olhando."
+   },
+   "picture": {
+    "card": "The Shadow Who Controls the Dark",
+    "hue": 180,
+    "saturation": 90,
+    "light": 100
+   },
+   "model": "The Shadow Who Controls the Dark",
+   "type": "Fiend",
+   "attribute": "Dark",
+   "level": 8,
+   "attack": 2200,
+   "defense": 2800,
+   "drops": false
+  },
+  {
+   "id": "luster-dragon",
+   "copy": "Sky Dragon",
+   "name": "Luster Dragon",
+   "description": {
+    "en": "Its scales are sapphires. Many hunt it; few come back.",
+    "pt": "As escamas são safiras. Muitos o caçam; poucos voltam."
+   },
+   "picture": {
+    "card": "Koumori Dragon",
+    "hue": 200,
+    "saturation": 120,
+    "light": 120
+   },
+   "model": "Koumori Dragon",
+   "type": "Dragon",
+   "attribute": "Wind",
+   "level": 4,
+   "attack": 1900,
+   "defense": 1600,
+   "drops": false
+  },
+  {
+   "id": "vorse-raider",
+   "copy": "Battle Steer",
+   "name": "Vorse Raider",
+   "description": {
+    "en": "He keeps a token of every fight he has won. There are many.",
+    "pt": "Guarda uma lembrança de cada luta que venceu. São muitas."
+   },
+   "picture": {
+    "card": "Garoozis",
+    "hue": 320,
+    "saturation": 100,
+    "light": 90
+   },
+   "model": "Garoozis",
+   "type": "Beast-Warrior",
+   "attribute": "Dark",
+   "level": 4,
+   "attack": 1900,
+   "defense": 1200,
+   "drops": false
+  },
+  {
+   "id": "barrel-dragon",
+   "copy": "Labyrinth Tank",
+   "name": "Barrel Dragon",
+   "description": {
+    "en": "Three barrels spin before they fire. Pray that they miss.",
+    "pt": "Três canos giram antes de atirar. Reze para falharem."
+   },
+   "picture": {
+    "card": "Metal Dragon",
+    "hue": 200,
+    "saturation": 70,
+    "light": 95
+   },
+   "model": "Metal Dragon",
+   "type": "Machine",
+   "attribute": "Dark",
+   "level": 7,
+   "attack": 2600,
+   "defense": 2200,
+   "drops": false
+  },
+  {
+   "id": "amazoness-swords-woman",
+   "copy": "Kojikocy",
+   "name": "Amazoness Swords Woman",
+   "description": {
+    "en": "The forest raised her. Whoever strikes her feels it first.",
+    "pt": "A floresta a criou. Quem a ataca é quem sente primeiro."
+   },
+   "picture": {
+    "card": "Kanan the Swordmistress",
+    "hue": 15,
+    "saturation": 130,
+    "light": 100
+   },
+   "model": "Kanan the Swordmistress",
+   "type": "Warrior",
+   "attribute": "Earth",
+   "level": 4,
+   "attack": 1500,
+   "defense": 1600,
+   "drops": false
+  }
+ ],
+ "fusions": [
+  {
+   "with": [
+    "cartas-novas:queens-knight:1",
+    "cartas-novas:kings-knight:1"
+   ],
+   "result": "cartas-novas:jacks-knight:1"
+  }
+ ]
+}

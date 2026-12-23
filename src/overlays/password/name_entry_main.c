@@ -264,13 +264,16 @@ static s32 NameEntry_DealModStarterDeck(void)
 {
     unsigned short cards[STARTER_DECK_SIZE];
     unsigned total = Starter_WeightTotal();
+    int flag = 0;
     s16 *out;
     s32 i;
 
     if (total == 0) {
         /* No deck written down: a mod may still weight its own pools, which
-         * the disc's rows cannot do for a card a mod added (starter.h). */
-        if (!Starter_DealPools(NameEntry_StarterRandom, cards)) {
+         * the disc's rows cannot do for a card a mod added, and several lists
+         * of them, a theme each (starter.h). */
+        if (!Starter_DealTheme(NameEntry_StarterRandom, cards, &flag) &&
+            !Starter_DealPools(NameEntry_StarterRandom, cards)) {
             return 0;
         }
     } else if (!Starter_Deck(Starter_Roll((unsigned)rand()), cards, 0)) {
@@ -280,6 +283,9 @@ static s32 NameEntry_DealModStarterDeck(void)
     for (i = 0; i < STARTER_DECK_SIZE; i++) {
         out[i] = (s16)cards[i];
         Cards_MarkSeen((int)cards[i]);
+    }
+    if (flag != 0) {
+        Library_UpdateCardUsedFlag(flag);
     }
     return 1;
 }

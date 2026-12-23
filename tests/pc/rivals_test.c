@@ -42,7 +42,9 @@ int Log_Wanted(LogChannel channel) { (void)channel; return 0; }
 void Log_Printf(LogChannel channel, const char *format, ...) { (void)channel; (void)format; }
 int Tables_FreeDuelRecordCap(void) { return 999; }
 static int story;
-s32 Campaign_TestStoryFlag(s32 flag) { return flag == story; }
+static unsigned char flags[0x800];
+s32 Campaign_TestStoryFlag(s32 flag) { return flag == story || flags[flag]; }
+void Library_UpdateCardUsedFlag(s32 flag) { flags[flag] = 1; }
 static const char *language = "pt";
 int Language_Current(void) { return 6; }
 const char *Language_Code(int which) { (void)which; return language; }
@@ -142,6 +144,7 @@ static void walk(void)
     static const unsigned char disc[] = {0xFF};
     int i;
     memset(records, 0, sizeof records);
+    memset(flags, 0, sizeof flags);
     for (i = 0; i < ROUNDS; i++) {
         const unsigned char *text, *at;
         const int scene = 0x70 + i;
@@ -180,6 +183,7 @@ static void walk(void)
         gDuel_bPlayerLost = 0;
         Rivals_AfterDuel();
         assert(gMain_bActiveModeState == MODE_CAMPAIGN && records[40 + i][0] == 1);
+        assert(flags[0xD0 + i] && !flags[0xD1 + i]);    /* the flag of its own, for the story's scenes */
         assert(Rivals_Text(shops[i], disc) != disc);
         assert(Rivals_Text(intros[i], disc) == disc);
         assert(Rivals_Met(i, records[40 + i][0]));

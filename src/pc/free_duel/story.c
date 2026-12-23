@@ -2,6 +2,7 @@
 #include "story.h"
 #include "duelists.h"
 #include "game/campaign_flags.h"
+#include "pc/cards/tables.h"
 #include "pc/debug/log.h"
 #include "pc/mods/json.h"
 #include "pc/mods/mods.h"
@@ -35,8 +36,8 @@
 
 typedef struct {
     char id[WORD_MAX];
-    int strings[LIST_MAX], string_count, at_flag, instead;
-    int set[LIST_MAX], set_count, clear[LIST_MAX], clear_count;
+    int strings[LIST_MAX], string_count, follows, at_flag, instead;
+    int set[LIST_MAX], set_count, clear[LIST_MAX], clear_count, any[LIST_MAX], any_count;
     int beat[LIST_MAX], beat_count, not_beat[LIST_MAX], not_beat_count;
     int once, won;                     /* flags, 0 none */
     int to_shop, again;
@@ -49,6 +50,7 @@ typedef struct {
 
 static Scene scenes[SCENES_MAX];
 static int scene_count;
+static int last_again = -1;            /* the last one told of those with no "once" */
 
 /* The game's own, by the types and numbers its headers give them
  * (script_scene.h, main_modes.h, main_mode_state.h, duel_session_controls.h,
@@ -116,13 +118,15 @@ static int read_scene(const char *mod, const JsonValue *entry, int index, Scene 
     }
     snprintf(scene->id, sizeof scene->id, "%s", id);
     snprintf(where, sizeof where, "story: scene %s", id);
-    scene->string_count = read_list(mod, where, entry, "before", 0, scene->strings);
+    scene->follows = Json_Member(entry, "follows") != NULL;
+    scene->string_count = read_list(mod, where, entry, scene->follows ? "follows" : "before", 0, scene->strings);
     scene->set_count = read_list(mod, where, entry, "if", 0, scene->set);
     scene->clear_count = read_list(mod, where, entry, "unless", 0, scene->clear);
+    scene->any_count = read_list(mod, where, entry, "any", 0, scene->any);
     scene->beat_count = read_list(mod, where, entry, "beat", 1, scene->beat);
     scene->not_beat_count = read_list(mod, where, entry, "not_beat", 1, scene->not_beat);
-    if (scene->string_count < 0 || scene->set_count < 0 || scene->clear_count < 0 || scene->beat_count < 0 ||
-        scene->not_beat_count < 0)
+    if (scene->string_count < 0 || scene->set_count < 0 || scene->clear_count < 0 || scene->any_count < 0 ||
+        scene->beat_count < 0 || scene->not_beat_count < 0)
         return 0;
     scene->at_flag = read_flag(mod, where, entry, "at_flag");
     scene->once = read_flag(mod, where, entry, "once");
@@ -131,7 +135,7 @@ static int read_scene(const char *mod, const JsonValue *entry, int index, Scene 
     scene->to_shop = !strcmp(Json_String(Json_Member(entry, "after"), ""), "shop");
     scene->again = !strcmp(Json_String(Json_Member(entry, "loss"), ""), "again");
     if (!scene->string_count && !scene->at_flag) {
-        Mods_Note(mod, "%s: a scene is told \"before\" a string or \"at_flag\"", where);
+        Mods_Note(mod, "%s: a scene is told \"before\" a string, or \"follows\" it, or \"at_flag\"", where);
         return 0;
     }
     return 1;
@@ -389,6 +393,7 @@ void Story_Clear(void)
 {
     memset(scenes, 0, sizeof scenes);
     scene_count = 0;
+    last_again = -1;
 }
 
 void Story_Build(void)
@@ -414,6 +419,9 @@ static int holds(const Scene *scene)
     for (i = 0; i < scene->clear_count; i++) {
         if (Campaign_TestStoryFlag(scene->clear[i])) return 0;
     }
+    for (i = 0; i < scene->any_count && !Campaign_TestStoryFlag(scene->any[i]); i++) {
+    }
+    if (scene->any_count && i == scene->any_count) return 0;
     for (i = 0; i < scene->beat_count; i++) {
         if (!Duelists_RecordSlot(gDuel_awPlayerDeck, scene->beat[i])[0]) return 0;
     }
@@ -457,21 +465,32 @@ static const unsigned char *start(const Scene *scene)
     return scene->text;
 }
 
-const unsigned char *Story_Text(int id, const unsigned char *text, const unsigned char **first)
+/* The scene to tell with string `id`: the first of those told once, or else
+ * the next after `last_again` of those that can be told again. */
+static const Scene *scene_for(int id)
 {
-    int i, j;
-    *first = NULL;
-    if (!scene_count || (gMain_bActiveModeState & MODE_NUMBER) != MODE_CAMPAIGN) return text;
+    int i, j, again = -1;
     for (i = 0; i < scene_count; i++) {
         const Scene *scene = &scenes[i];
         for (j = 0; j < scene->string_count && scene->strings[j] != id; j++) {
         }
         if (j == scene->string_count || !holds(scene)) continue;
-        if (scene->instead) return start(scene);
-        *first = start(scene);
-        return text;
+        if (scene->once) return scene;
+        if (again < 0 || (again <= last_again && i > last_again)) again = i;
     }
-    return text;
+    if (again < 0) return NULL;
+    last_again = again;
+    return &scenes[again];
+}
+
+const unsigned char *Story_Text(int id, const unsigned char *text, const unsigned char **first)
+{
+    const Scene *scene;
+    *first = NULL;
+    if (!scene_count || (gMain_bActiveModeState & MODE_NUMBER) != MODE_CAMPAIGN || !(scene = scene_for(id))) return text;
+    if (scene->instead) return start(scene);
+    *first = scene->follows ? text : start(scene);
+    return scene->follows ? start(scene) : text;
 }
 
 const unsigned char *Story_AtFlag(int flag, int *instead)
@@ -487,9 +506,19 @@ const unsigned char *Story_AtFlag(int flag, int *instead)
     return NULL;
 }
 
+int Story_HasDuel(int duelist)
+{
+    int i;
+    for (i = 0; i < scene_count; i++) {
+        if (scenes[i].duel_count && scenes[i].duelist == duelist) return 1;
+    }
+    return 0;
+}
+
 void Story_AfterDuel(void)
 {
     const Scene *scene = NULL;
+    unsigned short *record;
     int i;
     if (gDuel_bPostDuelMainMode != MODE_CAMPAIGN || gDuel_bOpponentID < DUELISTS_RETAIL_COUNT) return;
     /* The scene the duel was in: of two against the same duelist, the one
@@ -499,6 +528,9 @@ void Story_AfterDuel(void)
             scene = &scenes[i];
     }
     if (!scene) return;
+    /* The Free Duel screen counts its own duels; the campaign counts none. */
+    record = Duelists_RecordSlot(gDuel_awPlayerDeck, scene->duelist) + (gDuel_bPlayerLost != 0);
+    if (*record < Tables_FreeDuelRecordCap()) ++*record;
     if (!gDuel_bPlayerLost) {
         if (scene->won) Library_UpdateCardUsedFlag(scene->won);
     } else if (!scene->again) {

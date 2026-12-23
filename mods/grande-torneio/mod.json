@@ -1,8 +1,11 @@
 {
  "id": "grande-torneio",
- "name": "Grande Torneio KaibaCorp",
- "version": "1.0",
+ "name": "Grande Torneio e História",
+ "version": "1.1",
  "author": "recomp-br",
- "description": "O torneio da KaibaCorp com 18 adversários em vez de 9; os novos também entram no Duelo Livre (notes/torneio.md).",
- "enabled": true
+ "description": "O torneio da KaibaCorp com 18 adversários em vez de 9, e cenas e personagens novos na história: ao todo, 27 duelistas a mais, que também entram no Duelo Livre (notes/torneio.md, notes/historia.md).",
+ "enabled": true,
+ "after": [
+  "cartas-novas"
+ ]
 }

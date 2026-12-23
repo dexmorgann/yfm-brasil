@@ -1,26 +1,35 @@
 #!/usr/bin/env python3
-"""Joga o Torneio KaibaCorp no programa de verdade, sem janela e sem o disco do jogo, e confere o que acontece:
+"""Joga a história e o Torneio KaibaCorp no programa de verdade, sem janela e sem o disco do jogo, e confere o que acontece:
 
     python3 tools/pc/torneio/testes/jogar.py [tmp/pc/game32/memories-pc] [--so tudo] [--guardar pasta]
 
-- tudo: do primeiro ao último duelo, cada adversário na sua vez (a ordem de mods/grande-torneio), com 8000 de vida,
-  até a cena de depois do Kaiba;
+- historia: um jogo novo, do título aos créditos, com cada cena nova na sua hora (historia.py): quem aceita todos os
+  convites, em português, e quem recusa, perde e tenta de novo, em inglês e pelo outro caminho até o fim;
+- abertura: nenhuma resposta do começo pula o Egito e vai direto ao torneio;
+- decks: jogos novos começam com decks iniciais de temas diferentes, cada um com uma carta nova;
+- desfecho: perder um duelo obrigatório dos novos na história acaba o jogo, como os do disco;
+- tudo: do primeiro ao último duelo do torneio, cada adversário na sua vez (a ordem de mods/grande-torneio), com 8000 de
+  vida, até a cena de depois do Kaiba;
 - perder: perder para um adversário novo acaba o jogo, como para os do disco (a cena em que se perde deles é do disco);
 - salvar: quem salva na loja, fecha o programa, abre de novo e carrega enfrenta o mesmo adversário que enfrentaria;
 - livre: um adversário novo já vencido está na segunda página do Duelo Livre, dá as cartas da opção escolhida e o jogo
-  volta para lá; um que ainda não apareceu fica trancado.
+  volta para lá; um que ainda não apareceu fica trancado;
+- zerada: com a história no fim, todos os personagens que ela traz estão no Duelo Livre.
+
+Em todas, o programa não pode ter nenhuma queixa dos mods que vêm com ele.
 
 O disco é o de disco_de_mentira.py: figuras, sons e a história de verdade não passam por aqui. Quem manda no programa é
 yfm_control.py, e cada duelo é ganho (ou perdido) zerando a vida de um lado: como os adversários jogam é com
 tests/pc/ai_levels_test.c.
 
-Com --celular, o disco leva o que o aplicativo do Android lê nele, e a prova livre, que olha variáveis só da versão do PC,
-fica de fora. O programa pode ser um roteiro que abra o aplicativo com as variáveis MEMORIES_* que recebeu e encaminhe a
-porta MEMORIES_CONTROL (adb forward)."""
+Com --celular, o disco leva o que o aplicativo do Android lê nele, e as provas que olham variáveis só da versão do PC ou o
+registro do programa (NO_PC) ficam de fora. O programa pode ser um roteiro que abra o aplicativo com as variáveis
+MEMORIES_* que recebeu e encaminhe a porta MEMORIES_CONTROL (adb forward)."""
 import argparse
 import concurrent.futures
 import json
 import os
+import re
 import struct
 import sys
 import tempfile
@@ -33,6 +42,7 @@ sys.path[:0] = [str(Path(__file__).parent), str(RAIZ / "tools/pc/editor_facil"),
 
 import cenas_da_historia as cenas            # noqa: E402
 import disco_de_mentira as mentira           # noqa: E402
+import historia                              # noqa: E402
 import montar                                # noqa: E402
 import yfm_control                           # noqa: E402
 
@@ -40,22 +50,42 @@ PULADO = 77
 CAMPANHA, DUELO, MAPA, DUELO_LIVRE, FIM_DE_JOGO, CREDITOS = 2, 3, 5, 6, 12, 15      # src/game/main_modes.h
 ESPERA_ESCOLHA = 0x0D                                        # o comando do roteiro que abre a loja (notes/torneio.md)
 PRIMEIRO_NOVO, TEXTO_DO_AVISO = 40, 0x20
+NOME_DO_JOGADOR = 0x801B125A                                 # onde os textos o leem
 CARTAS = 5
 
 
+def fichas():
+    """Os adversários novos: {nome do arquivo: o que ele diz}."""
+    return {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in (RAIZ / "mods/grande-torneio/duelists").glob("*.json")}
+
+
 def ordem():
-    """Os números dos adversários, na ordem: cada novo vem antes do que a ficha dele diz."""
-    fichas = [json.loads(f.read_text(encoding="utf-8")) for f in (RAIZ / "mods/grande-torneio/duelists").glob("*.json")]
-    antes = {montar.DUELISTAS.index(f["campaign"]["before"]): f["slot"] for f in fichas}
+    """Os números dos adversários do torneio, na ordem: cada novo vem antes do que a ficha dele diz."""
+    antes = {montar.DUELISTAS.index(f["campaign"]["before"]): f["slot"] for f in fichas().values() if "campaign" in f}
     return [quem for do_disco in range(9, 18) for quem in (antes.get(do_disco), do_disco) if quem]
+
+
+def com_visitas():
+    """A mesma ordem, com quem uma cena nova da história traz à loja antes de uma rodada, e que duela com quem aceita."""
+    saida, numeros = ordem(), {chave: f["slot"] for chave, f in fichas().items()}
+    cenas_novas = json.loads((RAIZ / "mods/grande-torneio/story/scenes.json").read_text(encoding="utf-8"))["scenes"]
+    for cena in cenas_novas:
+        antes = cena.get("before", [])
+        lojas = [int(t, 0) for t in (antes if isinstance(antes, list) else [antes]) if int(t, 0) in cenas.LOJAS]
+        if lojas and "won" in cena and not cena["id"].endswith("-volta"):
+            primeiro_da_rodada = 2 * cenas.LOJAS.index(lojas[0])
+            saida.insert(saida.index(ordem()[primeiro_da_rodada]), numeros[cena["id"]])
+    return saida
 
 
 class Partida(yfm_control.Game):
     originais = False       # as variáveis nos endereços originais: o aplicativo do celular não traz a tabela delas
 
-    def __init__(self, programa, pasta, paciencia):
-        super().__init__(executable=programa, out=pasta, env={"MEMORIES_NO_MONITOR": "1", "MEMORIES_LAUNCHER": "0"},
-                         settings={"language": 6, "card_drops": CARTAS, "skip_intro": 1}, command_timeout=paciencia, timeout=paciencia)
+    def __init__(self, programa, pasta, paciencia, idioma=6):
+        super().__init__(executable=programa, out=pasta,
+                         env={"MEMORIES_NO_MONITOR": "1", "MEMORIES_LAUNCHER": "0", "MEMORIES_TRACE": "mods"},
+                         settings={"language": idioma, "card_drops": CARTAS, "skip_intro": 1}, command_timeout=paciencia,
+                         timeout=paciencia)
 
     def locate(self, where):
         return self.symbols[where] if self.originais and isinstance(where, str) else super().locate(where)
@@ -63,14 +93,18 @@ class Partida(yfm_control.Game):
     def menu(self):
         self.wait_until(lambda g: g.resident("main_menu"), 4000, every=10, what="o menu")
 
-    def comecar(self, codigo=0x1234567):
-        """O torneio, desde a primeira cena, com um deck qualquer e este código de duelista."""
+    def comecar(self, codigo=0x1234567, cena=cenas.PRIMEIRA_LOJA, marcas=()):
+        """O torneio, desde a primeira cena (ou desde outra), com um deck e um nome quaisquer e este código de duelista."""
         self.menu()
         self.goto("debug")
         self.step(30)
         self.poke("gDuel_awPlayerDeck", struct.pack("<40H", *range(1, 41)))
         self.poke("gDuel_awPlayerDeck", struct.pack("<I", codigo), 0x334)
-        self.poke("gCampaignSceneIndex", bytes([cenas.PRIMEIRA_LOJA]))
+        self.poke(NOME_DO_JOGADOR, bytes([20, 21, 22, 0xFF]))
+        for n in marcas:
+            byte = historia.SELOS + (n >> 3)
+            self.poke("gDuel_awPlayerDeck", bytes([self.u8("gDuel_awPlayerDeck", byte) | 0x80 >> (n & 7)]), byte)
+        self.poke("gCampaignSceneIndex", bytes([cena]))
         self.poke("gMain_bActiveModeState", bytes([CAMPANHA]))
         self.wait_until(lambda g: g.mode() == CAMPANHA, 600, what="a campanha")
 
@@ -108,6 +142,12 @@ class Partida(yfm_control.Game):
                 self.passar_fala()
         raise RuntimeError(f"parou no modo {self.mode()}, cena {self.u8('gCampaignSceneIndex'):02X}")
 
+    def ate_o_do_torneio(self):
+        """O próximo adversário do torneio: os duelos que as cenas novas trazem à loja, no caminho, são ganhos."""
+        while (quem := self.ate_o_duelo()) is not None and quem not in ordem():
+            self.duelar()
+        return quem
+
     def acabou(self):
         return self.mode() == CAMPANHA and self.u8("gCampaignSceneIndex") == cenas.VENCEU_O_KAIBA
 
@@ -137,11 +177,11 @@ def tudo(abrir, pasta):
     erros, veio = [], []
     with abrir(pasta) as g:
         g.comecar()
-        while (quem := g.ate_o_duelo()) is not None and len(veio) < 2 * len(ordem()):
+        while (quem := g.ate_o_duelo()) is not None and len(veio) < 2 * len(com_visitas()):
             veio.append(quem)
             confere(erros, f"a vida do adversário {quem}", g.duelar(), 8000)
         confere(erros, "o torneio acabou bem", g.acabou(), True)
-    confere(erros, "a ordem", veio, ordem())
+    confere(erros, "a ordem", veio, com_visitas())
     return erros, f"{len(veio)} duelos"
 
 
@@ -150,7 +190,7 @@ def perder(abrir, pasta, rodada):
     with abrir(pasta) as g:
         g.comecar()
         for r in range(1, rodada + 1):
-            quem = g.ate_o_duelo()
+            quem = g.ate_o_do_torneio()
             g.duelar(vencer=r < rodada)
         g.ate_o_duelo()
         confere(erros, f"depois de perder para o adversário {quem}, o modo", g.mode(), FIM_DE_JOGO)
@@ -162,7 +202,7 @@ def salvar(abrir, pasta, vitorias):
     with abrir(pasta) as g:
         g.comecar(codigo=0x1234567 + vitorias)
         for _ in range(vitorias):
-            g.ate_o_duelo()
+            g.ate_o_do_torneio()
             g.duelar()
         g.ate_a_loja()
         for _ in range(9):                                   # a primeira escolha é salvar; depois, as perguntas do cartão
@@ -185,19 +225,19 @@ def salvar(abrir, pasta, vitorias):
             if g.mode() == CAMPANHA:
                 break
             g.press("cross", hold=4, after=50)
-        quem = g.ate_o_duelo()
+        quem = g.ate_o_duelo()                               # nem as visitas já feitas voltam
     confere(erros, f"salvo depois de {vitorias} vitórias, o próximo", quem, ordem()[vitorias])
     return erros, f"salvou depois de {vitorias}; carregado, o próximo é o {quem}"
 
 
 def livre(abrir, pasta):
     """Vence até a Téa, a segunda dos novos, e a enfrenta no Duelo Livre."""
-    erros, novos = [], [quem for quem in ordem() if quem >= PRIMEIRO_NOVO]
+    erros, novos, vencidos = [], [quem for quem in ordem() if quem >= PRIMEIRO_NOVO], []
     with abrir(pasta) as g:
         g.comecar()
-        while g.ate_o_duelo() != novos[1]:
+        while novos[1] not in vencidos:
+            vencidos.append(g.ate_o_duelo())
             g.duelar()
-        g.duelar()
         g.goto("free_duel")
         g.step(120)
         for _ in range(12):
@@ -208,8 +248,9 @@ def livre(abrir, pasta):
             if g.u32("gFreeDuel_nPage") == 1:
                 break
             g.press("r1", hold=6, after=40)
-        abertos = g.peek("gFreeDuel_abExtraAvailable", len(novos), PRIMEIRO_NOVO)
-        confere(erros, "os adversários novos abertos no Duelo Livre", [PRIMEIRO_NOVO + i for i, sim in enumerate(abertos) if sim], novos[:2])
+        abertos = g.peek("gFreeDuel_abExtraAvailable", len(fichas()), PRIMEIRO_NOVO)
+        confere(erros, "os adversários novos abertos no Duelo Livre", [PRIMEIRO_NOVO + i for i, sim in enumerate(abertos) if sim],
+                sorted(quem for quem in vencidos if quem >= PRIMEIRO_NOVO))
         g.press("right", hold=4, after=30)
         for _ in range(20):
             g.press("cross", hold=4, after=50)
@@ -225,19 +266,34 @@ def livre(abrir, pasta):
     return erros, f"venceu o {novos[1]} de novo e ganhou {ganhou} cartas"
 
 
-# Perde na rodada 1 e na 3, dos novos; salva antes de um do disco, de um novo, no meio e perto do fim.
-PROVAS = {"tudo": [(tudo,)], "perder": [(perder, 1), (perder, 3)], "salvar": [(salvar, v) for v in (1, 2, 5, 12)], "livre": [(livre,)]}
+# Perde na rodada 1 e na 3, dos novos; salva antes de um do disco, de um novo, no meio e perto do fim. As mais demoradas primeiro.
+PROVAS = {
+    "historia": [(historia.historia, rota) for rota in historia.ESPERADO],
+    "tudo": [(tudo,)], "desfecho": [(historia.desfecho, quem) for quem in ("aknadin", "ladrao")],
+    "salvar": [(salvar, v) for v in (12, 5, 2, 1)], "abertura": [(historia.abertura, qual) for qual in historia.ABERTURAS],
+    "decks": [(historia.decks, 9)], "livre": [(livre,)], "zerada": [(historia.zerada,)], "perder": [(perder, 3), (perder, 1)]}
+NO_PC = ("historia", "desfecho", "abertura", "decks", "livre", "zerada")
+
+
+def queixas(pasta):
+    """O que o programa disse de errado nos mods, nos registros das partidas desta pasta."""
+    ditas = set()
+    for registro in pasta.rglob("game.log"):
+        ditas |= set(re.findall(r"^memories-pc: mod .*", registro.read_text(encoding="utf-8", errors="replace"), re.M))
+    return [f"o programa se queixou: {dita}" for dita in sorted(ditas)[:5]]
 
 
 def main():
     opcoes = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     opcoes.add_argument("programa", nargs="?", type=Path, default=RAIZ / "tmp/pc/game32/memories-pc")
     opcoes.add_argument("--so", choices=PROVAS, action="append", help="só esta prova (pode repetir)")
-    opcoes.add_argument("--guardar", type=Path, help="deixa aqui o disco, os saves e o que o programa disse")
+    opcoes.add_argument("--guardar", type=Path, help="deixa aqui, numa pasta nova, o disco, os saves e o que o programa disse")
     opcoes.add_argument("--de-uma-vez", type=int, default=max(1, min(4, os.cpu_count() or 1)), metavar="N", help="quantas partidas ao mesmo tempo")
     opcoes.add_argument("--paciencia", type=float, default=120, metavar="S", help="segundos que um comando pode levar")
     opcoes.add_argument("--celular", action="store_true", help="para o aplicativo do Android (leia acima)")
-    opcoes = opcoes.parse_args()
+    argumentos, opcoes = opcoes, opcoes.parse_args()
+    if opcoes.guardar and opcoes.guardar.is_dir() and any(opcoes.guardar.iterdir()):
+        argumentos.error(f"{opcoes.guardar} não está vazia, e o que outra vez deixou nela confundiria as provas")
     if not opcoes.programa.is_file():
         print(f"sem {opcoes.programa} (python3 tools/pc/build_game32.py): o torneio não foi jogado")
         return PULADO
@@ -249,19 +305,20 @@ def main():
         os.environ["MEMORIES_DISC"] = str(pasta / "disco.bin")
         Partida.originais = opcoes.celular
 
-        def abrir(onde):
-            return Partida(opcoes.programa, onde, opcoes.paciencia)
+        def abrir(onde, **mais):
+            return Partida(opcoes.programa, onde, opcoes.paciencia, **mais)
 
         def provar(prova, *valores):
             comeco = time.monotonic()
             onde = pasta / "-".join([prova.__name__, *map(str, valores)])
             try:
-                return onde.name, *prova(abrir, onde, *valores), time.monotonic() - comeco
+                os_erros, resumo = prova(abrir, onde, *valores)
+                return onde.name, os_erros + queixas(onde), resumo, time.monotonic() - comeco
             except Exception as erro:                        # o que houver, com o nome da prova; as outras seguem
                 return onde.name, [f"{type(erro).__name__}: {erro}"], "parou", time.monotonic() - comeco
 
         with concurrent.futures.ThreadPoolExecutor(opcoes.de_uma_vez) as fila:
-            quais = opcoes.so or [nome for nome in PROVAS if nome != "livre" or not opcoes.celular]
+            quais = opcoes.so or [nome for nome in PROVAS if nome not in NO_PC or not opcoes.celular]
             pedidos = [fila.submit(provar, *p) for nome in quais for p in PROVAS[nome]]
             for pedido in concurrent.futures.as_completed(pedidos):
                 nome, os_erros, resumo, segundos = pedido.result()

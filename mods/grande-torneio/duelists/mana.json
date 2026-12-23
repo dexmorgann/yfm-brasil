@@ -1,0 +1,10 @@
+{
+ "copy": "Jono",
+ "name": "Mana",
+ "slot": 49,
+ "face": {
+  "card": "Witch's Apprentice",
+  "saturation": 130,
+  "light": 115
+ }
+}

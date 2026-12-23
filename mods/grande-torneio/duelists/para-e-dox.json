@@ -2,8 +2,12 @@
  "copy": "Labyrinth Mage",
  "name": "Para & Dox",
  "slot": 46,
+ "face": {
+  "card": "Gate Guardian"
+ },
  "campaign": {
   "before": "Pegasus",
+  "flag": "0xD6",
   "title": {
    "en": "Challenge Match #7",
    "pt": "Desafio nº 7"
@@ -11,10 +15,12 @@
   "intro": {
    "en": [
     "Two doors, but a single path!\nOnly one leads to victory!",
+    "We copied this labyrinth from\na very old stone. There were\npeople trapped inside it!",
     "Choose well, little duelist...\n...because we already chose!"
    ],
    "pt": [
     "Duas portas, um só caminho!\nE só uma leva à vitória!",
+    "Copiamos este labirinto de uma\npedra muito antiga. Havia gente\npresa dentro dela!",
     "Escolha bem, duelista...\n...porque nós já escolhemos!"
    ]
   },

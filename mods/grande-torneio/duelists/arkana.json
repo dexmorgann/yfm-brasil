@@ -2,8 +2,13 @@
  "copy": "High Mage Martis",
  "name": "Arkana",
  "slot": 47,
+ "face": {
+  "card": "Dark Magician",
+  "hue": 80
+ },
  "campaign": {
   "before": "Isis",
+  "flag": "0xD7",
   "title": {
    "en": "Challenge Match #8",
    "pt": "Desafio nº 8"
@@ -11,11 +16,13 @@
   "intro": {
    "en": [
     "Ladies and gentlemen! The\ngreatest magician in all\nof dueling: me!",
-    "Your Dark Magician is just\na cheap copy of mine!"
+    "Your Dark Magician is just\na cheap copy of mine!",
+    "They say the first one was a\nreal man, sealed in a stone.\nNow that is what I call a trick!"
    ],
    "pt": [
     "Senhoras e senhores! O maior\nmágico de todos os duelos:\neu mesmo!",
-    "O seu Dark Magician é só uma\ncópia barata do meu!"
+    "O seu Dark Magician é só uma\ncópia barata do meu!",
+    "Dizem que o primeiro foi um\nhomem de verdade, trancado numa\npedra. Isso é que é truque!"
    ]
   },
   "won": {

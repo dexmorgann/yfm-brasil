@@ -1,0 +1,14 @@
+{
+ "pow": {
+  "cartas-novas:sonic-bird:1": 48,
+  "cartas-novas:luster-dragon:1": 40
+ },
+ "tec": {
+  "cartas-novas:sonic-bird:1": 29,
+  "cartas-novas:luster-dragon:1": 24
+ },
+ "bcd": {
+  "cartas-novas:sonic-bird:1": 48,
+  "cartas-novas:luster-dragon:1": 40
+ }
+}

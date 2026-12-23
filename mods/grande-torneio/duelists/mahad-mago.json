@@ -1,0 +1,12 @@
+{
+ "copy": "High Mage Martis",
+ "name": {
+  "en": "Mahad, Dark Mage",
+  "pt": "Mahad, Mago Negro"
+ },
+ "slot": 61,
+ "face": {
+  "card": "Dark Magician",
+  "light": 115
+ }
+}

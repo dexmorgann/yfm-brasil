@@ -17,6 +17,7 @@
 #include "pc/mods/mods.h"
 #include "pc/mods/json.h"
 #include "pc/debug/log.h"
+#include "game/campaign_flags.h"
 #include "game/card_constants.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -221,8 +222,20 @@ static int pool_control_key(const char *name)
     return !strcmp(name, "name") || !strcmp(name, "draws") || !strcmp(name, "cards");
 }
 
-/* One pool: { "name": ..., "draws": n, "cards": { card: weight, ... } }. */
-static void read_pool(const char *mod, const char *where, const JsonValue *entry)
+static void free_pools(StarterPool *list, int count)
+{
+    int i;
+    for (i = 0; i < count; i++) {
+        free(list[i].name);
+        free(list[i].cards);
+    }
+    free(list);
+}
+
+/* One pool: { "name": ..., "draws": n, "cards": { card: weight, ... } }, at
+ * the end of `*list`. */
+static void read_pool(const char *mod, const char *where, const JsonValue *entry, StarterPool **list_of, int *count_of,
+                      int *room_of)
 {
     StarterPool pool, *slot;
     const JsonValue *draws_value, *cards;
@@ -296,14 +309,14 @@ static void read_pool(const char *mod, const char *where, const JsonValue *entry
     pool.draws = (int)draws;
     pool.cards = list;
     pool.count = n;
-    slot = grow(&pools, &pool_room, pool_count, sizeof(*pools));
+    slot = grow(list_of, room_of, *count_of, sizeof(**list_of));
     if (!slot) {
         free(pool.name);
         free(list);
         return;
     }
     *slot = pool;
-    pool_count++;
+    (*count_of)++;
 }
 
 /* "starter_pools": one pool, or a list of them. */
@@ -313,7 +326,7 @@ static void read_starter_pools(const char *mod, const JsonValue *value)
     int i;
     if (!value) return;
     if (Json_TypeOf(value) == JSON_OBJECT) {
-        read_pool(mod, "starter_pools", value);
+        read_pool(mod, "starter_pools", value, &pools, &pool_count, &pool_room);
         return;
     }
     if (Json_TypeOf(value) != JSON_ARRAY) {
@@ -322,8 +335,16 @@ static void read_starter_pools(const char *mod, const JsonValue *value)
     }
     for (i = 0; i < Json_Count(value); i++) {
         snprintf(where, sizeof(where), "starter_pools %d", i + 1);
-        read_pool(mod, where, Json_At(value, i));
+        read_pool(mod, where, Json_At(value, i), &pools, &pool_count, &pool_room);
     }
+}
+
+/* The cards a list of pools draws. */
+static int draws_of(const StarterPool *list, int count)
+{
+    int total = 0, i;
+    for (i = 0; i < count; i++) total += list[i].draws;
+    return total;
 }
 
 int Starter_PoolCount(void)
@@ -333,9 +354,7 @@ int Starter_PoolCount(void)
 
 int Starter_PoolDraws(void)
 {
-    int total = 0, i;
-    for (i = 0; i < pool_count; i++) total += pools[i].draws;
-    return total;
+    return draws_of(pools, pool_count);
 }
 
 int Starter_HasPools(void)
@@ -367,14 +386,13 @@ static int by_card_id(const void *left, const void *right)
     return (int)((const unsigned short *)left)[0] - (int)((const unsigned short *)right)[0];
 }
 
-int Starter_DealPools(unsigned (*next_random)(void), unsigned short cards[STARTER_DECK_SIZE])
+/* Deal a deck's forty from a list of pools that draw them. */
+static int deal(const StarterPool *list, int count, unsigned (*next_random)(void),
+                unsigned short cards[STARTER_DECK_SIZE])
 {
-    int held[STARTER_DECK_SIZE];
     int dealt = 0, i, draw, capped = 0;
-    if (!Starter_HasPools() || !next_random) return 0;
-    memset(held, 0, sizeof(held));
-    for (i = 0; i < pool_count; i++) {
-        const StarterPool *pool = &pools[i];
+    for (i = 0; i < count; i++) {
+        const StarterPool *pool = &list[i];
         for (draw = 0; draw < pool->draws && dealt < STARTER_DECK_SIZE; draw++) {
             int id = 0, tries;
             for (tries = 0; tries <= STARTER_POOL_RETRIES; tries++) {
@@ -410,16 +428,123 @@ int Starter_DealPools(unsigned (*next_random)(void), unsigned short cards[STARTE
             while (i + 1 < STARTER_DECK_SIZE && cards[i + 1] == cards[i]) i++, copies++;
             at += snprintf(text + at, sizeof(text) - (size_t)at, " %dx%d", copies, cards[i]);
         }
-        LOG(LOG_MODS, "starter: dealt from %d pool%s (copies x card):%s", pool_count, pool_count == 1 ? "" : "s",
-            text);
+        LOG(LOG_MODS, "starter: dealt from %d pool%s (copies x card):%s", count, count == 1 ? "" : "s", text);
     }
     return 1;
+}
+
+int Starter_DealPools(unsigned (*next_random)(void), unsigned short cards[STARTER_DECK_SIZE])
+{
+    return Starter_HasPools() && next_random ? deal(pools, pool_count, next_random, cards) : 0;
+}
+
+/* --- themes ----------------------------------------------------------------
+ *
+ * "starter_themes" is a list of decks' worth of pools: one is picked for each
+ * new game and the whole deck is dealt from its pools, so a deck of dragons
+ * and one of insects may both be dealt, and never a little of each. */
+
+typedef struct {
+    const char *mod;
+    char *name;
+    unsigned weight;
+    int flag;               /* the story flag a new game with it starts with, 0 none */
+    StarterPool *pools;
+    int count, room;
+} StarterTheme;
+
+static StarterTheme *themes;
+static int theme_count, theme_room;
+
+/* One theme: { "name": ..., "weight": ..., "flag": ..., "pools": [...] }. */
+static void read_theme(const char *mod, const char *where, const JsonValue *entry)
+{
+    const JsonValue *list = Json_Member(entry, "pools"), *weight_value = Json_Member(entry, "weight");
+    const long weight = Json_Number(weight_value, 1), flag = Json_Number(Json_Member(entry, "flag"), 0);
+    StarterTheme theme, *slot = NULL;
+    char at[96];
+    int i, draws;
+    if (Json_TypeOf(list) != JSON_ARRAY) {
+        Mods_Note(mod, "%s: a starter theme is an object with \"pools\", a list of them", where);
+        return;
+    }
+    if (weight_value && (Json_TypeOf(weight_value) != JSON_NUMBER || weight < 0 || weight > STARTER_WEIGHT_LIMIT)) {
+        Mods_Note(mod, "%s: a theme's \"weight\" is how often it is picked, 0 to %d", where, STARTER_WEIGHT_LIMIT);
+        return;
+    }
+    if (flag < 0 || flag > CAMPAIGN_FLAG_ID_MASK) {
+        Mods_Note(mod, "%s: a theme's \"flag\" is a story flag, 0x1 to 0x%X", where, CAMPAIGN_FLAG_ID_MASK);
+        return;
+    }
+    memset(&theme, 0, sizeof(theme));
+    for (i = 0; i < Json_Count(list); i++) {
+        snprintf(at, sizeof(at), "%s pool %d", where, i + 1);
+        read_pool(mod, at, Json_At(list, i), &theme.pools, &theme.count, &theme.room);
+    }
+    draws = draws_of(theme.pools, theme.count);
+    if (draws != STARTER_DECK_SIZE)
+        Mods_Note(mod, "%s: a theme's pools draw %d cards, and these draw %d; left out", where, STARTER_DECK_SIZE,
+                  draws);
+    else slot = grow(&themes, &theme_room, theme_count, sizeof(*themes));
+    if (!slot) {
+        free_pools(theme.pools, theme.count);
+        return;
+    }
+    theme.mod = mod;
+    theme.name = name_of(entry);
+    theme.weight = (unsigned)weight;
+    theme.flag = (int)flag;
+    *slot = theme;
+    theme_count++;
+}
+
+static void read_starter_themes(const char *mod, const JsonValue *value)
+{
+    char where[64];
+    int i;
+    if (!value) return;
+    if (Json_TypeOf(value) != JSON_ARRAY) {
+        Mods_Note(mod, "\"starter_themes\" is a list of themes");
+        return;
+    }
+    for (i = 0; i < Json_Count(value); i++) {
+        snprintf(where, sizeof(where), "starter_themes %d", i + 1);
+        read_theme(mod, where, Json_At(value, i));
+    }
+}
+
+int Starter_ThemeCount(void)
+{
+    return theme_count;
+}
+
+int Starter_DealThemeAt(int index, unsigned (*next_random)(void), unsigned short cards[STARTER_DECK_SIZE], int *flag)
+{
+    const StarterTheme *theme;
+    if (index < 0 || index >= theme_count || !next_random) return 0;
+    theme = &themes[index];
+    LOG(LOG_MODS, "starter: the theme \"%s\" from %s", theme->name ? theme->name : "a theme", theme->mod);
+    if (!deal(theme->pools, theme->count, next_random, cards)) return 0;
+    *flag = theme->flag;
+    return 1;
+}
+
+int Starter_DealTheme(unsigned (*next_random)(void), unsigned short cards[STARTER_DECK_SIZE], int *flag)
+{
+    unsigned long long total = 0, roll;
+    int i;
+    for (i = 0; i < theme_count; i++) total += themes[i].weight;
+    if (!total || !next_random) return 0;
+    roll = (next_random() & 0x7FFFu) * total / 0x8000u;
+    for (i = 0; roll >= themes[i].weight; i++) roll -= themes[i].weight;
+    return Starter_DealThemeAt(i, next_random, cards, flag);
 }
 
 void Starter_Add(const char *mod, const JsonValue *manifest)
 {
     read_starter(mod, Json_Member(manifest, "starter"));
     read_starter_pools(mod, Json_Member(manifest, "starter_pools"));
+    read_starter_themes(mod, Json_Member(manifest, "starter_themes"));
 }
 
 void Starter_Clear(void)
@@ -429,13 +554,16 @@ void Starter_Clear(void)
     free(decks);
     decks = NULL;
     deck_count = deck_room = 0;
-    for (i = 0; i < pool_count; i++) {
-        free(pools[i].name);
-        free(pools[i].cards);
-    }
-    free(pools);
+    free_pools(pools, pool_count);
     pools = NULL;
     pool_count = pool_room = 0;
+    for (i = 0; i < theme_count; i++) {
+        free(themes[i].name);
+        free_pools(themes[i].pools, themes[i].count);
+    }
+    free(themes);
+    themes = NULL;
+    theme_count = theme_room = 0;
 }
 
 void Starter_Build(void)
@@ -469,13 +597,33 @@ static const char *mod_name(const char *id)
  * disc's rows (NameEntry_DealModStarterDeck). */
 void Starter_Check(void)
 {
-    unsigned weight = Starter_WeightTotal();
+    unsigned weight = Starter_WeightTotal(), themed = 0;
     int draws = Starter_PoolDraws(), i, j;
     if (deck_count) {
         LOG(LOG_MODS, "starter: %d deck%s offered, %u weight between them", deck_count, deck_count == 1 ? "" : "s",
             weight);
     }
+    for (i = 0; i < theme_count; i++) {
+        /* Once for each mod with themes, at its first. */
+        for (j = 0; j < i && strcmp(themes[j].mod, themes[i].mod); j++) {
+        }
+        if (weight && j == i)
+            Mods_Note(themes[i].mod, "starter_themes left out: a written starter deck is dealt first");
+        themed += themes[i].weight;
+    }
+    if (theme_count) {
+        LOG(LOG_MODS, "starter: %d theme%s offered, %u weight between them", theme_count,
+            theme_count == 1 ? "" : "s", themed);
+    }
     if (!pool_count) return;
+    if (themed && !weight) {
+        for (i = 0; i < pool_count; i++) {
+            for (j = 0; j < i && strcmp(pools[j].mod, pools[i].mod); j++) {
+            }
+            if (j == i) Mods_Note(pools[i].mod, "starter_pools left out: a starter theme is dealt first");
+        }
+        return;
+    }
     if (weight) {
         LOG(LOG_MODS, "starter: %d pool%s offered, drawing %d cards; left out, as a written deck is dealt first",
             pool_count, pool_count == 1 ? "" : "s", draws);

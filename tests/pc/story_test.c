@@ -58,8 +58,18 @@ const char *Mods_Id(int mod) { (void)mod; return mod_id; }
 const char *Mods_Directory(int mod) { (void)mod; return mod_directory; }
 static const char *user_dir;
 const char *Paths_UserDir(void) { return user_dir; }
-int Log_Wanted(LogChannel channel) { (void)channel; return 0; }
-void Log_Printf(LogChannel channel, const char *format, ...) { (void)channel; (void)format; }
+static char told_last[64];      /* the id of the last scene the module said it told */
+int Log_Wanted(LogChannel channel) { return channel == LOG_MODS; }
+void Log_Printf(LogChannel channel, const char *format, ...)
+{
+    va_list values;
+    (void)channel;
+    if (strcmp(format, "story: %s")) return;
+    va_start(values, format);
+    vsnprintf(told_last, sizeof told_last, "%s", values);
+    va_end(values);
+}
+int Tables_FreeDuelRecordCap(void) { return 2; }
 static const char *language = "pt";
 int Language_Current(void) { return 0; }
 const char *Language_Code(int which) { (void)which; return language; }
@@ -196,8 +206,10 @@ static void when_they_are_told(void)
           "{\"id\": \"two\", \"before\": [\"0x051F\", \"0x0520\"], \"beat\": \"Simon Muran\", \"not_beat\": \"mana\"},"
           "{\"id\": \"place\", \"before\": \"0x0601\", \"instead\": true},"
           "{\"id\": \"night\", \"at_flag\": \"0x6E\", \"instead\": true},"
+          "{\"id\": \"last\", \"follows\": \"0x05D6\", \"once\": \"0x74\"},"
+          "{\"id\": \"either\", \"before\": \"0x0602\", \"any\": [\"0x5D\", \"0x6D\"]},"
           "{\"id\": \"met\", \"at_flag\": \"0x49\", \"once\": \"0x71\"}]}",
-          "[one]\nOne.{end}\n\n[two]\nTwo.{end}\n[place]\nPlace.{end}\n[night]\nNight.{end}\n[met]\nMet.{end}\n");
+          "[either]\nEither.{end}\n[one]\nOne.{end}\n\n[two]\nTwo.{end}\n[place]\nPlace.{end}\n[night]\nNight.{end}\n[last]\nLast.{end}\n[met]\nMet.{end}\n");
     assert(!notes);
     /* Its flags: one set, two clear, and one of its own. */
     assert(Story_Text(0x51F, disc, &first) == disc && !first);
@@ -222,6 +234,17 @@ static void when_they_are_told(void)
     text = Story_Text(0x601, disc, &first);
     assert(text != disc && !first);
     assert(Story_Text(0x602, disc, &first) == disc && !first);
+    /* One of two flags is enough. */
+    for (instead = 0x5D; instead <= 0x6D; instead += 0x10) {
+        flags[instead] = 1;
+        assert(Story_Text(0x602, disc, &first) == disc && first);
+        flags[instead] = 0;
+    }
+    assert(Story_Text(0x602, disc, &first) == disc && !first);
+    /* After it: the disc's first, over the scene, which goes on at its end. */
+    text = Story_Text(0x5D6, disc, &first);
+    assert(text != disc && first == disc && flags[0x74]);
+    assert(Story_Text(0x5D6, disc, &first) == disc && !first);
     /* Where a text sets a flag. */
     text = Story_AtFlag(0x6E, &instead);
     assert(text && instead);
@@ -233,6 +256,28 @@ static void when_they_are_told(void)
     Story_Clear();
     gMain_bActiveModeState = MODE_CAMPAIGN;
     assert(!Story_AtFlag(0x6E, &instead) && Story_Text(0x601, disc, &first) == disc);
+}
+
+/* Two that can be told again, and one told once between them. */
+static void in_turn(void)
+{
+    static const char *const order[] = {"c", "a", "b", "a", "b"};
+    const unsigned char *first;
+    size_t i;
+    build("{\"scenes\": [{\"id\": \"a\", \"before\": 7}, {\"id\": \"b\", \"before\": 7, \"unless\": \"0x80\"},"
+          "{\"id\": \"c\", \"before\": 7, \"once\": \"0x70\"}, {\"id\": \"d\", \"before\": 8}]}",
+          "[a]\nA.{end}\n[b]\nB.{end}\n[c]\nC.{end}\n[d]\nD.{end}\n");
+    for (i = 0; i < sizeof order / sizeof order[0]; i++) {
+        Story_Text(7, disc, &first);
+        assert(first && !strcmp(told_last, order[i]));
+    }
+    Story_Text(8, disc, &first);
+    assert(!strcmp(told_last, "d"));
+    Story_Text(7, disc, &first);
+    assert(!strcmp(told_last, "a"));
+    flags[0x80] = 1;                                    /* the only one left */
+    Story_Text(7, disc, &first);
+    assert(first && !strcmp(told_last, "a"));
 }
 
 static void portraits_and_duels(void)
@@ -269,6 +314,9 @@ static void portraits_and_duels(void)
     gDuel_bPlayerLost = 0;
     Story_AfterDuel();
     assert(gMain_bActiveModeState == MODE_CAMPAIGN && flags[0x71] && !flags[0x73]);
+    /* Each is on the duelist's record, up to its cap. */
+    assert(records[FIRST_ADDED][0] == 1 && records[FIRST_ADDED][1] == 1);
+    assert(Story_HasDuel(FIRST_ADDED) && !Story_HasDuel(FIRST_ADDED + 1) && !Story_HasDuel(1));
     /* The second, back to the shop, and lost for free. */
     Story_Text(0x507, disc, &first);
     assert(first);
@@ -292,7 +340,10 @@ static void portraits_and_duels(void)
     gDuel_bOpponentID = FIRST_ADDED;
     gDuel_bPlayerLost = 0;
     Story_AfterDuel();
-    assert(flags[0x73]);
+    assert(flags[0x73] && records[FIRST_ADDED][0] == 2 && records[FIRST_ADDED][1] == 2);
+    flags[0x73] = 0;
+    Story_AfterDuel();
+    assert(records[FIRST_ADDED][0] == 2);
 }
 
 static void mistakes(void)
@@ -362,16 +413,19 @@ static void shipped(const char *folder)
         /* Each is there to be told, with only its own conditions met. */
         gMain_bActiveModeState = MODE_CAMPAIGN;
         for (scene = Json_At(Json_Member(Json_Root(document), "scenes"), 0); scene; scene = Json_Next(scene)) {
-            const JsonValue *before = Json_Member(scene, "before"), *wanted = Json_Member(scene, "if"), *one;
+            const JsonValue *follows = Json_Member(scene, "follows");
+            const JsonValue *before = follows ? follows : Json_Member(scene, "before"), *wanted = Json_Member(scene, "if"), *one;
+            const JsonValue *any = Json_Member(scene, "any");
             const JsonValue *flag = Json_Member(scene, "at_flag"), *beat = Json_Member(scene, "beat");
             const char *id = Json_String(Json_Member(scene, "id"), "?");
             const unsigned char *first = NULL, *text;
-            int instead, found = 0;
+            int instead, found = 0, visits;
             memset(flags, 0, sizeof flags);
             memset(records, 0, sizeof records);
             for (one = Json_TypeOf(wanted) == JSON_ARRAY ? Json_At(wanted, 0) : wanted; one;
                  one = Json_TypeOf(wanted) == JSON_ARRAY ? Json_Next(one) : NULL)
                 flags[Json_Number(one, 0)] = 1;
+            if (any) flags[Json_Number(Json_TypeOf(any) == JSON_ARRAY ? Json_At(any, 0) : any, 0)] = 1;
             for (one = Json_TypeOf(beat) == JSON_ARRAY ? Json_At(beat, 0) : beat; one;
                  one = Json_TypeOf(beat) == JSON_ARRAY ? Json_Next(one) : NULL) {
                 char identity[128];
@@ -383,15 +437,19 @@ static void shipped(const char *folder)
                 records[duelist][0] = 1;
             }
             upload_count = 0;
+            told_last[0] = '\0';
             if (flag) {
                 found = Story_AtFlag((int)Json_Number(flag, 0), &instead) != NULL;
             } else {
+                /* Others may stand at the same place, one a visit. */
                 one = Json_TypeOf(before) == JSON_ARRAY ? Json_At(before, 0) : before;
-                text = Story_Text((int)Json_Number(one, 0), disc, &first);
-                found = first || text != disc;
+                for (visits = 0; visits < 8 && strcmp(told_last, id); visits++) {
+                    text = Story_Text((int)Json_Number(one, 0), disc, &first);
+                    found = first || text != disc;
+                }
             }
-            if (!found) fprintf(stderr, "scene %s is never told\n", id);
-            assert(found);
+            if (!found || strcmp(told_last, id)) fprintf(stderr, "scene %s is never told\n", id);
+            assert(found && !strcmp(told_last, id));
             told++;
         }
         assert(told > 0);
@@ -402,6 +460,7 @@ static void shipped(const char *folder)
 int main(int argc, char **argv)
 {
     when_they_are_told();
+    in_turn();
     portraits_and_duels();
     mistakes();
     drop_files();

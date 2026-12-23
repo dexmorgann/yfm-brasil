@@ -1,0 +1,16 @@
+{
+ "copy": "Kaiba",
+ "name": {
+  "en": "Joey (Battle City)",
+  "pt": "Joey (Batalha)"
+ },
+ "slot": 65,
+ "face": {
+  "dialog": "0x4B",
+  "saturation": 120
+ },
+ "unlock": {
+  "beat": "joey",
+  "wins": 3
+ }
+}

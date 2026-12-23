@@ -1,9 +1,880 @@
+[isis-sacerdotisa-venceu]
+{face isis-sacerdotisa}I already knew
+that I would lose.{page}I only wished to know how.{page}Now listen. I saw you
+sleep for a very long time.{page}Longer than a kingdom lasts.{page}When you wake, a woman with my
+name will stand against you.{page}Forgive her. She only
+wants what I want:{page}for you to find your way home.{page}{face isis-sacerdotisa off}A group of children runs
+between the two of them.{page}When the dust settles, only
+the linen cloth is left.{page}{f8 16}{end}
+
+[mana-venceu]
+{face mana}I lost! But it was close!{page}...Okay, it wasn't close.{page}But now I get the stars!{page}The Sun beats the Moon,
+the Moon beats Venus,
+Venus beats Mercury...{page}...and Mercury beats
+the Sun! It's a wheel!{page}And the right star is
+worth five hundred points!{page}Why can't he explain
+it like that?{page}If you run into Master Mahad
+on the night of the festival,
+you never saw me, okay?{page}{face mana off}The jar moves slowly away.{page}It has feet.{page}{f8 16}{end}
+
+[mahad-venceu]
+{face mahad}Enough.{page}You do not play like a boy
+who climbs out of windows.{page}Take this with you: six more
+stars turn on another wheel.{page}Mars beats Jupiter,
+Jupiter beats Saturn,
+and Saturn beats Uranus.{page}Uranus beats Pluto, Pluto beats
+Neptune, and Neptune beats Mars.{page}{if 8072 @sem-mana}Teach that to my apprentice. You
+are the only one she listens to.{page}And tell her that
+I saw the jar walk.{page}{jump @sem-mana}
+
+{:@sem-mana}
+If the worst should come,
+I will not flee Egypt.{page}My soul will remain in
+the valley, with the
+kings, waiting for you.{page}{face mahad off}Footsteps on the stairs.
+When {call L125A} turns back,
+there is no one there.{page}{f8 16}{end}
+
+[ladrao-venceu]
+{face bakura-ladrao}Tch. Palace cards...
+And they bite after all.{page}Keep your treasure. I'll
+steal it from whoever
+steals it from you.{page}Listen. Many feet,
+coming up the stairs.{page}And none of them
+are on your side.{page}Good night, little prince.{page}This one is going to be long.{page}{face bakura-ladrao off}A shadow leaps from
+the corridor window.{page}Somewhere below,
+something breaks.{page}{f8 16}{end}
+
+[solomon-venceu]
+{face solomon}Ho ho ho! You didn't even let
+me gather the five pieces!{page}If you ever win a leg or
+an arm, hold on to it!{page}Exodia, with all five pieces
+in your hand, wins any duel.{page}Now eat. Nobody saves the
+world on an empty stomach.{page}{face solomon off}{fx 49 00}Save the world? Grandpa,
+it's only a tournament...{page}{fx 49 80}{face solomon}That's what I used
+to say about tombs.{page}{face solomon off}{f8 16}{end}
+
+[joey-reino-venceu]
+{fx 4B 00}Hahaha! I lost, and it's
+the best thing that's
+happened to me all day!{page}Know what I remembered? Back
+then I didn't know a thing...{page}...but I had you
+right there with me.{page}This one goes back in
+the bag. But the deck
+I've got now, man...{page}You're not seeing that
+one till the finals!{page}{fx 4B 80}{f8 16}{end}
+
+[yugi-venceu]
+{fx 49 00}You play the way I always
+wanted to. Without fear.{page}...No. You're afraid,
+but you play anyway.
+That's what I just saw.{page}There are still
+four blank cards.{page}I'm going to get you home,
+{call L125A}. That's a promise.{page}{fx 49 80}The door closes softly.{page}The shop comes
+back, noise and all.{page}{f8 16}{end}
+
+[mana-maga-venceu]
+{face mana-maga}He would have loved to see that.{page}He'd have pretended
+not to. But he would.{page}Go to King's Valley, {call L125A}.
+The stone won't answer me...{page}...but you're the one
+he promised to wait for.{page}And if he asks about me, tell
+him that I learned the names.{page}{face mana-maga off}{f8 16}{end}
+
+[shada-venceu]
+{face shada}It is you.{page}And there is another
+boy in your memory, from
+a place without sand.{page}He is still cheering for you.{page}Go to the palace, my
+prince. Karim never left it.{page}They say he is weighing
+Heishin's crimes, one by one.{page}If anyone will break the
+silence and speak the name
+of the sixth, it will be him.{page}{face shada off}{f8 16}{end}
+
+[karim-venceu]
+{face karim}It has tipped your
+way. So be it.{page}The sixth is called
+Aknadin. He comes from
+the House of Darkness.{page}Only someone of that blood can
+open the Forbidden Chamber.{page}That is why his oath was
+worth more than ours.{page}He would never have done
+it for gold, my prince.{page}Look for the one
+he would do it for.{page}{face karim off}Karim gets up, shakes off
+the dust and leaves without
+taking a single stone.{page}{f8 16}{end}
+
+[mahad-mago-venceu]
+{face mahad-mago}My prince has become a king,
+and no one told the stone.{page}And Mana? Did she learn
+the names? All ten?{page}{face mahad-mago off}{call L125A} nods.{page}{face mahad-mago}Then I have nothing
+left to teach.{page}Tell her that the
+jar never fooled me.{page}Wherever you play, there
+will be a card with my face.{page}For a mage, that
+is no small thing.{page}{face mahad-mago off}{f8 16}{end}
+
+[kisara-venceu]
+{face kisara}You did not run.{page}Only one other person never ran.{page}Seto thinks a throne can
+mend what was done to him.{page}In the end, he will try
+to bring you down as well.{page}When the time comes
+to choose, choose him.{page}A treasure can be taken back.{page}That is not an order. It is the
+only thing I have to ask for.{page}{face kisara off}{f8 16}{end}
+
+[rei-dos-ladroes-venceu]
+{face rei-dos-ladroes}Hah... I gambled my life away.{page}Come and collect it, if
+you know where I keep it.{page}A piece of me already
+lives in that Ring. I
+only touched it once.{page}Once was enough.{page}So do as you please,
+little prince. Bury
+it. Sink it. Forget it.{page}I have time.{page}See you on the stairs.{page}{face rei-dos-ladroes off}The grapes are gone.{page}So is the old man's coin purse.{page}{f8 16}{end}
+
+[yami-yugi-venceu]
+{face yami-yugi}I looked for an opponent
+like that my whole life.{page}All I had to do was look down.{page}Listen. In there, they
+will offer you an easy
+victory and a hard one.{page}Yugi would choose the
+hard one. Do as he would.{page}{face yami-yugi off}In the water, the reflection
+now moves at the very same time.{page}{f8 16}{end}
+
+[aknadin-venceu]
+{face aknadin}Enough...{page}Simon would be proud. He
+was always the best of
+us. And the most stubborn.{page}Listen. Heishin cannot
+enter the Chamber without
+someone of our blood.{page}When I refused to open
+it again, he smiled.{page}I understood too late:
+he already had another.{page}He means to use my boy as a key.{page}And Seto believes that he
+is the one using Heishin.{page}Once, I had to choose between
+my son and a throne for my son.{page}I chose wrong.{page}When your turn comes...{page}...choose better than I did.{page}{face aknadin off}The old man steps
+out of the way.{page}He looks lighter.{page}{f8 16}{end}
+
+[deck-dragoes]
+Hours later, in the Pharaoh's
+palace, Prince {call L125A}
+tiptoes out of his chamber.{page}Under his tunic, forty cards:
+wings, scales and a lot of fire.{page}Alone, a young dragon
+still takes a beating.{page}But give him a deep jungle,
+or a body of stone or metal...{page}...and he grows up.{page}Three steps to the gate.{page}Two...{page}One...{page}{f8 16}{end}
+
+[deck-floresta]
+Hours later, in the Pharaoh's
+palace, Prince {call L125A}
+tiptoes out of his chamber.{page}Under his tunic, forty cards
+that smell of wet earth.{page}Plants, insects,
+beasts of the woods.{page}A wolf and a flower
+don't look like much...{page}...until they walk together.{page}Three steps to the gate.{page}Two...{page}One...{page}{f8 16}{end}
+
+[deck-anjos]
+Hours later, in the Pharaoh's
+palace, Prince {call L125A}
+tiptoes out of his chamber.{page}Under his tunic, forty cards
+that almost glow in the dark.{page}Angels and fairies. Delicate
+folk, the guards would say.{page}None of them has seen what
+two fairies can do together.
+Or a fairy and a mage.{page}Three steps to the gate.{page}Two...{page}One...{page}{f8 16}{end}
+
+[deck-guerreiros]
+Hours later, in the Pharaoh's
+palace, Prince {call L125A}
+tiptoes out of his chamber.{page}Under his tunic, forty cards:
+swords, shields and axes.{page}A good warrior learns from
+everyone: from the beast, the
+plant and even the machine.{page}Three steps to the gate.{page}Two...{page}One...{page}{f8 16}{end}
+
+[deck-magos]
+Hours later, in the Pharaoh's
+palace, Prince {call L125A}
+tiptoes out of his chamber.{page}Under his tunic, forty cards
+full of books, lamps and staffs.{page}A mage on his own studies.{page}A mage with lightning in
+his hand is another story.{page}Three steps to the gate.{page}Two...{page}One...{page}{f8 16}{end}
+
+[deck-mar]
+Hours later, in the Pharaoh's
+palace, Prince {call L125A}
+tiptoes out of his chamber.{page}Under his tunic, forty
+cards from a sea he
+has seen only once.{page}Fish, shells,
+creatures of the deep.{page}Water is gentle...{page}...until someone stirs
+lightning into it.{page}Three steps to the gate.{page}Two...{page}One...{page}{f8 16}{end}
+
+[deck-maquinas]
+Hours later, in the Pharaoh's
+palace, Prince {call L125A}
+tiptoes out of his chamber.{page}Under his tunic, forty cards
+of iron, springs and gears.{page}No one in Egypt
+knows who drew them.{page}But put a warrior or a dragon
+inside, and they wake up.{page}Three steps to the gate.{page}Two...{page}One...{page}{f8 16}{end}
+
+[deck-mortos-vivos]
+Hours later, in the Pharaoh's
+palace, Prince {call L125A}
+tiptoes out of his chamber.{page}Under his tunic, forty cards
+the maids refuse to touch.{page}Bones, bandages, ghosts.{page}They say the dead take any
+company: a warrior, a mage...{page}...or a dragon.{page}Three steps to the gate.{page}Two...{page}One...{page}{f8 16}{end}
+
+[deck-feras]
+Hours later, in the Pharaoh's
+palace, Prince {call L125A}
+tiptoes out of his chamber.{page}Under his tunic, forty
+cards that won't sit still.{page}Claws, fangs, feathers.{page}A beast hunts better
+among the plants, and
+better still in a pack.{page}Three steps to the gate.{page}Two...{page}One...{page}{f8 16}{end}
+
+[deck-trevas]
+Hours later, in the Pharaoh's
+palace, Prince {call L125A}
+tiptoes out of his chamber.{page}Under his tunic, forty
+cards that Simon would
+never approve of.{page}Fiends, shadows, black wings.{page}A fiend on a dragon's back
+asks no one for leave.{page}Three steps to the gate.{page}Two...{page}One...{page}{f8 16}{end}
+
+[deck-tempestade]
+Hours later, in the Pharaoh's
+palace, Prince {call L125A}
+tiptoes out of his chamber.{page}Under his tunic, forty
+cards that crackle
+when he touches them.{page}Lightning and wings.{page}Thunder is fond of water...{page}...and fonder still
+of a good mage.{page}Three steps to the gate.{page}Two...{page}One...{page}{f8 16}{end}
+
+[deck-deserto]
+Hours later, in the Pharaoh's
+palace, Prince {call L125A}
+tiptoes out of his chamber.{page}Under his tunic, forty
+cards as rough as sand.{page}Rocks, giant lizards,
+very old bones.{page}Stone keeps whoever
+sleeps inside it...{page}...and obeys whoever has magic.{page}Three steps to the gate.{page}Two...{page}One...{page}{f8 16}{end}
+
+[isis-sacerdotisa]
+In a corner of the square,
+a woman in white is laying
+cards on a linen cloth.{page}{face isis-sacerdotisa}Sit down, my prince.{page}Have no fear. No one else
+heard me call you that.{page}I am Isis, a priestess
+of the temple. The cards
+show me what is not yet.{page}Today they show a golden
+puzzle, in pieces...{page}...and someone asleep inside it.{page}I also hear six voices
+that swore silence.{page}Only now there are five.{page}Do you wish to see more?
+Then play against me.{page}The future opens only
+to those who face it.{page}{choice 02}«Duel»
+«Leave»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Let the stars
+choose the cards...{page}...and you, what
+to do with them.{page}{duel isis-sacerdotisa 00 7200}{end}
+
+{:@nao}
+Go in peace. The future
+knows how to wait.{page}{face isis-sacerdotisa off}{f8 16}{end}
+
+[mana]
+Something moves behind a
+jar as tall as a person.{page}{face mana}Psst! {call L125A}! Over here!{page}Don't look! Pretend
+you're admiring the jar!{page}It's me, Mana! I
+sneaked out of class.{page}My master wants me to learn
+the ten guardian stars and
+which one beats which...{page}...and I got stuck on the third.{page}And he's been acting odd,
+you know? He won't sleep.{page}He keeps muttering: 'one
+of the six has talked'.{page}Six what!? He won't tell me! He
+says it's not for apprentices.{page}I know! If I beat you
+in a duel, he'll see
+I'm not a child anymore!{page}{choice 02}«Duel»
+«Not now»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Yay! I'll shuffle!{page}No, wait... I dropped one.{page}There!{page}{duel mana 00 7200}{end}
+
+{:@nao}
+Aww... All right.{page}If you change your mind,
+I'll be here. Behind the jar.{page}{face mana off}{f8 16}{end}
+
+[cartas-em-branco]
+Hold on, lad. I've been
+keeping something for you.{page}They came with a caravan from
+the valley. Six blank cards.{page}Nobody buys a card
+with no picture.{page}I tried to paint one.
+The ink ran right off.{page}I tried to burn another.
+The fire went out.{page}Take them. No charge.{page}Every time I count
+those six, it feels like
+they're counting me back.{page}{call L125A} tucks the six blank
+cards away, close to his heart.{page}Hungry. That's it.
+They look hungry.{page}...So, then.
+What'll it be today?{page}{f8 16}{end}
+
+[mahad]
+Far from the feast, someone is
+watching the door of the shrine.{page}{face mahad}Halt!{page}...Prince {call L125A}? Alone,
+on a night like this?{page}I am Mahad, mage of
+the court. This door
+was once mine to guard.{page}Now I am only allowed
+to look at it.{page}Listen well. I may not
+get to say this again.{page}Six of us know where the
+ancient sorcerers sealed
+the forbidden treasure.{page}Simon is one. So are
+Isis, Shada, Karim and I.{page}The sixth asked that his
+name never be spoken.
+We swore our silence.{page}Someone has talked, my prince.{page}I can feel it in the stone.
+Something has been opened.{page}{if 0026 @venceu-o-seto}They say you are to face Seto
+tonight, Heishin's favorite.{page}Test yourself against me first.{page}{jump @pergunta}
+
+{:@venceu-o-seto}
+They say you defeated
+Seto, Heishin's favorite.{page}Show me how.{page}{jump @pergunta}
+
+{:@pergunta}
+{choice 02}«Duel»
+«Not now»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+I will not hold back.
+Neither will Heishin's men.{page}{duel mahad 00 7220}{end}
+
+{:@nao}
+Go, then, and come back
+in one piece. I will
+stay with the door.{page}{face mahad off}Footsteps on the stairs.
+Mahad fades into the shadows.{page}{f8 16}{end}
+
+[de-onde-voce-e]
+{fx 42 00}{call L125A}! I was just
+talking about you!{page}Man, we've been playing
+together for ages, and I don't
+even know where you live!{page}{choice 02}«At the palace»
+«Far from here»
+{choose 80 @palacio @longe}
+
+{:@palacio}
+Hah! Good one! And
+I'm the Pharaoh!{page}Teana! Come and bow
+to the prince here!{page}{fx 42 80}{fx 43 00}Jono... Leave him alone.{page}{fx 43 80}{jump @mesa}
+
+{:@longe}
+Far, huh? Fine, you
+don't have to tell me.{page}Everybody's got
+their own troubles.{page}{fx 42 80}{jump @mesa}
+
+{:@mesa}
+{fx 42 00}Listen. If you ever have
+nowhere to go, there's a
+seat for you at our table.{page}Always. Got it?{page}{fx 42 80}{jump L1DE5}
+
+[ladrao]
+The palace corridor is dark.{page}There are no guards. On the
+floor lies a broken spear.{page}{face bakura-ladrao}Don't bother shouting. Whoever
+isn't asleep has already run.{page}The little prince,
+back from his revels!{page}And by the front
+door. How unlike you.{page}Bakura. Remember the
+name. One day they'll
+say 'king' before it.{page}Last night I followed an old
+priest to the valley. Half
+his face lives in shadow.{page}He laid his hand on the
+rock, and the rock opened...{page}...for a man in a hood.{page}Now everyone wants the
+same thing: the missing
+Item. Your family's.{page}I just got here first.{page}Tell me where it is.{page}Or stake it on the cards,
+if you have the nerve.{page}{face bakura-ladrao off}There is nowhere to run.{page}{duel bakura-ladrao 00 7210}{end}
+
 [janela]
-{f8 15 A1}{state 05 05 00}{f8 15 A0}The prince's chamber
-is silent...{page}Drums and the smell of sweet
-bread drift in by the window.{page}It is the night of the festival.{page}{call L125A} tries to sleep.
-Turns to one side.
-Turns to the other...{page}The drums will not stop.{page}...{page}{f8 15 A1}{state 0F 1E 00}{f8 15 A0}A bedsheet tied to the window.
+{f8 15 A1}{state 05 05 00}{f8 15 A0}The prince's
+chamber is silent...{page}Drums and the smell of sweet
+bread drift in by the window.{page}It is the night of the festival.{page}{call L125A} tries to sleep. Turns to
+one side. Turns to the other...{page}The drums will not stop.{page}...{page}{f8 15 A1}{state 0F 1E 00}{f8 15 A0}A bedsheet tied to the window.
 A jump into the garden...{page}{fx 41 00}My prince? I brought you
-some tea to help you...{page}...{page}By the window again!?
-Oh, these old legs of mine...{page}{fx 41 80}{f8 16}{end}
+some tea to help you...{page}...{page}By the window again!? Oh,
+these old legs of mine...{page}{fx 41 80}{f8 16}{end}
+
+[solomon]
+The bell on the door rings.{page}{face solomon}Yugi! You forgot
+your lunch! Again!{page}{face solomon off}{fx 49 00}Grandpa!? You came all
+this way just for that?{page}{fx 49 80}{face solomon}Ho ho! And to see my grandson
+become a champion, of course!{page}Did I ever tell you where
+that Puzzle came from? A tomb
+in the Valley of the Kings.{page}There was a line on the
+lid of the box. It took me
+twenty years to read it:{page}'Wake him gently.
+He sleeps badly.'{page}{face solomon off}{fx 49 00}...Who would write
+a thing like that?{page}{fx 49 80}{face solomon}Someone who was
+very fond of him.{page}Now, cards on the table! A
+warm-up with your old grandpa!{page}{choice 02}«Duel»
+«Later, Grandpa»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+That's the spirit! And
+don't you go easy on me!{page}{duel solomon 00 71D0}{end}
+
+{:@nao}
+I'll be right here,
+trying out the magazines.{page}{face solomon off}{f8 16}{end}
+
+[sonho-do-kaiba]
+{face mokuba}Hey, Yugi! Relax, I'm
+only here to buy a card
+for my brother today.{page}He hasn't slept right since
+that Rod ended up at our house.{page}He talks in his sleep. About a
+white-haired woman in a cage...{page}...and him, holding the key.{page}Then a dragon shows
+up. A white one, too.{page}And he wakes up almost smiling!{page}{face mokuba off}{fx 49 00}Mokuba... Have you told
+anyone else about this?{page}{fx 49 80}{face mokuba}Of course not! And
+neither will you!{page}If he finds out, there
+goes my allowance until
+the next tournament!{page}{face mokuba off}{f8 16}{end}
+
+[joey-reino]
+{fx 4B 00}Yugi! I've been looking for you!{page}Check out what I found
+at the bottom of my bag!{page}{fx 4B 80}{fx 49 00}No way... Your deck
+from Duelist Kingdom!{page}{fx 49 80}{fx 4B 00}The very same! Baby Dragon,
+Time Wizard, the whole gang!{page}This deck paid for my
+sister's operation.{page}So I got to thinking...
+Could the guy I was back
+then still beat anybody?{page}Only one way to
+find out. You in?{page}{choice 02}«Duel»
+«Later»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+That's what I'm talking
+about! And no mercy!{page}{duel joey-reino 00 71D0}{end}
+
+{:@nao}
+That's cool. I'll
+wait. Just don't let
+me get all sentimental!{page}{fx 4B 80}{f8 16}{end}
+
+[yugi]
+The noise of the
+shop fades away.{page}Suddenly there is only a
+hallway with two doors.{page}{fx 49 00}{call L125A}?{page}...Are you there?{page}Ever since Shadi opened this
+door, I've been able to knock
+on it. I guess you can, too.{page}I saw a piece of your
+dream. A window. Drums.{page}And someone very old
+running after you.{page}You miss him, don't you?{page}{fx 49 80}...{page}{fx 49 00}Out there, everyone
+cheers for me.{page}But it's the two of us
+who win those duels.{page}So I was wondering: what's
+it like to play against you?{page}Just once. No
+trophy, no audience.{page}{choice 02}«Duel»
+«Another time»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+All right! And don't
+let me win. I'd notice.{page}{duel yugi 00 71E0}{end}
+
+{:@nao}
+That's okay. Just
+knock on the door.{page}{fx 49 80}{f8 16}{end}
+
+[so-o-bakura]
+{fx 55 00}Yugi? May I come in?{page}I promise it's only me now.{page}{fx 55 80}{fx 49 00}Bakura! Are you all right?{page}{fx 49 80}{fx 55 00}I think so. It's
+so quiet in here.{page}I'd forgotten what
+that was like.{page}But the voice in the Ring said
+something before it went away.{page}And it wasn't for you.
+It was for the other one.{page}'Tell the little prince
+I'm still on the stairs.'{page}Does that mean anything to you?{page}{fx 55 80}{fx 49 00}Not to me.{page}But someone in
+here just stood up.{page}{fx 49 80}{f8 16}{end}
+
+[a-pedra-do-pegasus]
+{fx 56 00}Yugi-boy! Don't make that face.{page}I come without the Eye
+and without a grudge.{page}I brought you a photograph.{page}It was in front of this
+stone, in Egypt, that
+I dreamed up the cards.{page}Look here: a young man,
+with six figures around
+him, hands on their hearts.{page}Five have faces. The sixth
+one's was hammered away.{page}And here in the corner
+somebody scratched
+something else, in secret:{page}a woman and a dragon.{page}Stones are like
+cartoons, Yugi-boy.{page}The best part is the
+one that's missing!{page}{fx 56 80}{fx 49 00}{call L125A}... Did you
+know these people?{page}{fx 49 80}...{page}On the other side of
+the door, someone nods.{page}{f8 16}{end}
+
+[vespera]
+{fx 49 00}Téa... If I win, the last
+Item goes into the cards.{page}And then he leaves.{page}{fx 49 80}The prince? Do you
+want him to stay?{page}{fx 49 00}I do.{page}...But you can't ask that
+of someone who's homesick.{page}{fx 49 80}Then win, Yugi. And
+say goodbye properly.{page}Hardly anyone ever
+gets the chance.{page}{fx 49 00}You heard that,
+didn't you, {call L125A}?{page}...It's okay. We'll go
+to the end together.{page}{fx 49 80}{f8 16}{end}
+
+[chegada]
+{page}Close to his heart, six cards.{page}None of them is blank.{page}One is still warm, as
+if someone were holding
+it from the other side.{page}{f8 16}{end}
+
+[mana-maga]
+At the back of the shop stands
+a jar far too big for the place.{page}{face mana-maga}Psst.{page}...{call L125A}? Is it really you?{page}{if 8070 @apresenta}I told you I'd be behind
+the jar. I just didn't think
+it would be for this long.{page}{jump @mahad}
+
+{:@apresenta}
+I'm Mana, Master
+Mahad's apprentice.{page}We used to play in the
+palace garden, remember?{page}{jump @mahad}
+
+{:@mahad}
+Master Mahad didn't run. When
+the mages entered the valley, he
+stood at the door of the tombs.{page}He sealed his own soul in a
+stone so that no one could pass.{page}Not even I could get near it.{page}The rest I learned on
+my own. The ten stars.
+Every one of them.{page}If you're going to face the
+High Mages, I need to be sure.{page}Duel me, {call L125A}. For real.{page}{choice 02}«Duel»
+«Not yet»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+This time I'm not
+dropping any cards.{page}{duel mana-maga 00 7200}{end}
+
+{:@nao}
+That's all right.
+Waiting, I know how to do.{page}{face mana-maga off}{f8 16}{end}
+
+[shada]
+A man stands between
+two tombs. He is staring
+at the prince's chest.{page}{face shada}Do not move. I am checking
+whether it is really
+you who lives in there.{page}I am Shada, one of
+the six who swore.{page}I can see the lies inside
+people. It is a sad gift.{page}When the secret got out, I
+looked inside Isis, Karim
+and Mahad. They were clean.{page}Simon Muran gave
+his life for his.{page}That leaves the sixth. No one
+has seen him since that night.{page}Before I trust a prince who
+came back from the dead, I
+want to see how he plays.{page}{choice 02}«Duel»
+«Refuse»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Play without lying. I will know.{page}{duel shada 00 7200}{end}
+
+{:@nao}
+The honest have nothing to fear.{page}I shall wait.{page}{face shada off}{f8 16}{end}
+
+[karim]
+In the rubble of the throne
+room, a man is stacking
+pebbles into two piles.{page}{face karim}One pebble for each injustice.
+This pile is Heishin's.{page}It no longer fits in the room.{page}I am Karim. I was a judge here.
+The counting is all I have left.{page}And you are Prince {call L125A}.
+I know those steps.{page}They ran away down
+this hall many a time.{page}You want the name of the
+sixth? I swore my silence.{page}I will only break an oath for
+something that weighs more.{page}Put your cards on the
+other side of the scale.{page}{choice 02}«Duel»
+«Refuse»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Let it weigh what it must.{page}{duel karim 00 7200}{end}
+
+{:@nao}
+Then the oath is heavier.{page}Come back when you have
+something to put on the scale.{page}{face karim off}He goes back to his pebbles. The
+rest of the palace is silent.{page}{f8 16}{end}
+
+[mahad-mago]
+Among the tombs stands a stone
+with the figure of a mage.{page}It is warm.{page}{face mahad-mago}...{call L125A}.{page}I said that I would wait. Stone
+is patient. I am learning.{page}I am no longer only Mahad.{page}I am what is left of a man
+once his fear is taken away.{page}The mages who guard the Dark
+Shrine will show you no mercy.{page}Let me be the first.{page}{choice 02}«Duel»
+«Not yet»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Is Mana watching?{page}...No. Just as well.
+She makes me nervous.{page}{duel mahad-mago 00 7220}{end}
+
+{:@nao}
+Stone is in no hurry.{page}{face mahad-mago off}{f8 16}{end}
+
+[kisara]
+A white-haired woman
+is sitting by the door,
+her back to the wall.{page}{face kisara}You are the prince.
+My name is Kisara.{page}{if 803F @ainda-la}I left the labyrinth on the
+same night as your friend.{page}{jump @jaula}
+
+{:@ainda-la}
+I have just come out of
+the mages' labyrinth. Your
+friend is still in there.{page}{jump @jaula}
+
+{:@jaula}
+It was Seto who opened
+my cage. Without a word.{page}Just like the other time,
+when he was only a boy.{page}They say he is a monster.{page}I know what a monster
+is. I carry one.{page}It is white, it is
+enormous, and it wants out.{page}If you can stand before it...
+perhaps you can bring Seto back.{page}{choice 02}«Duel»
+«Refuse»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Forgive me. I cannot ask
+it to go easy on you.{page}{duel kisara 00 7240}{end}
+
+{:@nao}
+I understand. Almost
+everyone runs.{page}{face kisara off}{f8 16}{end}
+
+[rei-dos-ladroes]
+Someone is sitting on
+the counter, eating
+the old man's grapes.{page}The old man pretends
+not to notice.{page}{face rei-dos-ladroes}Little prince! You
+took your time!{page}I did tell you it
+would be a long night.{page}They call me king
+now, did you know?{page}It's a small kingdom: everything
+that isn't locked up tight.{page}I hear you've been
+gathering the Items.{page}How kind of you, carrying
+them all in a single bag!{page}...Why do you look
+at me like that?{page}As if you'd seen me
+wearing another face.{page}I'll stake my life
+against the Ring.{page}It's the only thing
+here I didn't steal.{page}{choice 02}«Duel»
+«Refuse»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Let's see who is king of what.{page}{duel rei-dos-ladroes 06 7220}{end}
+
+{:@nao}
+No rush. A thief in a
+hurry ends up a guard.{page}{face rei-dos-ladroes off}{f8 16}{end}
+
+[yami-yugi]
+In an empty tomb, still water
+gives back a reflection.{page}It arrives a little late.{page}{face yami-yugi}I was wondering when
+you would come and look.{page}Five thousand years, {call L125A}.{page}While you slept, someone had
+to stay awake. That was me.{page}I played with Yugi's hands.{page}I won duels in your name without
+knowing what the name was.{page}Now only the Dark
+Shrine is left.{page}If you mean to carry all
+that we are in there, prove
+you can bear the weight.{page}{choice 02}«Duel»
+«Not yet»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Then shuffle. We both
+know what is at stake.{page}{duel yami-yugi 00 71F0}{end}
+
+{:@nao}
+A reflection has
+nowhere else to be.{page}{face yami-yugi off}{f8 16}{end}
+
+[aknadin]
+An old man stands before
+the secret passage.{page}Half his face lives in shadow.{page}{face aknadin}So it is you.{page}I expected Simon's
+boy to be taller.{page}I am Aknadin, of the House
+of Darkness. The sixth.{page}Go ahead and spit. The
+others already have.{page}Yes, I opened the
+Forbidden Chamber for
+Heishin. With this hand.{page}He promised my son a throne.{page}My son does not even
+know he has a father.{page}His name is Seto.{page}If you go through here, one
+of you two will not come back.{page}I have already lost the
+right to have a son.{page}I will not lose the son.{page}{face aknadin off}He lays his cards on the
+stone with care, like
+someone setting a table.{page}{duel aknadin 06 7220}{end}
+
+[aknadin-na-escada]
+In the gloom of the Dark Shrine,
+an old man stands on the stairs.{page}Half his face lives in shadow.{page}{face aknadin}So it is you.{page}I expected Simon's
+boy to be taller.{page}I am Aknadin, of the House
+of Darkness. The sixth.{page}Go ahead and spit. The
+others already have.{page}Yes, I opened the
+Forbidden Chamber for
+Heishin. With this hand.{page}He promised my son a throne.{page}My son does not even
+know he has a father.{page}His name is Seto.{page}I came to stop you from
+going up. But I heard
+Sebek fall, and then Neku.{page}Simon would be proud. He
+was always the best of
+us. And the most stubborn.{page}Listen. Heishin cannot
+enter the Chamber without
+someone of our blood.{page}When I refused to open
+it again, he smiled.{page}I understood too late:
+he already had another.{page}He means to use my boy as a key.{page}And Seto believes that he
+is the one using Heishin.{page}Once, I had to choose between
+my son and a throne for my son.{page}I chose wrong.{page}When your turn comes...{page}...choose better than I did.{page}{face aknadin off}The old man steps
+out of the way.{page}He looks lighter.{page}{f8 16}{end}
+
+[epilogo]
+{f8 15 A1}{state 05 08 00}{f8 15 A0}Five thousand years
+later, in Domino City...{page}{fx 4B 00}Yugi! Wake up, man!
+You dozed off again!{page}{fx 4B 80}{fx 49 00}Huh?{page}...I had a dream. About him.{page}He became king. One
+of the good ones.{page}And on every festival night
+the palace stood empty...{page}...because the Pharaoh had
+gone out by the window.{page}{fx 49 80}{fx 4B 00}Hahaha! That's my kind of guy!{page}{fx 4B 80}{face solomon}Yugi! This came from the museum!{page}They found it in the
+Valley of the Kings, in the
+same tomb as your Puzzle!{page}{face solomon off}A stone. A young man, with
+six figures around him.{page}On this one, all six have faces.{page}{fx 49 00}He had the sixth
+one carved again...{page}{fx 49 80}{fx 58 00}And in the corner?{page}A man, a woman and a dragon,
+walking away. Where to?{page}{fx 58 80}{fx 4B 00}Kaiba!? Since when do
+you care about old rocks?{page}{fx 4B 80}{fx 58 00}I don't.{page}...How much does the
+museum want for it?{page}{fx 58 80}There is a line on the back of
+the stone, scratched in a hurry.{page}The hand of someone who never
+paid attention in class.{page}'Yugi: I sleep well now.'{page}{fx 49 00}...{page}Good night, {call L125A}.{page}{fx 49 80}{f8 16}{end}
+
+[isis-sacerdotisa-volta]
+{face isis-sacerdotisa}The cloth is still
+laid out, my prince.{page}Do you wish to see the rest?{page}{choice 02}«Duel»
+«Leave»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Then you shuffle. Fate
+already knows my hands.{page}{duel isis-sacerdotisa 00 7200}{end}
+
+{:@nao}
+Go in peace.{page}{face isis-sacerdotisa off}{f8 16}{end}
+
+[mana-volta]
+{face mana}Psst! You came back!{page}Are you here to duel me
+or to admire the jar?{page}{choice 02}«Duel»
+«Admire the jar»
+{choose 80 @duelo @jarro}
+
+{:@duelo}
+I didn't drop any this time!{page}{duel mana 00 7200}{end}
+
+{:@jarro}
+{face mana off}It is a very fine jar.{page}{f8 16}{end}
+
+[mahad-volta]
+{face mahad}The door is still here. So am I.{page}Will you try?{page}{choice 02}«Duel»
+«Not now»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Steady. Look at the whole field
+before you look at your hand.{page}{duel mahad 00 7220}{end}
+
+{:@nao}
+I shall wait.{page}{face mahad off}Footsteps on the stairs.
+Mahad fades into the shadows.{page}{f8 16}{end}
+
+[solomon-volta]
+{face solomon}The soup is still warm,
+and so is my deck!{page}Shall we?{page}{choice 02}«Duel»
+«Later, Grandpa»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Ho ho! Get ready!{page}{duel solomon 00 71D0}{end}
+
+{:@nao}
+Young people,
+always in a hurry...{page}{face solomon off}{f8 16}{end}
+
+[joey-reino-volta]
+{fx 4B 00}So, Yugi? The island deck's
+still here, dying to play!{page}{choice 02}«Duel»
+«Later»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Let's do it!{page}{duel joey-reino 00 71D0}{end}
+
+{:@nao}
+No sweat, man.{page}{fx 4B 80}{f8 16}{end}
+
+[yugi-volta]
+The hallway. The two
+doors. One of them is ajar.{page}{fx 49 00}Hi, {call L125A}. Want to play now?{page}{choice 02}«Duel»
+«Another time»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Here we go!{page}{duel yugi 00 71E0}{end}
+
+{:@nao}
+That's okay. I'll
+leave the door open.{page}{fx 49 80}{f8 16}{end}
+
+[mana-maga-volta]
+{face mana-maga}Psst. Are you ready?{page}{choice 02}«Duel»
+«Not yet»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Then give it
+everything you've got!{page}{duel mana-maga 00 7200}{end}
+
+{:@nao}
+I'm not going anywhere.{page}{face mana-maga off}{f8 16}{end}
+
+[shada-volta]
+{face shada}Before me once more. Will
+you let me see, this time?{page}{choice 02}«Duel»
+«Refuse»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Play without lying.{page}{duel shada 00 7200}{end}
+
+{:@nao}
+I shall wait.{page}{face shada off}{f8 16}{end}
+
+[karim-volta]
+{face karim}The scale is where you left
+it. The other side is empty.{page}{choice 02}«Duel»
+«Refuse»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Let it weigh what it must.{page}{duel karim 00 7200}{end}
+
+{:@nao}
+One more pebble, then.{page}{face karim off}He goes back to his count. The
+rest of the palace is silent.{page}{f8 16}{end}
+
+[mahad-mago-volta]
+The stone is still warm.{page}{face mahad-mago}Now, my prince?{page}{choice 02}«Duel»
+«Not yet»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Show me.{page}{duel mahad-mago 00 7220}{end}
+
+{:@nao}
+Stone is in no hurry.{page}{face mahad-mago off}{f8 16}{end}
+
+[kisara-volta]
+{face kisara}You came back. It is awake, too.{page}{choice 02}«Duel»
+«Refuse»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Stay on your feet.
+That is all I ask.{page}{duel kisara 00 7240}{end}
+
+{:@nao}
+I understand.{page}{face kisara off}{f8 16}{end}
+
+[rei-dos-ladroes-volta]
+{face rei-dos-ladroes}There are grapes left.
+And I still want the Ring.{page}{choice 02}«Duel»
+«Refuse»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+At last.{page}{duel rei-dos-ladroes 06 7220}{end}
+
+{:@nao}
+No rush.{page}{face rei-dos-ladroes off}{f8 16}{end}
+
+[yami-yugi-volta]
+The water is still. The
+reflection is waiting.{page}{face yami-yugi}Ready?{page}{choice 02}«Duel»
+«Not yet»
+{choose 80 @duelo @nao}
+
+{:@duelo}
+Then shuffle.{page}{duel yami-yugi 00 71F0}{end}
+
+{:@nao}
+A reflection has
+nowhere else to be.{page}{face yami-yugi off}{f8 16}{end}

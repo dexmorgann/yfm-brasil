@@ -2,8 +2,14 @@
  "copy": "Seto",
  "name": "Mokuba Kaiba",
  "slot": 40,
+ "face": {
+  "duelist": "Kaiba",
+  "saturation": 45,
+  "light": 92
+ },
  "campaign": {
   "before": "Rex Raptor",
+  "flag": "0xD0",
   "title": {
    "en": "Challenge Match #1",
    "pt": "Desafio nº 1"
@@ -11,11 +17,13 @@
   "intro": {
    "en": [
     "So you're the famous Yugi?",
-    "My brother put this whole\nthing together! To get to him,\nyou go through me first!"
+    "My brother put this whole\nthing together! To get to him,\nyou go through me first!",
+    "He bet you'd make it to the\nfinals. I bet you fall\nright here!"
    ],
    "pt": [
     "Então você é o famoso Yugi?",
-    "Meu irmão organizou tudo isto!\nPra chegar até ele, primeiro\nvai ter que passar por mim!"
+    "Meu irmão organizou tudo isto!\nPra chegar até ele, primeiro\nvai ter que passar por mim!",
+    "Ele apostou que você chega à\nfinal. Eu apostei que você\ncai aqui mesmo!"
    ]
   },
   "won": {

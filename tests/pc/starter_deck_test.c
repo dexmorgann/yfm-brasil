@@ -130,7 +130,7 @@ int main(void)
     unsigned short cards[STARTER_DECK_SIZE];
     const char *name;
     char text[1024];
-    int i;
+    int i, flag;
 
     /* No "starter" at all: the disc's pools stand. */
     one("{\"id\":\"quiet\"}");
@@ -434,6 +434,71 @@ int main(void)
     CHECK(Starter_DealPools(next_roll, cards) && cards[0] == 4 && cards[39] == 4);
     one("{\"starter_pools\":{\"draws\":40,\"cards\":{\"3\":1},\"odds\":2}}");
     CHECK(notes == 1 && strstr(note, "no \"odds\" in a pool"));
+
+    /* Themes: one is picked by its weight with the first number, and the deck
+     * is dealt from its pools alone, with its flag. */
+    one("{\"starter_themes\":["
+        "{\"name\":\"Dragons\",\"weight\":1,\"flag\":\"0x100\",\"pools\":[{\"draws\":38,\"cards\":{\"5\":1}},"
+        "{\"draws\":2,\"cards\":{\"900\":1}}]},"
+        "{\"name\":\"Never\",\"weight\":0,\"flag\":258,\"pools\":[{\"draws\":40,\"cards\":{\"8\":1}}]},"
+        "{\"name\":\"Insects\",\"weight\":3,\"pools\":[{\"draws\":40,\"cards\":{\"6\":1,\"7\":1}}]}]}");
+    CHECK(notes == 0 && Starter_ThemeCount() == 3 && Starter_PoolCount() == 0 && !Starter_HasPools());
+    flag = -1;
+    rolling(2, 0x1FFFu, 0u);
+    CHECK(Starter_DealTheme(next_roll, cards, &flag));
+    CHECK(flag == 0x100 && cards[0] == 5 && cards[37] == 5 && cards[38] == 900 && cards[39] == 900);
+    rolling(2, 0x2000u, 0x7FFFu);
+    CHECK(Starter_DealTheme(next_roll, cards, &flag));
+    CHECK(flag == 0 && cards[0] == 7 && cards[39] == 7);
+    rolling(2, 0x7FFFu, 0u);
+    CHECK(Starter_DealTheme(next_roll, cards, &flag) && cards[0] == 6);
+    CHECK(Starter_DealThemeAt(1, next_roll, cards, &flag) && flag == 258 && cards[0] == 8);
+    CHECK(!Starter_DealThemeAt(3, next_roll, cards, &flag) && !Starter_DealThemeAt(-1, next_roll, cards, &flag));
+    CHECK(!Starter_DealTheme(NULL, cards, &flag));
+    Starter_Check();
+    CHECK(notes == 0);
+
+    /* The themes of several mods add up; what stands over them, and what they
+     * stand over, is said beside the mod left out. */
+    Starter_Clear();
+    notes = 0;
+    add("first", "{\"starter_themes\":[{\"pools\":[{\"draws\":40,\"cards\":{\"3\":1}}]}]}");
+    add("second", "{\"starter_themes\":[{\"pools\":[{\"draws\":40,\"cards\":{\"4\":1}}]}],"
+                  "\"starter_pools\":{\"draws\":40,\"cards\":{\"9\":1}}}");
+    CHECK(notes == 0 && Starter_ThemeCount() == 2);
+    rolling(2, 0x4000u, 0u);
+    CHECK(Starter_DealTheme(next_roll, cards, &flag) && cards[0] == 4);
+    Starter_Check();
+    CHECK(notes == 1 && !strcmp(noted, "second") && strstr(note, "a starter theme is dealt first"));
+    snprintf(text, sizeof(text), "{\"starter\":{\"3\":3%s},"
+                                 "\"starter_themes\":[{\"pools\":[{\"draws\":40,\"cards\":{\"3\":1}}]}]}", filler(3));
+    one(text);
+    Starter_Check();
+    CHECK(notes == 1 && strstr(note, "a written starter deck is dealt first"));
+
+    /* No theme that weighs anything leaves the deck to the pools. */
+    one("{\"starter_themes\":[{\"weight\":0,\"pools\":[{\"draws\":40,\"cards\":{\"3\":1}}]}]}");
+    flag = -1;
+    CHECK(Starter_ThemeCount() == 1 && !Starter_DealTheme(next_roll, cards, &flag) && flag == -1);
+    one("{\"id\":\"quiet\"}");
+    CHECK(!Starter_ThemeCount() && !Starter_DealTheme(next_roll, cards, &flag));
+
+    /* What the reader refuses of them. A card it does not know leaves the
+     * pool's others: a deck of a mod's cards is dealt without that mod. */
+    one("{\"starter_themes\":{}}");
+    CHECK(!Starter_ThemeCount() && notes == 1 && strstr(note, "is a list of themes"));
+    one("{\"starter_themes\":[{\"name\":\"empty\"}]}");
+    CHECK(!Starter_ThemeCount() && notes == 1 && strstr(note, "an object with \"pools\""));
+    one("{\"starter_themes\":[{\"pools\":[{\"draws\":39,\"cards\":{\"3\":1}}]}]}");
+    CHECK(!Starter_ThemeCount() && notes == 1 && strstr(note, "draw 40 cards, and these draw 39"));
+    one("{\"starter_themes\":[{\"flag\":\"0x800\",\"pools\":[{\"draws\":40,\"cards\":{\"3\":1}}]}]}");
+    CHECK(!Starter_ThemeCount() && notes == 1 && strstr(note, "is a story flag"));
+    one("{\"starter_themes\":[{\"weight\":-1,\"pools\":[{\"draws\":40,\"cards\":{\"3\":1}}]}]}");
+    CHECK(!Starter_ThemeCount() && notes == 1 && strstr(note, "how often it is picked"));
+    one("{\"starter_themes\":[{\"pools\":[{\"draws\":40,\"cards\":{\"nobody\":9,\"3\":1}}]}]}");
+    CHECK(Starter_ThemeCount() == 1 && notes == 1 && strstr(note, "no such card"));
+    rolling(1, 0u);
+    CHECK(Starter_DealTheme(next_roll, cards, &flag) && cards[0] == 3 && cards[39] == 3);
 
     Starter_Clear();
     printf("starter deck: ok\n");

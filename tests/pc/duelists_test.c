@@ -113,6 +113,12 @@ int DiscPicture_Face(const DiscFace *face, unsigned char *record)
 /* The scenes of the story (story.c has its own cases) come after the rivals. */
 void Story_Clear(void) {}
 void Story_Build(void) {}
+static int in_story;            /* the duelist a scene has a duel with, 0 none */
+int Story_HasDuel(int duelist) { return duelist == in_story; }
+/* The language this launch's names are in. */
+static const char *language = "pt";
+int Language_Current(void) { return 0; }
+const char *Language_Code(int which) { (void)which; return language; }
 /* A bust is not made here (busts.c has its own cases): each "bust" read is
  * the next number, so a case sees which entry kept which. */
 static int busts_read;
@@ -717,6 +723,38 @@ int main(void)
     assert(notes == 3);
     assert(!Duelists_ReplacesBust(40) && !Duelists_ReplacesBust(7) && !Duelists_ReplacesBust(2));
     assert(Duelists_Bust(40) == 0 && Duelists_Bust(7) == -1 && Duelists_Bust(2) == 1);
+
+    /* A name for every language, or one for each: this launch's, else the
+     * English one, else the first. */
+    build("{\"duelists\":[{\"id\":\"a\",\"copy\":\"Seto\",\"name\":{\"en\":\"Thief King\",\"pt\":\"O Ladrao\"}},"
+          "{\"id\":\"b\",\"copy\":\"Seto\",\"name\":{\"fr\":\"Voleur\",\"en\":\"Thief\"}},"
+          "{\"id\":\"c\",\"copy\":\"Seto\",\"name\":{\"fr\":\"Voleur\"}},"
+          "{\"id\":\"d\",\"copy\":\"Seto\",\"name\":\"Mana\"}]}", NULL);
+    assert(!notes);
+    assert(!strcmp(Duelists_Name(40), "O Ladrao") && !strcmp(Duelists_Name(41), "Thief"));
+    assert(!strcmp(Duelists_Name(42), "Voleur") && !strcmp(Duelists_Name(43), "Mana"));
+
+    /* One a scene of the story has a duel with is not in Free Duel before it
+     * is beaten; its own "unlock" stands over that. */
+    build("{\"duelists\":[{\"id\":\"a\",\"copy\":\"Seto\"},"
+          "{\"id\":\"b\",\"copy\":\"Seto\",\"unlock\":{\"beat\":\"Simon Muran\"}}]}", NULL);
+    memset(save, 0, sizeof save);
+    in_story = 40;
+    assert(!Duelists_Unlocked(save, 40) && !Duelists_Unlocked(save, 41));
+    Duelists_RecordSlot(save, 40)[1] = 3;               /* lost to it three times */
+    assert(!Duelists_Unlocked(save, 40));
+    story_flag = 0x6E0 + 38;                            /* the story is over: those it walked past too */
+    assert(Duelists_Unlocked(save, 40));
+    story_flag = -1;
+    assert(!Duelists_Unlocked(save, 40));
+    Duelists_RecordSlot(save, 40)[0] = 1;
+    assert(Duelists_Unlocked(save, 40));
+    in_story = 41;
+    Duelists_RecordSlot(save, 41)[0] = 1;
+    assert(!Duelists_Unlocked(save, 41));
+    Duelists_RecordSlot(save, 1)[0] = 1;
+    assert(Duelists_Unlocked(save, 41));
+    in_story = 0;
 
     Duelists_Clear();
     puts("duelists: places, replacements, borrowed rows, unlock conditions and busts passed");

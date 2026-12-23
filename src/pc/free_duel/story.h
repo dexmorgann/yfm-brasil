@@ -4,8 +4,8 @@
  *
  * The disc's story is one script and one bank of texts, and neither changes.
  * A scene of a mod's is a text of its own that the game's text box reads at a
- * point of that story: before the text a box opens with, in its place, or
- * where a text sets a story flag. After it the disc's own goes on where it
+ * point of that story: before or after the text a box opens with, in its
+ * place, or where a text sets a story flag. After it the disc's own goes on where it
  * was. A mod gives them in "story/scenes.json":
  *
  *   {"scenes": [
@@ -15,10 +15,12 @@
  *   ]}
  *
  *   before     the string id, or a list of them, whose box it opens
+ *   follows    the same, but told after that text, where it ends
  *   at_flag    a story flag: the scene is told where a text sets it
  *   instead    the scene stands in the disc's place: the string is not told,
  *              or the flag is not set and the text that set it ends
  *   if, unless story flags that must be set, or clear
+ *   any        story flags of which one is enough
  *   beat, not_beat   duelists the save must have, or not have, a win against
  *   once       a flag that must be clear, set when the scene starts
  *   won        a flag set when the scene's duel is won
@@ -27,6 +29,14 @@
  *   loss       "again": a lost duel goes back like a won one, without the
  *              "won" flag; without it a loss is a game over, as the
  *              campaign's are
+ *
+ * One scene is told each time a box opens: the first of those told once, in
+ * the order they are given, and with none of them left, those with no "once"
+ * in turn, so that somebody the player will not duel yet does not stand in
+ * the others' way.
+ *
+ * A duelist one of them has a duel with is in Free Duel once it is beaten,
+ * unless its entry has an "unlock" of its own (duelists.h).
  *
  * The flags 0x70 to 0x11F are free for "once" and "won": no text or script of
  * the disc's names them, a save keeps them, and the credits clear them with
@@ -52,13 +62,17 @@ void Story_Clear(void);
 void Story_Build(void);
 
 /* What a campaign's text box opens with, for string `id`, whose text is
- * `text`: that, or a scene's in its place; and *first the scene to tell
- * before it, or NULL. */
+ * `text`: that, or a scene's in its place; and *first what to tell before it,
+ * a scene or, when what is returned is one that follows it, `text`. NULL for
+ * nothing. */
 const unsigned char *Story_Text(int id, const unsigned char *text, const unsigned char **first);
 /* A text sets a story flag: the scene to tell there, or NULL. *instead says
  * that it stands in place of the flag and of the rest of the text. */
 const unsigned char *Story_AtFlag(int flag, int *instead);
-/* Main_RunDuel, once the campaign's next scene is chosen. */
+/* Main_RunDuel, once the campaign's next scene is chosen: a scene's duel is
+ * counted on its duelist's record, and is a game over if it was lost. */
 void Story_AfterDuel(void);
+/* Whether a scene has a duel with `duelist`. */
+int Story_HasDuel(int duelist);
 
 #endif

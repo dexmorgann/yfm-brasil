@@ -1,0 +1,13 @@
+{
+ "copy": "Seto",
+ "name": {
+  "en": "Bakura the Thief",
+  "pt": "Bakura, o Ladrão"
+ },
+ "slot": 52,
+ "face": {
+  "duelist": "Yami Bakura",
+  "saturation": 120,
+  "light": 85
+ }
+}

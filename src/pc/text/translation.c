@@ -946,10 +946,16 @@ static void report_own(void *context, int line, const char *message)
 
 const unsigned char *Text_CompileOwn(const char *listing, int id, size_t *size)
 {
-    TextUnit *unit = TextListing_Compile(listing, strlen(listing), bases, units, unit_count, Glyphs_Code, report_own,
-                                         NULL);
-    TextUnit **bigger;
-    int i;
+    /* It goes on in the text the player reads: a mod's, else the language's
+     * pack, and only then the disc's. */
+    TextUnit **earlier = malloc((size_t)(unit_count + 1) * sizeof(*earlier));
+    TextUnit *unit, **bigger;
+    int i, count = 0;
+    if (!earlier) return NULL;
+    if (language_unit) earlier[count++] = language_unit;
+    for (i = 0; i < unit_count; i++) earlier[count++] = units[i];
+    unit = TextListing_Compile(listing, strlen(listing), bases, earlier, count, Glyphs_Code, report_own, NULL);
+    free(earlier);
     if (!unit) return NULL;
     bigger = realloc(units, (size_t)(unit_count + 1) * sizeof(*units));
     if (!bigger) {

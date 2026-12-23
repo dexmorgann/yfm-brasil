@@ -1,0 +1,10 @@
+{
+ "copy": "High Mage Secmeton",
+ "name": "Kisara",
+ "slot": 59,
+ "face": {
+  "card": "Maiden of the Moonlight",
+  "saturation": 35,
+  "light": 125
+ }
+}

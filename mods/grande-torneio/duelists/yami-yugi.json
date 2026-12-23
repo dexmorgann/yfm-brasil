@@ -1,0 +1,10 @@
+{
+ "copy": "Labyrinth Mage",
+ "name": "Yami Yugi",
+ "slot": 62,
+ "face": {
+  "dialog": "0x49",
+  "saturation": 125,
+  "light": 85
+ }
+}

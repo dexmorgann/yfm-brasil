@@ -1,0 +1,14 @@
+{
+ "copy": "Teana 2nd",
+ "name": {
+  "en": "Mana the Magician",
+  "pt": "Mana, a Maga"
+ },
+ "slot": 57,
+ "face": {
+  "card": "Witch's Apprentice",
+  "saturation": 130,
+  "light": 100,
+  "hue": 340
+ }
+}
