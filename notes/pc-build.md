@@ -6644,7 +6644,11 @@ SDL's box (`SDLActivity.messageboxCreateAndShow`) puts the buttons under the
 message with nothing to scroll, so a message taller than the screen pushes
 them out of the dialog: in landscape with the system's font size turned up,
 the welcome showed its text and no button to press. The alert scrolls the
-message and keeps its buttons on a bar under it. The button the return key
+message and keeps its buttons on a bar under it. It has a width of its own,
+65% of the window's and at least 592dp: one left to itself is measured in
+320dp first and in its real width after, and buttons too wide for the first
+(the welcome's in Portuguese) go from a stack to a row in between, which left
+them below the box when the player backed out of the disc picker. The button the return key
 presses (with none, the first other one) goes on the right, the escape key's
 beside it, a third at the far left;
 a box with more than three buttons, or a build without the class, gets SDL's.

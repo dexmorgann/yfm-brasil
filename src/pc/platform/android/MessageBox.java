@@ -3,7 +3,9 @@ package org.yfmredecomp.game;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.util.DisplayMetrics;
 import android.view.KeyEvent;
+import android.view.ViewGroup;
 
 /**
  * The game's message boxes on Android (Android_ShowMessageBox,
@@ -23,12 +25,34 @@ import android.view.KeyEvent;
  * (positive), the one the escape key presses left of it (negative), any
  * other at the bar's far left (neutral). {@link #show} returns -2 for a box
  * it cannot lay out that way, and android.c shows SDL's.
+ *
+ * <p>The box has a width of its own ({@link #width}). Left to itself, an
+ * alert is measured twice each time: in the 320dp the system prefers for a
+ * dialog, then in its real width. Buttons too wide for the first, as the
+ * welcome's are in Portuguese, are stacked there and put back in a row in
+ * the second, and with the window coming back in between (the return from
+ * the disc picker, Android 11) the row was laid out below the bar: the
+ * welcome again, with no button and nothing to scroll.
  */
 public final class MessageBox {
     private static final int RETURN_KEY = 0x1; // SDL_MESSAGEBOX_BUTTON_RETURNKEY_DEFAULT
     private static final int ESCAPE_KEY = 0x2; // SDL_MESSAGEBOX_BUTTON_ESCAPEKEY_DEFAULT
 
     private MessageBox() {
+    }
+
+    /**
+     * The box's width, in pixels: 65% of the window's, as the theme has it,
+     * and at least 592dp where the window has them. The activity is always
+     * in landscape, but just after a picker in portrait its measures may
+     * still be the picker's, so the longer side counts; in a split screen
+     * the window is as wide as it says.
+     */
+    private static int width(Activity activity) {
+        DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
+        int window = activity.isInMultiWindowMode() ? metrics.widthPixels
+                : Math.max(metrics.widthPixels, metrics.heightPixels);
+        return Math.min(window, Math.max(window * 65 / 100, Math.round(592 * metrics.density)));
     }
 
     /**
@@ -124,6 +148,10 @@ public final class MessageBox {
                         }
                     });
                     dialog = builder.create();
+                    // its content first: that sets the window's size to
+                    // "as large as needed", over any other
+                    dialog.create();
+                    dialog.getWindow().setLayout(width(activity), ViewGroup.LayoutParams.WRAP_CONTENT);
                     dialog.show();
                 } catch (RuntimeException e) {
                     // a box that could not be shown (the activity going
