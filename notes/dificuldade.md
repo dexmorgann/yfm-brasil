@@ -100,10 +100,12 @@ O nº é o que se escreve em `settings.txt`; a ordem na tela é a da tabela.
 
 ### Minha Dificuldade
 
-Feita a partir do que incomoda em quem joga há anos: no PS1 os adversários procuram a
-fusão em até vinte cartas do deck, e por isso fundem em quase toda primeira rodada;
-quando perdem o primeiro monstro, passam a jogar só a carta mais forte; e guardam a
-magia para quando já têm um monstro em campo. Aqui:
+Feita a partir do que incomoda em quem joga há anos. No PS1 os adversários procuram a
+fusão em até vinte cartas do deck, e por isso fundem em quase toda primeira rodada.
+Quando perdem o monstro, preferem uma carta sozinha que iguale a sua, e depois das
+primeiras rodadas a fusão é o fim da lista
+([o roteiro do disco](ai-scripts.md#4-what-the-hand-script-does)). E quem joga quase nunca
+os vê usar uma magia sem ter monstro em campo. Aqui:
 
 - **As chances são as suas.** Deck embaralhado, cinco cartas na mão, nenhuma espiada,
   nem no deck, nem nas suas cartas viradas, nem para os chefes que no disco espiam.

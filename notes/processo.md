@@ -215,6 +215,20 @@ De novo com os programas de dentro dos pacotes:
 - a página do FM Editor, com um mod feito nela lido pelo programa de verdade;
 - os mods feitos para as versões antigas do projeto original, que continuam encaixando.
 
+**O que só apareceu ao abrir como quem instala.** Com as provas todas certas, faltava abrir
+o aplicativo do Android pela primeira vez, como quem acabou de instalar. Na janela que pede
+o disco, quem entrava na escolha e voltava sem escolher às vezes achava a mesma janela sem
+botão nenhum, e só saía dela fechando o aplicativo: 2 vezes em 14. O Android mede essa
+janela duas vezes, a primeira numa largura em que os botões em português não cabem lado a
+lado, e no vaivém os deixava para fora. Ela ganhou uma largura própria, e em 30 voltas os
+botões estavam lá em todas. Por isso o pacote do Android vem de um commit depois dos outros.
+O jogo dentro dele é o mesmo, byte por byte, que passou nas provas.
+
+O resto do caminho foi feito em seguida, no mesmo aplicativo: escolher o disco, a cópia, o
+launcher em português, a dificuldade, JOGAR e, no primeiro toque, os botões na tela. O disco
+de mentira não tem o filme de abertura nem os desenhos do jogo, de onde saem os botões no
+estilo padrão. Por isso a abertura foi pulada, e os botões, vistos no estilo Simples.
+
 ## A versão para iPhone
 
 O pedido: levar o jogo ao iPhone, como o [Gen1Recomp](https://gen1re.com/) fez com os
@@ -273,7 +287,9 @@ O que já foi visto e o que falta está em [No iPhone](iphone.md#testes).
 | `240e1956` | O simulador de duelos |
 | `1252280c` | As correções da primeira revisão da 1.2.0 |
 | `00621703` | As correções da segunda |
-| `af5da0f8` | O roteiro do iPhone toca na tela antes de procurar os botões. **Os pacotes da 1.2.0 são deste** |
+| `af5da0f8` | O roteiro do iPhone toca na tela antes de procurar os botões. **Os pacotes de computador da 1.2.0 são deste** |
+| `68a69411` | O que foi conferido na 1.2.0, e o duelo com cada efeito novo |
+| `b93757cd` | A janela que pede o disco no Android não perde mais os botões. **O pacote do Android é deste** |
 
 O que vem antes deles é o histórico do projeto original, com os autores de cada parte.
 
