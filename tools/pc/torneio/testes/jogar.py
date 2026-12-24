@@ -101,6 +101,7 @@ def com_visitas():
 class Partida(yfm_control.Game):
     originais = False       # as variáveis nos endereços originais: o aplicativo do celular não traz a tabela delas
     RESPOSTA, PAGINA = 1, 4  # o que uma fala espera (gTextBox_apfnStateCallbacks, src/game/duel_effect_text.c)
+    lido = 0                # até onde o registro do programa já foi lido (historia.contadas); o do iPhone começa vazio
 
     def __init__(self, programa, pasta, paciencia, idioma=6, desligado=None, opcoes=None, dificuldade=0):
         """`desligado` é um mod que fica de fora; `opcoes`, os ajustes de cada mod: {mod: {ajuste: valor}}; `dificuldade`,

@@ -423,6 +423,21 @@ class Play:
                               f"the game's last words:\n{self.last_words()}")
             time.sleep(0.1)
 
+    def controls(self, need, seconds=120, since=0):
+        """The places of the touch controls once the game itself is up: from `since` on for one that is behind a panel. They
+        come with a player's first touch, which presses nothing (View > Touch controls > Automatic): one in the middle of the
+        screen, the same place whichever way the phone is held."""
+        deadline = time.monotonic() + seconds
+        self.wait(r"panel closed" if since else r"layout \d+x\d+ logical", seconds, since, "the game's own picture")
+        wide, high = self.phone.driver.size()
+        while not self.told("touch", since) and time.monotonic() < deadline:
+            self.alive("waiting for the touch controls")
+            self.phone.driver.tap(wide / 2, high / 2)
+            soon = time.monotonic() + 5
+            while not self.told("touch", since) and time.monotonic() < soon:
+                time.sleep(0.2)
+        return self.places("touch", need, max(1, deadline - time.monotonic()), since)
+
     def rows(self):
         """The rows the open menu shows, the submenu's alone when one is open: [(name, x, y)], from the top."""
         rows = [(name, x, y) for kind, name, x, y in self.told("menu") if kind == "row"]
@@ -797,7 +812,8 @@ def launcher(phone, folder):
         time.sleep(1)
         play.look("launcher")
         play.aim(at.values())
-        for name, wanted in (("level-next", {"difficulty": "1"}), ("drops-5", {"card_drops": "5"}), ("speed-200", {"speed": "200"})):
+        # 13 is My Difficulty, listed after the first (src/pc/cards/ai_levels.c).
+        for name, wanted in (("level-next", {"difficulty": "13"}), ("drops-5", {"card_drops": "5"}), ("speed-200", {"speed": "200"})):
             play.tap(play.places("panel", [name])[name], name)
             phone.expect(wanted)
         since = play.tap(play.places("panel", ["language"])["language"], "language")
@@ -830,7 +846,7 @@ def launcher(phone, folder):
 
         since = play.tap(at["play"], "play")
         play.wait(r"launcher: play", 30, since)
-        at = play.places("touch", ["up", "cross", "start", "menu"], 120, since)
+        at = play.controls(["up", "cross", "start", "menu"], 120, since)
         for seconds in (3, 10, 20):
             time.sleep(seconds)
             play.alive("the game's first half minute")
@@ -936,7 +952,7 @@ def away(phone, folder):
             play.alive(f"back in front with the {label}")
             if label == "panel":
                 since = play.tap(play.places("panel", ["play"])["play"], "play")
-                play.places("touch", ["start"], 120, since)
+                play.controls(["start"], 120, since)
                 time.sleep(6)
             else:
                 play.tap(play.places("touch", ["start"])["start"], "start")
@@ -959,7 +975,7 @@ def menus(phone, folder):
             time.sleep(0.5)
         raise Problem(f"{what} did not go away")
     try:
-        at = play.places("touch", ["menu", "start"], 240)
+        at = play.controls(["menu", "start"], 240)
         time.sleep(5)
         play.aim(at.values())
         opened(play)
@@ -1021,13 +1037,13 @@ def again(phone, folder):
 
     def start(label, launcher=False):
         """The game up to where it is played."""
-        play = Play(phone, folder, label=label, trace="window,input,menu,mods")
+        play, since = Play(phone, folder, label=label, trace="window,input,menu,mods"), 0
         try:
             if launcher:
                 at = play.places("panel", ["play"], 180)
                 play.aim(at.values())
-                play.tap(at["play"], "play")
-            at = play.places("touch", ["menu", "start"], 180)
+                since = play.tap(at["play"], "play")
+            at = play.controls(["menu", "start"], 180, since)
             if not launcher and play.said(r"panel Launcher shown"):
                 raise Problem("the launcher came up, though the game had only to go on")
             time.sleep(4)

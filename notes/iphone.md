@@ -78,7 +78,8 @@ O arquivo chega ao iPhone por qualquer um destes jeitos:
 
 ## Jogar
 
-- Os botões aparecem na tela; **MENU** abre os menus. Um controle Bluetooth também serve.
+- Os botões aparecem na tela no primeiro toque; **MENU** abre os menus. Um controle Bluetooth
+  também serve.
 - O jogo segue a chave de silencioso do iPhone. Sem som, olhe nela primeiro.
 - Saves, replays e mods ficam em Arquivos > No Meu iPhone > YFM Brasil. **Arquivo > Exportar
   saves...** manda uma cópia para onde você quiser: vale a pena fazer isso às vezes.
