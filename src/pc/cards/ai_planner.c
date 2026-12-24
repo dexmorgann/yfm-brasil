@@ -11,6 +11,9 @@
 /* How far past everything this side has a monster must be for `clears` to
  * spend on it a card that destroys it: 100 more, and the next draw answers. */
 #define WORTH_CLEARING 400
+/* The planner's points from which a play ends the duel: what the card costs is
+ * off HM_WIN, and all it fears to lose adds up to little more than half. */
+#define WINNING (HM_WIN / 4 * 3)
 /* How much more ATK than the monster it waits for one in ambush may have:
  * past this, the attack it gives up is worth more than the trick. */
 #define AMBUSH_MARGIN 1000
@@ -309,6 +312,22 @@ static HmDecision lay(const HmBoard *b, int from, int down)
     return d;
 }
 
+/* Whether the attacks of this turn end the duel once that monster is down, as
+ * far as anyone can tell: it may attack as it comes. */
+static int wins(const HmBoard *b, const HmOptions *o, const Play *play)
+{
+    HmBoard next = *b;
+    HmCard c = play->card;
+    int i, zone = play->zone, most = c.attack + 500; /* what a star adds */
+    if (!play->count) return 0;
+    if (zone < 0) for (zone = 0; zone < 4 && b->own[zone].id; zone++) {}
+    for (i = 0; i < 5; i++) if (i != zone && monster(b->own[i]) && !(b->own[i].flags & HM_USED)) most += b->own[i].attack + 500;
+    if (most < b->enemy_lp) return 0;
+    if (o->guardian && Hm_ChooseStar(b, o, c, b->pinned)) c.star = c.star2;
+    put(&next, zone, c);
+    return attacks(&next, o).score >= HM_WIN;
+}
+
 /* The opponent's strongest monster, when there is a trick to play on it: it
  * stands in attack, and neither side is held back from attacking. Or -1. */
 static int prey(const HmBoard *b)
@@ -364,11 +383,16 @@ static int false_trap(const HmBoard *b, const HmOptions *o, const HmRules *r)
     return -1;
 }
 
-int AiPlanner_Lure(const HmBoard *b, const HmRules *r)
+int AiPlanner_Lure(const HmBoard *b, const HmOptions *o, const HmRules *r)
 {
     const int top = prey(b);
-    int i, able = 0, foes = 0, limit = 0, ambush = -1, bait = -1;
+    int i, able = 0, foes = 0, limit = 0, ambush = -1, bait = -1, target, first;
     if (top < 0) return -1;
+    /* Nobody waits who can win the duel now. */
+    s_plan_rules = r;
+    if (attacks(b, o).score >= HM_WIN) return -1;
+    for (i = 0; o->spells && i < 5; i++)
+        if (b->back[i].id && !(b->back[i].flags & HM_USED) && spell(b, o, r, b->back[i], &target, &first) > WINNING) return -1;
     for (i = 0; i < 5; i++) {
         const HmCard c = b->own[i];
         const int hidden = (c.flags & HM_DOWN) && !(c.flags & HM_DEFENSE);
@@ -396,6 +420,17 @@ static HmDecision decision(const HmBoard *b, const HmOptions *o, const HmRules *
     return s.best;
 }
 
+/* The strongest monster the hand makes: one of its cards, or the fusion that
+ * is worth more than it; `first` is the place of the strongest card. */
+static Play strongest_play(const HmBoard *b, const HmOptions *o, const HmRules *r, const AiTurn *turn,
+                           const HmCard *hand, int first)
+{
+    Play play = {hand[first], {first}, 1, -1, 0, 0}, fusion;
+    if (!free_zone(b)) play = best_replacement(b, o, r, turn, hand, 0);
+    fusion = best_fusion(b, o, r, turn, hand, &play);
+    return fusion.count ? fusion : play;
+}
+
 HmDecision AiPlanner_Hand(const HmBoard *b, const HmOptions *o, const HmRules *r, const AiTurn *turn)
 {
     const HmBoard known = shown(b);
@@ -404,11 +439,33 @@ HmDecision AiPlanner_Hand(const HmBoard *b, const HmOptions *o, const HmRules *r
     HmOptions plain = *o;
     HmDecision mine = {{0}, 0, 0, 0}, magic;
     Play play = {{0}, {0}, 0, -1, 0, 0};
-    int order[HM_HAND], n, i, from, room = free_zone(b);
+    int order[HM_HAND], n, i, from, room = free_zone(b), slips;
 
     s_plan_rules = r;
     for (i = 0; i < b->hand_count; i++) hand[i] = fielded(b, o, r, b->hand[i]);
     n = by_strength(b, hand, order);
+    slips = turn->slip && n > 1;
+    /* What the planner makes of the hand's other cards. A ritual that can be
+       done now is not one of them: whether to do it is ritual_card's to say. */
+    rest = *b;
+    for (i = 0; i < b->hand_count; i++) {
+        HmRite now = {0, 0, 0};
+        if (monster(b->hand[i]) || (b->hand[i].type == 22 && r->rite && r->rite(b->hand[i].id, &now))) rest.hand[i] = (HmCard){0};
+    }
+    plain.fusion = 0;
+    magic = Hm_PlanHand(&rest, &plain, r);
+    /* What ends the duel now is played before anything else is thought of. */
+    if (magic.score > WINNING && !magic.selection[8]) return magic;
+    if (n && !slips) {
+        play = strongest_play(b, o, r, turn, hand, order[0]);
+        if (wins(b, o, &play)) return decision(b, o, r, &play);
+        /* Or one that is not its strongest: an attacker in place of a wall,
+           a star that beats what stands in the way. */
+        for (i = 0; room && i < n; i++) {
+            const Play other = {hand[order[i]], {order[i]}, 1, -1, 0, 0};
+            if (wins(b, o, &other)) return decision(b, o, r, &other);
+        }
+    }
     if (turn->tricks) {
         if (room && (from = ambusher(b, o, hand, order, n)) >= 0) {
             play = (Play){hand[from], {from}, 1, -1, 0, 0};
@@ -416,17 +473,12 @@ HmDecision AiPlanner_Hand(const HmBoard *b, const HmOptions *o, const HmRules *r
         }
         if (turn->tricks > 1 && (from = false_trap(b, o, r)) >= 0) return lay(b, from, 1);
     }
-    if (n && turn->slip && n > 1) {
+    if (slips) {
         /* Not its day: a monster, but not the best one. */
         from = order[1 + (turn->slip - 1) % (n - 1)];
         play = (Play){hand[from], {from}, 1, -1, 0, 0};
         if (!room) play = best_replacement(b, o, r, turn, hand, 0);
     } else if (n) {
-        Play fusion;
-        play = (Play){hand[order[0]], {order[0]}, 1, -1, 0, 0};
-        if (!room) play = best_replacement(b, o, r, turn, hand, 0);
-        fusion = best_fusion(b, o, r, turn, hand, &play);
-        if (fusion.count) play = fusion;
         if ((from = ritual_card(b, &known, o, r, turn, &play)) >= 0) return lay(b, from, 1);
         if (turn->clears && (from = clearing_card(b, o, r, &play)) >= 0) return lay(b, from, 0);
         /* Against a monster it sees, and can neither beat nor survive, the
@@ -444,22 +496,24 @@ HmDecision AiPlanner_Hand(const HmBoard *b, const HmOptions *o, const HmRules *r
     }
     if (!n && (from = ritual_card(b, &known, o, r, turn, &play)) >= 0) return lay(b, from, 1);
     if (!n && turn->clears && (from = clearing_card(b, o, r, &play)) >= 0) return lay(b, from, 0);
-    /* What the planner makes of the hand's other cards: played when it does
-       more, at once, than the monster would; or when no monster can be. */
-    rest = *b;
-    for (i = 0; i < b->hand_count; i++) if (monster(b->hand[i])) rest.hand[i] = (HmCard){0};
     /* A card that would destroy a single monster is kept for a stronger one. */
     if (turn->clears && play.count && occupied(b->enemy) == 1) {
         int foe = 0;
         while (!b->enemy[foe].id) foe++;
         for (i = 0; i < b->hand_count; i++) if (destroys(b, r, b->hand[i], foe)) rest.hand[i] = (HmCard){0};
+        magic = Hm_PlanHand(&rest, &plain, r);
     }
-    plain.fusion = 0;
-    magic = Hm_PlanHand(&rest, &plain, r);
+    /* The other cards' best: played when it does more, at once, than the
+       monster would; or when no monster can be. */
     if (!play.count) {
-        if (magic.result || !n) return magic;
-        play = best_replacement(b, o, r, turn, hand, 1);
-        return decision(b, o, r, &play);
+        if (magic.result) return magic;
+        if (n) {
+            play = best_replacement(b, o, r, turn, hand, 1);
+            return decision(b, o, r, &play);
+        }
+        /* Nothing in the hand but rituals better left for later. */
+        for (i = 0; i < b->hand_count; i++) if (b->hand[i].id) return lay(b, i, 1);
+        return magic;
     }
     mine = decision(b, o, r, &play);
     if (magic.result && !magic.selection[8] && magic.score > mine.score + MAGIC_MARGIN) return magic;
@@ -477,7 +531,7 @@ HmDecision AiPlanner_Retreat(const HmBoard *b)
         for (j = 0; j < 5; j++) if (b->enemy[j].id > 0) {
             const HmCard e = b->enemy[j];
             beaten |= e.attack + Hm_StarBonus(e.star, c.star) > c.attack;
-            beats |= c.attack + Hm_StarBonus(c.star, e.star) > ((e.flags & HM_DEFENSE) ? e.defense : e.attack);
+            beats |= !b->pinned && c.attack + Hm_StarBonus(c.star, e.star) > ((e.flags & HM_DEFENSE) ? e.defense : e.attack);
         }
         if (!beaten || beats) continue;
         d.result = 2;

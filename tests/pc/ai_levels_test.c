@@ -120,7 +120,7 @@ static void check_rolls(void)
 /* --- the hand -------------------------------------------------------------- */
 
 enum { STRONG = 1, EVEN, STURDY, WEAK, WALL, TITAN, PARTNER_A, PARTNER_B, FUSED, BOTH_WEAK, TRIPLE, SWORD, RAIGEKI,
-       TRAP_1500, TRAP_ANY, BURN, SLAYER, BLADE, HAMMER, CONTROLLER, CYLINDER, RITE, ECHO, CARDS };
+       TRAP_1500, TRAP_ANY, BURN, SLAYER, BLADE, HAMMER, CONTROLLER, CYLINDER, RITE, ECHO, PACT, GIFT, CARDS };
 /* id, effect, type, attack, defense, star, star2, flags, worth, zone */
 static const HmCard cards[CARDS] = {
     [STRONG] = {STRONG, STRONG, 1, 1800, 1000, 1, 2, 0, 0, 0},
@@ -146,6 +146,8 @@ static const HmCard cards[CARDS] = {
     [CYLINDER] = {CYLINDER, 690, 21, 0, 0, 0, 0, 0, 0, 0},          /* stops any attack */
     [RITE] = {RITE, 670, 22, 0, 0, 0, 0, 0, 0, 0},
     [ECHO] = {ECHO, 347, 20, 0, 0, 0, 0, 0, 0, 0},                  /* 1000 of damage, and what it says of itself */
+    [PACT] = {PACT, 0, 20, 0, 0, 0, 0, 0, 0, 0},                    /* 1000 to the opponent, 500 to its own side */
+    [GIFT] = {GIFT, 0, 20, 0, 0, 0, 0, 0, 0, 0},                    /* 5000 for the opponent */
 };
 static HmCard card(int id) { return id > 0 && id < CARDS ? cards[id] : cards[0]; }
 static int pair(int a, int b, int x, int y) { return (a == x && b == y) || (a == y && b == x); }
@@ -181,14 +183,23 @@ static void boost(int sword, int monster, int *attack, int *defense)
 }
 static int by_itself(int id, HmEffect *out, int *alone)
 {
-    *alone = id == HAMMER || id == CONTROLLER;
+    *alone = id == HAMMER || id == CONTROLLER || id == PACT || id == GIFT;
     if (id == ECHO) {
         out[0] = (HmEffect){.action = HM_DO_MAGIC, .card = ECHO};
         out[1] = (HmEffect){.action = HM_DO_DESTROY, .target = HM_TARGET_ALL, .of = 1 + 1};
         out[2] = (HmEffect){.action = HM_DO_HEAL, .amount = 300, .conds = 1};
         return 3;
     }
+    if (id == PACT) {
+        out[0] = (HmEffect){.action = HM_DO_DAMAGE, .target = HM_TARGET_OPPONENT, .amount = 1000};
+        out[1] = (HmEffect){.action = HM_DO_DAMAGE, .target = HM_TARGET_OWN, .amount = 500};
+        return 2;
+    }
     if (!*alone) return 0;
+    if (id == GIFT) {
+        out[0] = (HmEffect){.action = HM_DO_HEAL, .target = HM_TARGET_OPPONENT, .amount = 5000};
+        return 1;
+    }
     out[0] = (HmEffect){.action = id == HAMMER ? HM_DO_DESTROY : HM_DO_DEFENSE, .target = HM_TARGET_OPPONENT, .which = HM_WHICH_STRONGEST};
     return 1;
 }
@@ -449,32 +460,32 @@ static void check_tricks(void)
     b = HAND(WEAK);
     foe(&b, 1, PARTNER_A);
     hidden(&b, 3, STRONG);
-    assert(AiPlanner_Lure(&b, &rules) == 3);
+    assert(AiPlanner_Lure(&b, &o, &rules) == 3);
     b.enemy_lp = 900;
-    assert(AiPlanner_Lure(&b, &rules) == -1);
+    assert(AiPlanner_Lure(&b, &o, &rules) == -1);
     b.enemy_lp = 8000;
     b.own[3].flags = 0;
-    assert(AiPlanner_Lure(&b, &rules) == -1);
+    assert(AiPlanner_Lure(&b, &o, &rules) == -1);
     b.own[3].flags = HM_DOWN | HM_USED;
-    assert(AiPlanner_Lure(&b, &rules) == -1);
+    assert(AiPlanner_Lure(&b, &o, &rules) == -1);
     b.own[3].flags = HM_DOWN | HM_DEFENSE;
-    assert(AiPlanner_Lure(&b, &rules) == -1);
+    assert(AiPlanner_Lure(&b, &o, &rules) == -1);
     b.own[3].flags = HM_DOWN;
     b.pinned = 1;
-    assert(AiPlanner_Lure(&b, &rules) == -1);
+    assert(AiPlanner_Lure(&b, &o, &rules) == -1);
     b.pinned = 0;
     b.enemy_pinned = 1;
-    assert(AiPlanner_Lure(&b, &rules) == -1);
+    assert(AiPlanner_Lure(&b, &o, &rules) == -1);
     b.enemy_pinned = 0;
     own(&b, 0, EVEN);                                   /* two that win the fight win it now */
-    assert(AiPlanner_Lure(&b, &rules) == -1);
+    assert(AiPlanner_Lure(&b, &o, &rules) == -1);
     memset(&b.own[0], 0, sizeof b.own[0]);
     b.enemy[1].attack = 700;                            /* and 1100 of damage is worth more than waiting */
-    assert(AiPlanner_Lure(&b, &rules) == -1);
+    assert(AiPlanner_Lure(&b, &o, &rules) == -1);
     b.enemy[1].attack = 900;
     b.enemy[1].star = 9;                                /* a star that makes up for it */
     b.own[3].star = 10;
-    assert(Hm_StarBonus(9, 10) || AiPlanner_Lure(&b, &rules) == 3);
+    assert(Hm_StarBonus(9, 10) || AiPlanner_Lure(&b, &o, &rules) == 3);
 
     /* The bait: a 500 stays in attack before the trap that stops a 2700, and
        only while that is the one attack there can be. */
@@ -482,13 +493,13 @@ static void check_tricks(void)
     foe(&b, 1, TITAN);
     hidden(&b, 2, WEAK);
     hidden(&b, 4, PARTNER_A);
-    assert(AiPlanner_Lure(&b, &rules) == -1);
+    assert(AiPlanner_Lure(&b, &o, &rules) == -1);
     b.back[0] = card(TRAP_1500);
-    assert(AiPlanner_Lure(&b, &rules) == -1);
+    assert(AiPlanner_Lure(&b, &o, &rules) == -1);
     b.back[1] = card(TRAP_ANY);
-    assert(AiPlanner_Lure(&b, &rules) == 4);
+    assert(AiPlanner_Lure(&b, &o, &rules) == 4);
     foe(&b, 0, WEAK);
-    assert(AiPlanner_Lure(&b, &rules) == -1);
+    assert(AiPlanner_Lure(&b, &o, &rules) == -1);
 
     /* The false trap: what does nothing now, while this side holds the field. */
     b = HAND(STRONG, RAIGEKI, SWORD);
@@ -604,7 +615,138 @@ static void check_cards_of_a_mod(void)
     foe(&b, 1, TITAN);
     hidden(&b, 2, WEAK);
     b.back[1] = card(CYLINDER);
-    assert(AiPlanner_Lure(&b, &rules) == 2 && AiPlanner_Lure(&b, &disc) == -1);
+    assert(AiPlanner_Lure(&b, &o, &rules) == 2 && AiPlanner_Lure(&b, &o, &disc) == -1);
+}
+
+/* What ends the duel this turn is played before all else: before a card is
+ * kept for a stronger monster, and before a trick, a wall or a trap. */
+static void check_wins(void)
+{
+    AiTurn turn = {0, 0, 0, 1, 1, 1, 0};
+    HmOptions o = options();
+    HmDecision d;
+    HmBoard b = HAND(WEAK, HAMMER);
+    int target, first;
+
+    /* The one monster in the way is worth the card that destroys it when the
+       attack behind it is the last. */
+    own(&b, 0, TRIPLE);
+    foe(&b, 1, TITAN);
+    assert(played(&b, &o, &turn, &d) == WEAK);
+    b.enemy_lp = 3000;
+    assert(played(&b, &o, &turn, &d) == HAMMER && !d.selection[8] && d.selection[6] == 6);
+    b.hand[1] = card(RAIGEKI);
+    assert(played(&b, &o, &turn, &d) == RAIGEKI && !d.selection[8]);
+    b.pinned = 1;                                       /* held by the Swords, nobody attacks */
+    assert(played(&b, &o, &turn, &d) == WEAK);
+    b.pinned = 0;
+    b.own[0].flags = HM_USED;
+    assert(played(&b, &o, &turn, &d) == WEAK);
+    b.own[0].flags = 0;
+    foe(&b, 2, PARTNER_A);
+    b.hand[1] = card(HAMMER);                           /* the second still stands there */
+    assert(spell(&b, &o, &rules, card(HAMMER), &target, &first) < HM_WIN);
+    b.hand[1] = card(RAIGEKI);
+    assert(played(&b, &o, &turn, &d) == RAIGEKI);
+    o.spells = 0;                                       /* it does not know how */
+    assert(played(&b, &o, &turn, &d) == WEAK);
+    o.spells = 1;
+
+    /* The damage the attacks finish: 1000, and 1800 more. */
+    b = HAND(WEAK, BURN);
+    own(&b, 0, TITAN);
+    foe(&b, 1, PARTNER_A);
+    b.enemy_lp = 2800;
+    assert(played(&b, &o, &turn, &d) == BURN && !d.selection[8]);
+    b.enemy_lp = 2900;
+    assert(spell(&b, &o, &rules, card(BURN), &target, &first) == 4000 && !first);
+    b.back[3] = card(BURN);                             /* from the back row too, before the attack */
+    d = AiPlanner_PlanField(&b, &o, &rules, 0);
+    assert(d.selection[9] == 1);
+    b.enemy_lp = 2800;
+    d = AiPlanner_PlanField(&b, &o, &rules, 0);
+    assert(d.selection[9] == 9 && d.score > WINNING);
+    b.back[3] = card(RAIGEKI);
+    b.enemy_lp = 2700;
+    d = AiPlanner_PlanField(&b, &o, &rules, 0);
+    assert(d.selection[9] == 9 && d.score > WINNING);
+    b.back[3] = (HmCard){RAIGEKI, 336, 20, 0, 0, 0, 0, 0, 0, 0}; /* Dark Hole would take the 2700 with it */
+    d = AiPlanner_PlanField(&b, &o, &rules, 0);
+    assert(d.selection[9] == 1);
+
+    /* No trick is played in its place: neither with a card... */
+    turn.tricks = 2;
+    b = HAND(STRONG, BURN);
+    foe(&b, 1, PARTNER_A);
+    assert(played(&b, &o, &turn, &d) == STRONG && d.selection[8]);
+    b.enemy_lp = 1000;
+    assert(played(&b, &o, &turn, &d) == BURN && !d.selection[8]);
+    /* ...nor with a monster: the fusion takes the last 1500, and the 1800 that
+       would wait for the 900 does not. */
+    b = HAND(PARTNER_A, PARTNER_B, STRONG);
+    foe(&b, 1, PARTNER_A);
+    turn.cards = 2;
+    b.enemy_lp = 1600;
+    assert(played(&b, &o, &turn, &d) == STRONG);
+    b.enemy_lp = 1500;
+    assert(played(&b, &o, &turn, &d) != STRONG && d.selection[1]);
+    turn.cards = turn.tricks = 0;
+    /* A wall is the stronger card, but not when the attack is all it takes. */
+    b = HAND(PARTNER_A, WALL);
+    own(&b, 0, TITAN);
+    foe(&b, 1, STRONG);
+    b.enemy_lp = 1900;
+    assert(played(&b, &o, &turn, &d) == WALL);
+    b.enemy_lp = 1800;
+    assert(played(&b, &o, &turn, &d) == PARTNER_A);
+
+    /* The field's side: nobody waits, nor baits, who can win now. */
+    b = HAND(WEAK);
+    foe(&b, 1, PARTNER_A);
+    own(&b, 0, WEAK);
+    hidden(&b, 3, STRONG);
+    b.enemy_lp = 1500;
+    assert(AiPlanner_Lure(&b, &o, &rules) == 3);
+    b.enemy_lp = 1400;                                  /* 900, and the 500 behind it */
+    assert(AiPlanner_Lure(&b, &o, &rules) == -1);
+    memset(&b.own[0], 0, sizeof b.own[0]);
+    b.enemy_lp = 1000;
+    b.back[2] = card(BURN);
+    assert(AiPlanner_Lure(&b, &o, &rules) == -1);
+    b.back[2].flags = HM_USED;
+    assert(AiPlanner_Lure(&b, &o, &rules) == 3);
+
+    /* A card that says whose life points: its own are a price, and no card is
+       played that ends the duel for the other side, or heals it. */
+    b = HAND(WEAK, PACT);
+    assert(spell(&b, &o, &rules, card(PACT), &target, &first) == 4000 - 2000);
+    assert(!spell(&b, &o, &rules, card(GIFT), &target, &first));
+    b.enemy_lp = 1000;
+    assert(spell(&b, &o, &rules, card(PACT), &target, &first) > WINNING && played(&b, &o, &turn, &d) == PACT);
+    b.lp = 500;
+    assert(!spell(&b, &o, &rules, card(PACT), &target, &first) && played(&b, &o, &turn, &d) == WEAK);
+}
+
+/* One of the eight the disc never turns, before what it cannot beat. */
+static void check_retreat(void)
+{
+    HmDecision d;
+    HmBoard b = HAND(WEAK);
+    own(&b, 2, TITAN);
+    b.own[2].effect = 1;
+    assert(!AiPlanner_Retreat(&b).result);
+    foe(&b, 0, TRIPLE);
+    d = AiPlanner_Retreat(&b);
+    assert(d.result == 2 && d.selection[9] == 3 && !d.selection[10] && d.selection[11] == 1);
+    foe(&b, 1, WEAK);                                   /* it has something to attack */
+    assert(!AiPlanner_Retreat(&b).result);
+    b.pinned = 1;                                       /* and not while the Swords hold it */
+    assert(AiPlanner_Retreat(&b).selection[9] == 3);
+    b.own[2].effect = TITAN;                            /* the disc sees to the others */
+    assert(!AiPlanner_Retreat(&b).result);
+    b.own[2].effect = 1;
+    b.own[2].flags = HM_DEFENSE;
+    assert(!AiPlanner_Retreat(&b).result);
 }
 
 static HmRite brings(int result, unsigned field, int hand) { return (HmRite){result, field, hand}; }
@@ -692,6 +834,25 @@ static void check_rituals(void)
     own(&b, 3, WEAK);
     assert(played(&b, &o, &turn, &d) == RITE && d.selection[8] == 1);
 
+    /* One that is not to be done hides nothing else of the hand, and is not
+       done for want of a monster either: only put down when there is nothing
+       but it. */
+    can_do = brings(TRIPLE, 1 | 2 | 8, 0);
+    turn.cap = 1800;
+    b.hand[1] = card(CYLINDER);
+    assert(played(&b, &o, &turn, &d) == CYLINDER);
+    b.hand[1] = card(0);
+    assert(played(&b, &o, &turn, &d) == RITE && d.selection[8] == 1);
+    b = HAND(PARTNER_B, RITE, RAIGEKI);
+    own(&b, 0, WEAK);
+    own(&b, 1, PARTNER_A);
+    own(&b, 3, WEAK);
+    foe(&b, 1, STRONG);
+    foe(&b, 2, STRONG);
+    assert(played(&b, &o, &turn, &d) == RAIGEKI && !d.selection[8]);
+    turn.cap = 0;
+    assert(played(&b, &o, &turn, &d) == RITE);
+
     /* One still in the deck would take the place of a card of the hand. */
     b = HAND(WEAK, STRONG, WEAK, WEAK, WEAK, RITE);
     can_do = brings(TRIPLE, 0, 1);
@@ -735,14 +896,44 @@ static void check_rituals(void)
 static unsigned random_state = 2026;
 static int random_below(int n) { random_state = random_state * 1103515245u + 12345u; return (int)((random_state >> 16) % (unsigned)n); }
 
+/* Whether the duel ends this turn once that play is made, as far as anyone
+ * can tell. */
+static int ends(const HmBoard *b, const HmOptions *o, const HmDecision *d)
+{
+    HandSearch s = {b, o, &rules, {{0}, 0, 0, 0}, 0, {0}};
+    HmBoard next = *b;
+    HmCard c = b->hand[d->selection[0] - 11];
+    const int zone = d->selection[6] - 1;
+    int i, target, first;
+    if (c.type >= 20) return o->spells && !d->selection[8] && spell(b, o, &rules, c, &target, &first) > WINNING;
+    c = d->selection[8] ? fielded(b, o, &rules, c) : combine(&s, b->own[zone], c); /* or on top of one in play */
+    for (i = 1; i < 5 && d->selection[i]; i++) c = combine(&s, c, b->hand[d->selection[i] - 11]);
+    if (d->selection[7]) c.star = c.star2;
+    put(&next, zone, c);
+    return attacks(&next, o).score >= HM_WIN;
+}
+
+/* Whether one card of the hand, whichever it is, ends it. */
+static int could_end(const HmBoard *b, const HmOptions *o)
+{
+    int i, target, first;
+    for (i = 0; i < b->hand_count; i++) {
+        const Play one = {fielded(b, o, &rules, b->hand[i]), {i}, 1, -1, 0, 0};
+        if (monster(b->hand[i]) ? free_zone(b) && wins(b, o, &one)
+                                : o->spells && b->hand[i].type != 22 && spell(b, o, &rules, b->hand[i], &target, &first) > WINNING) return 1;
+    }
+    return 0;
+}
+
 static void check_any_board(void)
 {
     static const int behind[] = {SWORD, RAIGEKI, TRAP_1500, TRAP_ANY, BURN, BLADE, HAMMER, CONTROLLER, CYLINDER, RITE};
-    int round, fused = 0, plain = 0, rites = 0, from_the_back[CARDS] = {0};
+    int round, fused = 0, plain = 0, rites = 0, ended = 0, from_the_back[CARDS] = {0};
     for (round = 0; round < 60000; round++) {
         const int window = random_below(4) ? 5 : 20;
         int hand[HM_HAND], i, j, best = -1, monsters = 0, full = 1, blocked;
-        AiTurn turn = {random_below(2) ? 0 : 2 + random_below(4), random_below(3) ? 0 : 2500, 0, random_below(2), random_below(2), 0, random_below(3)};
+        AiTurn turn = {random_below(2) ? 0 : 2 + random_below(4), random_below(3) ? 0 : 2500, 0, random_below(2), random_below(2),
+                       random_below(2), random_below(3)};
         HmOptions o = options();
         HmDecision d;
         HmBoard b;
@@ -759,6 +950,7 @@ static void check_any_board(void)
         }
         b.pinned = !random_below(8);
         b.enemy_pinned = !random_below(8);
+        if (random_below(2)) b.enemy_lp = 100 * (1 + random_below(50));
         o.spells = random_below(2);
         o.guardian = random_below(2);
         can_do = brings(random_below(3) ? 0 : 1 + random_below(TRIPLE), 0, random_below(4));
@@ -796,6 +988,13 @@ static void check_any_board(void)
             if (strong > best) best = strong;
         }
         for (blocked = 0, i = 0; i < 5; i++) blocked |= b.enemy[i].id > 0;
+        /* Unless it wins now: a hand with a card that does never plays one
+           that does not. */
+        if (could_end(&b, &o)) {
+            assert(ends(&b, &o, &d));
+            ended++;
+            continue;
+        }
         if (turn.cards < 2 && monsters && !full && !blocked && b.hand[d.selection[0] - 11].type < 20) {
             HmCard c = b.hand[d.selection[0] - 11];
             int bonus = terrain(c.type, b.terrain), attack = c.attack + bonus, defense = c.defense + bonus;
@@ -803,7 +1002,7 @@ static void check_any_board(void)
             plain++;
         }
     }
-    assert(fused > 1000 && plain > 100 && rites > 100);
+    assert(fused > 1000 && plain > 100 && rites > 100 && ended > 5000);
     assert(from_the_back[SWORD] > 100 && from_the_back[BLADE] > 100 && from_the_back[HAMMER] > 100);
     assert(from_the_back[CONTROLLER] > 100 && from_the_back[RITE] > 100 && !from_the_back[CYLINDER]);
 }
@@ -822,6 +1021,8 @@ int main(void)
     check_magic();
     check_tricks();
     check_cards_of_a_mod();
+    check_wins();
+    check_retreat();
     check_rituals();
     check_any_board();
     puts("ai levels: ok");

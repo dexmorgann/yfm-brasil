@@ -594,6 +594,17 @@ static void spell_cases(void)
     b.enemy[0] = monster(12,1500,2500); b.enemy[0].flags = HM_DEFENSE; b.enemy[1] = monster(13,1000,500);
     b.back[0] = magic(320,20);
     d = Hm_PlanField(&b,&o,&rules,0); assert(d.selection[9] == 6);
+    /* What opens the attacks that end the duel goes before them: 2700 over a
+       900 is 1800, and 2500 are left. */
+    b = empty(); b.enemy_lp = 2500; b.own[0] = monster(10,2700,1000); b.enemy[0] = monster(12,900,800);
+    b.back[0] = magic(337,20);
+    d = Hm_PlanField(&b,&o,&rules,0); assert(d.selection[9] == 6 && d.score >= HM_WIN);
+    b.back[0] = magic(347,20);
+    d = Hm_PlanField(&b,&o,&rules,0); assert(d.selection[9] == 6 && d.score >= HM_WIN);
+    b.enemy_lp = 1800;                                  /* what the attack ends by itself needs no card */
+    d = Hm_PlanField(&b,&o,&rules,0); assert(d.selection[9] == 1 && d.score >= HM_WIN);
+    b.enemy_lp = 2900;
+    d = Hm_PlanField(&b,&o,&rules,0); assert(d.selection[9] == 1 && d.score < HM_WIN);
     /* Shadow Spell only when it changes a fight or a threat. */
     b = empty(); b.own[0] = monster(1,3000,2500); b.own[0].flags = HM_USED;
     b.enemy[0] = monster(12,1000,800); b.enemy[0].flags = HM_DEFENSE; b.back[0] = magic(669,20);
@@ -958,7 +969,10 @@ static void immunity_and_piercing_cases(void)
 /* (F) Nothing changes when no monster effect is weighed: 200 seeded boards
  * planned with the table below, one hash each of result, score, nodes and the
  * twelve selection bytes, recorded from the planner before effects existed.
- * The rules here return no effects, so every board must hash the same. */
+ * The rules here return no effects, so every board must hash the same. Three
+ * of them (44, 74 and 138) were recorded again when a card that opens the
+ * attacks that end the duel began to count as the win it is: the same plays,
+ * HM_WIN higher. */
 #define REGRESSION_BOARDS 200
 static const unsigned regression[REGRESSION_BOARDS] = {
     0x31f4a7ecu, 0x6d4237c2u, 0x19b58c59u, 0x41fe7eb1u, 0xa94cbd37u, 0xf1fc1875u,
@@ -968,12 +982,12 @@ static const unsigned regression[REGRESSION_BOARDS] = {
     0x3567cee4u, 0x284cae81u, 0x59207e26u, 0xa94cbd37u, 0x0ff779f9u, 0xa94cbd37u,
     0x5b1afc73u, 0xa07c0e5cu, 0xa94cbd37u, 0x1d8c5353u, 0x5479ab35u, 0x139f6a11u,
     0x78fd0e2fu, 0xa6592569u, 0x85940df5u, 0x5d98b89bu, 0x0b2b6e82u, 0x312cc734u,
-    0xe094bce2u, 0xa94cbd37u, 0x0431ddf3u, 0x9c6ae529u, 0xa94cbd37u, 0x59207e26u,
+    0xe094bce2u, 0xa94cbd37u, 0xe8ae766eu, 0x9c6ae529u, 0xa94cbd37u, 0x59207e26u,
     0x4a5ee44au, 0x53cab99cu, 0x5268e671u, 0xa50f48aau, 0x1c122d9au, 0xa94cbd37u,
     0xa94cbd37u, 0xe1baaea0u, 0x2c0c7eefu, 0xaaa1e225u, 0xa94cbd37u, 0x6eeb15d5u,
     0x1be37971u, 0x5b9a804cu, 0x3306a2c9u, 0xa94cbd37u, 0xd641709eu, 0x292f01f4u,
     0x4a451d4du, 0xf1fc1875u, 0x59207e26u, 0x0233dcd5u, 0xddda1b7fu, 0x7b7efacdu,
-    0x43b7b3f6u, 0x100262adu, 0xe9de2fd5u, 0x72906dcfu, 0xf1fc1875u, 0xf1fc1875u,
+    0x43b7b3f6u, 0x100262adu, 0x927c0495u, 0x72906dcfu, 0xf1fc1875u, 0xf1fc1875u,
     0xa94cbd37u, 0xa94cbd37u, 0xf1fc1875u, 0xa94cbd37u, 0xc39af09cu, 0xb3d4add4u,
     0x7cc4b5fau, 0x0bb5cd9eu, 0x651e246fu, 0x3d2625c0u, 0x3450eb77u, 0x4c6a96d5u,
     0xc0de6575u, 0x9150e1e1u, 0x79facaaau, 0xf1fc1875u, 0xa94cbd37u, 0x2ec67da6u,
@@ -984,7 +998,7 @@ static const unsigned regression[REGRESSION_BOARDS] = {
     0x4bfabba5u, 0x6cacdfd1u, 0x63f7489au, 0xa5a4d737u, 0x14e14dbau, 0x87a03cc9u,
     0x1cfd9f0bu, 0xa94cbd37u, 0x6a707fe8u, 0x2ec67da6u, 0xe6db8ba6u, 0xc7eb3db0u,
     0x13c2fcb0u, 0xa94cbd37u, 0x5c9379aeu, 0xb1c9546du, 0xf1693975u, 0x0233dcd5u,
-    0xdfd2f916u, 0xd5b7e3bbu, 0x4b2a0ddau, 0xaa4f3113u, 0x6dc4ef2du, 0x783a3cf7u,
+    0xd43d728fu, 0xd5b7e3bbu, 0x4b2a0ddau, 0xaa4f3113u, 0x6dc4ef2du, 0x783a3cf7u,
     0xf1fc1875u, 0x810c4c06u, 0xf1fc1875u, 0x23935f29u, 0xbc4470f6u, 0x1a6d4d4cu,
     0x03d90d17u, 0x75a3f9feu, 0x1d3392bdu, 0x02421b9fu, 0x5f00f834u, 0xa94cbd37u,
     0x5aecb996u, 0x85940df5u, 0xa94cbd37u, 0xf1fc1875u, 0x1ba8fdc6u, 0x7eba48ffu,

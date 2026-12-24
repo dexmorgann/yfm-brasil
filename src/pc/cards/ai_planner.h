@@ -39,11 +39,13 @@ typedef struct {
  *   false trap  a magic card that does nothing now is set as if it were one
  *
  * The hand's side of them is in AiPlanner_Hand. This is the field's: the
- * place, 0 to 4, of the monster to leave as it is this turn, or -1. */
-int AiPlanner_Lure(const HmBoard *b, const HmRules *r);
+ * place, 0 to 4, of the monster to leave as it is this turn, or -1. Neither
+ * side plays one in a turn that can win the duel. */
+int AiPlanner_Lure(const HmBoard *b, const HmOptions *o, const HmRules *r);
 
 /* The hand's play, as Hm_PlanHand gives it: result 0 when nothing in the
- * hand can be played, and the disc's script is left to find out.
+ * hand can be played, and the disc's script is left to find out. A card that
+ * wins the duel this turn, by itself or with the attacks, goes before all else.
  *
  * A ritual is a play like a fusion, made when its monster is stronger by more
  * than its tributes are worth: its card is set face down, the way the computer

@@ -176,7 +176,7 @@ static int weighed(const MonsterEffect *effects, const MonsterEffectEx *more, in
         h->card = within_short(from->card);
         h->conds = (unsigned char)((more ? more[e].cond_count : 0) + (from->attribute >= 0) +
                                    (from->each && from->each_attribute >= 0));
-        h->which = from->which;
+        h->which = (unsigned char)(from->action == MONSTER_DO_DESTROY || from->action == MONSTER_DO_DEFENSE ? from->which : 0);
         h->of = only(from->type);
         h->each_of = from->each ? only(from->each_type) : 0;
     }
@@ -223,14 +223,16 @@ static int stops(int id)
 static void boost(int card, int monster, int *attack, int *defense) { Tables_EquipBoost(card, monster, attack, defense); }
 
 /* The ritual a card can do now. Every card it takes from the hand is one the
- * deck runs out sooner by, as with a fusion (this_turn). */
+ * deck runs out sooner by, as with a fusion (this_turn); and the most ATK this
+ * opponent's fusions may have is its rituals' too, in both phases. */
 static int rite(int card, HmRite *out)
 {
     const int taken = (out->result = Duel_CheckRitual(0, card)) ? Duel_RitualTaken() : 0;
-    const int left = deck_left(gDuel_bActiveSide);
+    const int left = deck_left(gDuel_bActiveSide), cap = opponent()->cap;
     out->field = (unsigned)taken & 0xFF;
     out->hand = taken >> 8;
     if (out->hand > (left < 10 ? 0 : left < 20 ? 1 : HAND_SIZE)) out->result = 0;
+    if (cap && out->result && card_info(out->result).attack > cap) out->result = 0;
     return out->result != 0;
 }
 
@@ -440,7 +442,7 @@ int AiBrain_Run(int *result)
         play = AiPlanner_Retreat(&board);
     } else if (field) {
         /* One in ambush is left as it is, as if it had already played. */
-        const int lure = tricks(p) ? AiPlanner_Lure(&board, &rules) : -1;
+        const int lure = tricks(p) ? AiPlanner_Lure(&board, &o, &rules) : -1;
         if (lure >= 0) board.own[lure].flags |= HM_USED;
         play = AiPlanner_PlanField(&board, &o, &rules, 0);
     } else {

@@ -694,7 +694,7 @@ static int read_one(const char *mod, int index, int n, const JsonValue *entry, M
                       "with destroy or defense", index, n);
             return 0;
         }
-        out->which = (unsigned char)v;
+        if (action != MONSTER_DO_BOOST) out->which = (short)v; /* a boost keeps its ATK there */
         break;
     }
     case MONSTER_DO_DESTROY_BOTH:

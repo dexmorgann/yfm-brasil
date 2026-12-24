@@ -164,7 +164,8 @@ static int effects_of(int id, HmEffect *out)
         h->each = effects[e].each;
         h->card = effects[e].card > 0x7fff ? 0x7fff : (short)effects[e].card;
         h->conds = effects_ex ? effects_ex[e].cond_count : 0;
-        h->which = effects[e].which;
+        h->which = (unsigned char)(effects[e].action == MONSTER_DO_DESTROY || effects[e].action == MONSTER_DO_DEFENSE ?
+                                   effects[e].which : 0);
         h->of = effects[e].type == -1 ? 0 : (unsigned char)effects[e].type + 1;
         h->each_of = effects[e].each_type == -1 ? 0 : (unsigned char)effects[e].each_type + 1;
     }

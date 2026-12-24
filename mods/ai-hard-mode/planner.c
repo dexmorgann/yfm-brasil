@@ -748,27 +748,62 @@ static int rite_worth(const HmBoard *b, const HmOptions *o, const HmRules *r, Hm
     return max(worth, 1) + max(0, after - before);
 }
 
+/* HM_WIN when the attacks end the duel on the board a card leaves behind, and
+ * do not on this one: a burn the attacks finish, or what stood in their way
+ * destroyed. Only for a card there is to play: what a monster does on the next
+ * draws (fx_worth, which the attack search itself asks) comes after them. */
+static int opens(const HmBoard *b, const HmBoard *left, const HmOptions *o)
+{
+    HmOptions cheap = *o;
+    if (s_fx_depth) return 0;
+    cheap.budget = min(128, o->budget);
+    return attacks(left, &cheap).score >= HM_WIN && attacks(b, &cheap).score < HM_WIN ? HM_WIN : 0;
+}
+
 /* What the "card_effects" of a magic card do on this board, in the units the
  * disc's cards are weighed in: each entry on what the ones before it left. */
 static int own_effects(const HmBoard *b, const HmOptions *o, const HmRules *r, const HmEffect *list, int n, int *first)
 {
-    HmBoard next = *b, still = *b; /* still: with the monsters it destroys gone, and nothing else changed */
-    int i, j, score = 0, changed = 0, unsure = 0;
+    HmBoard next = *b, still = *b; /* still: with the damage done and the monsters it destroys gone, and nothing else changed */
+    int i, j, score = 0, changed = 0, unsure = 0, cleared = 0, maybe = 0;
     for (i = 0; i < n; i++) {
         const HmEffect *e = &list[i];
         const int own = e->target == HM_TARGET_OWN || e->target == HM_TARGET_OTHERS || e->target == HM_TARGET_ALL;
         const int foe = e->target == HM_TARGET_OPPONENT || e->target == HM_TARGET_ALL;
-        const int count = fx_each_count(&next, e, 0);
+        const int count = fx_each_count(&next, e, 0), life = e->amount * count;
         const unsigned lost = own ? fx_takes(next.own, e) : 0, taken = foe ? fx_takes(next.enemy, e) : 0;
         int worth = 0;
         switch (e->action) {
-        case HM_DO_DAMAGE: worth = fx_damage(next.enemy_lp, e->amount * count, 0); break;
-        case HM_DO_HEAL: worth = fx_heal(&next, 0, e->amount * count, 0); break;
+        /* Whose life points, the card says (the game's life_side()): a
+           monster's effects are the ones that never do. */
+        case HM_DO_DAMAGE:
+            if (e->target == HM_TARGET_OPPONENT) {
+                worth = fx_damage(next.enemy_lp, life, 0);
+                next.enemy_lp = still.enemy_lp = max(0, next.enemy_lp - life);
+                cleared = 1;
+                maybe |= e->conds;
+            } else {
+                if (life >= next.lp) return 0;          /* it would end the duel for the other side */
+                worth = -fx_damage(next.lp, life, 0);
+                next.lp = still.lp = next.lp - life;
+            }
+            break;
+        case HM_DO_HEAL:
+            if (e->target == HM_TARGET_OPPONENT) {
+                worth = -fx_heal(&next, 1, life, 0);
+                next.enemy_lp = still.enemy_lp = clamp(next.enemy_lp + life);
+            } else {
+                worth = fx_heal(&next, 0, life, 0);
+                next.lp = still.lp = max(next.lp, min(next.max_lp, next.lp + life));
+            }
+            break;
         case HM_DO_DESTROY:
             for (j = 0; j < 5; j++) {
                 if (taken & (1u << j)) {
                     worth += next.enemy[j].id < 0 ? 1400 : value(next.enemy[j]) + 600;
                     next.enemy[j] = still.enemy[j] = (HmCard){0};
+                    cleared = 1;
+                    maybe |= e->conds;
                 }
                 if (lost & (1u << j)) {
                     worth -= value(next.own[j]) + 600;
@@ -816,6 +851,10 @@ static int own_effects(const HmBoard *b, const HmOptions *o, const HmRules *r, c
         }
         score += e->conds ? HM_HALF(worth) : worth;
     }
+    if (cleared && opens(b, &still, o)) {
+        score += maybe ? HM_HALF(HM_WIN) : HM_WIN;
+        *first = 1;
+    }
     /* A monster turned or changed is worth the attacks that opens, and the
        card goes before them. */
     if (changed) {
@@ -860,7 +899,14 @@ static int disc_spell(const HmBoard *b, const HmOptions *o, const HmRules *r,
         amount = burn[id - 343];
         /* Known reflection is actionable information, hidden traps are not. */
         for (i = 0; i < 5; i++) if (b->enemy_back[i].id > 0 && b->enemy_back[i].effect == 687) return 0;
-        return amount * 4 + (amount >= b->enemy_lp ? HM_WIN : 0);
+        if (amount < b->enemy_lp) {
+            HmBoard next = *b;
+            next.enemy_lp -= amount;
+            score = opens(b, &next, o);
+            *first = score > 0;
+            return amount * 4 + score;
+        }
+        return amount * 4 + HM_WIN;
     }
     if (id >= 338 && id <= 342) {
         static const int heal[] = {200, 500, 1000, 2000, 5000};
@@ -876,12 +922,15 @@ static int disc_spell(const HmBoard *b, const HmOptions *o, const HmRules *r,
         return score;
     }
     if (id == 337 || id == 336 || id == 661 || type >= 0) {
+        HmBoard next = *b;
         for (i = 0; i < 5; i++) {
             HmCard e = b->enemy[i];
             if (!e.id) continue;
             if (id == 337 || id == 336 ||
-                (e.id > 0 && (e.type == type || (id == 661 && e.attack >= 1500))))
+                (e.id > 0 && (e.type == type || (id == 661 && e.attack >= 1500)))) {
                 score += e.id < 0 ? 1400 : value(e) + 600;
+                next.enemy[i] = (HmCard){0};
+            }
         }
         if (id == 336) {
             int skipped_self = 0;
@@ -891,6 +940,9 @@ static int disc_spell(const HmBoard *b, const HmOptions *o, const HmRules *r,
                 if (b->back[i].id == c.id && !skipped_self) skipped_self = 1;
                 else score -= Hm_KeepValue(b->back[i]);
             }
+        } else if (score && opens(b, &next, o)) { /* Dark Hole leaves nobody to attack with */
+            score += HM_WIN;
+            *first = 1;
         }
         return max(0, score);
     }

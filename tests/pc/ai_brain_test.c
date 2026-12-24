@@ -316,6 +316,14 @@ int main(void)
         takes = 7;
         assert(rules.rite(130, &one) && one.field == 7 && !one.hand);
         gDuel_aSideStates[1].deck_draw_cursor = drawn;
+        /* Nor more ATK than the fusions of this opponent may have, which My
+           Difficulty does not limit; in both phases, the two ask here. */
+        duel_begins(AI_LEVEL_TOURNAMENT, 1);
+        assert(opponent()->cap && card_info(104).attack > opponent()->cap && !rules.rite(130, &one) && !one.result);
+        duel_begins(AI_LEVEL_FAIR, 1);
+        assert(rules.rite(130, &one) && one.result == 104);
+        duel_begins(AI_LEVEL_FAIR, 38);
+        place(OWN_BACK, 130, HM_DOWN);
     }
     brings = 0;
     assert(asked(1) == 3);

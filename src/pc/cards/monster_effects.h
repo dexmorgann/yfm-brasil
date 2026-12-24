@@ -199,13 +199,19 @@ typedef struct MonsterEffect {
                                         unsigned char, so a custom type 128-254 is stored negative */
     signed short attribute;          /* attribute-bank id, -1 any */
     unsigned short card;             /* MONSTER_DO_MAGIC: retail magic; MONSTER_DO_CHANGE_FIELD: field id */
-    short attack, defense;           /* MONSTER_DO_BOOST */
+    union {
+        short attack;                /* MONSTER_DO_BOOST */
+        short which;                 /* MONSTER_WHICH_*: MONSTER_DO_DESTROY, MONSTER_DO_DEFENSE */
+    };
+    short defense;                   /* MONSTER_DO_BOOST */
     int amount;                      /* MONSTER_DO_HEAL, MONSTER_DO_DAMAGE: or MONSTER_AMOUNT_ATTACKER */
     unsigned char each;              /* MONSTER_EACH_*: a boost, heal or damage made once per monster counted */
     signed char each_type;
     signed short each_attribute;     /* what is counted: -1 any */
-    unsigned char which;             /* MONSTER_WHICH_*: MONSTER_DO_DESTROY, MONSTER_DO_DEFENSE */
 } MonsterEffect;
+/* A code mod steps through a list of these by the size its own SDK gave them,
+ * so they never grow: what is new goes where an action leaves room unused. */
+_Static_assert(sizeof(MonsterEffect) == 20, "MonsterEffect is 20 bytes to every mod built since v0.3.0");
 
 /* Extended effect data (API 34): stored in a parallel table indexed the
  * same way as MonsterEffect, with its own accessor Cards_MonsterEffectsEx. */

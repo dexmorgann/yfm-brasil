@@ -109,6 +109,9 @@ def check(label, settings, wanted):
     assert not wrong, f"{label}: settings.txt has (found, wanted) {wrong}"
 
 
+SECOND = "13"   # the difficulty listed after the first (src/pc/cards/ai_levels.c's listed[]): My Difficulty
+
+
 def keyboard(program):
     keys = ["down", "down", "right",             # the first shows the focus, on Play; Difficulty: the next level
             "down", "right", "right",            # Cards per win: 3, 5
@@ -116,7 +119,7 @@ def keyboard(program):
             "down", "return", "up", "return"]    # Language: the last of its list
     script = ["+900:key:" + keys[0]] + ["+60:key:" + key for key in keys[1:]] + ["+300:shot", "+200:key:escape", "+100:key:escape"]
     settings, log, pictures = program.run("keyboard", script)
-    check("keyboard", settings, {"difficulty": "1", "card_drops": "5", "speed": "200", "language": "6"})
+    check("keyboard", settings, {"difficulty": SECOND, "card_drops": "5", "speed": "200", "language": "6"})
     assert "launcher: shown before the game" in log and "launcher: quit" in log and len(pictures) == 1
 
 
@@ -130,7 +133,7 @@ def finger(program):
     settings, log, pictures = program.run("phone", [f"+900:touch:{at['level-next']}", f"+150:touch:{at['drops-3']}",
                                                     f"+150:touch:{at['speed-200']}", f"+150:touch:{at['show']}", "+300:shot",
                                                     f"+300:touch:{at['quit']}"], MEMORIES_TEST_WINDOW=PHONE, MEMORIES_LANGUAGE="6")
-    check("phone", settings, {"difficulty": "1", "card_drops": "3", "speed": "200", "launcher": "0"})
+    check("phone", settings, {"difficulty": SECOND, "card_drops": "3", "speed": "200", "launcher": "0"})
     assert "launcher: quit" in log and len(pictures) == 1
 
 

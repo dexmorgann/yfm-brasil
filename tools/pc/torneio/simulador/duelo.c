@@ -151,14 +151,16 @@ static int achar_ritual(const Lado *a, int id, unsigned *da_mao, unsigned *da_me
     return livre || *da_mesa ? r->resultado : 0;
 }
 
-/* Cada carta que ele tira da mão é uma a menos no deck, e quem não tem o que comprar perde (rite, ai_brain.c). */
+/* Cada carta que ele tira da mão é uma a menos no deck, e quem não tem o que comprar perde; e o monstro não passa do limite das
+ * fusões deste adversário (rite, ai_brain.c). */
 static int rito(int id, HmRite *out)
 {
-    const int no_deck = NO_DECK - lados[vez].compradas;
+    const int no_deck = NO_DECK - lados[vez].compradas, teto = lados[vez].perfil.cap;
     unsigned da_mao;
     out->result = achar_ritual(&lados[vez], id, &da_mao, &out->field);
     for (out->hand = 0; da_mao; da_mao >>= 1) out->hand += da_mao & 1;
     if (out->hand > (no_deck < 10 ? 0 : no_deck < 20 ? 1 : 5)) out->result = 0;
+    if (teto && out->result && carta(out->result).attack > teto) out->result = 0;
     return out->result != 0;
 }
 static int ritual(int id) { HmRite r; return rito(id, &r) ? r.result : 0; }
@@ -605,7 +607,7 @@ static void fase_do_campo(int q, int sem_atacar)
             continue;
         }
         if (engana) {
-            const int isca = AiPlanner_Lure(&b, &regras);
+            const int isca = AiPlanner_Lure(&b, &o, &regras);
             if (isca >= 0) b.own[isca].flags |= HM_USED;
         }
         d = Hm_PlanField(&b, &o, &regras, NULL);
