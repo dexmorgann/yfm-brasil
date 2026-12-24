@@ -13,7 +13,9 @@ como uma pessoa e confere o que o programa guarda do campo, da mão e dos pontos
   Paladin, ao chegar, destrói só o mais forte dos Dragões dele;
 - dele: o Nitemare com estas cartas na mão, no nível padrão e na Minha Dificuldade: faz o ritual com os tributos da mão e
   ataca no mesmo turno, destrói o monstro que não vence mesmo sem nenhum em campo, vira para a defesa o que assim consegue
-  derrubar, deixa a armadilha esperando, e põe na defesa o monstro de 3000 que não tem como vencer."""
+  derrubar, deixa a armadilha esperando, e põe na defesa o monstro de 3000 que não tem como vencer;
+- efeitos: um duelo só contra o Nitemare em que o ritual, as duas magias, o Dark Paladin e um equipamento novos acontecem
+  uma vez cada. É o que cabe num celular virtual, onde as outras provas daqui levariam horas."""
 import csv
 import struct
 import sys
@@ -327,6 +329,51 @@ def dele(abrir, pasta, nivel):
         cena("o de 3000 diante do de 4500", ["Winged Kuriboh", "Blue-eyes Ultimate Dragon"], ["Blue-eyes White Dragon"], [True],
              lambda mesa: [m["defense_position"] for m in g.duel()[1]["monsters"] if m and NOMES[m["id"]] == "Blue-eyes White Dragon"])
     return erros, "ritual, remoção sem monstro em campo, caça ao Dragão, armadilha e defesa"
+
+
+def efeitos(abrir, pasta):
+    """Num duelo só, cada efeito novo uma vez, e o ritual pelos dois lados."""
+    erros, tributos = [], ["Spirit Reaper", "Feral Imp"]
+    with abrir(pasta) as g:
+        g.menu()
+        mesa = Mesa(g, ["Summoned Skull", "Hammer Shot", "Enemy Controller", "Contract with the Dark Master", *tributos,
+                        "Dark Paladin", "Celtic Guardian", "Fusion Sword Murasame Blade"],
+                    ["Contract with the Dark Master", *tributos, FRACA, FRACA, "Blue-eyes White Dragon", FRACA, FRACA,
+                     "Blue-eyes White Dragon", "Summoned Skull"], contra=NITEMARE)
+        mesa.viver(30000)
+
+        def em_campo(quem):
+            return [m for m in mesa.campo(quem) if m]
+
+        def tirar_dele(marcas):
+            for lugar, nome in enumerate(mesa.campo(1)):
+                if nome:
+                    mesa.marcas(1, lugar, tirar=marcas)
+        mesa.jogar("Summoned Skull", mostrar=True)
+        mesa.passar()
+        confere(erros, "o ritual dele, com os monstros da mão", (em_campo(0), em_campo(1)), ([], ["Dark Master - Zorc"]))
+        mesa.jogar("Hammer Shot")
+        confere(erros, "Hammer Shot", em_campo(1), [])
+        mesa.passar()
+        mesa.jogar("Contract with the Dark Master")
+        confere(erros, "o meu ritual, com os monstros da mão", (em_campo(0), [m for m in mesa.mao() if m in tributos]),
+                (["Dark Master - Zorc"], []))
+        mesa.passar()
+        tirar_dele(DEFESA)
+        mesa.jogar("Enemy Controller")
+        confere(erros, "Enemy Controller", sorted((NOMES[m["id"]], m["defense_position"]) for m in g.duel()[1]["monsters"] if m),
+                [("Blue-eyes White Dragon", False), ("Blue-eyes White Dragon", True)])
+        mesa.passar()
+        tirar_dele(VIRADA | DEFESA)
+        antes = em_campo(1)
+        mesa.jogar("Dark Paladin", mostrar=True)
+        antes.remove("Blue-eyes White Dragon")
+        confere(erros, "Dark Paladin destrói um dos dois Dragões", em_campo(1), antes)
+        mesa.passar()
+        g.fuse([mesa.mao().index("Celtic Guardian"), mesa.mao().index("Fusion Sword Murasame Blade")])
+        g.step(60)
+        confere(erros, "a Murasame Blade no Celtic Guardian", mesa.soma(0, mesa.campo().index("Celtic Guardian")), (800, 0))
+    return erros, "ritual dos dois lados, Hammer Shot, Enemy Controller, Dark Paladin e equipamento, num duelo só"
 
 
 PROVAS = [(rituais,), (equipamentos,), (magias,), (armadilhas,), (cacador, "Buster Blader"), (cacador, "Dark Paladin"),

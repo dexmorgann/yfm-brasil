@@ -27,7 +27,8 @@
 - versoes: quem só existe no Duelo Livre (o Joey, a Mai e o Kaiba da Batalha da Cidade) aparece com as vitórias que pede;
 - desligar: cada um dos quatro mods da edição pode ser desligado sozinho, e um jogo novo começa do mesmo jeito;
 - cartas: os rituais, equipamentos, mágicas, armadilhas e monstros novos que fazem alguma coisa fazem o que dizem
-  (cartas_no_duelo.py).
+  (cartas_no_duelo.py);
+- efeitos: um duelo só com um pouco de tudo o que "cartas" confere, para caber também no celular.
 
 Em todas, o programa não pode ter nenhuma queixa dos mods que vêm com ele.
 
@@ -419,7 +420,8 @@ PROVAS = {
     "santuario": [(historia.santuario, quem) for quem in historia.FORASTEIROS],
     "salvar": [(salvar, v) for v in (12, 5, 2, 1)], "abertura": [(historia.abertura, qual) for qual in historia.ABERTURAS],
     "decks": [(historia.decks, 9)], "livre": [(livre,)], "zerada": [(historia.zerada,)],
-    "versoes": [(versoes,)], "perder": [(perder, 3), (perder, 1)], "desligar": [(desligar, mod) for mod in DA_EDICAO], "cartas": cartas_no_duelo.PROVAS}
+    "versoes": [(versoes,)], "perder": [(perder, 3), (perder, 1)], "desligar": [(desligar, mod) for mod in DA_EDICAO], "cartas": cartas_no_duelo.PROVAS,
+    "efeitos": [(cartas_no_duelo.efeitos,)]}
 NO_PC = ("historia", "do_disco", "desfecho", "retratos", "outro_mod", "estado", "parada", "santuario", "idiomas", "abertura",
          "decks", "livre", "zerada", "versoes", "desligar", "cartas")
 

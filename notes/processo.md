@@ -141,7 +141,7 @@ Quem pediu esta edição joga Forbidden Memories há anos. Depois de umas partid
 | O que incomodava | Como ficou |
 | --- | --- |
 | Os adversários fundem em toda primeira rodada, e depois de perder a fusão não fundem mais | [Minha Dificuldade](dificuldade.md#minha-dificuldade): cinco cartas sorteadas, como as suas, e fusão em qualquer turno em que a mão deixe |
-| Sem monstro em campo, não usam magia nem armadilha | Usam, quando faz sentido: o Raigeki sai antes do monstro que não venceria o seu |
+| Sem monstro em campo, não usam magia nem armadilha | Na Minha Dificuldade, todos usam quando faz sentido: o Raigeki sai antes do monstro que não venceria o seu. No nível padrão, da Mai Valentine em diante |
 | Deixam um monstro de 3000 em ataque diante de um de 4500 | Vai para a defesa, em todos os níveis menos no Original |
 | Nunca tentam enganar | Às vezes escondem um monstro mais forte, ou deixam uma isca na frente de uma armadilha |
 | O Kaiba do torneio dava o Dragão Branco em umas cem vitórias | [Quanto mais fraco o adversário](torneio.md#os-prêmios), mais raras são as melhores cartas dele: agora é uma em 2048 |
@@ -194,6 +194,27 @@ mudaram:
 - Personagens que quase nunca tiravam as cartas que os fazem ser quem são: o avô do Yugi sem
   o Exodia, Espa Roba sem o Jinzo. Agora elas têm lugar certo no deck deles.
 
+### O que foi conferido na 1.2.0
+
+De novo com os programas de dentro dos pacotes:
+
+- as 50 provas de [`jogar.py`](../tools/pc/torneio/testes/jogar.py) em cada um dos quatro
+  pacotes de computador (os de Windows, pelo Wine). Entre elas, a história inteira por três
+  caminhos, com 51, 71 e 86 duelos até os créditos; cada parada do labirinto e do Santuário
+  das Trevas, com a volta à cidade; os cinco dos santuários; e as cartas, os equipamentos e
+  os rituais novos, em duelos dentro do jogo;
+- um jogo salvo na 1.1.0 aberto na versão nova, com cada vitória no personagem certo, as
+  cartas do baú e o deck, nos mesmos quatro;
+- no celular virtual, com o aplicativo do pacote: a atualização por cima da 1.1.0, com o
+  save continuando; um duelo em que cada efeito novo acontece uma vez, igual ao do
+  computador passo a passo, até nos pontos de vida; as duas armadilhas novas; e a volta à
+  cidade antes do Neku, com o save, o Duelo Livre e a história que segue;
+- nele também, com o mesmo código: sair para a tela de início e voltar, e os menus abertos e
+  fechados com o dedo por onze minutos;
+- o equilíbrio, no simulador, com os decks que foram nos pacotes;
+- a página do FM Editor, com um mod feito nela lido pelo programa de verdade;
+- os mods feitos para as versões antigas do projeto original, que continuam encaixando.
+
 ## A versão para iPhone
 
 O pedido: levar o jogo ao iPhone, como o [Gen1Recomp](https://gen1re.com/) fez com os
@@ -213,6 +234,10 @@ compila, abre o jogo num simulador de iPhone 16 Pro e joga por toque, com o disc
 mentira. Antes de usar o Mac, o próprio roteiro do teste foi depurado num simulador de
 mentira: o jogo do Linux numa janela do tamanho da tela do iPhone, com o mouse no lugar do
 dedo.
+
+**A mentira também engana.** Naquela janela os botões da tela apareciam desde o começo. Num
+celular eles só aparecem no primeiro toque, e o roteiro ficaria esperando por eles para
+sempre. Quem mostrou foi o celular virtual com Android, onde o mesmo roteiro também joga.
 
 **Um defeito achado assim, que o Android também tinha.** Numa tela baixa, SELECT e START
 caíam na área das setas e dos botões de ação, e o jogo lia o toque como um deles. O teste dos
@@ -246,6 +271,9 @@ O que já foi visto e o que falta está em [No iPhone](iphone.md#testes).
 | `7f9a6e9a` | A resposta aos três dragões |
 | `80dd7156` | Os cinco dos santuários |
 | `240e1956` | O simulador de duelos |
+| `1252280c` | As correções da primeira revisão da 1.2.0 |
+| `00621703` | As correções da segunda |
+| `af5da0f8` | O roteiro do iPhone toca na tela antes de procurar os botões. **Os pacotes da 1.2.0 são deste** |
 
 O que vem antes deles é o histórico do projeto original, com os autores de cada parte.
 

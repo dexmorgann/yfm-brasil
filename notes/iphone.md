@@ -137,12 +137,14 @@ o desenhista do SDL, que fala Metal; `MEMORIES_GLES=0` força esse caminho.
   o disco no app Arquivos, mexe no launcher e nos menus, aperta cada botão da tela, sai para a
   tela de início e volta, gira o aparelho, liga mods, grava e compartilha um replay, salva e
   carrega, e compara o que aparece na tela com o que o jogo desenhou, por OpenGL ES e por
-  Metal. No fim, o torneio inteiro.
+  Metal. No fim, o torneio inteiro e um duelo com o que as cartas novas fazem.
 
 | O quê | Estado |
 | --- | --- |
 | A parte do sistema e o pacote, com os dois primeiros testes | passa |
-| O roteiro do simulador, com o jogo do Linux numa janela do tamanho da tela do iPhone 16 Pro: launcher, botões da tela, menus, idioma, mods, girar, estados, desenho pelo OpenGL ES e pelo SDL | passa |
+| O roteiro do simulador, com o jogo do Linux numa janela do tamanho da tela do iPhone 16 Pro: launcher, botões da tela, menus até onde abre uma tela do sistema, idioma, mods, girar, estados, desenho pelo OpenGL ES e pelo SDL | passa, menos dois dedos ao mesmo tempo, que um mouse não faz |
+| O mesmo roteiro no aplicativo do Android, num celular virtual: sair para a tela de início e voltar | passa |
+| O jogo inteiro compilado para o processador do iPhone, sem Mac: falta só a junção com as peças da Apple | passa |
 | Compilar num Mac, com o Xcode | falta |
 | O mesmo roteiro no simulador da Apple, com o disco escolhido no app Arquivos e o Metal | falta |
 | Um iPhone de verdade | falta |

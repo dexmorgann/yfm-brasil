@@ -1254,8 +1254,9 @@ def played(phone, folder, *proofs, window=True, minutes=40):
 
 
 def tournament(phone, folder):
-    """The whole tournament and its prizes, played to the end by a program: with no window, for the time it takes."""
-    played(phone, folder, "tudo", window=False)
+    """The whole tournament and its prizes, and the new cards' effects in one duel, played to the end by a program: with no
+    window, for the time it takes."""
+    played(phone, folder, "tudo", "efeitos", window=False)
 
 
 def saves(phone, folder):
