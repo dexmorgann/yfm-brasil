@@ -247,22 +247,31 @@ SAIR_DO_VALE = {0x0575: [1], 0x0585: [1]}
 NA_ARENA = {0x05D8: [1, 2]}                                       # da loja escondida para a arena, e sair
 LABIRINTO = [0, 0, 1, 0]                                          # o caminho certo
 RESGATE = {0x05D8: [1], 0x05F2: LABIRINTO}                        # a Teana foi levada; o Seto espera no fim
+# Os cinco que chegam pela porta aberta: o santuário de cada um, a cena do disco que o abre, o guarda de lá e a marca de que o
+# Sumo Mago perdeu, com que o santuário fica vazio.
+FORASTEIROS = {"dartz": (MAR, 0x24, 21, 0x35), "odion": (FLORESTA, 0x21, 23, 0x37), "noah": (MONTANHA, 0x26, 25, 0x39),
+               "marik": (DESERTO, 0x22, 27, 0x3B), "rafael": (CAMPINA, 0x28, 29, 0x3D)}
+SANTUARIOS = [lugar for lugar, *_ in FORASTEIROS.values()]
 
-# Quem aceita tudo, vence tudo e vai buscar a Teana assim que o Jono avisa.
+# Quem aceita tudo, vence tudo e vai buscar a Teana assim que o Jono avisa. Nos santuários entra duas vezes: quem vence o
+# forasteiro volta ao mapa, e o guarda fica para a visita seguinte.
 ACEITA = [
     PALACIO, PALACIO, LOJA, PRACA, PRACA, SANTUARIO, ARENA, SANTUARIO, SANTUARIO, ARENA, ARENA, PALACIO,
     PALACIO, (VALE, NO_VALE), PALACIO, (VALE, COM_O_MAPA), PALACIO, (VALE, SAIR_DO_VALE), ARENA, LOJA_ESCONDIDA,
-    (VALE, SAIR_DO_VALE), MAR, (LOJA_ESCONDIDA, NA_ARENA), FLORESTA, (LOJA_ESCONDIDA, RESGATE), LOJA_ESCONDIDA,
-    LOJA_ESCONDIDA, MONTANHA, LOJA_ESCONDIDA, DESERTO, CAMPINA, (VALE, SAIR_DO_VALE), (VALE, SAIR_DO_VALE), GRANDE_SANTUARIO]
+    (VALE, SAIR_DO_VALE), MAR, MAR, (LOJA_ESCONDIDA, NA_ARENA), FLORESTA, FLORESTA, (LOJA_ESCONDIDA, RESGATE), LOJA_ESCONDIDA,
+    LOJA_ESCONDIDA, MONTANHA, MONTANHA, LOJA_ESCONDIDA, DESERTO, DESERTO, CAMPINA, CAMPINA, (VALE, SAIR_DO_VALE),
+    (VALE, SAIR_DO_VALE), GRANDE_SANTUARIO]
 
 # Quem recusa cada convite da primeira vez, perde da segunda e só vai atrás da Teana depois dos cinco Sumos Magos: no jogo
-# original, daí até os créditos não havia mais volta. Este volta à cidade em todo lugar em que agora pode.
+# original, daí até os créditos não havia mais volta. Este volta à cidade em todo lugar em que agora pode. Pelos forasteiros
+# passa sem duelar, e vai atrás deles quando os santuários já estão vazios.
 RECUSA = [
     PALACIO, (PALACIO, {0x0505: [1]}), LOJA, PRACA, PRACA, PRACA, PRACA, SANTUARIO, (ARENA, {0x0517: [2]}), ARENA, PRACA,
     SANTUARIO, SANTUARIO, SANTUARIO, SANTUARIO, ARENA, ARENA, PALACIO,
     PALACIO, (VALE, NO_VALE), PALACIO, (VALE, COM_O_MAPA), PALACIO, PALACIO, PALACIO, (VALE, SAIR_DO_VALE), (VALE, SAIR_DO_VALE),
-    ARENA, LOJA_ESCONDIDA, LOJA_ESCONDIDA, (VALE, SAIR_DO_VALE), (VALE, SAIR_DO_VALE), MAR, FLORESTA, MONTANHA, DESERTO,
-    CAMPINA, (VALE, SAIR_DO_VALE), (VALE, SAIR_DO_VALE), LOJA_ESCONDIDA, LOJA_ESCONDIDA, LOJA_ESCONDIDA, LOJA_ESCONDIDA,
+    ARENA, LOJA_ESCONDIDA, LOJA_ESCONDIDA, LOJA_ESCONDIDA, (VALE, SAIR_DO_VALE), (VALE, SAIR_DO_VALE), MAR, FLORESTA, MONTANHA,
+    DESERTO, CAMPINA, DESERTO, FLORESTA, CAMPINA, MONTANHA, MAR,
+    (VALE, SAIR_DO_VALE), (VALE, SAIR_DO_VALE), LOJA_ESCONDIDA, LOJA_ESCONDIDA, LOJA_ESCONDIDA, LOJA_ESCONDIDA,
     (LOJA_ESCONDIDA, NA_ARENA), (LOJA_ESCONDIDA, NA_ARENA), (LOJA_ESCONDIDA, RESGATE), (LOJA_ESCONDIDA, NA_ARENA),
     LOJA_ESCONDIDA] + [GRANDE_SANTUARIO] * 11
 VOLTAS = {"labirinto": [1], "volta-ao-labirinto": [1, 0, 0], "seto-no-labirinto": [1]}
@@ -295,11 +304,12 @@ ESPERADO = {
     @12 duelo:19 duelo:20 duelo:4 duelo:5
     @15 mana-maga duelo:mana-maga mana-maga-venceu loja
     @3 mahad-mago duelo:mahad-mago mahad-mago-venceu
-    @4 duelo:21 duelo:22 @15 @1 duelo:23 duelo:24 @15 duelo:31 labirinto seto-no-labirinto duelo:32
+    @4 dartz duelo:dartz dartz-venceu @4 duelo:21 duelo:22
+    @15 @1 odion duelo:odion odion-venceu @1 duelo:23 duelo:24 @15 duelo:31 labirinto seto-no-labirinto duelo:32
     @15 kisara duelo:kisara kisara-venceu loja @15 loja
-    @6 duelo:25 duelo:26
+    @6 noah duelo:noah noah-venceu @6 duelo:25 duelo:26
     @15 rei-dos-ladroes duelo:rei-dos-ladroes rei-dos-ladroes-venceu loja
-    @2 duelo:27 duelo:28 @8 duelo:29 duelo:30
+    @2 marik duelo:marik marik-venceu @2 duelo:27 duelo:28 @8 rafael duelo:rafael rafael-venceu @8 duelo:29 duelo:30
     @3 yami-yugi duelo:yami-yugi yami-yugi-venceu @3
     @9 aknadin duelo:aknadin aknadin-venceu
     duelo:33 antes-do-neku duelo:34 antes-do-heishin duelo:35 antes-do-seto duelo:36
@@ -322,9 +332,14 @@ ESPERADO = {
     @14 karim @14 karim-volta perde:karim karim-volta duelo:karim karim-venceu @14
     @3 shada @3 shada-volta perde:shada shada-volta duelo:shada shada-venceu
     @12 duelo:19 duelo:20 duelo:4 duelo:5
-    @15 mana-maga loja @15 mana-maga-volta perde:mana-maga mana-maga-volta duelo:mana-maga mana-maga-venceu loja
+    @15 mana-maga loja @15 forasteiros loja
+    @15 mana-maga-volta perde:mana-maga mana-maga-volta duelo:mana-maga mana-maga-venceu loja
     @3 mahad-mago @3 mahad-mago-volta perde:mahad-mago mahad-mago-volta duelo:mahad-mago mahad-mago-venceu
-    @4 duelo:21 duelo:22 @1 duelo:23 duelo:24 @6 duelo:25 duelo:26 @2 duelo:27 duelo:28 @8 duelo:29 duelo:30
+    @4 dartz duelo:21 duelo:22 @1 odion duelo:23 duelo:24 @6 noah duelo:25 duelo:26 @2 marik duelo:27 duelo:28
+    @8 rafael duelo:29 duelo:30
+    @2 marik-volta perde:marik marik-volta duelo:marik marik-venceu @1 odion-volta perde:odion odion-volta duelo:odion odion-venceu
+    @8 rafael-volta perde:rafael rafael-volta duelo:rafael rafael-venceu @6 noah-volta perde:noah noah-volta duelo:noah noah-venceu
+    @4 dartz-volta perde:dartz dartz-volta duelo:dartz dartz-venceu
     @3 yami-yugi @3 yami-yugi-volta perde:yami-yugi yami-yugi-volta duelo:yami-yugi yami-yugi-venceu
     @15 kisara loja @15 rei-dos-ladroes loja
     @15 kisara-volta perde:kisara rei-dos-ladroes-volta perde:rei-dos-ladroes kisara-volta duelo:kisara kisara-venceu loja
@@ -457,13 +472,16 @@ def outro_mod(abrir, pasta):
 def do_disco(abrir, pasta):
     """Com as cenas novas desligadas, a história é a do disco, do começo aos créditos, com os 18 do torneio e sem o atalho: quem
     volta para o quarto na primeira noite foge pela janela. Os personagens das cenas esperam o fim dela no Duelo Livre."""
+    def uma_visita(passos, santuarios):          # sem forasteiros, não há por que entrar duas vezes nos santuários
+        return [passo for i, passo in enumerate(passos) if passo not in santuarios or passo not in passos[:i]]
+
     passeio, respostas = ABERTURAS["quarto"]
-    so_deles = [passo for passo in ESPERADO["aceita"].split()[4:]
-                if passo not in {ficha["id"] for ficha, _ in roteiro._cenas()} - SEMPRE
-                and passo.partition(":")[2] not in roteiro.HISTORIA]
+    so_deles = uma_visita([passo for passo in ESPERADO["aceita"].split()[4:]
+                           if passo not in {ficha["id"] for ficha, _ in roteiro._cenas()} - SEMPRE
+                           and passo.partition(":")[2] not in roteiro.HISTORIA], [f"@{lugar}" for lugar in SANTUARIOS])
     with abrir(pasta, opcoes={"grande-torneio": {"cenas": 0}}) as g:
         novo_jogo(g)
-        veio = seguir(g, passeio + ACEITA[2:], respostas, perder={HEISHIN: 1})
+        veio = seguir(g, passeio + uma_visita(ACEITA[2:], SANTUARIOS), respostas, perder={HEISHIN: 1})
         erros = comparar(sem_respostas(veio), "@14 janela @14 duelo:1".split() + so_deles) + no_escuro(g) + do_fim(g, veio)
     return erros, f"{sum(isinstance(p, str) and p.startswith(('duelo:', 'perde:')) for p in veio)} duelos até os créditos"
 
@@ -481,6 +499,27 @@ def zerada(abrir, pasta):
     esperados = {ficha["slot"] for ficha in fichas if "campaign" not in ficha and "unlock" not in ficha}
     return ([f"{quem_e(n)} não está lá" for n in sorted(esperados - abertos)] +
             [f"{quem_e(n)} não devia estar lá" for n in sorted(abertos - esperados)]), f"{len(abertos)} personagens da história"
+
+
+def santuario(abrir, pasta, quem):
+    """Um forasteiro, com o guarda e sem ele. Com o guarda, quem volta sem duelar cai no mapa e o acha de novo; quem passa por ele
+    cai no duelo do guarda. Com o santuário vazio, quem recusa volta ao mapa, quem perde duela de novo, e quem vence não o acha
+    mais. A figura do guarda nunca fica na tela para trás."""
+    lugar, cena, guarda, vazio = FORASTEIROS[quem]
+    marcas, erros, tudo = [0x20, 0x26, 0x6F, 0x47, 0x51, 0x54], [], []
+    for nome, mais, passeio, respostas, esperado in (
+            ("guarda", [], [lugar], {quem: [2], f"{quem}-volta": [1]}, f"{quem} @{lugar} {quem}-volta"),
+            ("vazio", [vazio], [lugar] * 2, {quem: [1]},
+             f"{quem} @{lugar} {quem}-volta perde:{quem} {quem}-volta duelo:{quem} {quem}-venceu @{lugar}")):
+        with abrir(pasta / nome) as g:
+            g.comecar(cena=cena, marcas=marcas + mais)
+            veio = sem_respostas(seguir(g, passeio, respostas, perder={quem: 1},
+                                        ate=lambda g: g.mode() == DUELO and quem_e(g.u8("gDuel_bOpponentID")) != quem))
+            erros += comparar(veio, esperado.split()) + no_escuro(g)
+            if not mais and g.u8("gDuel_bOpponentID") != guarda:
+                erros.append(f"passou por ele e duela com o {g.u8('gDuel_bOpponentID')}, e não com o guarda {guarda}")
+        tudo += veio
+    return erros, " ".join(tudo)
 
 
 def abertura(abrir, pasta, qual):

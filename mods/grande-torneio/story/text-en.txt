@@ -1,6 +1,24 @@
 [isis-sacerdotisa-venceu]
 {face isis-sacerdotisa}I already knew
-that I would lose.{page}I only wished to know how.{page}Now listen. I saw you
+that I would lose.{page}I only wished to know how.{page}There is one thing you can
+only learn at the temple:
+how to perform a ritual.{page}Shall I teach you?{page}{choice 02}«Teach me»
+«I know how»
+{choose 80 @aula @sonho}
+
+{:@aula}
+A ritual card asks for
+a tribute of monsters.{page}The card itself says which ones.{page}Have all of them on the
+field or in your hand, and
+only then play the ritual.{page}They depart, and a monster is
+born that can attack at once.{page}If even one is missing, the card
+is lost and nothing is born.{page}A lone ritual in a deck
+only takes up room.{page}Bring two or three copies,
+and plenty of monsters
+that can be its tribute.{page}Or bring none at all.{page}{jump @sonho}
+
+{:@sonho}
+Now listen. I saw you
 sleep for a very long time.{page}Longer than a kingdom lasts.{page}When you wake, a woman with my
 name will stand against you.{page}Forgive her. She only
 wants what I want:{page}for you to find your way home.{page}{face isis-sacerdotisa off}A group of children runs
@@ -132,6 +150,72 @@ will offer you an easy
 victory and a hard one.{page}Yugi would choose the
 hard one. Do as he would.{page}{face yami-yugi off}In the water, the reflection
 now moves at the very same time.{page}{f8 16}{end}
+
+[odion-venceu]
+{face odion}You stepped on every one of
+them, and you kept walking.{page}That cannot be taught.{page}I was not born into that
+family. I was left at
+the door, a newborn.{page}I learned early on: a
+brother is whoever stays.{page}{if 00BE @guarda}If you meet Marik in the
+desert, do not leave him
+alone with that anger.{page}Please.{page}{jump @guarda}
+
+{:@guarda}
+{if 0037 @fim}{face odion off}He loosens a rope. The guard
+can put his foot down at last.{page}{fx 1B 80}{jump @fim}
+
+{:@fim}
+{f8 11 00}{f8 14 01}{end}
+
+[noah-venceu]
+{face noah}I lost! For real!{page}In my world I only ever
+lost when I wanted to.{page}I had a body once, you
+know. Then came a car.{page}My father kept the rest
+of me in a machine.{page}Then he got himself another son.{page}May I stay a little longer?{page}The wind here never
+repeats itself.{page}{face noah off}{call L125A} sits down beside him.{page}The two of them watch
+the world not end.{page}{if 0039 @fim}{fx 1D 80}{jump @fim}
+
+{:@fim}
+{f8 11 00}{f8 14 06}{end}
+
+[rafael-venceu]
+{face rafael}Not one of yours fell for
+nothing. I kept count.{page}You lost everyone in a
+single night, too. It shows.{page}Whoever is left feels
+guilty for being left.{page}There is no guilt in it. It
+took me years to understand.{page}I'm telling you so that
+it won't take you as long.{page}{face rafael off}He gathers up his cards, one by
+one, and thanks each of them.{page}{if 003D @fim}{fx 21 80}{jump @fim}
+
+{:@fim}
+{f8 11 00}{f8 14 08}{end}
+
+[marik-venceu]
+The night comes undone. A thread
+of sunlight enters the shrine.{page}This time, he does
+not step back.{page}{if 00B5 @promessa}{face marik}Odion is looking
+for me, isn't he?{page}He always finds
+me. It's annoying.{page}{face marik off}{jump @promessa}
+
+{:@promessa}
+{face marik}Promise me one thing, king.{page}That no one else will live
+under the ground because of you.{page}{face marik off}{call L125A} gives his word.{page}{face marik}You will forget. I know.{page}But I will remember.{page}{if 003B @fim}{face marik off}The guard blinks, and
+asks what time it is.{page}{fx 1F 80}{jump @fim}
+
+{:@fim}
+{f8 11 00}{f8 14 02}{end}
+
+[dartz-venceu]
+{face dartz}What a strange color.{page}That is not one soul. It is
+two, leaning on each other.{page}That one does not
+fit in my collection.{page}Not yet.{page}I will be back in
+five thousand years.{page}Tell the other one
+to bring his friends.{page}{face dartz off}The water covers his feet,
+his shoulders, his face.{page}He does not even
+hold his breath.{page}{if 0035 @fim}{fx 19 80}{jump @fim}
+
+{:@fim}
+{f8 11 00}{f8 14 04}{end}
 
 [aknadin-venceu]
 {face aknadin}Enough...{page}Simon would be proud. He
@@ -488,7 +572,8 @@ to the end together.{page}{fx 49 80}{f8 16}{end}
 [chegada]
 {page}Close to his heart, six cards.{page}None of them is blank.{page}One is still warm, as
 if someone were holding
-it from the other side.{page}{f8 16}{end}
+it from the other side.{page}And the door he came
+through never quite closed.{page}{f8 16}{end}
 
 [mana-maga]
 At the back of the shop stands
@@ -655,6 +740,245 @@ know what is at stake.{page}{duel yami-yugi 00 71F0}{end}
 {:@nao}
 A reflection has
 nowhere else to be.{page}{face yami-yugi off}{f8 16}{end}
+
+[forasteiros]
+Business is booming! And
+I don't mean the mages.{page}Five strangers, one at
+the door of each shrine.{page}One wanted to know which place
+is farthest from the sea.{page}Another bought every trap
+I had, and apologized.{page}And look at this coin: its
+date won't come around for
+another five thousand years!{page}Do you think it's any good?{page}If you're going that way,
+take a deck you're proud of.{page}{f8 16}{end}
+
+[odion]
+{if 0037 @vazio}The shrine's guard is perfectly
+still, with one foot in the air.{page}He is sweating.{page}{face odion}I asked him not to step there.{page}He did not. That
+was three hours ago.{page}{jump @nome}
+
+{:@vazio}
+A man is sweeping the
+leaves from the entrance.{page}Some of them he does not touch.{page}{face odion}Please do not step on those.{page}{jump @nome}
+
+{:@nome}
+My name is Odion. My family
+looks after the tomb of a king.{page}I came here to find my brother.{page}{if 00BE @ja}He is in the desert,
+and he is angry.{page}When he is angry, I stay
+close by. It is my duty.{page}{jump @convite}
+
+{:@ja}
+I saw him go by just
+now. He was whistling.{page}He never whistles.
+What did you do?{page}{jump @convite}
+
+{:@convite}
+I must know who you are.{page}I apologize in
+advance for the traps.{page}{if 0037 @sem-guarda}{choice 03}«Duel»
+«Tiptoe past him»
+«Go back»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duel»
+«Not now»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+The sand of my home
+goes wherever I go.{page}Watch your step.{page}{duel odion 02 71E0}{end}
+
+{:@nao}
+To the left.{page}The other left.{page}{jump @fim}
+
+{:@embora}
+Go back the way you came. Step
+only in your own footprints.{page}{face odion off}{f8 11 00}{f8 14 01}{end}
+
+{:@volta}
+{face odion off}{fx 1B 80}{f8 11 00}{f8 14 01}{end}
+
+{:@fim}
+{face odion off}{f8 16}{end}
+
+[noah]
+A boy is sitting on the edge of
+the cliff, swinging his legs.{page}{face noah}I climbed up here to see
+where the world ends.{page}Mine ended just past the
+mountain. This one doesn't end!{page}I'm Noah Kaiba. I once
+made a whole world, with
+every age inside it.{page}I only forgot the flies.
+There are flies here.
+What attention to detail!{page}{if 0039 @convite}And that one over there? I've
+spoken to him three times, and
+he always gives the same answer.{page}I know a puppet when I see one.{page}{jump @convite}
+
+{:@convite}
+But you're real. You
+blink at the wrong times.{page}Play with me! No one real
+has played with me in ages.{page}{if 0039 @sem-guarda}{choice 03}«Duel»
+«Walk past him»
+«Go back»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duel»
+«Not now»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+Let me pick the age.
+It's a habit of mine.{page}The dinosaurs'!{page}{duel noah 02 71F0}{end}
+
+{:@nao}
+That's all right.
+I'll count clouds.{page}So far, not one of
+them has come up twice.{page}{jump @fim}
+
+{:@embora}
+That's all right.
+I'll count clouds.{page}So far, not one of
+them has come up twice.{page}{face noah off}{f8 11 00}{f8 14 06}{end}
+
+{:@volta}
+{face noah off}{fx 1D 80}{f8 11 00}{f8 14 06}{end}
+
+{:@fim}
+{face noah off}{f8 16}{end}
+
+[rafael]
+{if 003D @vazio}The shrine's guard is
+asleep on his feet.{page}An enormous man is standing
+so as to shade him.{page}{face rafael}Keep your voice down.
+He was up for three
+nights, waiting for you.{page}{face rafael off}{jump @nome}
+
+{:@vazio}
+An enormous man is sitting in
+the grass with his cards in a
+circle, like a family at lunch.{page}{jump @nome}
+
+{:@nome}
+{face rafael}I asked for the place farthest
+from the sea. They sent me here.{page}My name is Rafael. I was a
+boy when the ship went down.{page}I spent years on an island.
+Just me and my cards.{page}They took care of me. I won't
+throw one away just to win.{page}I want to see if you
+take care of yours.{page}{if 003D @sem-guarda}{choice 03}«Duel»
+«Slip past quietly»
+«Go back»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duel»
+«Not now»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+Eatos, wake up.
+We have a visitor.{page}{duel rafael 04 71E0}{end}
+
+{:@nao}
+Keep to the shade.{page}{jump @fim}
+
+{:@embora}
+Keep to the shade.{page}{face rafael off}{f8 11 00}{f8 14 08}{end}
+
+{:@volta}
+{face rafael off}{fx 21 80}{f8 11 00}{f8 14 08}{end}
+
+{:@fim}
+{face rafael off}{f8 16}{end}
+
+[marik]
+Outside it is noon. Inside
+the shrine it is night.{page}{if 003B @vazio}The guard's eyes are empty.{page}He opens his mouth, and the
+voice that comes out is not his.{page}{face marik}Never mind him. I
+have borrowed him.{page}{jump @nome}
+
+{:@vazio}
+{face marik}Come in. There is no one
+left here to lend me a voice.{page}{jump @nome}
+
+{:@nome}
+I am Marik. Five thousand
+years from now, my family
+will live under the ground.{page}All to watch over your tomb.
+Without ever seeing the sun.{page}I was ten when I first
+saw the sun. It hurt.{page}Today, you are the one
+who stays in the dark.{page}{if 003B @sem-guarda}{choice 03}«Duel»
+«Turn your back on him»
+«Go back»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duel»
+«Not now»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+Two servants of mine used to
+play in masks. I kept the masks.{page}Let the Shadow Game begin!{page}{duel marik 06 7230}{end}
+
+{:@nao}
+That's it. Turn your
+back. It is what kings do.{page}{jump @fim}
+
+{:@embora}
+Go. The night is
+not going anywhere.{page}{face marik off}{f8 11 00}{f8 14 02}{end}
+
+{:@volta}
+{face marik off}{fx 1F 80}{f8 11 00}{f8 14 02}{end}
+
+{:@fim}
+{face marik off}{f8 16}{end}
+
+[dartz]
+The tide has
+suddenly drawn back.{page}In the middle of the
+shrine stands a man
+with eyes of two colors.{page}{if 0035 @vazio}The guard is looking
+straight at him.{page}And sees no one.{page}{face dartz}He cannot see me. Only those who
+have been outside of time can.{page}You have.{page}{jump @reino}
+
+{:@vazio}
+{face dartz}Silence, at last. The
+mages here talked too much.{page}{jump @reino}
+
+{:@reino}
+I am Dartz. My kingdom was just
+over there, under the water.{page}It sank in a single night. I
+was the one who pulled the plug.{page}Four children have come in
+through the door you left open.{page}One of them is afraid
+of the sea. Wisely so.{page}I used no door. I was
+already old when the
+first stone was laid here.{page}I collect strong souls, {call L125A}.{page}Let me see the color of yours.{page}{if 0035 @sem-guarda}{choice 03}«Duel»
+«Walk past him»
+«Go back»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duel»
+«Not now»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+Pay no mind to the
+water at your feet.{page}It is only coming back.{page}{duel dartz 05 7220}{end}
+
+{:@nao}
+Go on. You count in days.
+I count in centuries.{page}{jump @fim}
+
+{:@embora}
+Go on. You count in days.
+I count in centuries.{page}{face dartz off}{f8 11 00}{f8 14 04}{end}
+
+{:@volta}
+{face dartz off}{fx 19 80}{f8 11 00}{f8 14 04}{end}
+
+{:@fim}
+{face dartz off}{f8 16}{end}
 
 [aknadin]
 An old man stands before
@@ -1037,3 +1361,137 @@ Then shuffle.{page}{duel yami-yugi 00 71F0}{end}
 {:@nao}
 A reflection has
 nowhere else to be.{page}{face yami-yugi off}{f8 16}{end}
+
+[odion-volta]
+{face odion}I have moved the traps.{page}It seemed fair to tell you.{page}{if 0037 @sem-guarda}{choice 03}«Duel»
+«Tiptoe past him»
+«Go back»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duel»
+«Not now»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+Watch your step.{page}{duel odion 02 71E0}{end}
+
+{:@nao}
+To the left.{page}{jump @fim}
+
+{:@embora}
+Only in your own
+footprints, please.{page}{face odion off}{f8 11 00}{f8 14 01}{end}
+
+{:@volta}
+{face odion off}{fx 1B 80}{f8 11 00}{f8 14 01}{end}
+
+{:@fim}
+{face odion off}{f8 16}{end}
+
+[noah-volta]
+{face noah}Two hundred and twelve
+clouds, and no two alike!{page}Will you play now?{page}{if 0039 @sem-guarda}{choice 03}«Duel»
+«Walk past him»
+«Go back»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duel»
+«Not now»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+Dinosaurs again!{page}{duel noah 02 71F0}{end}
+
+{:@nao}
+Two hundred and thirteen...{page}{jump @fim}
+
+{:@embora}
+Two hundred and thirteen...{page}{face noah off}{f8 11 00}{f8 14 06}{end}
+
+{:@volta}
+{face noah off}{fx 1D 80}{f8 11 00}{f8 14 06}{end}
+
+{:@fim}
+{face noah off}{f8 16}{end}
+
+[rafael-volta]
+{face rafael}My cards have had their rest.{page}Have yours?{page}{if 003D @sem-guarda}{choice 03}«Duel»
+«Slip past quietly»
+«Go back»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duel»
+«Not now»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+Eatos, we have a visitor.{page}{duel rafael 04 71E0}{end}
+
+{:@nao}
+They know how to wait.{page}{jump @fim}
+
+{:@embora}
+They know how to wait.{page}{face rafael off}{f8 11 00}{f8 14 08}{end}
+
+{:@volta}
+{face rafael off}{fx 21 80}{f8 11 00}{f8 14 08}{end}
+
+{:@fim}
+{face rafael off}{f8 16}{end}
+
+[marik-volta]
+{face marik}It is still night. I
+have not let the day in.{page}{if 003B @sem-guarda}{choice 03}«Duel»
+«Turn your back on him»
+«Go back»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duel»
+«Not now»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+Then the game goes on.{page}{duel marik 06 7230}{end}
+
+{:@nao}
+Your back again.{page}{jump @fim}
+
+{:@embora}
+The night is not going anywhere.{page}{face marik off}{f8 11 00}{f8 14 02}{end}
+
+{:@volta}
+{face marik off}{fx 1F 80}{f8 11 00}{f8 14 02}{end}
+
+{:@fim}
+{face marik off}{f8 16}{end}
+
+[dartz-volta]
+{face dartz}The tide goes out,
+the tide comes in.{page}And so do you.{page}{if 0035 @sem-guarda}{choice 03}«Duel»
+«Walk past him»
+«Go back»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duel»
+«Not now»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+Show me that color again.{page}{duel dartz 05 7220}{end}
+
+{:@nao}
+I count in centuries.{page}{jump @fim}
+
+{:@embora}
+I count in centuries.{page}{face dartz off}{f8 11 00}{f8 14 04}{end}
+
+{:@volta}
+{face dartz off}{fx 19 80}{f8 11 00}{f8 14 04}{end}
+
+{:@fim}
+{face dartz off}{f8 16}{end}

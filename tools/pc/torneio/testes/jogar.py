@@ -19,6 +19,8 @@
 - salvar: quem salva na loja, fecha o programa, abre de novo e carrega enfrenta o mesmo adversário que enfrentaria;
 - parada: em cada duelo do fim em que agora se pode voltar à cidade, quem volta salva, fecha o programa, abre de novo, acha no
   Duelo Livre quem acabou de vencer, duela com ele outra vez e segue a história de onde parou;
+- santuario: cada um dos cinco que esperam à entrada dos santuários, com o guarda e com o santuário vazio: voltar, passar por
+  ele, perder e vencer;
 - livre: um adversário novo já vencido está na segunda página do Duelo Livre, dá as cartas da opção escolhida e o jogo
   volta para lá; um que ainda não apareceu fica trancado;
 - zerada: com a história no fim, todos os personagens que ela traz estão no Duelo Livre;
@@ -413,11 +415,12 @@ PROVAS = {
     "retratos": [(historia.retratos,)], "outro_mod": [(historia.outro_mod,)], "estado": [(historia.estado,)],
     "idiomas": [(historia.idiomas, idioma) for idioma in (2, 3, 4, 5)],
     "parada": [(historia.parada, onde) for onde in historia.PARADAS],
+    "santuario": [(historia.santuario, quem) for quem in historia.FORASTEIROS],
     "salvar": [(salvar, v) for v in (12, 5, 2, 1)], "abertura": [(historia.abertura, qual) for qual in historia.ABERTURAS],
     "decks": [(historia.decks, 9)], "livre": [(livre,)], "zerada": [(historia.zerada,)],
     "versoes": [(versoes,)], "perder": [(perder, 3), (perder, 1)], "desligar": [(desligar, mod) for mod in DA_EDICAO], "cartas": cartas_no_duelo.PROVAS}
-NO_PC = ("historia", "do_disco", "desfecho", "retratos", "outro_mod", "estado", "parada", "idiomas", "abertura", "decks", "livre", "zerada",
-         "versoes", "desligar", "cartas")
+NO_PC = ("historia", "do_disco", "desfecho", "retratos", "outro_mod", "estado", "parada", "santuario", "idiomas", "abertura",
+         "decks", "livre", "zerada", "versoes", "desligar", "cartas")
 
 
 def queixas(pasta):

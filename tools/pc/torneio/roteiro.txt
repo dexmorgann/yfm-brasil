@@ -180,6 +180,20 @@ isis-sacerdotisa: Vá em paz.
 == isis-sacerdotisa-venceu
 isis-sacerdotisa: Eu já sabia que perderia. / Só queria saber como.
 = I already knew that I would lose. / I only wished to know how.
+isis-sacerdotisa: Há uma coisa que só se aprende no templo: como se faz um ritual. / Quer que eu lhe ensine?
+= There is one thing you can only learn at the temple: how to perform a ritual. / Shall I teach you?
+? Quero aprender -> aula | Já sei fazer -> sonho
+= Teach me | I know how
+:aula
+isis-sacerdotisa: A carta de ritual pede um tributo de monstros. / Está escrito nela mesma quais são.
+= A ritual card asks for a tribute of monsters. / The card itself says which ones.
+isis-sacerdotisa: Tenha todos eles na mesa ou na mão, e só então jogue o ritual. / Eles partem, e nasce um monstro que já pode atacar.
+= Have all of them on the field or in your hand, and only then play the ritual. / They depart, and a monster is born that can attack at once.
+isis-sacerdotisa: Se faltar um só, a carta se perde, e nada nasce.
+= If even one is missing, the card is lost and nothing is born.
+isis-sacerdotisa: Um ritual sozinho no deck só ocupa lugar. / Leve duas ou três cópias, e muitos monstros que sirvam de tributo. / Ou não leve nenhuma.
+= A lone ritual in a deck only takes up room. / Bring two or three copies, and plenty of monsters that can be its tribute. / Or bring none at all.
+:sonho
 isis-sacerdotisa: Agora escute. Eu vi você dormir por muito tempo. / Mais do que dura um reino.
 = Now listen. I saw you sleep for a very long time. / Longer than a kingdom lasts.
 isis-sacerdotisa: Quando acordar, uma mulher com o meu nome vai enfrentá-lo. / Perdoe-a. Ela só quer o que eu quero: / que você ache o caminho de casa.
@@ -627,6 +641,8 @@ yugi: Você ouviu, né, NOME? / ...Tudo bem. Vamos juntos até o fim.
 !pagina
 - Junto ao peito dele, seis cartas. / Nenhuma está em branco. / Uma ainda está morna, como se alguém a segurasse do outro lado.
 = Close to his heart, six cards. / None of them is blank. / One is still warm, as if someone were holding it from the other side.
+- E a porta por onde ele veio não chegou a fechar.
+= And the door he came through never quite closed.
 
 # Mana, que cresceu, na loja escondida.
 == mana-maga
@@ -980,6 +996,471 @@ yami-yugi: Escute. Lá, vão lhe oferecer uma vitória fácil e uma difícil. / 
 = Listen. In there, they will offer you an easy victory and a hard one. / Yugi would choose the hard one. Do as he would.
 - Na água, o reflexo agora se move na mesma hora.
 = In the water, the reflection now moves at the very same time.
+
+# ===== Os forasteiros =========================================================
+#
+# O príncipe voltou do futuro, e a porta não fechou direito ("chegada"): cinco passaram por ela, um para a entrada de cada
+# santuário. O guarda do disco já está em cena, parado, quando a cena abre, e cada um deles tem a sua razão para que ele não
+# se mexa. Com o Sumo Mago vencido o lugar fica vazio, com outro texto (o segundo número), e quem chegou continua lá. Dali se
+# pode seguir para o duelo do guarda, que vem no texto do disco, ou voltar ao mapa; e quem vence um deles volta ao mapa, para
+# não cair cansado no duelo seguinte, em que perder é fim de jogo.
+
+# O velho da loja escondida, que vende para qualquer um.
+== forasteiros
+@onde 05D8
+@se mapa-dos-santuarios reviu-o-velho
+@sem odion-vencido noah-vencido rafael-vencido marik-vencido dartz-vencido
+@uma-vez forasteiros
+velho: Que movimento! E não falo dos magos. / Cinco forasteiros, um na porta de cada santuário.
+= Business is booming! And I don't mean the mages. / Five strangers, one at the door of each shrine.
+velho: Um quis saber qual é o lugar mais longe do mar. / Outro levou todas as armadilhas que eu tinha, e pediu desculpas.
+= One wanted to know which place is farthest from the sea. / Another bought every trap I had, and apologized.
+velho: E olhe esta moeda: a data dela só chega daqui a cinco mil anos! / Será que é boa?
+= And look at this coin: its date won't come around for another five thousand years! / Do you think it's any good?
+velho: Se for passar por lá, leve um deck caprichado.
+= If you're going that way, take a deck you're proud of.
+
+# Odion, na floresta, que é deserto onde ele pisa.
+== odion
+@onde 0596 0597
+@derrota repete
+!se anubisius-vencido vazio
+- O guarda do santuário está imóvel, com um pé no ar. / Ele sua.
+= The shrine's guard is perfectly still, with one foot in the air. / He is sweating.
+odion: Pedi a ele que não pisasse ali. / Ele não pisou. Já faz três horas.
+= I asked him not to step there. / He did not. That was three hours ago.
+-> nome
+:vazio
+- Um homem varre as folhas da entrada. / Em algumas ele não encosta.
+= A man is sweeping the leaves from the entrance. / Some of them he does not touch.
+odion: Não pise nessas, por favor.
+= Please do not step on those.
+:nome
+odion: Meu nome é Odion. A minha família cuida da tumba de um rei. / Vim atrás do meu irmão.
+= My name is Odion. My family looks after the tomb of a king. / I came here to find my brother.
+!se marik-vencido ja
+odion: Ele está no deserto, e está com raiva. / Quando ele está com raiva, eu fico por perto. É o meu trabalho.
+= He is in the desert, and he is angry. / When he is angry, I stay close by. It is my duty.
+-> convite
+:ja
+odion: Eu o vi passar agora há pouco. Ele assobiava. / Ele nunca assobia. O que o senhor fez?
+= I saw him go by just now. He was whistling. / He never whistles. What did you do?
+:convite
+odion: Preciso saber quem o senhor é. / Peço desculpas, desde já, pelas armadilhas.
+= I must know who you are. / I apologize in advance for the traps.
+!se anubisius-vencido sem-guarda
+? Duelar -> duelo | Passar com cuidado -> nao | Voltar -> volta
+= Duel | Tiptoe past him | Go back
+:sem-guarda
+? Duelar -> duelo | Agora não -> embora
+= Duel | Not now
+:duelo
+odion: A areia da minha casa vai comigo aonde eu vou. / Olhe bem onde pisa.
+= The sand of my home goes wherever I go. / Watch your step.
+!duelo odion 02 71E0
+:nao
+odion: Pela esquerda. / A outra esquerda.
+= To the left. / The other left.
+-> fim
+:embora
+odion: Volte por onde veio. Pise só nas suas pegadas.
+= Go back the way you came. Step only in your own footprints.
+!mapa 1
+:volta
+!sem-retrato
+!sai 1B
+!mapa 1
+:fim
+
+== odion-volta
+odion: Mudei as armadilhas de lugar. / Achei justo avisar.
+= I have moved the traps. / It seemed fair to tell you.
+!se anubisius-vencido sem-guarda
+? Duelar -> duelo | Passar com cuidado -> nao | Voltar -> volta
+= Duel | Tiptoe past him | Go back
+:sem-guarda
+? Duelar -> duelo | Agora não -> embora
+= Duel | Not now
+:duelo
+odion: Olhe bem onde pisa.
+= Watch your step.
+!duelo odion 02 71E0
+:nao
+odion: Pela esquerda.
+= To the left.
+-> fim
+:embora
+odion: Só nas suas pegadas, por favor.
+= Only in your own footprints, please.
+!mapa 1
+:volta
+!sem-retrato
+!sai 1B
+!mapa 1
+:fim
+
+== odion-venceu
+odion: O senhor pisou em todas, e continuou andando. / Isso não se ensina.
+= You stepped on every one of them, and you kept walking. / That cannot be taught.
+odion: Eu não nasci naquela família. Fui deixado na porta, recém-nascido. / Aprendi cedo: irmão é quem fica.
+= I was not born into that family. I was left at the door, a newborn. / I learned early on: a brother is whoever stays.
+!se marik-vencido guarda
+odion: Se encontrar Marik no deserto, não o deixe sozinho com aquela raiva. / Por favor.
+= If you meet Marik in the desert, do not leave him alone with that anger. / Please.
+:guarda
+!se anubisius-vencido fim
+- Ele afrouxa uma corda. O guarda, enfim, põe o pé no chão.
+= He loosens a rope. The guard can put his foot down at last.
+!sai 1B
+:fim
+!mapa 1
+
+# Noah, na montanha, à procura do fim do mundo.
+== noah
+@onde 05A0 05A1
+@derrota repete
+- Um menino está sentado na beira do penhasco, balançando as pernas.
+= A boy is sitting on the edge of the cliff, swinging his legs.
+noah: Subi até aqui para ver onde o mundo acaba. / O meu acabava logo depois da montanha. Este não acaba!
+= I climbed up here to see where the world ends. / Mine ended just past the mountain. This one doesn't end!
+noah: Eu sou Noah Kaiba. Já fiz um mundo inteiro, com todas as eras dentro. / Só esqueci das moscas. Aqui tem moscas. Que capricho!
+= I'm Noah Kaiba. I once made a whole world, with every age inside it. / I only forgot the flies. There are flies here. What attention to detail!
+!se atenza-vencida convite
+noah: E aquele ali? Já falei com ele três vezes, e ele responde sempre igual. / Eu reconheço um boneco quando vejo um.
+= And that one over there? I've spoken to him three times, and he always gives the same answer. / I know a puppet when I see one.
+:convite
+noah: Mas você é de verdade. Você pisca fora de hora. / Jogue comigo! Ninguém de verdade joga comigo há muito tempo.
+= But you're real. You blink at the wrong times. / Play with me! No one real has played with me in ages.
+!se atenza-vencida sem-guarda
+? Duelar -> duelo | Passar por ele -> nao | Voltar -> volta
+= Duel | Walk past him | Go back
+:sem-guarda
+? Duelar -> duelo | Agora não -> embora
+= Duel | Not now
+:duelo
+noah: Deixe que eu escolha a era. É mania minha. / A dos dinossauros!
+= Let me pick the age. It's a habit of mine. / The dinosaurs'!
+!duelo noah 02 71F0
+:nao
+noah: Tudo bem. Vou contar nuvens. / Até agora, nenhuma repetida.
+= That's all right. I'll count clouds. / So far, not one of them has come up twice.
+-> fim
+:embora
+noah: Tudo bem. Vou contar nuvens. / Até agora, nenhuma repetida.
+= That's all right. I'll count clouds. / So far, not one of them has come up twice.
+!mapa 6
+:volta
+!sem-retrato
+!sai 1D
+!mapa 6
+:fim
+
+== noah-volta
+noah: Duzentas e doze nuvens, e nenhuma igual! / Agora você joga?
+= Two hundred and twelve clouds, and no two alike! / Will you play now?
+!se atenza-vencida sem-guarda
+? Duelar -> duelo | Passar por ele -> nao | Voltar -> volta
+= Duel | Walk past him | Go back
+:sem-guarda
+? Duelar -> duelo | Agora não -> embora
+= Duel | Not now
+:duelo
+noah: Dinossauros outra vez!
+= Dinosaurs again!
+!duelo noah 02 71F0
+:nao
+noah: Duzentas e treze...
+= Two hundred and thirteen...
+-> fim
+:embora
+noah: Duzentas e treze...
+= Two hundred and thirteen...
+!mapa 6
+:volta
+!sem-retrato
+!sai 1D
+!mapa 6
+:fim
+
+== noah-venceu
+noah: Perdi! De verdade! / No meu mundo, eu só perdia quando queria.
+= I lost! For real! / In my world I only ever lost when I wanted to.
+noah: Eu tive um corpo, sabia? Aí veio um carro. / Meu pai guardou o resto de mim numa máquina. / Depois arranjou outro filho.
+= I had a body once, you know. Then came a car. / My father kept the rest of me in a machine. / Then he got himself another son.
+noah: Posso ficar mais um pouco? / Aqui o vento não se repete.
+= May I stay a little longer? / The wind here never repeats itself.
+- NOME se senta ao lado dele. / Os dois ficam olhando o mundo não acabar.
+= NOME sits down beside him. / The two of them watch the world not end.
+!se atenza-vencida fim
+!sai 1D
+:fim
+!mapa 6
+
+# Rafael, na campina, o lugar mais longe do mar.
+== rafael
+@onde 05B4 05B5
+@derrota repete
+!se kepura-vencido vazio
+- O guarda do santuário dorme em pé. / Um homem enorme faz sombra para ele.
+= The shrine's guard is asleep on his feet. / An enormous man is standing so as to shade him.
+rafael: Fale baixo. Ele passou três noites acordado, esperando por você.
+= Keep your voice down. He was up for three nights, waiting for you.
+-> nome
+:vazio
+- Um homem enorme está sentado na relva, com as cartas em roda, como quem almoça em família.
+= An enormous man is sitting in the grass with his cards in a circle, like a family at lunch.
+:nome
+rafael: Perguntei qual era o lugar mais longe do mar. Me mandaram para cá.
+= I asked for the place farthest from the sea. They sent me here.
+rafael: Eu me chamo Rafael. Era menino quando o navio afundou. / Passei anos numa ilha. Só eu e as minhas cartas.
+= My name is Rafael. I was a boy when the ship went down. / I spent years on an island. Just me and my cards.
+rafael: Elas cuidaram de mim. Eu não jogo nenhuma fora para ganhar. / Quero ver se você cuida das suas.
+= They took care of me. I won't throw one away just to win. / I want to see if you take care of yours.
+!se kepura-vencido sem-guarda
+? Duelar -> duelo | Passar em silêncio -> nao | Voltar -> volta
+= Duel | Slip past quietly | Go back
+:sem-guarda
+? Duelar -> duelo | Agora não -> embora
+= Duel | Not now
+:duelo
+rafael: Eatos, acorde. Temos visita.
+= Eatos, wake up. We have a visitor.
+!duelo rafael 04 71E0
+:nao
+rafael: Vá pela sombra.
+= Keep to the shade.
+-> fim
+:embora
+rafael: Vá pela sombra.
+= Keep to the shade.
+!mapa 8
+:volta
+!sem-retrato
+!sai 21
+!mapa 8
+:fim
+
+== rafael-volta
+rafael: As minhas cartas já descansaram. / E as suas?
+= My cards have had their rest. / Have yours?
+!se kepura-vencido sem-guarda
+? Duelar -> duelo | Passar em silêncio -> nao | Voltar -> volta
+= Duel | Slip past quietly | Go back
+:sem-guarda
+? Duelar -> duelo | Agora não -> embora
+= Duel | Not now
+:duelo
+rafael: Eatos, temos visita.
+= Eatos, we have a visitor.
+!duelo rafael 04 71E0
+:nao
+rafael: Elas sabem esperar.
+= They know how to wait.
+-> fim
+:embora
+rafael: Elas sabem esperar.
+= They know how to wait.
+!mapa 8
+:volta
+!sem-retrato
+!sai 21
+!mapa 8
+:fim
+
+== rafael-venceu
+rafael: Nenhuma das suas caiu à toa. Eu contei.
+= Not one of yours fell for nothing. I kept count.
+rafael: Você também perdeu todo mundo numa noite só. Dá para ver.
+= You lost everyone in a single night, too. It shows.
+rafael: Quem sobra acha que tem culpa por ter sobrado. / Não tem. Levei anos para entender. / Estou contando para você não demorar tanto.
+= Whoever is left feels guilty for being left. / There is no guilt in it. It took me years to understand. / I'm telling you so that it won't take you as long.
+- Ele recolhe as cartas, uma por uma, e agradece a cada uma.
+= He gathers up his cards, one by one, and thanks each of them.
+!se kepura-vencido fim
+!sai 21
+:fim
+!mapa 8
+
+# Marik, no deserto, que trouxe a noite.
+== marik
+@onde 05AA 05AB
+@derrota repete
+- Lá fora é meio-dia. Dentro do santuário é noite.
+= Outside it is noon. Inside the shrine it is night.
+!se martis-vencido vazio
+- O guarda tem os olhos vazios. / Ele abre a boca, e a voz que sai não é a dele.
+= The guard's eyes are empty. / He opens his mouth, and the voice that comes out is not his.
+marik: Não ligue. Eu peguei emprestado.
+= Never mind him. I have borrowed him.
+-> nome
+:vazio
+marik: Pode entrar. Aqui não sobrou mais ninguém para emprestar a voz.
+= Come in. There is no one left here to lend me a voice.
+:nome
+marik: Eu sou Marik. Daqui a cinco mil anos, a minha família vai viver embaixo da terra. / Tudo para vigiar o seu túmulo. Sem nunca ver o sol.
+= I am Marik. Five thousand years from now, my family will live under the ground. / All to watch over your tomb. Without ever seeing the sun.
+marik: Eu tinha dez anos quando vi o sol. Doeu. / Hoje quem fica no escuro é você.
+= I was ten when I first saw the sun. It hurt. / Today, you are the one who stays in the dark.
+!se martis-vencido sem-guarda
+? Duelar -> duelo | Dar as costas -> nao | Voltar -> volta
+= Duel | Turn your back on him | Go back
+:sem-guarda
+? Duelar -> duelo | Agora não -> embora
+= Duel | Not now
+:duelo
+marik: Dois servos meus jogavam de máscara. As máscaras ficaram comigo. / Que comece o Jogo das Trevas!
+= Two servants of mine used to play in masks. I kept the masks. / Let the Shadow Game begin!
+!duelo marik 06 7230
+:nao
+marik: Isso. Vire as costas. É o que os reis fazem.
+= That's it. Turn your back. It is what kings do.
+-> fim
+:embora
+marik: Vá. A noite não sai do lugar.
+= Go. The night is not going anywhere.
+!mapa 2
+:volta
+!sem-retrato
+!sai 1F
+!mapa 2
+:fim
+
+== marik-volta
+marik: Ainda é noite. Eu não deixei o dia entrar.
+= It is still night. I have not let the day in.
+!se martis-vencido sem-guarda
+? Duelar -> duelo | Dar as costas -> nao | Voltar -> volta
+= Duel | Turn your back on him | Go back
+:sem-guarda
+? Duelar -> duelo | Agora não -> embora
+= Duel | Not now
+:duelo
+marik: Então o jogo continua.
+= Then the game goes on.
+!duelo marik 06 7230
+:nao
+marik: Outra vez de costas.
+= Your back again.
+-> fim
+:embora
+marik: A noite não sai do lugar.
+= The night is not going anywhere.
+!mapa 2
+:volta
+!sem-retrato
+!sai 1F
+!mapa 2
+:fim
+
+== marik-venceu
+- A noite se desmancha. Um fio de sol entra no santuário. / Desta vez, ele não recua.
+= The night comes undone. A thread of sunlight enters the shrine. / This time, he does not step back.
+!se odion-vencido promessa
+marik: O Odion está atrás de mim, não está? / Ele sempre me acha. É irritante.
+= Odion is looking for me, isn't he? / He always finds me. It's annoying.
+:promessa
+marik: Prometa uma coisa, rei. / Que ninguém mais vai viver embaixo da terra por sua causa.
+= Promise me one thing, king. / That no one else will live under the ground because of you.
+- NOME promete.
+= NOME gives his word.
+marik: Você vai esquecer. Eu sei. / Mas eu vou lembrar.
+= You will forget. I know. / But I will remember.
+!se martis-vencido fim
+!sem-retrato
+- O guarda pisca, e pergunta que horas são.
+= The guard blinks, and asks what time it is.
+!sai 1F
+:fim
+!mapa 2
+
+# Dartz, no mar, que já estava lá.
+== dartz
+@onde 058C 058D
+@derrota repete
+- A maré recuou de repente. / No meio do santuário há um homem com um olho de cada cor.
+= The tide has suddenly drawn back. / In the middle of the shrine stands a man with eyes of two colors.
+!se secmeton-vencido vazio
+- O guarda olha bem para onde ele está. / E não vê ninguém.
+= The guard is looking straight at him. / And sees no one.
+dartz: Ele não me enxerga. Só quem já esteve fora do tempo me enxerga. / Você esteve.
+= He cannot see me. Only those who have been outside of time can. / You have.
+-> reino
+:vazio
+dartz: Enfim, silêncio. Os magos daqui falavam demais.
+= Silence, at last. The mages here talked too much.
+:reino
+dartz: Sou Dartz. O meu reino ficava logo ali, embaixo da água. / Afundou numa noite só. Fui eu que puxei a tampa.
+= I am Dartz. My kingdom was just over there, under the water. / It sank in a single night. I was the one who pulled the plug.
+dartz: Quatro crianças entraram pela porta que você deixou aberta. / Uma delas tem medo do mar. Faz bem.
+= Four children have come in through the door you left open. / One of them is afraid of the sea. Wisely so.
+dartz: Eu não usei porta nenhuma. Já era velho quando puseram aqui a primeira pedra.
+= I used no door. I was already old when the first stone was laid here.
+dartz: Eu coleciono almas fortes, NOME. / Deixe-me ver a cor da sua.
+= I collect strong souls, NOME. / Let me see the color of yours.
+!se secmeton-vencido sem-guarda
+? Duelar -> duelo | Passar por ele -> nao | Voltar -> volta
+= Duel | Walk past him | Go back
+:sem-guarda
+? Duelar -> duelo | Agora não -> embora
+= Duel | Not now
+:duelo
+dartz: Não ligue para a água nos pés. / Ela só está voltando.
+= Pay no mind to the water at your feet. / It is only coming back.
+!duelo dartz 05 7220
+:nao
+dartz: Vá. Você conta em dias. Eu conto em séculos.
+= Go on. You count in days. I count in centuries.
+-> fim
+:embora
+dartz: Vá. Você conta em dias. Eu conto em séculos.
+= Go on. You count in days. I count in centuries.
+!mapa 4
+:volta
+!sem-retrato
+!sai 19
+!mapa 4
+:fim
+
+== dartz-volta
+dartz: A maré vai, a maré vem. / E você também.
+= The tide goes out, the tide comes in. / And so do you.
+!se secmeton-vencido sem-guarda
+? Duelar -> duelo | Passar por ele -> nao | Voltar -> volta
+= Duel | Walk past him | Go back
+:sem-guarda
+? Duelar -> duelo | Agora não -> embora
+= Duel | Not now
+:duelo
+dartz: Mostre-me essa cor outra vez.
+= Show me that color again.
+!duelo dartz 05 7220
+:nao
+dartz: Eu conto em séculos.
+= I count in centuries.
+-> fim
+:embora
+dartz: Eu conto em séculos.
+= I count in centuries.
+!mapa 4
+:volta
+!sem-retrato
+!sai 19
+!mapa 4
+:fim
+
+== dartz-venceu
+dartz: Que cor estranha. / Não é uma alma. São duas, encostadas uma na outra.
+= What a strange color. / That is not one soul. It is two, leaning on each other.
+dartz: Essa não cabe na minha coleção. / Ainda.
+= That one does not fit in my collection. / Not yet.
+dartz: Volto daqui a cinco mil anos. / Diga ao outro que leve os amigos.
+= I will be back in five thousand years. / Tell the other one to bring his friends.
+- A água cobre os pés dele, os ombros, o rosto. / Ele nem prende a respiração.
+= The water covers his feet, his shoulders, his face. / He does not even hold his breath.
+!se secmeton-vencido fim
+!sai 19
+:fim
+!mapa 4
 
 # Aknadin, o sexto, diante da passagem secreta.
 == aknadin

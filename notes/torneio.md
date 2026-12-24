@@ -4,7 +4,7 @@ Esta edição traz quatro mods já ligados:
 
 | Mod | O que faz |
 | --- | --- |
-| **Grande Torneio e História** (`mods/grande-torneio`) | 27 duelistas novos: 9 rivais no torneio (18 duelos em vez de 9), 15 no meio [da história](historia.md) e 3 que só o Duelo Livre abre. |
+| **Grande Torneio e História** (`mods/grande-torneio`) | 32 duelistas novos: 9 rivais no torneio (18 duelos em vez de 9), 20 no meio [da história](historia.md) e 3 que só o Duelo Livre abre. |
 | **Prêmios equilibrados** (`mods/equilibrio`) | Decks e prêmios dos 39 adversários do disco, refeitos: cada um dá o que tem no deck, e a chance segue a raridade da carta. |
 | **Cartas novas** (`mods/cartas-novas`) | [60 cartas](mais-cartas.md) das gerações seguintes, além das 722 do disco, e [rituais](rituais.md) que aceitam os monstros da mão. |
 | **Decks iniciais variados** (`mods/decks-iniciais`) | [12 temas](decks-iniciais.md) de deck inicial, um sorteado a cada jogo novo. |
@@ -88,6 +88,11 @@ Onde e quando cada um aparece está em [A história](historia.md#os-encontros).
 | **Shada** `shada` | Millennium Shield, Guardian of the Throne Room, Mystical Sand | Shadi |
 | **Mana, a Maga** `mana-maga` | Dark Magician Girl, Maha Vailo, Gemini Elf | Witch's Apprentice, de outra cor |
 | **Karim** `karim` | The Judgement Hand, Judge Man, Millennium Golem | Judge Man |
+| **Dartz** `dartz` | Levia-Dragon - Daedalus, Kairyu-shin, Soul Hunter | Aqua Madoor, mais claro |
+| **Odion** `odion` | Mystical Beast of Serket, Trap Master, e uma armadilha em quase todo duelo | Guardian of the Labyrinth |
+| **Noah Kaiba** `noah` | Shinato, King of a Higher Plane, Shining Angel, Bracchio-raidus | Kaiba, de outra cor |
+| **Marik** `marik` | The Masked Beast, Mask of Darkness, Dark Necrofear | Sectarian of Secrets |
+| **Rafael** `rafael` | Guardian Eatos, Celtic Guardian, e um equipamento para cada um | Celtic Guardian |
 | **Kisara** `kisara` | Blue-eyes White Dragon, Luster Dragon, Maiden of the Moonlight | Maiden of the Moonlight, quase branca |
 | **Rei dos Ladrões** `rei-dos-ladroes` | Dark Necrofear, Summoned Skull, Soul Hunter | Yami Bakura, de outra cor |
 | **Mahad, Mago Negro** `mahad-mago` | Dark Magician, Dark Magician Girl, Magician of Black Chaos | Dark Magician, mais claro |
@@ -166,8 +171,8 @@ POW, com **uma carta por vitória** (entre parênteses, com cinco):
 | começo | até Rex Raptor | 256 (52) | 1024 (205) | 2048 (410) | 2048 (410) |
 | torneio | de Téa a Espa Roba | 205 (41) | 683 (137) | 2048 (410) | 2048 (410) |
 | fim do torneio | de Shadi a Kaiba | 146 (30) | 512 (103) | 1024 (205) | 2048 (410) |
-| magos | da volta ao Egito aos cinco magos | 79 (16) | 205 (41) | 410 (82) | 512 (103) |
-| grão-magos | os cinco, Kisara, Mahad | 68 (14) | 146 (30) | 256 (52) | 341 (69) |
+| magos | da volta ao Egito aos cinco magos, Odion e Noah | 79 (16) | 205 (41) | 410 (82) | 512 (103) |
+| grão-magos | os cinco, Kisara, Mahad, Rafael, Marik e Dartz | 68 (14) | 146 (30) | 256 (52) | 341 (69) |
 | labirinto | do Labyrinth Mage aos Guardiões | 64 (13) | 102 (21) | 158 (32) | 205 (41) |
 | últimos | de Heishin 2nd a Nitemare, e o primeiro Heishin | 64 (13) | 85 (17) | 114 (23) | 146 (30) |
 <!-- fim da tabela -->
@@ -198,14 +203,14 @@ Uma vez a cada tantas vitórias S/A POW, com uma carta por vitória:
 | Blue-eyes White Dragon | 146: Seto 3rd, Nitemare | 205: Seto 2nd, Kaiba (Batalha) · 341: Kisara | 2048: Kaiba |
 | Metalzoa | 146: Heishin 2nd, Nitemare | 205: Guardian Sebek | 2048: Bandit Keith |
 | B. Skull Dragon | 146: todos | 205: Aknadin · 341: High Mage Atenza |  |
-| The Masked Beast | 146: Heishin 2nd | 205: Aknadin |  |
-| Shinato, King of a Higher Plane | 146: Seto 3rd | 341: Kisara |  |
+| The Masked Beast | 146: Heishin 2nd | 205: Aknadin · 341: Marik |  |
+| Shinato, King of a Higher Plane | 146: Seto 3rd | 341: Kisara · 512: Noah Kaiba |  |
 | Meteor B. Dragon | 293: todos | 1024: Jono 2nd, Meadow Mage | 2048: Joey Wheeler |
 | Perfectly Ultimate Great Moth | 293: Heishin, Nitemare | 683: High Mage Anubisius | 2048: Weevil Underwood |
 | Gate Guardian | 293: Heishin 2nd, Seto 3rd, DarkNite, Nitemare | 410: Labyrinth Mage, Seto 2nd · 683: High Mage Kepura | 2048: Para & Dox |
 | Blue-eyes Ultimate Dragon | 293: Seto 3rd, Nitemare | 410: Kaiba (Batalha) · 683: Kisara | 2048: Kaiba |
 | Gate Guardian Ritual | 256: Seto 3rd | 341: Labyrinth Mage | 2048: Para & Dox |
-| Magic Cylinder | 256: Seto 3rd, Nitemare | 341: Guardian Sebek, Yami Yugi · 512: Mahad, Mago Negro |  |
+| Magic Cylinder | 256: Seto 3rd, Nitemare | 341: Guardian Sebek, Yami Yugi · 512: Mahad, Mago Negro · 1024: Odion |  |
 | Ultimate Dragon | 256: Seto 3rd | 341: Seto 2nd, Kaiba (Batalha) · 512: Kisara | 2048: Kaiba |
 <!-- fim da tabela -->
 
@@ -247,9 +252,9 @@ barato, nem o melhor:
   o alcança; quem joga com um pouco de cada coisa enfrenta os mesmos adversários de antes.
 
 Em duelos simulados, com a IA do jogo dos dois lados e no nível padrão, o deck dos três
-Meteor caiu de 60% para 53% de vitórias contra DarkNite e de 69% para 58% contra Nitemare;
-um deck de magos e demônios, sem nenhum dragão, vence 56% e 61%, e um deck variado, 31% e
-35%, como antes.
+Meteor caiu de 61% para 57% de vitórias contra DarkNite e de 69% para 59% contra Nitemare.
+Um deck de magos e demônios, sem nenhum dragão, passou à frente dele: 61% contra cada um.
+Um deck variado continua onde estava, em 35%.
 
 ## Mudar um adversário
 

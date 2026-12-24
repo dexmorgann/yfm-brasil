@@ -58,7 +58,7 @@ OPCAO = {"key": "cenas", "label": "Cenas novas na história", "type": "bool", "d
 
 LINHAS, LETRAS = 3, 32
 LETRAS_DO_NOME = 7          # o nome do jogador, no espaço que ele pode ocupar
-MAXIMO_DE_CENAS, MAXIMO_DE_ROTULOS, MAXIMO_DE_TEXTO = 96, 48, 0x4000      # story.c: SCENES_MAX, LABELS_MAX, TEXT_MAX
+MAXIMO_DE_CENAS, MAXIMO_DE_ROTULOS, MAXIMO_DE_TEXTO = 128, 48, 0x4000      # story.c: SCENES_MAX, LABELS_MAX, TEXT_MAX
 
 # As marcas livres vão de 0x70 a 0x11F. Um jogo salvo guarda os números: eles
 # não mudam de dono, nem se uma cena sair.
@@ -66,13 +66,14 @@ COM_DUELO = {                       # conhecida, vencida, contou
     "mana": 0x70, "mahad": 0x73, "isis-sacerdotisa": 0x76, "ladrao": 0x7A, "solomon": 0x80,
     "joey-reino": 0x84, "yugi": 0x87, "mana-maga": 0x90, "shada": 0x93, "mahad-mago": 0x96,
     "karim": 0x99, "kisara": 0x9C, "rei-dos-ladroes": 0x9F, "yami-yugi": 0xA2, "aknadin": 0xA5,
+    "odion": 0xB4, "noah": 0xB7, "rafael": 0xBA, "marik": 0xBD, "dartz": 0xC0,
 }
 MARCAS = {
     "cartas-em-branco": 0x79, "sonho-do-kaiba": 0x83, "so-o-bakura": 0x8A, "a-pedra-do-pegasus": 0x8B,
     "vespera": 0x8C, "de-onde-voce-e": 0x8D, "chegada": 0x8E,
     # Os duelos em fila do fim: até onde o jogador já chegou.
     "neku-espera": 0xA8, "heishin-espera": 0xA9, "seto-espera": 0xAA, "darknite-espera": 0xAB,
-    "nitemare-espera": 0xAC, "saiu-do-labirinto": 0xAD, "seto-no-labirinto": 0xAE,
+    "nitemare-espera": 0xAC, "saiu-do-labirinto": 0xAD, "seto-no-labirinto": 0xAE, "forasteiros": 0xAF,
 }
 RIVAL_VENCIDO = 0xD0                # mais o lugar do rival no torneio
 TEMA = 0x100                        # 0x100 a 0x10B, os temas de iniciais.py
@@ -84,6 +85,7 @@ DO_JOGO = {
     "secmeton-vencido": 0x35, "anubisius-vencido": 0x37, "atenza-vencida": 0x39, "martis-vencido": 0x3B,
     "kepura-vencido": 0x3D,
     "labirinto-vencido": 0x3E, "teana-salva": 0x3F, "jono-avisou": 0x5B, "foi-buscar-a-teana": 0x5C,
+    "reviu-o-velho": 0x5E,
     # Os cinco vencidos, com a Teana a salvo: o Grande Santuário abre. Se ela
     # ainda está presa, o jogo põe a outra no lugar, e do labirinto vai direto
     # ao Santuário das Trevas, sem volta; aqui não mais ("a volta", no roteiro).

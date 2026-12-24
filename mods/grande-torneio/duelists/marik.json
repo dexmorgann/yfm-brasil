@@ -1,0 +1,9 @@
+{
+ "copy": "High Mage Martis",
+ "name": "Marik",
+ "slot": 62,
+ "face": {
+  "card": "Sectarian of Secrets",
+  "saturation": 115
+ }
+}

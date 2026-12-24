@@ -35,8 +35,8 @@ monstros comuns (dois Dragões e um Trovão) já se fundem num Twin-headed Thund
 <!-- tabela: rituais-novos -->
 | Carta ritual | O que oferecer | Quem vem | Quem dá a carta ritual |
 | --- | --- | --- | --- |
-| Curse of the Masked Beast | Mask of Darkness + 2 Demônios | The Masked Beast 3200/1800 | Heishin 2nd 186 · Aknadin 256 |
-| Shinato's Ark | Shining Angel + 2 Fadas | Shinato, King of a Higher Plane 3300/3000 | Seto 3rd 186 · Kisara 410 |
+| Curse of the Masked Beast | Mask of Darkness + 2 Demônios | The Masked Beast 3200/1800 | Heishin 2nd 186 · Aknadin 256 · Marik 410 |
+| Shinato's Ark | Shining Angel + 2 Fadas | Shinato, King of a Higher Plane 3300/3000 | Seto 3rd 186 · Kisara 410 · Noah Kaiba 683 |
 | Contract with the Dark Master | 1 Zumbi + 1 Demônio | Dark Master - Zorc 2700/1500 | DarkNite 146 · Aknadin 171 · Rei dos Ladrões 256 · Yami Bakura 1024 |
 <!-- fim da tabela -->
 
@@ -49,10 +49,10 @@ estão quase sempre na mão. O *Contract with the Dark Master* é o mais fácil 
 <!-- tabela: rituais-fortes -->
 | Carta ritual | O que oferecer | Quem vem | Quem dá a carta ritual | A peça mais difícil |
 | --- | --- | --- | --- | --- |
-| Black Luster Ritual | Beaver Warrior + Gaia the Fierce Knight + Kuriboh | Black Luster Soldier 3000/2500 | DarkNite 186 · Yami Yugi 256 · e mais 3 | Gaia the Fierce Knight: Heishin 85 · Heishin 2nd 85 · e mais 10 |
+| Black Luster Ritual | Beaver Warrior + Gaia the Fierce Knight + Kuriboh | Black Luster Soldier 3000/2500 | DarkNite 186 · Yami Yugi 256 · e mais 3 | Gaia the Fierce Knight: Heishin 85 · Heishin 2nd 85 · e mais 11 |
 | Cosmo Queen's Prayer | Princess of Tsurugi + Queen's Double + Queen of Autumn Leaves | Cosmo Queen 2900/2450 | Heishin 186 · Heishin 2nd 186 · e mais 1 | Queen of Autumn Leaves: High Mage Anubisius 68 · Forest Mage 85 |
 | Curse of Tri-Horned Dragon | Feral Imp + Torike + B. Dragon Jungle King | Tri-horned Dragon 2850/2350 | Seto 3rd 186 · High Mage Atenza 410 | B. Dragon Jungle King: Heishin 85 · Heishin 2nd 85 · e mais 9 |
-| Zera Ritual | King of Yamimakai + Wicked Dragon with the Ersatz Head + Ryu-kishin Powered | Zera The Mant 2800/2300 | Heishin 186 · Heishin 2nd 186 · e mais 1 | King of Yamimakai: Heishin 85 · Heishin 2nd 85 · e mais 10 |
+| Zera Ritual | King of Yamimakai + Wicked Dragon with the Ersatz Head + Ryu-kishin Powered | Zera The Mant 2800/2300 | Heishin 186 · Heishin 2nd 186 · e mais 1 | King of Yamimakai: Heishin 85 · Heishin 2nd 85 · e mais 12 |
 | Dark Magic Ritual | Winged Dragon #1 + Dark Magician + Blast Juggler | Magician of Black Chaos 2800/2600 | DarkNite 186 · Nitemare 186 · e mais 4 | Dark Magician: DarkNite 114 · Heishin 114 · e mais 10 |
 <!-- fim da tabela -->
 
@@ -66,11 +66,11 @@ carta, e um deck que se vire sem o ritual: ele vem em poucos duelos.
 | --- | --- | --- | --- | --- |
 | Beastry Mirror Ritual | Fiend Refrection #2 + Wicked Mirror + Fiend Refrection #1 | Fiend's Mirror 2100/1800 | **3600/3300** | Aknadin 171 · Guardian Sebek 171 · e mais 1 |
 | Hamburger Recipe | Battle Steer + Bio Plant + Griggle | Hungry Burger 2000/1850 | **3500/3350** | Jono 2nd 137 · Joey Wheeler 256 · e mais 1 |
-| Contruct of Mask | Mask of Darkness + Masked Clown + Masked Sorcerer | Mask of Shine & Dark 2000/1800 | **3500/3300** | Aknadin 108 · DarkNite 114 · e mais 2 |
+| Contruct of Mask | Mask of Darkness + Masked Clown + Masked Sorcerer | Mask of Shine & Dark 2000/1800 | **3500/3300** | Aknadin 108 · DarkNite 114 · e mais 3 |
 | Commencement Dance | Water Omotics + Dancing Elf + Bean Soldier | Performance of Sword 1950/1850 | **3450/3350** | Teana 2nd 137 |
 | Revival of Skeleton Rider | Temple of Skulls + Cockroach Knight + Korogashi | Dokurorider 1900/1850 | **3400/3350** | High Mage Martis 114 · Yami Bakura 293 |
 | Yamadron Ritual | Mountain Warrior + Koumori Dragon + Wings of Wicked Flame | Yamadron 1600/1800 | **3100/3300** | Mountain Mage 137 |
-| Curse of Millennium Shield | Prevent Rat + One-eyed Shield Dragon + Armored Rat | Millennium Shield 0/3000 | **1500/4500** | Shada 128 · Shadi 293 |
+| Curse of Millennium Shield | Prevent Rat + One-eyed Shield Dragon + Armored Rat | Millennium Shield 0/3000 | **1500/4500** | Rafael 114 · Shada 128 · e mais 1 |
 <!-- fim da tabela -->
 
 Sozinhos eles perdem para uma fusão. Com o equipamento **Ritual Weapon** (+1500 de ATK e

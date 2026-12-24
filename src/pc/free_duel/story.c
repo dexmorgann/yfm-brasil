@@ -18,7 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define SCENES_MAX 96
+#define SCENES_MAX 128
 #define WORD_MAX 48                    /* a scene's id, a duelist's key, a label's name */
 #define TEXT_MAX 0x4000                /* a scene's text, as a listing */
 #define LIST_MAX 6                     /* strings, flags or duelists in one list */

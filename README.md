@@ -17,7 +17,7 @@ feita](notes/processo.md).
 
 - **Português do Brasil** nos menus e em todos os textos do jogo
   ([como foi feito](tools/pc/pt/README.md)).
-- **A história do disco, inteira e na ordem**, com cenas novas e 15 encontros pelo
+- **A história do disco, inteira e na ordem**, com cenas novas e 20 encontros pelo
   caminho ([como ficou](notes/historia.md)). O atalho do original, que pulava o Egito e
   ia direto para o torneio, não existe mais.
 - **O fim do jogo tem volta.** No original, do labirinto e do Santuário das Trevas não se
@@ -26,8 +26,8 @@ feita](notes/processo.md).
   ([como é](notes/historia.md#por-que-não-dava-mais-para-voltar)).
 - **Torneio KaibaCorp com 18 duelos** em vez de 9, com a força subindo aos poucos
   ([a tabela](notes/torneio.md)).
-- **27 personagens do desenho e do mangá**, com nome, rosto e baralho próprios, também
-  no Duelo Livre: três Joeys, dois Yugis, Mokuba, Téa, Kisara, Mahad...
+- **32 personagens do desenho e do mangá**, com nome, rosto e baralho próprios, também
+  no Duelo Livre: três Joeys, dois Yugis, Mokuba, Téa, Kisara, Marik...
   ([quem são](notes/torneio.md#os-personagens-novos)).
 - **Um deck inicial diferente a cada jogo novo**, de um entre 12 temas
   ([quais são](notes/decks-iniciais.md)).

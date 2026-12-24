@@ -23,7 +23,7 @@ a permissão `downloads`, que se declara ao publicar, e a pessoa confirma.
 | Parte | O quê |
 |---|---|
 | Início | busca por tudo e seis ideias prontas, cada uma com um toque |
-| Adversários | deck (por chance, ou fixo com 40 cartas), prêmios das três notas, nome e foto dos 66 da edição, na ordem da história; adversários novos, no torneio ou só no Duelo Livre |
+| Adversários | deck (por chance, ou fixo com 40 cartas), prêmios das três notas, nome e foto dos 71 da edição, na ordem da história; adversários novos, no torneio ou só no Duelo Livre |
 | Cartas | nome, texto, ataque, defesa, tipo, atributo, nível, estrelas, senha, preço e figura das 782: as 722 do disco e as [60 novas](../../../notes/mais-cartas.md). Não cria carta |
 | Fusões | descobrir o que duas cartas fazem, criar uma fusão, trocar o resultado ou desligar |
 | Mais | equipamentos, rituais, deck inicial, vida, cópias por deck, starchips, bônus de campo |
@@ -53,7 +53,7 @@ feito (por esta página ou não) abre pelo `.zip` ou pelo `mod.json`, em Mais.
 
 ## As cartas e os personagens dos nossos mods
 
-As 60 cartas novas e os 27 personagens acrescentados não estão no disco: são dos
+As 60 cartas novas e os 32 personagens acrescentados não estão no disco: são dos
 mods `cartas-novas` e `grande-torneio`. Num mod feito aqui eles aparecem pela
 identidade (`cartas-novas:jinzo:1`, `grande-torneio:yugi`), e o mod ganha um
 `"after"` com os quatro da edição, para ser lido depois deles. Se um deles estiver

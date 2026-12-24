@@ -18,8 +18,9 @@ DONOS = 4               # quantos adversários uma linha diz, dos que mais dão 
 CINCO = 5               # o máximo de cartas por vitória
 FUSAO_A_BATER = 2800    # o Twin-headed Thunder Dragon: dois monstros comuns e um dragão qualquer
 # Quem está em cada etapa dos prêmios (gerar.py, ETAPAS), como se diz a quem joga.
-QUEM_NA_ETAPA = ("até Rex Raptor", "de Téa a Espa Roba", "de Shadi a Kaiba", "da volta ao Egito aos cinco magos",
-                 "os cinco, Kisara, Mahad", "do Labyrinth Mage aos Guardiões",
+QUEM_NA_ETAPA = ("até Rex Raptor", "de Téa a Espa Roba", "de Shadi a Kaiba",
+                 "da volta ao Egito aos cinco magos, Odion e Noah", "os cinco, Kisara, Mahad, Rafael, Marik e Dartz",
+                 "do Labyrinth Mage aos Guardiões",
                  "de Heishin 2nd a Nitemare, e o primeiro Heishin")
 
 

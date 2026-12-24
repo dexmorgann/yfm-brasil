@@ -68,8 +68,8 @@ async function testes() {
   }
 
   /* O que a página mostra do jogo. */
-  confere(ADVERSARIOS.length === 66 && IDS.length === 782 && DO_DISCO === 722, 'todos os adversários e cartas', [ADVERSARIOS.length, IDS.length, DO_DISCO]);
-  confere(new Set(ADVERSARIOS.map(a => a.quadro)).size === 66 && ADVERSARIOS.every(a => a.quadro > 0 && a.quadro < 40 + DESTA_EDICAO.length), 'cada adversário tem a sua cara na folha');
+  confere(ADVERSARIOS.length === 71 && IDS.length === 782 && DO_DISCO === 722, 'todos os adversários e cartas', [ADVERSARIOS.length, IDS.length, DO_DISCO]);
+  confere(new Set(ADVERSARIOS.map(a => a.quadro)).size === 71 && ADVERSARIOS.every(a => a.quadro > 0 && a.quadro < 40 + DESTA_EDICAO.length), 'cada adversário tem a sua cara na folha');
   for (const a of ADVERSARIOS) for (const qual of ['deck', ...CONJUNTOS]) if (a[qual]) confere(soma2048(a[qual]), `${qual} de ${a.chave} soma 2048`, soma(a[qual]));
   confere(!semDono().length, 'toda carta tem quem dê', semDono().length);
   /* As do disco são 25131; as cartas novas herdam as da base e trazem poucas só delas. */

@@ -1,7 +1,7 @@
 # A história desta edição
 
 A história do jogo está inteira e na ordem dela: o Egito, o golpe de Heishin, o
-torneio da KaibaCorp, a volta e o fim. Por cima dela há cenas novas, com 15
+torneio da KaibaCorp, a volta e o fim. Por cima dela há cenas novas, com 20
 encontros fora do torneio, e os 9 rivais [do torneio](torneio.md).
 
 Tudo isso é do mod **Grande Torneio e História** (`mods/grande-torneio`). Em
@@ -74,7 +74,7 @@ créditos, entram todos, também os que ficaram pelo caminho.
 | --- | --- | --: |
 | *o seu deck* | Na fuga do palácio, uma cena para cada [tema de deck inicial](decks-iniciais.md). | |
 | *o dono da loja* | Na primeira visita à loja: as seis cartas em branco. | |
-| **Sacerdotisa Isis** | Na praça, com as cartas sobre um pano. | 740 |
+| **Sacerdotisa Isis** | Na praça, com as cartas sobre um pano. Vencida, ela ensina a fazer um [ritual](rituais.md), se você quiser ouvir. | 740 |
 | **Mana** | Atrás de um jarro, na praça ou no santuário, até o festival. | 765 |
 | **Mahad** | À porta do santuário, na noite do festival. | 870 |
 | *Jono e Teana* | Na arena, depois de Seto: o que os dois dizem quando não o veem. | |
@@ -104,10 +104,22 @@ Mokuba. A força é a do deck: o ATK do monstro mais forte que ele costuma ter n
 | **Shada** | No Vale dos Reis, com o mapa dos santuários. | 1830 |
 | **Mana, a Maga** | Na loja escondida. | 1885 |
 | **Mahad, Mago Negro** | No Vale dos Reis, depois de falar com Mana. | 2290 |
+| *o dono da loja* | Na segunda visita à loja escondida: cinco forasteiros, um na porta de cada santuário. | |
+| **Dartz** | No santuário do mar. | 2290 |
+| **Odion** | No santuário da floresta. | 2090 |
+| **Noah Kaiba** | No santuário da montanha. | 2090 |
+| **Marik** | No santuário do deserto. | 2180 |
+| **Rafael** | No santuário da campina. | 2150 |
 | **Kisara** | Na loja escondida, depois do labirinto. | 2130 |
 | **Rei dos Ladrões** | Na loja escondida, depois de vencer a montanha. | 2230 |
 | **Yami Yugi** | No Vale dos Reis, com os cinco Sumos Magos vencidos. | 2420 |
 | **Aknadin** ⚔ | No Grande Santuário, diante da passagem secreta. | 2440 |
+
+Os cinco dos santuários ficam à entrada, ao lado do guarda. A cada um se pode responder
+três coisas: duelar, passar por ele, e aí vem o duelo do guarda, como no disco, ou voltar
+ao mapa. Quem vence um deles também volta ao mapa, para poder salvar e arrumar o deck
+antes do guarda, com quem perder é fim de jogo. Vencido o Sumo Mago, o santuário fica
+vazio, e o forasteiro continua lá.
 
 Depois dos créditos do último duelo vem um epílogo.
 
@@ -131,6 +143,12 @@ delas falou, e foi assim que Heishin entrou.
 - **Aknadin** traiu os cinco porque Heishin prometeu um trono ao filho dele: Seto,
   que não sabe de nada e vai ser usado como chave. É por isso que, no fim, poupar
   Seto pesa mais do que o tesouro.
+- O príncipe volta do futuro, e a porta por onde ele veio não se fecha direito. Por ela
+  passam quatro pessoas de cinco mil anos depois, uma para cada santuário. **Marik** quer
+  o rei por causa de quem a família dele vive embaixo da terra, vigiando um túmulo.
+  **Odion** vem atrás do irmão. **Noah** quer ver um mundo que não acaba. **Rafael**
+  pediu o lugar mais longe do mar. **Dartz** não usou porta nenhuma: já era velho quando
+  puseram ali a primeira pedra, e promete voltar.
 - No epílogo a pedra aparece outra vez, com os seis rostos.
 
 </details>
@@ -176,6 +194,7 @@ python3 tools/pc/torneio/testes/jogar.py --so abertura           # nenhuma respo
 python3 tools/pc/torneio/testes/jogar.py --so historia           # do título aos créditos, por dois caminhos
 python3 tools/pc/torneio/testes/jogar.py --so do_disco           # e com as cenas novas desligadas
 python3 tools/pc/torneio/testes/jogar.py --so parada             # em cada volta: salvar, Duelo Livre e continuar
+python3 tools/pc/torneio/testes/jogar.py --so santuario          # os cinco dos santuários, com o guarda e sem ele
 ```
 
 Uma cena nova muda a ordem que o teste espera: acrescente-a a `ESPERADO`, em
@@ -187,6 +206,7 @@ Uma cena nova muda a ordem que o teste espera: acrescente-a a `ESPERADO`, em
 | --- | --- |
 | `70` a `A7` | as cenas: quem já apareceu, quem já foi vencido, o que já foi contado |
 | `A8` a `AE` | as voltas à cidade: até onde o jogador já chegou |
+| `AF`, `B4` a `C2` | os cinco dos santuários, e o que o dono da loja conta deles |
 | `D0` a `D8` | os nove rivais do torneio |
 | `100` a `10B` | o tema do deck inicial |
 
@@ -250,18 +270,19 @@ que linha dela.
 A história foi **jogada inteira no programa de verdade**, do título aos créditos, com
 o [disco de mentira](torneio.md#o-que-já-foi-visto-e-o-que-falta), de três maneiras:
 
-- em português, aceitando todos os convites e salvando Teana no meio: 66 duelos;
+- em português, aceitando todos os convites e salvando Teana no meio: 71 duelos;
 - em inglês, recusando cada convite, perdendo na segunda vez e ganhando na terceira,
-  salvando Teana por último e voltando à cidade em todo lugar em que se pode: 76 duelos;
+  salvando Teana por último e voltando à cidade em todo lugar em que se pode: 86 duelos;
 - com *Cenas novas na história* desligada, voltando para o quarto na primeira noite:
   51 duelos, os do disco e os 18 do torneio.
 
 Cada cena veio na hora dela, nenhuma se repetiu fora de hora e nenhuma fala esperou o
 jogador com a tela apagada. Nas três, todo adversário vencido está no Duelo Livre no fim.
 Em cada uma das sete voltas também se salvou na loja, fechou-se o programa, enfrentou-se
-no Duelo Livre quem tinha acabado de perder, e a história seguiu de onde parou. As três maneiras de responder a Simon no começo levam ao
-mesmo Egito, perder um duelo obrigatório acaba o jogo, e depois dos créditos todos os
-personagens estão no Duelo Livre.
+no Duelo Livre quem tinha acabado de perder, e a história seguiu de onde parou. Com cada um
+dos cinco dos santuários se viu cada resposta, com o guarda e sem ele. As três maneiras de
+responder a Simon no começo levam ao mesmo Egito, perder um duelo obrigatório acaba o jogo,
+e depois dos créditos todos os personagens estão no Duelo Livre.
 
 Também foram vistos um estado salvo no meio de um convite, e no duelo dele, aberto
 depois de fechar o programa; em francês, alemão, italiano e espanhol, uma cena nova em

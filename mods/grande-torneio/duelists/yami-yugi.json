@@ -1,7 +1,7 @@
 {
  "copy": "Labyrinth Mage",
  "name": "Yami Yugi",
- "slot": 62,
+ "slot": 67,
  "face": {
   "dialog": "0x49",
   "saturation": 125,

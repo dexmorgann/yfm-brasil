@@ -20,6 +20,10 @@ Campos de um adversário:
            (90 são umas duas cópias); os que só estão em `magias` são prêmio.
            Sem os tributos no deck, a carta só ocupa a mão dele
            (notes/rituais.md)
+  fixas    os ases que ficam com o peso escrito: os outros aparecem mais, ou
+           menos, até o deck chegar à força pedida
+  parceiras  as cartas simples que podem entrar para dar ao deck as suas
+           fusões; sem isso, qualquer uma do jogo
 
 E dos que não são do disco (RIVAIS e HISTORIA):
   copia    o adversário do disco que empresta o que falta: o modo de jogar e a
@@ -541,6 +545,70 @@ HISTORIA = {
                 "Black Luster Ritual": .4, "Garma Sword Oath": .6, "Warrior Elimination": .5, "Reverse Trap": .8,
                 "Cyber Shield": .8,
                 "Fusion Sword Murasame Blade": 1}),
+    # Os cinco que passaram pela porta que o príncipe deixou aberta: um à entrada de cada santuário, e cada um com o seu
+    # jeito de jogar (as armadilhas, o mundo antigo, as máscaras, os equipamentos e o mar).
+    "odion": dict(
+        nome="Odion", rosto={"card": "Guardian of the Labyrinth"}, copia="High Mage Anubisius",
+        forca=2090, teto=2200, fracao=0.28,
+        tipos={"Rock": 1.5, "Reptile": 1.4, "Insect": 1, "Machine": .4},
+        ases={"Mystical Beast of Serket": 16, "Launcher Spider": 14, "Javelin Beetle": 10, "Insect Queen": 12,
+              "Jirai Gumo": 24, "Millennium Golem": 24, "Mystical Sand": 24, "Stone D.": 24,
+              "Emperor of the Land and Sea": 14, "Dungeon Worm": 10, "Kwagar Hercules": 14, "Trap Master": 20,
+              "Guardian of the Labyrinth": 16, "Giant Scorpion of the Tundra": 20, "Nightmare Scorpion": 14},
+        fixas=("Trap Master", "Guardian of the Labyrinth", "Giant Scorpion of the Tundra", "Nightmare Scorpion"),
+        parceiras=("Protector of the Throne", "Invader of the Throne", "Kuwagata α"),
+        magias={"Acid Trap Hole": 2.4, "Widespread Ruin": 1.8, "Magic Cylinder": 1.4, "Reverse Trap": 1,
+                "Invisible Wire": .8, "Draining Shield": .6, "Fake Trap": .5, "Bear Trap": .5,
+                "Spellbinding Circle": .6, "Swords of Revealing Light": .6, "Wasteland": .8}),
+    "noah": dict(
+        nome="Noah Kaiba", rosto={"duelist": "Kaiba", "hue": 150, "light": 118}, copia="High Mage Atenza",
+        forca=2090, teto=2200, fracao=0.18,
+        tipos={"Fairy": 2.2, "Dinosaur": 1.1, "Spellcaster": .5, "Beast": .5},
+        ases={"Shinato, King of a Higher Plane": 2, "Shining Angel": 120, "Sengenjin": 12, "Kaiser Dragon": 18,
+              "Bracchio-raidus": 24, "Firewing Pegasus": 18, "Rabid Horseman": 16, "Garvas": 18,
+              "Gyakutenno Megami": 26, "Dark Witch": 26, "Orion the Battle King": 24, "Megazowler": 18,
+              "Doma The Angel of Silence": 20, "Gilasaurus": 24, "Ocubeam": 14},
+        fixas=("Shinato, King of a Higher Plane", "Shining Angel", "Gilasaurus"),
+        parceiras=("Fusionist", "Mystical Sheep #2"), faz={"Shinato's Ark": 130},
+        magias={"Elf's Light": 1.5, "Horn of Light": 1.2, "Shine Palace": 1, "Silver Bow and Arrow": 1,
+                "Soul of the Pure": 1, "Dian Keto the Cure Master": .7, "Breath of Light": .6,
+                "Swords of Revealing Light": .5, "Enemy Controller": .5, "Ritual Weapon": .4, "Raigeki": .3}),
+    "rafael": dict(
+        nome="Rafael", rosto={"card": "Celtic Guardian"}, copia="High Mage Kepura",
+        forca=2150, teto=2150, fracao=0.28,
+        tipos={"Warrior": 1.6, "Fairy": 1.2, "Winged Beast": 1, "Rock": .4},
+        ases={"Guardian Eatos": 14, "Skull Guardian": 16, "Judge Man": 18, "Punished Eagle": 18,
+              "Gyakutenno Megami": 22, "Orion the Battle King": 24, "Gaia the Fierce Knight": 12, "Swordstalker": 14,
+              "Firewing Pegasus": 8, "Guardian of the Throne Room": 14, "Celtic Guardian": 50, "Millennium Shield": 24},
+        fixas=("Celtic Guardian", "Millennium Shield"), parceiras=("The Judgement Hand", "Mavelus"),
+        magias={"Fusion Sword Murasame Blade": 1.2, "Shine Palace": 1.2, "Legendary Sword": 1.6,
+                "Silver Bow and Arrow": 1.6, "Horn of Light": 1.2, "Winged Trumpeter": 1.2, "Axe of Despair": 1.2,
+                "Cyber Shield": 1, "Bright Castle": .8, "Swords of Revealing Light": .5, "Draining Shield": .6,
+                "Dian Keto the Cure Master": .5, "Curse of Millennium Shield": .5}),
+    "marik": dict(
+        nome="Marik", rosto={"card": "Sectarian of Secrets", "saturation": 115}, copia="High Mage Martis",
+        forca=2180, teto=2200, fracao=0.20,
+        tipos={"Fiend": 2, "Zombie": 1.2, "Spellcaster": .4},
+        ases={"The Masked Beast": 2, "Mask of Darkness": 130, "Dark Necrofear": 10, "Summoned Skull": 14,
+              "Ushi Oni": 24, "Soul Hunter": 20, "King of Yamimakai": 22, "Air Eater": 20, "Mask of Shine & Dark": 20,
+              "Fiend's Mirror": 16, "Newdoria": 40, "Masked Sorcerer": 24, "Giant Germ": 24, "Spirit Reaper": 16},
+        fixas=("The Masked Beast", "Mask of Darkness", "Newdoria", "Masked Sorcerer", "Giant Germ", "Spirit Reaper"),
+        parceiras=("Job-change Mirror",), faz={"Curse of the Masked Beast": 130},
+        magias={"Yami": 2, "Dark Energy": 1.2, "Contruct of Mask": .8, "Malevolent Nuzzler": 1, "Shadow Spell": 1,
+                "Dark Hole": .8, "Hammer Shot": .5, "Ritual Weapon": .4, "Crush Card": .4,
+                "Bad Reaction to Simochi": .6}),
+    "dartz": dict(
+        nome="Dartz", rosto={"card": "Aqua Madoor", "light": 112}, copia="High Mage Secmeton",
+        forca=2290, teto=2200, fracao=0.16,
+        tipos={"Sea Serpent": 1.8, "Reptile": 1.4, "Aqua": 1.2, "Fiend": .4},
+        ases={"Levia-Dragon - Daedalus": 20, "Suijin": 16, "Crab Turtle": 16, "Fortress Whale": 14,
+              "Serpent Night Dragon": 8, "Aqua Dragon": 24, "Sea King Dragon": 24, "Roaring Ocean Snake": 26,
+              "Man-eating Black Shark": 14, "Emperor of the Land and Sea": 16, "Kairyu-shin": 20, "Soul Hunter": 16,
+              "Yormungarde": 30, "Aqua Madoor": 20},
+        fixas=("Yormungarde", "Aqua Madoor"), parceiras=("Crass Clown",),
+        magias={"Umi": 3, "Power of Kaishin": 2, "Steel Shell": 1, "Malevolent Nuzzler": 1, "Dark Hole": .8,
+                "Shadow Spell": 1, "Revived of Serpent Night Dragon": .8, "Fortress Whale's Oath": .6,
+                "Widespread Ruin": .6, "Crush Card": .4, "Draining Shield": .6}),
     "kisara": dict(
         nome="Kisara", rosto={"card": "Maiden of the Moonlight", "saturation": 35, "light": 125},
         copia="High Mage Secmeton", forca=2130, teto=2150, fracao=0.18,

@@ -284,7 +284,7 @@ def escolher_parceiras(cartas, fusoes, ficha, monstros, deck):
         if 1 - math.exp(-sum(pares_de_fusao(cartas, fusoes, numero, ficha).values())) >= COM_FUSAO:
             break
         melhor, quanto = None, .004
-        for nome in fusoes:
+        for nome in ficha.get("parceiras", fusoes):
             carta = cartas[nome]
             if nome in escolhidas or nome in ficha["ases"] or rara(carta) or carta["atk"] > ficha["teto"] or \
                     carta.get("nova"):
@@ -319,8 +319,10 @@ def pesar_deck(cartas, ficha, monstros, parceiras=(), novas=None):
     magias.update(ficha.get("faz", {}))
     base = {n: ficha["tipos"].get(cartas[n]["tipo"], .4) for n in monstros if n not in parceiras}
 
+    fixas = ficha.get("fixas", ())
+
     def com(inclinacao, vezes):
-        ases = {n: max(1, min(max(p, MAIOR_PESO), p * vezes)) for n, p in ficha["ases"].items()}
+        ases = {n: p if n in fixas else max(1, min(max(p, MAIOR_PESO), p * vezes)) for n, p in ficha["ases"].items()}
         ases.update(parceiras)
         resto = TOTAL - sum(magias.values()) - sum(ases.values())
         pesos = {n: b * math.exp(inclinacao * (cartas[n]["atk"] - centro(ficha)) / 1000) for n, b in base.items()}

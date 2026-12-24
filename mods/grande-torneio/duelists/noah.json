@@ -1,0 +1,10 @@
+{
+ "copy": "High Mage Atenza",
+ "name": "Noah Kaiba",
+ "slot": 60,
+ "face": {
+  "duelist": "Kaiba",
+  "hue": 150,
+  "light": 118
+ }
+}

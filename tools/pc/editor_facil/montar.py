@@ -62,10 +62,10 @@ FASES = [("inicio", "Egito: o começo", ["Simon Muran", "isis-sacerdotisa", "man
          ("torneio", "Torneio da KaibaCorp", [n for quem in gerar.ordem_do_torneio()
                                               for n in ([VISITAS[quem]] if quem in VISITAS else []) + [quem]]),
          ("volta", "Egito: a volta", ["Mage Soldier", "karim", "shada", "Jono 2nd", "Teana 2nd", "mana-maga",
-                                      "mahad-mago", "Ocean Mage", "High Mage Secmeton", "Forest Mage",
-                                      "High Mage Anubisius", "Labyrinth Mage", "Seto 2nd", "kisara", "Mountain Mage",
-                                      "High Mage Atenza", "rei-dos-ladroes", "Desert Mage", "High Mage Martis",
-                                      "Meadow Mage", "High Mage Kepura", "yami-yugi"]),
+                                      "mahad-mago", "dartz", "Ocean Mage", "High Mage Secmeton", "odion", "Forest Mage",
+                                      "High Mage Anubisius", "Labyrinth Mage", "Seto 2nd", "kisara", "noah",
+                                      "Mountain Mage", "High Mage Atenza", "rei-dos-ladroes", "marik", "Desert Mage",
+                                      "High Mage Martis", "rafael", "Meadow Mage", "High Mage Kepura", "yami-yugi"]),
          ("final", "Batalha final", ["aknadin", "Guardian Sebek", "Guardian Neku", "Heishin 2nd", "Seto 3rd",
                                      "DarkNite", "Nitemare"]),
          ("livre", "Só no Duelo Livre", ["mai-batalha", "joey-batalha", "kaiba-batalha", VITRINE])]

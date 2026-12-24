@@ -29,16 +29,16 @@ Fracas de propósito: dão cara nova ao começo do jogo sem o tornar mais fácil
 | --- | --- | --: | --- | --- | --- |
 | Masked Dragon | Dragão | 1400/1100 | Dragões | incomum | Kisara 29 · Rex Raptor 43 |
 | Mystic Tomato | Planta | 1400/1100 | Floresta | incomum | Forest Mage 43 · Villager 1 43 · Yami Bakura 43 |
-| Shining Angel | Fada | 1400/800 | Anjos | incomum | Kisara 29 · Shada 38 · Shadi 43 · Teana 2nd 43 · e mais 2 |
+| Shining Angel | Fada | 1400/800 | Anjos | incomum | Kisara 29 · Noah Kaiba 30 · Shada 38 · Shadi 43 · e mais 3 |
 | Marauding Captain | Guerreiro | 1200/400 | Guerreiros | incomum | Karim 33 · Joey (Batalha) 34 · Jono 43 · Mage Soldier 43 |
 | Apprentice Magician | Mago | 400/800 | Anjos, Magos | comum | Arkana 33 · Mana, a Maga 38 · Teana 43 · Mana 44 |
 | Cure Mermaid | Peixe | 1500/800 | Mar | incomum | Mako Tsunami 37 · Isis 43 · Villager 2 43 |
 | UFO Turtle | Máquina | 1400/1200 | Máquinas | incomum | Espa Roba 34 · Bandit Keith 43 |
 | Pyramid Turtle | Zumbi | 1200/1400 | Mortos-vivos | incomum | Rei dos Ladrões 32 · Bonz 43 · Villager 3 43 · Bakura, o Ladrão 50 |
 | Giant Rat | Besta | 1400/1450 | Feras | incomum | Desert Mage 43 · Mokuba Kaiba 48 |
-| Giant Germ | Demônio | 1000/100 | Mortos-vivos, Trevas | incomum | Rei dos Ladrões 32 · Panik 39 · Villager 3 43 · Yami Bakura 43 · e mais 1 |
+| Giant Germ | Demônio | 1000/100 | Mortos-vivos, Trevas | incomum | Rei dos Ladrões 32 · Marik 35 · Panik 39 · Villager 3 43 · e mais 2 |
 | Sonic Bird | Besta Alada | 1400/1000 | Tempestade | incomum | Mai (Batalha) 35 · Mai Valentine 43 · Mountain Mage 43 |
-| Gilasaurus | Dinossauro | 1400/400 | Deserto | incomum | Desert Mage 43 · Rex Raptor 43 |
+| Gilasaurus | Dinossauro | 1400/400 | Deserto | incomum | Noah Kaiba 30 · Desert Mage 43 · Rex Raptor 43 |
 | Black Dragon's Chick | Dragão | 800/500 | Dragões, Trevas | comum | Joey Wheeler 27 · Joey (Reino) 42 · Jono 43 · Jono 2nd 43 · e mais 2 |
 | Gigobyte | Réptil | 350/300 | Dragões, Floresta, Mar, Máquinas, Deserto | comum | Mako Tsunami 35 · Simon Muran 43 · Villager 2 43 · Sacerdotisa Isis 45 |
 | Babycerasaurus | Dinossauro | 500/500 | Dragões, Guerreiros, Feras, Deserto | comum | Desert Mage 43 · Rex Raptor 43 |
@@ -49,8 +49,8 @@ Fracas de propósito: dão cara nova ao começo do jogo sem o tornar mais fácil
 | Silent Magician LV4 | Mago | 1000/1000 | Anjos, Magos | incomum | Yugi Muto 38 · Mana, a Maga 39 · Pegasus 43 · Mahad 44 · e mais 2 |
 | Nimble Angler | Peixe | 600/100 | Mar, Tempestade | comum | Mako Tsunami 35 · Ocean Mage 43 · Villager 2 43 |
 | Ancient Gear | Máquina | 100/800 | Máquinas, Tempestade, Deserto | comum | Espa Roba 32 · Bandit Keith 43 · Villager 3 43 · Solomon Muto 44 |
-| Spirit Reaper | Zumbi | 300/200 | Magos, Mortos-vivos, Trevas, Deserto | comum | Bonz 40 · Villager 3 43 · Yami Bakura 43 · Bakura, o Ladrão 48 |
-| Newdoria | Demônio | 1200/800 | Magos, Mortos-vivos, Trevas | incomum | Rei dos Ladrões 32 · Panik 39 · Seto 43 · Yami Bakura 43 · e mais 1 |
+| Spirit Reaper | Zumbi | 300/200 | Magos, Mortos-vivos, Trevas, Deserto | comum | Marik 34 · Bonz 40 · Villager 3 43 · Yami Bakura 43 · e mais 1 |
+| Newdoria | Demônio | 1200/800 | Magos, Mortos-vivos, Trevas | incomum | Rei dos Ladrões 32 · Marik 35 · Panik 39 · Seto 43 · e mais 2 |
 | Harpie Girl | Besta Alada | 500/500 | Feras, Tempestade | comum | Mai (Batalha) 33 · Mai Valentine 43 · Mountain Mage 43 · Teana 43 |
 | Kaibaman | Guerreiro | 200/700 | Guerreiros, Máquinas, Mortos-vivos, Trevas | comum | Kaiba (Batalha) 15 · Jono 43 · Kaiba 43 · Seto 43 · e mais 1 |
 <!-- fim da tabela -->
@@ -69,17 +69,17 @@ Fracas de propósito: dão cara nova ao começo do jogo sem o tornar mais fácil
 | Gearfried the Iron Knight | Guerreiro | 1800/1600 | rara | Joey (Batalha) 68 · Jono 2nd 79 · Joey Wheeler 146 |
 | Rocket Warrior | Guerreiro | 1500/1300 | incomum | Joey Wheeler 28 · Joey (Batalha) 34 · Jono 2nd 43 · Joey (Reino) 44 |
 | Jinzo | Máquina | 2400/1500 | ultra | Joey (Batalha) 256 · Espa Roba 2048 |
-| Insect Queen | Inseto | 2200/2400 | super | Joey (Batalha) 146 · Forest Mage 205 · Weevil Underwood 683 |
+| Insect Queen | Inseto | 2200/2400 | super | Joey (Batalha) 146 · Forest Mage 205 · Odion 205 · Weevil Underwood 683 |
 | The Legendary Fisherman | Guerreiro | 1850/1600 | rara | Joey (Batalha) 68 · Ocean Mage 79 · Mako Tsunami 205 |
-| Dark Necrofear | Demônio | 2200/2800 | super | Aknadin 102 · Rei dos Ladrões 146 · Yami Bakura 512 |
+| Dark Necrofear | Demônio | 2200/2800 | super | Aknadin 102 · Marik 146 · Rei dos Ladrões 146 · Yami Bakura 512 |
 | Luster Dragon | Dragão | 1900/1600 | rara | Kaiba (Batalha) 64 · Kisara 68 · Mountain Mage 79 · Kaiba 146 |
 | Vorse Raider | Besta-Guerreira | 1900/1200 | rara | Kaiba (Batalha) 64 · Seto 2nd 64 · Kaiba 146 |
 | Barrel Dragon | Máquina | 2600/2200 | ultra | Guardian Sebek 158 · Bandit Keith 2048 |
 | Amazoness Swords Woman | Guerreiro | 1500/1600 | incomum | Mai (Batalha) 34 · Mai Valentine 43 |
 | Dark Paladin | Mago | 2900/2400 | lendária | DarkNite 146 · Nitemare 146 · Guardian Neku 205 · Yami Yugi 205 |
-| Guardian Eatos | Fada | 2500/2000 | ultra | Guardian Neku 158 · High Mage Atenza 256 |
-| Levia-Dragon - Daedalus | Serpente Marinha | 2600/1500 | ultra | Labyrinth Mage 158 · High Mage Secmeton 256 |
-| Mystical Beast of Serket | Fada | 2500/2000 | ultra | Guardian Sebek 158 · High Mage Martis 256 · Shada 410 |
+| Guardian Eatos | Fada | 2500/2000 | ultra | Guardian Neku 158 · High Mage Atenza 256 · Rafael 256 |
+| Levia-Dragon - Daedalus | Serpente Marinha | 2600/1500 | ultra | Labyrinth Mage 158 · Dartz 256 · High Mage Secmeton 256 |
+| Mystical Beast of Serket | Fada | 2500/2000 | ultra | Guardian Sebek 158 · High Mage Martis 256 · Odion 410 · Shada 410 |
 <!-- fim da tabela -->
 
 Duas fusões são só delas: **Queen's Knight + King's Knight = Jack's Knight** e **Dark
@@ -90,8 +90,8 @@ Magician + Buster Blader = Dark Paladin**.
 <!-- tabela: rituais-novos -->
 | Carta ritual | O que oferecer | Quem vem | Quem dá a carta ritual |
 | --- | --- | --- | --- |
-| Curse of the Masked Beast | Mask of Darkness + 2 Demônios | The Masked Beast 3200/1800 | Heishin 2nd 186 · Aknadin 256 |
-| Shinato's Ark | Shining Angel + 2 Fadas | Shinato, King of a Higher Plane 3300/3000 | Seto 3rd 186 · Kisara 410 |
+| Curse of the Masked Beast | Mask of Darkness + 2 Demônios | The Masked Beast 3200/1800 | Heishin 2nd 186 · Aknadin 256 · Marik 410 |
+| Shinato's Ark | Shining Angel + 2 Fadas | Shinato, King of a Higher Plane 3300/3000 | Seto 3rd 186 · Kisara 410 · Noah Kaiba 683 |
 | Contract with the Dark Master | 1 Zumbi + 1 Demônio | Dark Master - Zorc 2700/1500 | DarkNite 146 · Aknadin 171 · Rei dos Ladrões 256 · Yami Bakura 1024 |
 <!-- fim da tabela -->
 
@@ -107,10 +107,10 @@ monstros.
 <!-- tabela: equipamentos-novos -->
 | Carta | O que faz | Raridade | Quem dá |
 | --- | --- | --- | --- |
-| Fusion Sword Murasame Blade | Uma espada que não aceita outra mão: só em Guerreiros, +800 de ATK. | super | High Mage Kepura 341 · Joey (Batalha) 341 · Jono 2nd 512 · Karim 512 · e mais 2 |
+| Fusion Sword Murasame Blade | Uma espada que não aceita outra mão: só em Guerreiros, +800 de ATK. | super | High Mage Kepura 341 · Joey (Batalha) 341 · Rafael 341 · Jono 2nd 512 · e mais 3 |
 | 7 Completed | Três setes, e a sorte vira aço: só em Máquinas, +700 de ATK. | super | Guardian Sebek 256 · Bandit Keith 2048 · Espa Roba 2048 |
-| Shine Palace | Um palácio feito de manhã: só em monstros de LUZ, +700 de ATK. | super | Kaiba (Batalha) 256 · Seto 2nd 256 · Kisara 341 · Teana 2nd 512 |
-| Ritual Weapon | Só em quem veio de um ritual, até o nível 6: +1500 de ATK e DEF. | ultra | Aknadin 410 · Labyrinth Mage 410 · High Mage Martis 683 · Mahad, Mago Negro 683 |
+| Shine Palace | Um palácio feito de manhã: só em monstros de LUZ, +700 de ATK. | super | Kaiba (Batalha) 256 · Seto 2nd 256 · Kisara 341 · Rafael 341 · e mais 2 |
+| Ritual Weapon | Só em quem veio de um ritual, até o nível 6: +1500 de ATK e DEF. | ultra | Aknadin 410 · Labyrinth Mage 410 · High Mage Martis 683 · Mahad, Mago Negro 683 · e mais 2 |
 <!-- fim da tabela -->
 
 O **Ritual Weapon** serve em sete monstros: Yamadron, Millennium Shield, Fiend's Mirror,
@@ -121,10 +121,10 @@ Performance of Sword, Hungry Burger, Dokurorider e Mask of Shine & Dark.
 <!-- tabela: magias-novas -->
 | Carta | Tipo | O que faz | Raridade | Quem dá |
 | --- | --- | --- | --- | --- |
-| Enemy Controller | Magia | Esquerda, direita, A, B! O monstro mais forte do adversário vai para a defesa. | super | Seto 3rd 146 · Kaiba (Batalha) 171 · Seto 2nd 171 · Kaiba 1024 |
-| Hammer Shot | Magia | O martelo cai sobre o monstro mais forte do adversário e o destrói. | ultra | DarkNite 186 · Heishin 2nd 186 · Aknadin 256 |
-| Magic Cylinder | Armadilha | Engole o ataque e o cospe de volta: quem atacou perde em LP o ATK do próprio monstro. | lendária | Nitemare 256 · Seto 3rd 256 · Guardian Sebek 341 · Yami Yugi 341 · e mais 1 |
-| Draining Shield | Armadilha | Para o ataque, e você ganha em LP o ATK do monstro que atacou. | super | High Mage Secmeton 256 · Mana, a Maga 341 · Ocean Mage 341 · Isis 1024 |
+| Enemy Controller | Magia | Esquerda, direita, A, B! O monstro mais forte do adversário vai para a defesa. | super | Seto 3rd 146 · Kaiba (Batalha) 171 · Seto 2nd 171 · Noah Kaiba 341 · e mais 1 |
+| Hammer Shot | Magia | O martelo cai sobre o monstro mais forte do adversário e o destrói. | ultra | DarkNite 186 · Heishin 2nd 186 · Aknadin 256 · Marik 410 |
+| Magic Cylinder | Armadilha | Engole o ataque e o cospe de volta: quem atacou perde em LP o ATK do próprio monstro. | lendária | Nitemare 256 · Seto 3rd 256 · Guardian Sebek 341 · Yami Yugi 341 · e mais 2 |
+| Draining Shield | Armadilha | Para o ataque, e você ganha em LP o ATK do monstro que atacou. | super | Dartz 256 · High Mage Secmeton 256 · Rafael 256 · Mana, a Maga 341 · e mais 3 |
 <!-- fim da tabela -->
 
 O **Hammer Shot** destrói um monstro só, o mais forte; o Raigeki do disco destrói todos. As

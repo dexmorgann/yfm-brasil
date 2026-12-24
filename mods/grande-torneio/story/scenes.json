@@ -114,6 +114,56 @@
    "if": "0xA3"
   },
   {
+   "id": "odion-venceu",
+   "before": [
+    "0x0596",
+    "0x0597"
+   ],
+   "setting": "cenas",
+   "once": "0xB6",
+   "if": "0xB5"
+  },
+  {
+   "id": "noah-venceu",
+   "before": [
+    "0x05A0",
+    "0x05A1"
+   ],
+   "setting": "cenas",
+   "once": "0xB9",
+   "if": "0xB8"
+  },
+  {
+   "id": "rafael-venceu",
+   "before": [
+    "0x05B4",
+    "0x05B5"
+   ],
+   "setting": "cenas",
+   "once": "0xBC",
+   "if": "0xBB"
+  },
+  {
+   "id": "marik-venceu",
+   "before": [
+    "0x05AA",
+    "0x05AB"
+   ],
+   "setting": "cenas",
+   "once": "0xBF",
+   "if": "0xBE"
+  },
+  {
+   "id": "dartz-venceu",
+   "before": [
+    "0x058C",
+    "0x058D"
+   ],
+   "setting": "cenas",
+   "once": "0xC2",
+   "if": "0xC1"
+  },
+  {
    "id": "aknadin-venceu",
    "before": "0x05D9",
    "setting": "cenas",
@@ -419,6 +469,83 @@
    "loss": "again"
   },
   {
+   "id": "forasteiros",
+   "before": "0x05D8",
+   "setting": "cenas",
+   "once": "0xAF",
+   "if": [
+    "0x54",
+    "0x5E"
+   ],
+   "unless": [
+    "0xB5",
+    "0xB8",
+    "0xBB",
+    "0xBE",
+    "0xC1"
+   ]
+  },
+  {
+   "id": "odion",
+   "before": [
+    "0x0596",
+    "0x0597"
+   ],
+   "setting": "cenas",
+   "once": "0xB4",
+   "won": "0xB5",
+   "unless": "0xB5",
+   "loss": "again"
+  },
+  {
+   "id": "noah",
+   "before": [
+    "0x05A0",
+    "0x05A1"
+   ],
+   "setting": "cenas",
+   "once": "0xB7",
+   "won": "0xB8",
+   "unless": "0xB8",
+   "loss": "again"
+  },
+  {
+   "id": "rafael",
+   "before": [
+    "0x05B4",
+    "0x05B5"
+   ],
+   "setting": "cenas",
+   "once": "0xBA",
+   "won": "0xBB",
+   "unless": "0xBB",
+   "loss": "again"
+  },
+  {
+   "id": "marik",
+   "before": [
+    "0x05AA",
+    "0x05AB"
+   ],
+   "setting": "cenas",
+   "once": "0xBD",
+   "won": "0xBE",
+   "unless": "0xBE",
+   "loss": "again"
+  },
+  {
+   "id": "dartz",
+   "before": [
+    "0x058C",
+    "0x058D"
+   ],
+   "setting": "cenas",
+   "once": "0xC0",
+   "won": "0xC1",
+   "unless": "0xC1",
+   "loss": "again"
+  },
+  {
    "id": "aknadin",
    "before": "0x05D9",
    "setting": "cenas",
@@ -669,6 +796,66 @@
    "won": "0xA3",
    "if": "0xA2",
    "unless": "0xA3",
+   "loss": "again"
+  },
+  {
+   "id": "odion-volta",
+   "before": [
+    "0x0596",
+    "0x0597"
+   ],
+   "setting": "cenas",
+   "won": "0xB5",
+   "if": "0xB4",
+   "unless": "0xB5",
+   "loss": "again"
+  },
+  {
+   "id": "noah-volta",
+   "before": [
+    "0x05A0",
+    "0x05A1"
+   ],
+   "setting": "cenas",
+   "won": "0xB8",
+   "if": "0xB7",
+   "unless": "0xB8",
+   "loss": "again"
+  },
+  {
+   "id": "rafael-volta",
+   "before": [
+    "0x05B4",
+    "0x05B5"
+   ],
+   "setting": "cenas",
+   "won": "0xBB",
+   "if": "0xBA",
+   "unless": "0xBB",
+   "loss": "again"
+  },
+  {
+   "id": "marik-volta",
+   "before": [
+    "0x05AA",
+    "0x05AB"
+   ],
+   "setting": "cenas",
+   "won": "0xBE",
+   "if": "0xBD",
+   "unless": "0xBE",
+   "loss": "again"
+  },
+  {
+   "id": "dartz-volta",
+   "before": [
+    "0x058C",
+    "0x058D"
+   ],
+   "setting": "cenas",
+   "won": "0xC1",
+   "if": "0xC0",
+   "unless": "0xC1",
    "loss": "again"
   }
  ]

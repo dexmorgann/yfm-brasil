@@ -1,5 +1,23 @@
 [isis-sacerdotisa-venceu]
-{face isis-sacerdotisa}Eu já sabia que perderia.{page}Só queria saber como.{page}Agora escute. Eu vi você
+{face isis-sacerdotisa}Eu já sabia que perderia.{page}Só queria saber como.{page}Há uma coisa que só
+se aprende no templo:
+como se faz um ritual.{page}Quer que eu lhe ensine?{page}{choice 02}«Quero aprender»
+«Já sei fazer»
+{choose 80 @aula @sonho}
+
+{:@aula}
+A carta de ritual pede
+um tributo de monstros.{page}Está escrito nela
+mesma quais são.{page}Tenha todos eles na mesa ou na
+mão, e só então jogue o ritual.{page}Eles partem, e nasce um
+monstro que já pode atacar.{page}Se faltar um só, a carta
+se perde, e nada nasce.{page}Um ritual sozinho no
+deck só ocupa lugar.{page}Leve duas ou três cópias,
+e muitos monstros que
+sirvam de tributo.{page}Ou não leve nenhuma.{page}{jump @sonho}
+
+{:@sonho}
+Agora escute. Eu vi você
 dormir por muito tempo.{page}Mais do que dura um reino.{page}Quando acordar, uma mulher com
 o meu nome vai enfrentá-lo.{page}Perdoe-a. Ela só
 quer o que eu quero:{page}que você ache o caminho de casa.{page}{face isis-sacerdotisa off}Um grupo de crianças passa
@@ -118,6 +136,65 @@ assim a vida inteira.{page}Era só olhar para baixo.{page}Escute. Lá, vão lhe 
 uma vitória fácil e uma difícil.{page}O Yugi escolheria a
 difícil. Faça como ele.{page}{face yami-yugi off}Na água, o reflexo agora
 se move na mesma hora.{page}{f8 16}{end}
+
+[odion-venceu]
+{face odion}O senhor pisou em todas,
+e continuou andando.{page}Isso não se ensina.{page}Eu não nasci naquela
+família. Fui deixado na
+porta, recém-nascido.{page}Aprendi cedo: irmão é quem fica.{page}{if 00BE @guarda}Se encontrar Marik no
+deserto, não o deixe
+sozinho com aquela raiva.{page}Por favor.{page}{jump @guarda}
+
+{:@guarda}
+{if 0037 @fim}{face odion off}Ele afrouxa uma corda. O
+guarda, enfim, põe o pé no chão.{page}{fx 1B 80}{jump @fim}
+
+{:@fim}
+{f8 11 00}{f8 14 01}{end}
+
+[noah-venceu]
+{face noah}Perdi! De verdade!{page}No meu mundo, eu só
+perdia quando queria.{page}Eu tive um corpo,
+sabia? Aí veio um carro.{page}Meu pai guardou o resto
+de mim numa máquina.{page}Depois arranjou outro filho.{page}Posso ficar mais um pouco?{page}Aqui o vento não se repete.{page}{face noah off}{call L125A} se senta ao lado dele.{page}Os dois ficam olhando
+o mundo não acabar.{page}{if 0039 @fim}{fx 1D 80}{jump @fim}
+
+{:@fim}
+{f8 11 00}{f8 14 06}{end}
+
+[rafael-venceu]
+{face rafael}Nenhuma das suas caiu
+à toa. Eu contei.{page}Você também perdeu todo mundo
+numa noite só. Dá para ver.{page}Quem sobra acha que tem
+culpa por ter sobrado.{page}Não tem. Levei
+anos para entender.{page}Estou contando para
+você não demorar tanto.{page}{face rafael off}Ele recolhe as cartas, uma por
+uma, e agradece a cada uma.{page}{if 003D @fim}{fx 21 80}{jump @fim}
+
+{:@fim}
+{f8 11 00}{f8 14 08}{end}
+
+[marik-venceu]
+A noite se desmancha. Um fio
+de sol entra no santuário.{page}Desta vez, ele não recua.{page}{if 00B5 @promessa}{face marik}O Odion está atrás
+de mim, não está?{page}Ele sempre me acha. É irritante.{page}{face marik off}{jump @promessa}
+
+{:@promessa}
+{face marik}Prometa uma coisa, rei.{page}Que ninguém mais vai viver
+embaixo da terra por sua causa.{page}{face marik off}{call L125A} promete.{page}{face marik}Você vai esquecer. Eu sei.{page}Mas eu vou lembrar.{page}{if 003B @fim}{face marik off}O guarda pisca, e
+pergunta que horas são.{page}{fx 1F 80}{jump @fim}
+
+{:@fim}
+{f8 11 00}{f8 14 02}{end}
+
+[dartz-venceu]
+{face dartz}Que cor estranha.{page}Não é uma alma. São duas,
+encostadas uma na outra.{page}Essa não cabe na minha coleção.{page}Ainda.{page}Volto daqui a cinco mil anos.{page}Diga ao outro que
+leve os amigos.{page}{face dartz off}A água cobre os pés
+dele, os ombros, o rosto.{page}Ele nem prende a respiração.{page}{if 0035 @fim}{fx 19 80}{jump @fim}
+
+{:@fim}
+{f8 11 00}{f8 14 04}{end}
 
 [aknadin-venceu]
 {face aknadin}Basta...{page}Simon teria orgulho. Ele
@@ -474,7 +551,8 @@ juntos até o fim.{page}{fx 49 80}{f8 16}{end}
 {page}Junto ao peito
 dele, seis cartas.{page}Nenhuma está em branco.{page}Uma ainda está morna,
 como se alguém a
-segurasse do outro lado.{page}{f8 16}{end}
+segurasse do outro lado.{page}E a porta por onde ele
+veio não chegou a fechar.{page}{f8 16}{end}
 
 [mana-maga]
 No fundo da loja há um jarro
@@ -634,6 +712,240 @@ sabemos o que está em jogo.{page}{duel yami-yugi 00 71F0}{end}
 
 {:@nao}
 Um reflexo não tem para onde ir.{page}{face yami-yugi off}{f8 16}{end}
+
+[forasteiros]
+Que movimento! E
+não falo dos magos.{page}Cinco forasteiros, um na
+porta de cada santuário.{page}Um quis saber qual é o
+lugar mais longe do mar.{page}Outro levou todas as armadilhas
+que eu tinha, e pediu desculpas.{page}E olhe esta moeda: a data dela
+só chega daqui a cinco mil anos!{page}Será que é boa?{page}Se for passar por lá,
+leve um deck caprichado.{page}{f8 16}{end}
+
+[odion]
+{if 0037 @vazio}O guarda do santuário está
+imóvel, com um pé no ar.{page}Ele sua.{page}{face odion}Pedi a ele que não pisasse ali.{page}Ele não pisou. Já
+faz três horas.{page}{jump @nome}
+
+{:@vazio}
+Um homem varre as
+folhas da entrada.{page}Em algumas ele não encosta.{page}{face odion}Não pise nessas, por favor.{page}{jump @nome}
+
+{:@nome}
+Meu nome é Odion. A
+minha família cuida
+da tumba de um rei.{page}Vim atrás do meu irmão.{page}{if 00BE @ja}Ele está no deserto,
+e está com raiva.{page}Quando ele está com
+raiva, eu fico por
+perto. É o meu trabalho.{page}{jump @convite}
+
+{:@ja}
+Eu o vi passar agora há
+pouco. Ele assobiava.{page}Ele nunca assobia.
+O que o senhor fez?{page}{jump @convite}
+
+{:@convite}
+Preciso saber quem o senhor é.{page}Peço desculpas, desde
+já, pelas armadilhas.{page}{if 0037 @sem-guarda}{choice 03}«Duelar»
+«Passar com cuidado»
+«Voltar»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duelar»
+«Agora não»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+A areia da minha casa
+vai comigo aonde eu vou.{page}Olhe bem onde pisa.{page}{duel odion 02 71E0}{end}
+
+{:@nao}
+Pela esquerda.{page}A outra esquerda.{page}{jump @fim}
+
+{:@embora}
+Volte por onde veio.
+Pise só nas suas pegadas.{page}{face odion off}{f8 11 00}{f8 14 01}{end}
+
+{:@volta}
+{face odion off}{fx 1B 80}{f8 11 00}{f8 14 01}{end}
+
+{:@fim}
+{face odion off}{f8 16}{end}
+
+[noah]
+Um menino está sentado
+na beira do penhasco,
+balançando as pernas.{page}{face noah}Subi até aqui para ver
+onde o mundo acaba.{page}O meu acabava logo depois
+da montanha. Este não acaba!{page}Eu sou Noah Kaiba. Já
+fiz um mundo inteiro,
+com todas as eras dentro.{page}Só esqueci das moscas. Aqui
+tem moscas. Que capricho!{page}{if 0039 @convite}E aquele ali? Já falei
+com ele três vezes, e ele
+responde sempre igual.{page}Eu reconheço um
+boneco quando vejo um.{page}{jump @convite}
+
+{:@convite}
+Mas você é de verdade.
+Você pisca fora de hora.{page}Jogue comigo! Ninguém de verdade
+joga comigo há muito tempo.{page}{if 0039 @sem-guarda}{choice 03}«Duelar»
+«Passar por ele»
+«Voltar»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duelar»
+«Agora não»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+Deixe que eu escolha
+a era. É mania minha.{page}A dos dinossauros!{page}{duel noah 02 71F0}{end}
+
+{:@nao}
+Tudo bem. Vou contar nuvens.{page}Até agora, nenhuma repetida.{page}{jump @fim}
+
+{:@embora}
+Tudo bem. Vou contar nuvens.{page}Até agora, nenhuma repetida.{page}{face noah off}{f8 11 00}{f8 14 06}{end}
+
+{:@volta}
+{face noah off}{fx 1D 80}{f8 11 00}{f8 14 06}{end}
+
+{:@fim}
+{face noah off}{f8 16}{end}
+
+[rafael]
+{if 003D @vazio}O guarda do santuário
+dorme em pé.{page}Um homem enorme faz
+sombra para ele.{page}{face rafael}Fale baixo. Ele passou
+três noites acordado,
+esperando por você.{page}{face rafael off}{jump @nome}
+
+{:@vazio}
+Um homem enorme está sentado na
+relva, com as cartas em roda,
+como quem almoça em família.{page}{jump @nome}
+
+{:@nome}
+{face rafael}Perguntei qual era o
+lugar mais longe do mar.
+Me mandaram para cá.{page}Eu me chamo Rafael. Era
+menino quando o navio afundou.{page}Passei anos numa ilha.
+Só eu e as minhas cartas.{page}Elas cuidaram de mim. Eu não
+jogo nenhuma fora para ganhar.{page}Quero ver se você
+cuida das suas.{page}{if 003D @sem-guarda}{choice 03}«Duelar»
+«Passar em silêncio»
+«Voltar»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duelar»
+«Agora não»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+Eatos, acorde. Temos visita.{page}{duel rafael 04 71E0}{end}
+
+{:@nao}
+Vá pela sombra.{page}{jump @fim}
+
+{:@embora}
+Vá pela sombra.{page}{face rafael off}{f8 11 00}{f8 14 08}{end}
+
+{:@volta}
+{face rafael off}{fx 21 80}{f8 11 00}{f8 14 08}{end}
+
+{:@fim}
+{face rafael off}{f8 16}{end}
+
+[marik]
+Lá fora é meio-dia. Dentro
+do santuário é noite.{page}{if 003B @vazio}O guarda tem os olhos vazios.{page}Ele abre a boca, e a voz
+que sai não é a dele.{page}{face marik}Não ligue. Eu peguei emprestado.{page}{jump @nome}
+
+{:@vazio}
+{face marik}Pode entrar. Aqui não
+sobrou mais ninguém
+para emprestar a voz.{page}{jump @nome}
+
+{:@nome}
+Eu sou Marik. Daqui a cinco
+mil anos, a minha família
+vai viver embaixo da terra.{page}Tudo para vigiar o seu
+túmulo. Sem nunca ver o sol.{page}Eu tinha dez anos
+quando vi o sol. Doeu.{page}Hoje quem fica no escuro é você.{page}{if 003B @sem-guarda}{choice 03}«Duelar»
+«Dar as costas»
+«Voltar»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duelar»
+«Agora não»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+Dois servos meus
+jogavam de máscara. As
+máscaras ficaram comigo.{page}Que comece o Jogo das Trevas!{page}{duel marik 06 7230}{end}
+
+{:@nao}
+Isso. Vire as costas.
+É o que os reis fazem.{page}{jump @fim}
+
+{:@embora}
+Vá. A noite não sai do lugar.{page}{face marik off}{f8 11 00}{f8 14 02}{end}
+
+{:@volta}
+{face marik off}{fx 1F 80}{f8 11 00}{f8 14 02}{end}
+
+{:@fim}
+{face marik off}{f8 16}{end}
+
+[dartz]
+A maré recuou de repente.{page}No meio do santuário há um
+homem com um olho de cada cor.{page}{if 0035 @vazio}O guarda olha bem
+para onde ele está.{page}E não vê ninguém.{page}{face dartz}Ele não me enxerga. Só quem já
+esteve fora do tempo me enxerga.{page}Você esteve.{page}{jump @reino}
+
+{:@vazio}
+{face dartz}Enfim, silêncio. Os magos
+daqui falavam demais.{page}{jump @reino}
+
+{:@reino}
+Sou Dartz. O meu reino ficava
+logo ali, embaixo da água.{page}Afundou numa noite só.
+Fui eu que puxei a tampa.{page}Quatro crianças entraram pela
+porta que você deixou aberta.{page}Uma delas tem medo
+do mar. Faz bem.{page}Eu não usei porta nenhuma.
+Já era velho quando puseram
+aqui a primeira pedra.{page}Eu coleciono almas
+fortes, {call L125A}.{page}Deixe-me ver a cor da sua.{page}{if 0035 @sem-guarda}{choice 03}«Duelar»
+«Passar por ele»
+«Voltar»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duelar»
+«Agora não»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+Não ligue para a água nos pés.{page}Ela só está voltando.{page}{duel dartz 05 7220}{end}
+
+{:@nao}
+Vá. Você conta em dias.
+Eu conto em séculos.{page}{jump @fim}
+
+{:@embora}
+Vá. Você conta em dias.
+Eu conto em séculos.{page}{face dartz off}{f8 11 00}{f8 14 04}{end}
+
+{:@volta}
+{face dartz off}{fx 19 80}{f8 11 00}{f8 14 04}{end}
+
+{:@fim}
+{face dartz off}{f8 16}{end}
 
 [aknadin]
 Diante da passagem
@@ -1011,3 +1323,135 @@ Então embaralhe.{page}{duel yami-yugi 00 71F0}{end}
 
 {:@nao}
 Um reflexo não tem para onde ir.{page}{face yami-yugi off}{f8 16}{end}
+
+[odion-volta]
+{face odion}Mudei as armadilhas de lugar.{page}Achei justo avisar.{page}{if 0037 @sem-guarda}{choice 03}«Duelar»
+«Passar com cuidado»
+«Voltar»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duelar»
+«Agora não»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+Olhe bem onde pisa.{page}{duel odion 02 71E0}{end}
+
+{:@nao}
+Pela esquerda.{page}{jump @fim}
+
+{:@embora}
+Só nas suas pegadas, por favor.{page}{face odion off}{f8 11 00}{f8 14 01}{end}
+
+{:@volta}
+{face odion off}{fx 1B 80}{f8 11 00}{f8 14 01}{end}
+
+{:@fim}
+{face odion off}{f8 16}{end}
+
+[noah-volta]
+{face noah}Duzentas e doze nuvens,
+e nenhuma igual!{page}Agora você joga?{page}{if 0039 @sem-guarda}{choice 03}«Duelar»
+«Passar por ele»
+«Voltar»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duelar»
+«Agora não»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+Dinossauros outra vez!{page}{duel noah 02 71F0}{end}
+
+{:@nao}
+Duzentas e treze...{page}{jump @fim}
+
+{:@embora}
+Duzentas e treze...{page}{face noah off}{f8 11 00}{f8 14 06}{end}
+
+{:@volta}
+{face noah off}{fx 1D 80}{f8 11 00}{f8 14 06}{end}
+
+{:@fim}
+{face noah off}{f8 16}{end}
+
+[rafael-volta]
+{face rafael}As minhas cartas já descansaram.{page}E as suas?{page}{if 003D @sem-guarda}{choice 03}«Duelar»
+«Passar em silêncio»
+«Voltar»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duelar»
+«Agora não»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+Eatos, temos visita.{page}{duel rafael 04 71E0}{end}
+
+{:@nao}
+Elas sabem esperar.{page}{jump @fim}
+
+{:@embora}
+Elas sabem esperar.{page}{face rafael off}{f8 11 00}{f8 14 08}{end}
+
+{:@volta}
+{face rafael off}{fx 21 80}{f8 11 00}{f8 14 08}{end}
+
+{:@fim}
+{face rafael off}{f8 16}{end}
+
+[marik-volta]
+{face marik}Ainda é noite. Eu não
+deixei o dia entrar.{page}{if 003B @sem-guarda}{choice 03}«Duelar»
+«Dar as costas»
+«Voltar»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duelar»
+«Agora não»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+Então o jogo continua.{page}{duel marik 06 7230}{end}
+
+{:@nao}
+Outra vez de costas.{page}{jump @fim}
+
+{:@embora}
+A noite não sai do lugar.{page}{face marik off}{f8 11 00}{f8 14 02}{end}
+
+{:@volta}
+{face marik off}{fx 1F 80}{f8 11 00}{f8 14 02}{end}
+
+{:@fim}
+{face marik off}{f8 16}{end}
+
+[dartz-volta]
+{face dartz}A maré vai, a maré vem.{page}E você também.{page}{if 0035 @sem-guarda}{choice 03}«Duelar»
+«Passar por ele»
+«Voltar»
+{choose 80 @duelo @nao @volta}
+
+{:@sem-guarda}
+{choice 02}«Duelar»
+«Agora não»
+{choose 80 @duelo @embora}
+
+{:@duelo}
+Mostre-me essa cor outra vez.{page}{duel dartz 05 7220}{end}
+
+{:@nao}
+Eu conto em séculos.{page}{jump @fim}
+
+{:@embora}
+Eu conto em séculos.{page}{face dartz off}{f8 11 00}{f8 14 04}{end}
+
+{:@volta}
+{face dartz off}{fx 19 80}{f8 11 00}{f8 14 04}{end}
+
+{:@fim}
+{face dartz off}{f8 16}{end}
