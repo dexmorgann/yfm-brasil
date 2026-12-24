@@ -271,9 +271,9 @@ RECUSA = [
     PALACIO, (VALE, NO_VALE), PALACIO, (VALE, COM_O_MAPA), PALACIO, PALACIO, PALACIO, (VALE, SAIR_DO_VALE), (VALE, SAIR_DO_VALE),
     ARENA, LOJA_ESCONDIDA, LOJA_ESCONDIDA, LOJA_ESCONDIDA, (VALE, SAIR_DO_VALE), (VALE, SAIR_DO_VALE), MAR, FLORESTA, MONTANHA,
     DESERTO, CAMPINA, DESERTO, FLORESTA, CAMPINA, MONTANHA, MAR,
-    (VALE, SAIR_DO_VALE), (VALE, SAIR_DO_VALE), LOJA_ESCONDIDA, LOJA_ESCONDIDA, LOJA_ESCONDIDA, LOJA_ESCONDIDA,
-    (LOJA_ESCONDIDA, NA_ARENA), (LOJA_ESCONDIDA, NA_ARENA), (LOJA_ESCONDIDA, RESGATE), (LOJA_ESCONDIDA, NA_ARENA),
-    LOJA_ESCONDIDA] + [GRANDE_SANTUARIO] * 11
+    (VALE, SAIR_DO_VALE), (VALE, SAIR_DO_VALE), LOJA_ESCONDIDA, LOJA_ESCONDIDA, LOJA_ESCONDIDA,
+    (LOJA_ESCONDIDA, NA_ARENA), LOJA_ESCONDIDA, LOJA_ESCONDIDA, (LOJA_ESCONDIDA, NA_ARENA), (LOJA_ESCONDIDA, RESGATE),
+    (LOJA_ESCONDIDA, NA_ARENA), LOJA_ESCONDIDA] + [GRANDE_SANTUARIO] * 11
 VOLTAS = {"labirinto": [1], "volta-ao-labirinto": [1, 0, 0], "seto-no-labirinto": [1]}
 for quem in ("neku", "heishin", "seto", "darknite", "nitemare"):
     VOLTAS |= {f"antes-do-{quem}": [1], f"volta-ao-{quem}": [1, 0]}
@@ -341,10 +341,11 @@ ESPERADO = {
     @8 rafael-volta perde:rafael rafael-volta duelo:rafael rafael-venceu @6 noah-volta perde:noah noah-volta duelo:noah noah-venceu
     @4 dartz-volta perde:dartz dartz-volta duelo:dartz dartz-venceu
     @3 yami-yugi @3 yami-yugi-volta perde:yami-yugi yami-yugi-volta duelo:yami-yugi yami-yugi-venceu
-    @15 kisara loja @15 rei-dos-ladroes loja
-    @15 kisara-volta perde:kisara rei-dos-ladroes-volta perde:rei-dos-ladroes kisara-volta duelo:kisara kisara-venceu loja
-    @15 rei-dos-ladroes-volta duelo:rei-dos-ladroes rei-dos-ladroes-venceu loja
-    @15 duelo:31 labirinto @15 volta-ao-labirinto @15 volta-ao-labirinto duelo:31 labirinto-de-novo seto-no-labirinto
+    @15 rei-dos-ladroes loja @15 rei-dos-ladroes-volta perde:rei-dos-ladroes
+        rei-dos-ladroes-volta duelo:rei-dos-ladroes rei-dos-ladroes-venceu loja @15 loja
+    @15 duelo:31 labirinto
+    @15 kisara loja @15 kisara-volta perde:kisara kisara-volta duelo:kisara kisara-venceu loja
+    @15 volta-ao-labirinto @15 volta-ao-labirinto duelo:31 labirinto-de-novo seto-no-labirinto
     @15 volta-ao-labirinto duelo:32 caminho-aberto @15 loja
     @9 aknadin duelo:aknadin aknadin-venceu
     duelo:33 antes-do-neku @9 volta-ao-neku @9 volta-ao-neku duelo:34 antes-do-heishin @9 volta-ao-heishin

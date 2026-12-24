@@ -30,8 +30,8 @@ from types import SimpleNamespace
 
 RAIZ = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from adversarios import (FAIXAS, HISTORIA, JOGO, NOVAS_NO_JOGO, RARIDADE_FIXA, RARIDADE_MAGIA, RIVAIS,  # noqa: E402
-                         TORNEIO, VITRINE)
+from adversarios import (EXODIA, FAIXAS, HISTORIA, JOGO, NOVAS_NO_JOGO, RARIDADE_FIXA, RARIDADE_MAGIA,  # noqa: E402
+                         RIVAIS, TORNEIO, VITRINE)
 import cartas_novas  # noqa: E402
 import cenas  # noqa: E402
 import falas  # noqa: E402
@@ -204,7 +204,7 @@ def afinidade(carta, ficha, original):
     piso, teto = janela(ficha)
     if carta["magia"] or carta["atk"] > teto or max(carta["atk"], carta["def"] * .5) < piso:
         return 0
-    if carta["raridade"] == "lendaria":
+    if carta["raridade"] == "lendaria" or carta["nome"] in EXODIA:
         return 0
     tema = ficha["tipos"].get(carta["tipo"], 0)
     antes = original.get(carta["nome"], 0)
@@ -692,12 +692,12 @@ def arquivos(cartas, decks, premios, das_novas):
         if nome in decks:
             saida[f"mods/equilibrio/decks/{nome}.json"] = {"replace": True, **por_id(cartas, decks[nome])}
     saida["mods/equilibrio/mod.json"] = {
-        "id": "equilibrio", "name": "Prêmios equilibrados", "version": "1.1", "author": "recomp-br",
+        "id": "equilibrio", "name": "Prêmios equilibrados", "version": cartas_novas.VERSAO, "author": "recomp-br",
         "description": "As 722 cartas caem de algum adversário, cada um dá o que tem no deck, e a chance segue a "
                        "raridade.",
         "enabled": True}
     saida["mods/grande-torneio/mod.json"] = {
-        "id": "grande-torneio", "name": "Grande Torneio e História", "version": "1.1", "author": "recomp-br",
+        "id": "grande-torneio", "name": "Grande Torneio e História", "version": cartas_novas.VERSAO, "author": "recomp-br",
         "description": f"O torneio da KaibaCorp com 18 adversários em vez de 9, e cenas e personagens novos na "
                        f"história: ao todo, {len(RIVAIS) + len(HISTORIA)} duelistas a mais, que também entram no "
                        "Duelo Livre.",

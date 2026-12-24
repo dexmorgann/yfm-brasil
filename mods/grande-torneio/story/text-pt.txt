@@ -90,19 +90,35 @@ diga que eu decorei os nomes.{page}{face mana-maga off}{f8 16}{end}
 [shada-venceu]
 {face shada}É você.{page}E há outro garoto
 na sua lembrança, de
-um lugar sem areia.{page}Ele ainda torce por você.{page}Vá ao palácio, meu príncipe.
+um lugar sem areia.{page}Ele ainda torce por você.{page}{if 009A @ja-sabe}{if 00A6 @ja-sabe}Vá ao palácio, meu príncipe.
 Karim nunca saiu de lá.{page}Dizem que ele pesa os crimes
 de Heishin, um por um.{page}Se alguém quebrar o
 silêncio e disser o
-nome do sexto, será ele.{page}{face shada off}{f8 16}{end}
+nome do sexto, será ele.{page}{jump @fim}
+
+{:@ja-sabe}
+E você já sabe o nome do sexto.
+Está aí dentro, ao lado do seu.{page}Não vou perguntar.
+Eu também jurei.{page}{jump @fim}
+
+{:@fim}
+{face shada off}{f8 16}{end}
 
 [karim-venceu]
 {face karim}Pendeu para o seu
-lado. Que seja.{page}O sexto se chama Aknadin.
+lado. Que seja.{page}{if 00A6 @ja-sabe}O sexto se chama Aknadin.
 Ele vem da Casa das Trevas.{page}Só alguém daquele sangue
 abre a Câmara Proibida.{page}Por isso o juramento dele
 valia mais do que os nossos.{page}Por ouro ele não faria
-isso, meu príncipe.{page}Procure por quem ele faria.{page}{face karim off}Karim se levanta, sacode
+isso, meu príncipe.{page}Procure por quem ele faria.{page}{jump @fim}
+
+{:@ja-sabe}
+Aknadin abriu a Câmara,
+e não foi por ouro.{page}Ele nunca me disse por
+quem. Agora você sabe.{page}{jump @fim}
+
+{:@fim}
+{face karim off}Karim se levanta, sacode
 a poeira e sai sem
 levar nenhuma pedra.{page}{f8 16}{end}
 
@@ -116,11 +132,19 @@ uma carta com o meu rosto.{page}Para um mago, não é pouco.{page}{face mahad-ma
 
 [kisara-venceu]
 {face kisara}Você não correu.{page}Só uma outra pessoa
-nunca correu.{page}Seto acha que um trono
+nunca correu.{page}{if 00AB @escolheu}Seto acha que um trono
 conserta o que fizeram com ele.{page}No fim, ele vai tentar
 derrubar você também.{page}Quando chegar a hora de
 escolher, escolha ele.{page}Um tesouro se toma de volta.{page}Não é uma ordem. É a única
-coisa que eu tenho para pedir.{page}{face kisara off}{f8 16}{end}
+coisa que eu tenho para pedir.{page}{jump @fim}
+
+{:@escolheu}
+Seto tentou derrubar
+você também.{page}E mesmo assim você
+entregou tudo por ele.{page}Obrigada.{page}{jump @fim}
+
+{:@fim}
+{face kisara off}{f8 16}{end}
 
 [rei-dos-ladroes-venceu]
 {face rei-dos-ladroes}Hah... Perdi a vida no jogo.{page}Venha buscar, se
@@ -132,9 +156,18 @@ do velho, também.{page}{f8 16}{end}
 
 [yami-yugi-venceu]
 {face yami-yugi}Procurei um adversário
-assim a vida inteira.{page}Era só olhar para baixo.{page}Escute. Lá, vão lhe oferecer
-uma vitória fácil e uma difícil.{page}O Yugi escolheria a
-difícil. Faça como ele.{page}{face yami-yugi off}Na água, o reflexo agora
+assim a vida inteira.{page}Era só olhar para baixo.{page}{if 00AB @escolheu}Escute. No Santuário das
+Trevas, vão lhe oferecer uma
+vitória fácil e uma difícil.{page}O Yugi escolheria a
+difícil. Faça como ele.{page}{jump @fim}
+
+{:@escolheu}
+Ofereceram a você uma
+vitória fácil e uma difícil.{page}Você escolheu a que
+o Yugi escolheria.{page}{jump @fim}
+
+{:@fim}
+{face yami-yugi off}Na água, o reflexo agora
 se move na mesma hora.{page}{f8 16}{end}
 
 [odion-venceu]
@@ -287,8 +320,9 @@ para o portão.{page}Dois...{page}Um...{page}{f8 16}{end}
 Horas depois, no palácio do
 Faraó, o príncipe {call L125A} sai
 do quarto na ponta dos pés.{page}Sob a túnica, quarenta
-cartas que não param quietas.{page}Garras, presas, penas.{page}Uma fera caça melhor na mata,
-e melhor ainda em bando.{page}Faltam três passos
+cartas que não param quietas.{page}Garras, presas, penas.{page}Uma fera caça melhor na
+mata, e melhor ainda com
+um guerreiro ao lado.{page}Faltam três passos
 para o portão.{page}Dois...{page}Um...{page}{f8 16}{end}
 
 [deck-trevas]
@@ -410,16 +444,16 @@ Eu fico com a porta.{page}{face mahad off}Passos na escada.
 Mahad some na sombra.{page}{f8 16}{end}
 
 [de-onde-voce-e]
-Ainda é noite de festival.
-Da porta da arena, dá para
+A festa acabou, mas a noite
+não. Da porta da arena, dá para
 ouvir duas vozes conhecidas.{page}{fx 42 00}A gente joga junto
 faz um tempão, e eu
 nem sei onde ele mora!{page}{fx 42 80}{fx 43 00}Ele nunca fala disso. E sempre
 some antes do sol nascer.{page}{fx 43 80}{fx 42 00}Vai ver ele não tem pra onde ir.{page}Quer saber? Tem um lugar pra
 ele na nossa mesa. Sempre.{page}{fx 42 80}{fx 43 00}E se ele for o príncipe?
 Dizem que ele foge do
-palácio de noite...{page}{fx 43 80}{fx 42 00}Hah! Boa! E eu sou o Faraó!{page}{fx 42 80}Uma tábua range debaixo do
-seu pé. Os dois se viram.{page}{f8 16}{end}
+palácio de noite...{page}{fx 43 80}{fx 42 00}Hah! Boa! E eu sou o Faraó!{page}{fx 42 80}Uma tábua range debaixo do pé
+de {call L125A}. Os dois se viram.{page}{f8 16}{end}
 
 [ladrao]
 O corredor do
@@ -467,7 +501,7 @@ E nada de pena de mim!{page}{duel solomon 00 71D0}{end}
 
 {:@nao}
 Eu fico aqui,
-experimentando as revistas.{page}{face solomon off}{f8 16}{end}
+folheando as revistas.{page}{face solomon off}{f8 16}{end}
 
 [sonho-do-kaiba]
 {face mokuba}Ei, Yugi! Calma, hoje eu vim só
@@ -556,8 +590,8 @@ veio não chegou a fechar.{page}{f8 16}{end}
 
 [mana-maga]
 No fundo da loja há um jarro
-grande demais para o lugar.{page}{face mana-maga}Psiu.{page}...{call L125A}? É você mesmo?{page}{if 8070 @apresenta}Eu disse que ficava atrás
-do jarro. Só não achei que
+grande demais para o lugar.{page}{face mana-maga}Psiu.{page}...{call L125A}? É você mesmo?{page}{if 8070 @apresenta}Eu ainda fico atrás do
+jarro. Só não achei que
 ia ser por tanto tempo.{page}{jump @mahad}
 
 {:@apresenta}
@@ -570,13 +604,14 @@ O mestre Mahad não fugiu. Quando
 os magos entraram no vale,
 ele ficou na porta das tumbas.{page}Ele selou a própria alma numa
 pedra, pra ninguém passar.{page}Nem eu consegui chegar perto.{page}O resto eu aprendi sozinha.
-As dez estrelas. Todas elas.{page}Se você vai enfrentar os Sumos
-Magos, eu preciso ter certeza.{page}Duele comigo, {call L125A}. A sério.{page}{choice 02}«Duelar»
+As dez estrelas. Todas elas.{page}Se você vai até o fim disto,
+eu preciso ter certeza.{page}Duele comigo,
+{call L125A}. Pra valer.{page}{choice 02}«Duelar»
 «Ainda não»
 {choose 80 @duelo @nao}
 
 {:@duelo}
-Desta vez não vai
+Eu já não deixo
 cair nenhuma carta.{page}{duel mana-maga 00 7200}{end}
 
 {:@nao}
@@ -591,8 +626,15 @@ seis que juraram.{page}Eu enxergo a mentira dentro
 das pessoas. É um dom triste.{page}Quando o segredo escapou,
 olhei dentro de Isis, de Karim
 e de Mahad. Estavam limpos.{page}Simon Muran deu
-a vida pelo dele.{page}Falta o sexto. Ninguém
-o vê desde aquela noite.{page}Antes de confiar num príncipe
+a vida pelo dele.{page}{if 00A6 @ja-sabe}Falta o sexto. Ninguém
+o vê desde aquela noite.{page}{jump @convite}
+
+{:@ja-sabe}
+Falta o sexto. Mas você
+já sabe quem ele é.{page}{jump @convite}
+
+{:@convite}
+Antes de confiar num príncipe
 que voltou dos mortos,
 quero ver como ele joga.{page}{choice 02}«Duelar»
 «Recusar»
@@ -611,10 +653,19 @@ pedrinhas em dois montes.{page}{face karim}Uma pedra para cada injustiça.
 Este monte é o de Heishin.{page}Já não cabe na sala.{page}Sou Karim. Eu era juiz aqui.
 Só me sobrou a contagem.{page}E você é o príncipe {call L125A}.
 Conheço esses passos.{page}Já fugiram muito
-por este corredor.{page}Quer o nome do sexto?
+por este corredor.{page}{if 00A6 @ja-sabe}Quer o nome do sexto?
 Eu jurei calar.{page}Só quebro um juramento por
 algo que pese mais do que ele.{page}Ponha as suas cartas no
-outro prato da balança.{page}{choice 02}«Duelar»
+outro prato da balança.{page}{jump @convite}
+
+{:@ja-sabe}
+Você já sabe o nome do
+sexto. Ele mesmo lhe contou.{page}Falta saber quanto pesa.
+Ponha as suas cartas no
+outro prato da balança.{page}{jump @convite}
+
+{:@convite}
+{choice 02}«Duelar»
 «Recusar»
 {choose 80 @duelo @nao}
 
@@ -630,9 +681,9 @@ do palácio está em silêncio.{page}{f8 16}{end}
 Entre as tumbas há uma pedra
 com a figura de um mago.{page}Ela está quente.{page}{face mahad-mago}...{call L125A}.{page}Eu disse que esperaria. A pedra
 é paciente. Eu estou aprendendo.{page}Já não sou só Mahad.{page}Sou o que fica de um homem
-quando lhe tiram o medo.{page}Os magos que guardam
-o Santuário das Trevas
-não terão pena de você.{page}Que eu seja o
+quando lhe tiram o medo.{page}Quem espera por você
+no Santuário das
+Trevas não terá pena.{page}Que eu seja o
 primeiro a não ter.{page}{choice 02}«Duelar»
 «Ainda não»
 {choose 80 @duelo @nao}
@@ -660,9 +711,16 @@ sua amiga ainda está lá.{page}{jump @jaula}
 Quem abriu a minha jaula
 foi Seto. Sem dizer nada.{page}Como da outra vez, quando
 ele era só um menino.{page}Dizem que ele é um monstro.{page}Eu sei o que é um
-monstro. Eu carrego um.{page}É branco, é enorme, e quer sair.{page}Se você ficar de pé diante
+monstro. Eu carrego um.{page}É branco, é enorme, e quer sair.{page}{if 00AB @trouxe}Se você ficar de pé diante
 dele... talvez consiga
-trazer Seto de volta.{page}{choice 02}«Duelar»
+trazer Seto de volta.{page}{jump @convite}
+
+{:@trouxe}
+Você trouxe Seto de volta.
+Talvez não tenha medo dele.{page}{jump @convite}
+
+{:@convite}
+{choice 02}«Duelar»
 «Recusar»
 {choose 80 @duelo @nao}
 
@@ -699,8 +757,7 @@ Numa tumba vazia, a água
 parada devolve um reflexo.{page}Ele chega um pouco atrasado.{page}{face yami-yugi}Eu me perguntava quando
 você viria olhar.{page}Cinco mil anos, {call L125A}.{page}Enquanto você dormia, alguém
 tinha de ficar acordado. Fui eu.{page}Joguei com as mãos do Yugi.{page}Venci duelos em seu nome,
-sem saber qual era o nome.{page}Agora só falta o
-Santuário das Trevas.{page}Se vai levar para lá
+sem saber qual era o nome.{page}Falta pouco.{page}Se vai levar até o fim
 tudo o que nós somos,
 prove que aguenta o peso.{page}{choice 02}«Duelar»
 «Ainda não»
@@ -715,8 +772,9 @@ Um reflexo não tem para onde ir.{page}{face yami-yugi off}{f8 16}{end}
 
 [forasteiros]
 Que movimento! E
-não falo dos magos.{page}Cinco forasteiros, um na
-porta de cada santuário.{page}Um quis saber qual é o
+não falo dos magos.{page}Quatro forasteiros, cada um
+na porta de um santuário.{page}E, no do mar, a
+maré anda esquisita.{page}Um quis saber qual é o
 lugar mais longe do mar.{page}Outro levou todas as armadilhas
 que eu tinha, e pediu desculpas.{page}E olhe esta moeda: a data dela
 só chega daqui a cinco mil anos!{page}Será que é boa?{page}Se for passar por lá,
@@ -818,9 +876,8 @@ Tudo bem. Vou contar nuvens.{page}Até agora, nenhuma repetida.{page}{face noah 
 [rafael]
 {if 003D @vazio}O guarda do santuário
 dorme em pé.{page}Um homem enorme faz
-sombra para ele.{page}{face rafael}Fale baixo. Ele passou
-três noites acordado,
-esperando por você.{page}{face rafael off}{jump @nome}
+sombra para ele.{page}{face rafael}Fale baixo. Ele passou três
+noites acordado, de guarda.{page}{face rafael off}{jump @nome}
 
 {:@vazio}
 Um homem enorme está sentado na
@@ -953,7 +1010,7 @@ secreta há um velho.{page}Metade do rosto
 dele vive na sombra.{page}{face aknadin}Então é você.{page}Eu esperava que o menino
 do Simon fosse mais alto.{page}Sou Aknadin, da Casa
 das Trevas. O sexto.{page}Pode cuspir. Os
-outros já cuspiram.{page}Sim, eu abri a Câmara Proibida
+outros cuspiriam.{page}Sim, eu abri a Câmara Proibida
 para Heishin. Com esta mão.{page}Ele prometeu um
 trono ao meu filho.{page}O meu filho nem
 sabe que tem pai.{page}Ele se chama Seto.{page}Se você passar por aqui,
@@ -1043,7 +1100,8 @@ subir e para descer.{page}{choice 02}«Duelar agora»
 {choose 80 @segue @volta}
 
 {:@volta}
-{fx 33 80}{f8 11 00}{f8 14 0F}{end}
+A passagem do Grande
+Santuário leva até aqui.{page}{fx 33 80}{f8 11 00}{f8 14 0F}{end}
 
 {:@segue}
 {f8 16}{end}
@@ -1056,7 +1114,8 @@ depois que foi azar.{page}{choice 02}«Duelar agora»
 {choose 80 @segue @volta}
 
 {:@volta}
-{fx 04 80}{f8 11 00}{f8 14 0F}{end}
+A passagem do Grande
+Santuário leva até aqui.{page}{fx 04 80}{f8 11 00}{f8 14 0F}{end}
 
 {:@segue}
 {f8 16}{end}
@@ -1069,7 +1128,8 @@ Espero mais uma tarde.{page}{choice 02}«Duelar agora»
 {choose 80 @segue @volta}
 
 {:@volta}
-{fx 25 80}{f8 11 00}{f8 14 0F}{end}
+A passagem do Grande
+Santuário leva até aqui.{page}{fx 25 80}{f8 11 00}{f8 14 0F}{end}
 
 {:@segue}
 {f8 16}{end}
@@ -1081,7 +1141,8 @@ O SEU MELHOR JOGO!!!{page}{choice 02}«Duelar agora»
 {choose 80 @segue @volta}
 
 {:@volta}
-{fx 26 80}{f8 11 00}{f8 14 0F}{end}
+A passagem do Grande
+Santuário leva até aqui.{page}{fx 26 80}{f8 11 00}{f8 14 0F}{end}
 
 {:@segue}
 {f8 16}{end}
@@ -1177,13 +1238,13 @@ já conhece as minhas mãos.{page}{duel isis-sacerdotisa 00 7200}{end}
 Vá em paz.{page}{face isis-sacerdotisa off}{f8 16}{end}
 
 [mana-volta]
-{face mana}Psiu! Você voltou!{page}Veio duelar comigo ou
-veio admirar o jarro?{page}{choice 02}«Duelar»
+{face mana}Psiu! Aqui, atrás do jarro!{page}Vai duelar comigo ou
+vai admirar o jarro?{page}{choice 02}«Duelar»
 «Admirar o jarro»
 {choose 80 @duelo @jarro}
 
 {:@duelo}
-Desta vez não caiu nenhuma!{page}{duel mana 00 7200}{end}
+Já embaralhei! Não caiu nenhuma!{page}{duel mana 00 7200}{end}
 
 {:@jarro}
 {face mana off}É um belo jarro.{page}{f8 16}{end}
@@ -1229,7 +1290,7 @@ Tranquilo, cara.{page}{fx 4B 80}{f8 16}{end}
 
 [yugi-volta]
 O corredor. As duas portas.
-Uma delas está encostada.{page}{fx 49 00}Oi, {call L125A}. Quer jogar agora?{page}{choice 02}«Duelar»
+Uma delas está encostada.{page}{fx 49 00}Oi, {call L125A}. Jogamos?{page}{choice 02}«Duelar»
 «Outra hora»
 {choose 80 @duelo @nao}
 
@@ -1252,8 +1313,7 @@ Então venha com tudo!{page}{duel mana-maga 00 7200}{end}
 Eu não saio daqui.{page}{face mana-maga off}{f8 16}{end}
 
 [shada-volta]
-{face shada}De novo diante de mim. Desta
-vez, deixa que eu veja?{page}{choice 02}«Duelar»
+{face shada}De novo diante de mim.{page}Ainda não vi o que preciso ver.{page}{choice 02}«Duelar»
 «Recusar»
 {choose 80 @duelo @nao}
 
@@ -1288,8 +1348,7 @@ Mostre-me.{page}{duel mahad-mago 00 7220}{end}
 A pedra não tem pressa.{page}{face mahad-mago off}{f8 16}{end}
 
 [kisara-volta]
-{face kisara}Você voltou. Ele
-também está acordado.{page}{choice 02}«Duelar»
+{face kisara}Ele ainda está acordado.{page}{choice 02}«Duelar»
 «Recusar»
 {choose 80 @duelo @nao}
 
@@ -1301,13 +1360,13 @@ isso que eu peço.{page}{duel kisara 00 7240}{end}
 Eu entendo.{page}{face kisara off}{f8 16}{end}
 
 [rei-dos-ladroes-volta]
-{face rei-dos-ladroes}Ainda tem uva. E eu
-ainda quero o Anel.{page}{choice 02}«Duelar»
+{face rei-dos-ladroes}O Anel é teimoso:
+não larga de você.{page}E ainda tem uva.{page}{choice 02}«Duelar»
 «Recusar»
 {choose 80 @duelo @nao}
 
 {:@duelo}
-Até que enfim.{page}{duel rei-dos-ladroes 06 7220}{end}
+Então vamos.{page}{duel rei-dos-ladroes 06 7220}{end}
 
 {:@nao}
 Sem pressa.{page}{face rei-dos-ladroes off}{f8 16}{end}
@@ -1351,8 +1410,8 @@ Só nas suas pegadas, por favor.{page}{face odion off}{f8 11 00}{f8 14 01}{end}
 {face odion off}{f8 16}{end}
 
 [noah-volta]
-{face noah}Duzentas e doze nuvens,
-e nenhuma igual!{page}Agora você joga?{page}{if 0039 @sem-guarda}{choice 03}«Duelar»
+{face noah}Nenhuma nuvem
+repetida até agora!{page}Jogamos?{page}{if 0039 @sem-guarda}{choice 03}«Duelar»
 «Passar por ele»
 «Voltar»
 {choose 80 @duelo @nao @volta}
@@ -1363,7 +1422,7 @@ e nenhuma igual!{page}Agora você joga?{page}{if 0039 @sem-guarda}{choice 03}«D
 {choose 80 @duelo @embora}
 
 {:@duelo}
-Dinossauros outra vez!{page}{duel noah 02 71F0}{end}
+Eu fico com os dinossauros!{page}{duel noah 02 71F0}{end}
 
 {:@nao}
 Duzentas e treze...{page}{jump @fim}
@@ -1416,10 +1475,10 @@ deixei o dia entrar.{page}{if 003B @sem-guarda}{choice 03}«Duelar»
 {choose 80 @duelo @embora}
 
 {:@duelo}
-Então o jogo continua.{page}{duel marik 06 7230}{end}
+Então venha para o escuro.{page}{duel marik 06 7230}{end}
 
 {:@nao}
-Outra vez de costas.{page}{jump @fim}
+De costas. Como todo rei.{page}{jump @fim}
 
 {:@embora}
 A noite não sai do lugar.{page}{face marik off}{f8 11 00}{f8 14 02}{end}
@@ -1442,7 +1501,7 @@ A noite não sai do lugar.{page}{face marik off}{f8 11 00}{f8 14 02}{end}
 {choose 80 @duelo @embora}
 
 {:@duelo}
-Mostre-me essa cor outra vez.{page}{duel dartz 05 7220}{end}
+Agora, mostre-me essa cor.{page}{duel dartz 05 7220}{end}
 
 {:@nao}
 Eu conto em séculos.{page}{jump @fim}

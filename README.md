@@ -21,8 +21,8 @@ feita](notes/processo.md).
   caminho ([como ficou](notes/historia.md)). O atalho do original, que pulava o Egito e
   ia direto para o torneio, não existe mais.
 - **O fim do jogo tem volta.** No original, do labirinto e do Santuário das Trevas não se
-  saía: era vencer um atrás do outro, sem salvar. Aqui dá para voltar à cidade antes de
-  cada duelo, e todo adversário vencido fica logo no Duelo Livre
+  saía: era vencer um atrás do outro, sem salvar. Aqui dá para voltar à cidade depois de
+  cada vitória, e todo adversário vencido fica logo no Duelo Livre
   ([como é](notes/historia.md#por-que-não-dava-mais-para-voltar)).
 - **Torneio KaibaCorp com 18 duelos** em vez de 9, com a força subindo aos poucos
   ([a tabela](notes/torneio.md)).
@@ -85,7 +85,9 @@ precisam do disco.
 | O quê | Onde |
 |---|---|
 | Decks, rivais e raridades | [`tools/pc/torneio`](tools/pc/torneio), que gera `mods/grande-torneio` e `mods/equilibrio` |
-| Níveis de dificuldade e a cabeça dos adversários | `src/pc/cards/ai_levels.c`, `ai_brain.c`, `ai_planner.c` |
+| Níveis de dificuldade e a cabeça dos adversários | `src/pc/cards/ai_levels.c`, `ai_brain.c`, `ai_planner.c`; o [simulador](notes/dificuldade.md#medir) mede cada mudança |
+| Cartas novas e decks iniciais | `cartas_novas.py` e `iniciais.py`, em [`tools/pc/torneio`](tools/pc/torneio) |
+| Cenas da história | [`roteiro.txt`](notes/historia.md#mudar-o-roteiro), na mesma pasta |
 | Launcher | `src/pc/platform/launcher_window.c` |
 | Textos do jogo em português | [`languages/pt.txt`](languages/pt.txt) |
 | Menus em português | `src/pc/text/ui_pt.c` |

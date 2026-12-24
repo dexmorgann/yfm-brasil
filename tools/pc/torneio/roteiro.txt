@@ -100,8 +100,8 @@
 + sai-de-fininho
 - Sob a túnica, quarenta cartas que não param quietas.
 = Under his tunic, forty cards that won't sit still.
-- Garras, presas, penas. / Uma fera caça melhor na mata, e melhor ainda em bando.
-= Claws, fangs, feathers. / A beast hunts better among the plants, and better still in a pack.
+- Garras, presas, penas. / Uma fera caça melhor na mata, e melhor ainda com um guerreiro ao lado.
+= Claws, fangs, feathers. / A beast hunts better among the plants, and better still with a warrior at its side.
 + quase-no-portao
 
 == deck-trevas
@@ -186,7 +186,7 @@ isis-sacerdotisa: Há uma coisa que só se aprende no templo: como se faz um rit
 = Teach me | I know how
 :aula
 isis-sacerdotisa: A carta de ritual pede um tributo de monstros. / Está escrito nela mesma quais são.
-= A ritual card asks for a tribute of monsters. / The card itself says which ones.
+= A ritual card asks for a tribute of monsters. / Some name them outright. The others only hint at them.
 isis-sacerdotisa: Tenha todos eles na mesa ou na mão, e só então jogue o ritual. / Eles partem, e nasce um monstro que já pode atacar.
 = Have all of them on the field or in your hand, and only then play the ritual. / They depart, and a monster is born that can attack at once.
 isis-sacerdotisa: Se faltar um só, a carta se perde, e nada nasce.
@@ -227,13 +227,13 @@ mana: Aaah... Tá bom. / Se mudar de ideia, eu estou aqui. Atrás do jarro.
 = Aww... All right. / If you change your mind, I'll be here. Behind the jar.
 
 == mana-volta
-mana: Psiu! Você voltou! / Veio duelar comigo ou veio admirar o jarro?
-= Psst! You came back! / Are you here to duel me or to admire the jar?
+mana: Psiu! Aqui, atrás do jarro! / Vai duelar comigo ou vai admirar o jarro?
+= Psst! Over here, behind the jar! / Will you duel me or admire the jar?
 ? Duelar -> duelo | Admirar o jarro -> jarro
 = Duel | Admire the jar
 :duelo
-mana: Desta vez não caiu nenhuma!
-= I didn't drop any this time!
+mana: Já embaralhei! Não caiu nenhuma!
+= I've already shuffled! I didn't drop any!
 !duelo mana
 :jarro
 - É um belo jarro.
@@ -344,8 +344,8 @@ mahad: Se o pior vier, eu não fugirei do Egito. / Minha alma ficará no vale, c
 @se seto-vencido
 @sem voltou-ao-egito
 @uma-vez de-onde-voce-e
-- Ainda é noite de festival. Da porta da arena, dá para ouvir duas vozes conhecidas.
-= The festival night goes on. From the arena door, two familiar voices can be heard.
+- A festa acabou, mas a noite não. Da porta da arena, dá para ouvir duas vozes conhecidas.
+= The feast is over, but the night is not. From the arena door, two familiar voices can be heard.
 jono: A gente joga junto faz um tempão, e eu nem sei onde ele mora!
 = We've been playing together for ages, and I don't even know where he lives!
 teana: Ele nunca fala disso. E sempre some antes do sol nascer.
@@ -356,8 +356,8 @@ teana: E se ele for o príncipe? Dizem que ele foge do palácio de noite...
 = What if he's the prince? They say he sneaks out of the palace at night...
 jono: Hah! Boa! E eu sou o Faraó!
 = Hah! Good one! And I'm the Pharaoh!
-- Uma tábua range debaixo do seu pé. Os dois se viram.
-= A board creaks under your foot. The two of them turn around.
+- Uma tábua range debaixo do pé de NOME. Os dois se viram.
+= A board creaks under NOME's foot. The two of them turn around.
 
 # O ladrão, no palácio, na noite do golpe: é preciso passar por ele.
 == ladrao
@@ -440,8 +440,8 @@ solomon: Assim é que se fala! E nada de pena de mim!
 = That's the spirit! And don't you go easy on me!
 !duelo solomon 00 71D0
 :nao
-solomon: Eu fico aqui, experimentando as revistas.
-= I'll be right here, trying out the magazines.
+solomon: Eu fico aqui, folheando as revistas.
+= I'll be right here, leafing through the magazines.
 
 == solomon-volta
 solomon: A sopa ainda está quente, e o meu baralho também! / Vamos?
@@ -561,8 +561,8 @@ yugi: Tudo bem. É só bater na porta.
 == yugi-volta
 - O corredor. As duas portas. Uma delas está encostada.
 = The hallway. The two doors. One of them is ajar.
-yugi: Oi, NOME. Quer jogar agora?
-= Hi, NOME. Want to play now?
+yugi: Oi, NOME. Jogamos?
+= Hi, NOME. Shall we play?
 ? Duelar -> duelo | Outra hora -> nao
 = Duel | Another time
 :duelo
@@ -653,8 +653,8 @@ yugi: Você ouviu, né, NOME? / ...Tudo bem. Vamos juntos até o fim.
 mana-maga: Psiu. / ...NOME? É você mesmo?
 = Psst. / ...NOME? Is it really you?
 !sem mana-conhecida apresenta
-mana-maga: Eu disse que ficava atrás do jarro. Só não achei que ia ser por tanto tempo.
-= I told you I'd be behind the jar. I just didn't think it would be for this long.
+mana-maga: Eu ainda fico atrás do jarro. Só não achei que ia ser por tanto tempo.
+= I'm still behind the jar. I just didn't think it would be for this long.
 -> mahad
 :apresenta
 mana-maga: Sou a Mana, aprendiz do mestre Mahad. / A gente brincava no jardim do palácio, lembra?
@@ -664,13 +664,13 @@ mana-maga: O mestre Mahad não fugiu. Quando os magos entraram no vale, ele fico
 = Master Mahad didn't run. When the mages entered the valley, he stood at the door of the tombs. / He sealed his own soul in a stone so that no one could pass. / Not even I could get near it.
 mana-maga: O resto eu aprendi sozinha. As dez estrelas. Todas elas.
 = The rest I learned on my own. The ten stars. Every one of them.
-mana-maga: Se você vai enfrentar os Sumos Magos, eu preciso ter certeza. / Duele comigo, NOME. A sério.
-= If you're going to face the High Mages, I need to be sure. / Duel me, NOME. For real.
+mana-maga: Se você vai até o fim disto, eu preciso ter certeza. / Duele comigo, NOME. Pra valer.
+= If you're going to see this through, I need to be sure. / Duel me, NOME. For real.
 ? Duelar -> duelo | Ainda não -> nao
 = Duel | Not yet
 :duelo
-mana-maga: Desta vez não vai cair nenhuma carta.
-= This time I'm not dropping any cards.
+mana-maga: Eu já não deixo cair nenhuma carta.
+= I don't drop cards anymore.
 !duelo mana-maga
 :nao
 mana-maga: Tudo bem. Esperar eu já sei.
@@ -708,8 +708,16 @@ shada: Não se mova. Estou vendo se é você mesmo que mora aí dentro.
 = Do not move. I am checking whether it is really you who lives in there.
 shada: Sou Shada, um dos seis que juraram. / Eu enxergo a mentira dentro das pessoas. É um dom triste.
 = I am Shada, one of the six who swore. / I can see the lies inside people. It is a sad gift.
-shada: Quando o segredo escapou, olhei dentro de Isis, de Karim e de Mahad. Estavam limpos. / Simon Muran deu a vida pelo dele. / Falta o sexto. Ninguém o vê desde aquela noite.
-= When the secret got out, I looked inside Isis, Karim and Mahad. They were clean. / Simon Muran gave his life for his. / That leaves the sixth. No one has seen him since that night.
+shada: Quando o segredo escapou, olhei dentro de Isis, de Karim e de Mahad. Estavam limpos. / Simon Muran deu a vida pelo dele.
+= When the secret got out, I looked inside Isis, Karim and Mahad. They were clean. / Simon Muran gave his life for his.
+!se aknadin-vencido ja-sabe
+shada: Falta o sexto. Ninguém o vê desde aquela noite.
+= That leaves the sixth. No one has seen him since that night.
+-> convite
+:ja-sabe
+shada: Falta o sexto. Mas você já sabe quem ele é.
+= That leaves the sixth. But you already know who he is.
+:convite
 shada: Antes de confiar num príncipe que voltou dos mortos, quero ver como ele joga.
 = Before I trust a prince who came back from the dead, I want to see how he plays.
 ? Duelar -> duelo | Recusar -> nao
@@ -723,8 +731,8 @@ shada: Quem não deve, não teme. / Eu espero.
 = The honest have nothing to fear. / I shall wait.
 
 == shada-volta
-shada: De novo diante de mim. Desta vez, deixa que eu veja?
-= Before me once more. Will you let me see, this time?
+shada: De novo diante de mim. / Ainda não vi o que preciso ver.
+= Before me once more. / I have not yet seen what I need to see.
 ? Duelar -> duelo | Recusar -> nao
 = Duel | Refuse
 :duelo
@@ -738,10 +746,17 @@ shada: Eu espero.
 == shada-venceu
 shada: É você. / E há outro garoto na sua lembrança, de um lugar sem areia. / Ele ainda torce por você.
 = It is you. / And there is another boy in your memory, from a place without sand. / He is still cheering for you.
+!se karim-vencido ja-sabe
+!se aknadin-vencido ja-sabe
 shada: Vá ao palácio, meu príncipe. Karim nunca saiu de lá. / Dizem que ele pesa os crimes de Heishin, um por um.
 = Go to the palace, my prince. Karim never left it. / They say he is weighing Heishin's crimes, one by one.
 shada: Se alguém quebrar o silêncio e disser o nome do sexto, será ele.
 = If anyone will break the silence and speak the name of the sixth, it will be him.
+-> fim
+:ja-sabe
+shada: E você já sabe o nome do sexto. Está aí dentro, ao lado do seu. / Não vou perguntar. Eu também jurei.
+= And you already know the name of the sixth. It is in there, next to your own. / I will not ask. I swore, too.
+:fim
 
 # Karim, nas ruínas do palácio.
 == karim
@@ -756,8 +771,14 @@ karim: Sou Karim. Eu era juiz aqui. Só me sobrou a contagem.
 = I am Karim. I was a judge here. The counting is all I have left.
 karim: E você é o príncipe NOME. Conheço esses passos. / Já fugiram muito por este corredor.
 = And you are Prince NOME. I know those steps. / They ran away down this hall many a time.
+!se aknadin-vencido ja-sabe
 karim: Quer o nome do sexto? Eu jurei calar. / Só quebro um juramento por algo que pese mais do que ele. / Ponha as suas cartas no outro prato da balança.
 = You want the name of the sixth? I swore my silence. / I will only break an oath for something that weighs more. / Put your cards on the other side of the scale.
+-> convite
+:ja-sabe
+karim: Você já sabe o nome do sexto. Ele mesmo lhe contou. / Falta saber quanto pesa. Ponha as suas cartas no outro prato da balança.
+= You already know the name of the sixth. He told you himself. / What is left is how much it weighs. Put your cards on the other side of the scale.
+:convite
 ? Duelar -> duelo | Recusar -> nao
 = Duel | Refuse
 :duelo
@@ -788,10 +809,16 @@ karim: Mais uma pedrinha, então.
 == karim-venceu
 karim: Pendeu para o seu lado. Que seja.
 = It has tipped your way. So be it.
+!se aknadin-vencido ja-sabe
 karim: O sexto se chama Aknadin. Ele vem da Casa das Trevas. / Só alguém daquele sangue abre a Câmara Proibida. / Por isso o juramento dele valia mais do que os nossos.
-= The sixth is called Aknadin. He comes from the House of Darkness. / Only someone of that blood can open the Forbidden Chamber. / That is why his oath was worth more than ours.
+= The sixth is called Aknadin. He comes from the Dark Household. / Only someone of that blood can open the Forbidden Chamber. / That is why his oath was worth more than ours.
 karim: Por ouro ele não faria isso, meu príncipe. / Procure por quem ele faria.
 = He would never have done it for gold, my prince. / Look for the one he would do it for.
+-> fim
+:ja-sabe
+karim: Aknadin abriu a Câmara, e não foi por ouro. / Ele nunca me disse por quem. Agora você sabe.
+= Aknadin opened the Chamber, and it was not for gold. / He never told me for whom. Now you know.
+:fim
 - Karim se levanta, sacode a poeira e sai sem levar nenhuma pedra.
 = Karim gets up, shakes off the dust and leaves without taking a single stone.
 
@@ -806,8 +833,8 @@ mahad-mago: ...NOME. / Eu disse que esperaria. A pedra é paciente. Eu estou apr
 = ...NOME. / I said that I would wait. Stone is patient. I am learning.
 mahad-mago: Já não sou só Mahad. / Sou o que fica de um homem quando lhe tiram o medo.
 = I am no longer only Mahad. / I am what is left of a man once his fear is taken away.
-mahad-mago: Os magos que guardam o Santuário das Trevas não terão pena de você. / Que eu seja o primeiro a não ter.
-= The mages who guard the Dark Shrine will show you no mercy. / Let me be the first.
+mahad-mago: Quem espera por você no Santuário das Trevas não terá pena. / Que eu seja o primeiro a não ter.
+= Whoever waits for you in the Dark Shrine will show no mercy. / Let me be the first.
 ? Duelar -> duelo | Ainda não -> nao
 = Duel | Not yet
 :duelo
@@ -848,7 +875,7 @@ mahad-mago: Onde você jogar, haverá uma carta com o meu rosto. / Para um mago,
 # Kisara, que saiu do labirinto.
 == kisara
 @onde 05D8
-@se-uma teana-salva magos-vencidos-cedo saiu-do-labirinto
+@se-uma teana-salva saiu-do-labirinto
 @derrota repete
 - Uma mulher de cabelo branco está sentada junto à porta, de costas para a parede.
 = A white-haired woman is sitting by the door, her back to the wall.
@@ -866,8 +893,16 @@ kisara: Quem abriu a minha jaula foi Seto. Sem dizer nada. / Como da outra vez, 
 = It was Seto who opened my cage. Without a word. / Just like the other time, when he was only a boy.
 kisara: Dizem que ele é um monstro. / Eu sei o que é um monstro. Eu carrego um.
 = They say he is a monster. / I know what a monster is. I carry one.
-kisara: É branco, é enorme, e quer sair. / Se você ficar de pé diante dele... talvez consiga trazer Seto de volta.
-= It is white, it is enormous, and it wants out. / If you can stand before it... perhaps you can bring Seto back.
+kisara: É branco, é enorme, e quer sair.
+= It is white, it is enormous, and it wants out.
+!se darknite-espera trouxe
+kisara: Se você ficar de pé diante dele... talvez consiga trazer Seto de volta.
+= If you can stand before it... perhaps you can bring Seto back.
+-> convite
+:trouxe
+kisara: Você trouxe Seto de volta. Talvez não tenha medo dele.
+= You brought Seto back. Perhaps you will not be afraid of it.
+:convite
 ? Duelar -> duelo | Recusar -> nao
 = Duel | Refuse
 :duelo
@@ -879,8 +914,8 @@ kisara: Eu entendo. Quase todos correm.
 = I understand. Almost everyone runs.
 
 == kisara-volta
-kisara: Você voltou. Ele também está acordado.
-= You came back. It is awake, too.
+kisara: Ele ainda está acordado.
+= It is still awake.
 ? Duelar -> duelo | Recusar -> nao
 = Duel | Refuse
 :duelo
@@ -894,15 +929,22 @@ kisara: Eu entendo.
 == kisara-venceu
 kisara: Você não correu. / Só uma outra pessoa nunca correu.
 = You did not run. / Only one other person never ran.
+!se darknite-espera escolheu
 kisara: Seto acha que um trono conserta o que fizeram com ele. / No fim, ele vai tentar derrubar você também.
 = Seto thinks a throne can mend what was done to him. / In the end, he will try to bring you down as well.
 kisara: Quando chegar a hora de escolher, escolha ele. / Um tesouro se toma de volta. / Não é uma ordem. É a única coisa que eu tenho para pedir.
 = When the time comes to choose, choose him. / A treasure can be taken back. / That is not an order. It is the only thing I have to ask for.
+-> fim
+:escolheu
+kisara: Seto tentou derrubar você também. / E mesmo assim você entregou tudo por ele. / Obrigada.
+= Seto tried to bring you down as well. / And still you gave up everything for him. / Thank you.
+:fim
 
 # O ladrão, que já é rei.
 == rei-dos-ladroes
 @onde 05D8
 @se atenza-vencida ladrao-vencido
+@sem darknite-espera
 @derrota repete
 - Alguém está sentado no balcão, comendo as uvas do velho. / O velho finge que não vê.
 = Someone is sitting on the counter, eating the old man's grapes. / The old man pretends not to notice.
@@ -927,13 +969,13 @@ rei-dos-ladroes: Sem pressa. Ladrão apressado acaba virando guarda.
 = No rush. A thief in a hurry ends up a guard.
 
 == rei-dos-ladroes-volta
-rei-dos-ladroes: Ainda tem uva. E eu ainda quero o Anel.
-= There are grapes left. And I still want the Ring.
+rei-dos-ladroes: O Anel é teimoso: não larga de você. / E ainda tem uva.
+= That Ring is stubborn: it won't let go of you. / And there are grapes left.
 ? Duelar -> duelo | Recusar -> nao
 = Duel | Refuse
 :duelo
-rei-dos-ladroes: Até que enfim.
-= At last.
+rei-dos-ladroes: Então vamos.
+= Let's go, then.
 !duelo rei-dos-ladroes 06 7220
 :nao
 rei-dos-ladroes: Sem pressa.
@@ -962,8 +1004,8 @@ yami-yugi: Cinco mil anos, NOME. / Enquanto você dormia, alguém tinha de ficar
 = Five thousand years, NOME. / While you slept, someone had to stay awake. That was me.
 yami-yugi: Joguei com as mãos do Yugi. / Venci duelos em seu nome, sem saber qual era o nome.
 = I played with Yugi's hands. / I won duels in your name without knowing what the name was.
-yami-yugi: Agora só falta o Santuário das Trevas. / Se vai levar para lá tudo o que nós somos, prove que aguenta o peso.
-= Now only the Dark Shrine is left. / If you mean to carry all that we are in there, prove you can bear the weight.
+yami-yugi: Falta pouco. / Se vai levar até o fim tudo o que nós somos, prove que aguenta o peso.
+= There is not much left. / If you mean to carry all that we are to the very end, prove you can bear the weight.
 ? Duelar -> duelo | Ainda não -> nao
 = Duel | Not yet
 :duelo
@@ -992,8 +1034,14 @@ yami-yugi: Um reflexo não tem para onde ir.
 == yami-yugi-venceu
 yami-yugi: Procurei um adversário assim a vida inteira. / Era só olhar para baixo.
 = I looked for an opponent like that my whole life. / All I had to do was look down.
-yami-yugi: Escute. Lá, vão lhe oferecer uma vitória fácil e uma difícil. / O Yugi escolheria a difícil. Faça como ele.
-= Listen. In there, they will offer you an easy victory and a hard one. / Yugi would choose the hard one. Do as he would.
+!se darknite-espera escolheu
+yami-yugi: Escute. No Santuário das Trevas, vão lhe oferecer uma vitória fácil e uma difícil. / O Yugi escolheria a difícil. Faça como ele.
+= Listen. In the Dark Shrine, they will offer you an easy victory and a hard one. / Yugi would choose the hard one. Do as he would.
+-> fim
+:escolheu
+yami-yugi: Ofereceram a você uma vitória fácil e uma difícil. / Você escolheu a que o Yugi escolheria.
+= They offered you an easy victory and a hard one. / You chose the one Yugi would have chosen.
+:fim
 - Na água, o reflexo agora se move na mesma hora.
 = In the water, the reflection now moves at the very same time.
 
@@ -1011,8 +1059,8 @@ yami-yugi: Escute. Lá, vão lhe oferecer uma vitória fácil e uma difícil. / 
 @se mapa-dos-santuarios reviu-o-velho
 @sem odion-vencido noah-vencido rafael-vencido marik-vencido dartz-vencido
 @uma-vez forasteiros
-velho: Que movimento! E não falo dos magos. / Cinco forasteiros, um na porta de cada santuário.
-= Business is booming! And I don't mean the mages. / Five strangers, one at the door of each shrine.
+velho: Que movimento! E não falo dos magos. / Quatro forasteiros, cada um na porta de um santuário. / E, no do mar, a maré anda esquisita.
+= Business is booming! And I don't mean the mages. / Four strangers, each at the door of a shrine. / And at the sea one, the tide has been acting strange.
 velho: Um quis saber qual é o lugar mais longe do mar. / Outro levou todas as armadilhas que eu tinha, e pediu desculpas.
 = One wanted to know which place is farthest from the sea. / Another bought every trap I had, and apologized.
 velho: E olhe esta moeda: a data dela só chega daqui a cinco mil anos! / Será que é boa?
@@ -1156,8 +1204,8 @@ noah: Tudo bem. Vou contar nuvens. / Até agora, nenhuma repetida.
 :fim
 
 == noah-volta
-noah: Duzentas e doze nuvens, e nenhuma igual! / Agora você joga?
-= Two hundred and twelve clouds, and no two alike! / Will you play now?
+noah: Nenhuma nuvem repetida até agora! / Jogamos?
+= Still no two clouds alike! / Shall we play?
 !se atenza-vencida sem-guarda
 ? Duelar -> duelo | Passar por ele -> nao | Voltar -> volta
 = Duel | Walk past him | Go back
@@ -1165,8 +1213,8 @@ noah: Duzentas e doze nuvens, e nenhuma igual! / Agora você joga?
 ? Duelar -> duelo | Agora não -> embora
 = Duel | Not now
 :duelo
-noah: Dinossauros outra vez!
-= Dinosaurs again!
+noah: Eu fico com os dinossauros!
+= I'll take the dinosaurs!
 !duelo noah 02 71F0
 :nao
 noah: Duzentas e treze...
@@ -1203,8 +1251,8 @@ noah: Posso ficar mais um pouco? / Aqui o vento não se repete.
 !se kepura-vencido vazio
 - O guarda do santuário dorme em pé. / Um homem enorme faz sombra para ele.
 = The shrine's guard is asleep on his feet. / An enormous man is standing so as to shade him.
-rafael: Fale baixo. Ele passou três noites acordado, esperando por você.
-= Keep your voice down. He was up for three nights, waiting for you.
+rafael: Fale baixo. Ele passou três noites acordado, de guarda.
+= Keep your voice down. He has been on watch for three nights.
 -> nome
 :vazio
 - Um homem enorme está sentado na relva, com as cartas em roda, como quem almoça em família.
@@ -1335,12 +1383,12 @@ marik: Ainda é noite. Eu não deixei o dia entrar.
 ? Duelar -> duelo | Agora não -> embora
 = Duel | Not now
 :duelo
-marik: Então o jogo continua.
-= Then the game goes on.
+marik: Então venha para o escuro.
+= Then step into the dark.
 !duelo marik 06 7230
 :nao
-marik: Outra vez de costas.
-= Your back again.
+marik: De costas. Como todo rei.
+= Your back. Like every king.
 -> fim
 :embora
 marik: A noite não sai do lugar.
@@ -1431,8 +1479,8 @@ dartz: A maré vai, a maré vem. / E você também.
 ? Duelar -> duelo | Agora não -> embora
 = Duel | Not now
 :duelo
-dartz: Mostre-me essa cor outra vez.
-= Show me that color again.
+dartz: Agora, mostre-me essa cor.
+= Now, show me that color.
 !duelo dartz 05 7220
 :nao
 dartz: Eu conto em séculos.
@@ -1470,8 +1518,8 @@ dartz: Volto daqui a cinco mil anos. / Diga ao outro que leve os amigos.
 = An old man stands before the secret passage. / Half his face lives in shadow.
 aknadin: Então é você. / Eu esperava que o menino do Simon fosse mais alto.
 = So it is you. / I expected Simon's boy to be taller.
-aknadin: Sou Aknadin, da Casa das Trevas. O sexto. / Pode cuspir. Os outros já cuspiram.
-= I am Aknadin, of the House of Darkness. The sixth. / Go ahead and spit. The others already have.
+aknadin: Sou Aknadin, da Casa das Trevas. O sexto. / Pode cuspir. Os outros cuspiriam.
+= I am Aknadin, of the Dark Household. The sixth. / Go ahead and spit. The others would.
 aknadin: Sim, eu abri a Câmara Proibida para Heishin. Com esta mão. / Ele prometeu um trono ao meu filho.
 = Yes, I opened the Forbidden Chamber for Heishin. With this hand. / He promised my son a throne.
 aknadin: O meu filho nem sabe que tem pai. / Ele se chama Seto.
@@ -1500,8 +1548,8 @@ aknadin: Quando chegar a sua vez... / ...escolha melhor do que eu.
 # ===== A volta, a qualquer hora ===============================================
 #
 # No disco, do labirinto até a Teana estar a salvo, e do Santuário das Trevas até os créditos, os duelos vêm em fila: não há
-# mapa nem loja no meio, não se salva, e quem é vencido ali só aparece no Duelo Livre de quem chega ao fim. Aqui, antes de
-# cada um deles dá para voltar à cidade, e a história espera onde parou. Valem também com as cenas novas desligadas.
+# mapa nem loja no meio, não se salva, e quem é vencido ali só aparece no Duelo Livre de quem chega ao fim. Aqui, depois de
+# cada vitória dá para voltar à cidade, e a história espera onde parou. Valem também com as cenas novas desligadas.
 
 == *sair-do-labirinto
 jono: Dá pra ver a saída daqui. / A Teana é durona, ela aguenta. Quer seguir, ou voltar pra cidade e arrumar o deck?
@@ -1622,6 +1670,8 @@ seto: Só resta o Santuário das Trevas de Heishin. / Volte ao Grande Santuário
 ? Duelar agora -> segue | Voltar à cidade -> volta
 = Duel now | Go back to the city
 :volta
+- A passagem do Grande Santuário leva até aqui.
+= The way in the Vast Shrine leads back here.
 !sai 33
 !mapa 15
 :segue
@@ -1637,6 +1687,8 @@ seto: Só resta o Santuário das Trevas de Heishin. / Volte ao Grande Santuário
 ? Duelar agora -> segue | Voltar à cidade -> volta
 = Duel now | Go back to the city
 :volta
+- A passagem do Grande Santuário leva até aqui.
+= The way in the Vast Shrine leads back here.
 !sai 04
 !mapa 15
 :segue
@@ -1650,6 +1702,8 @@ seto: Só resta o Santuário das Trevas de Heishin. / Volte ao Grande Santuário
 ? Duelar agora -> segue | Voltar à cidade -> volta
 = Duel now | Go back to the city
 :volta
+- A passagem do Grande Santuário leva até aqui.
+= The way in the Vast Shrine leads back here.
 !sai 25
 !mapa 15
 :segue
@@ -1663,6 +1717,8 @@ seto: Só resta o Santuário das Trevas de Heishin. / Volte ao Grande Santuário
 ? Duelar agora -> segue | Voltar à cidade -> volta
 = Duel now | Go back to the city
 :volta
+- A passagem do Grande Santuário leva até aqui.
+= The way in the Vast Shrine leads back here.
 !sai 26
 !mapa 15
 :segue

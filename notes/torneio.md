@@ -35,11 +35,11 @@ depende do nível de dificuldade.
 | 2 | Rex Raptor | 974 | 49% | 11 | **Panik** | 1625 | 48% |
 | 3 | **Téa Gardner** | 1049 | 88% | 12 | Yami Bakura | 1685 | 39% |
 | 4 | Weevil Underwood | 1133 | 37% | 13 | **Para & Dox** | 1740 | 68% |
-| 5 | **Bonz** | 1209 | 57% | 14 | Pegasus | 1793 | 34% |
-| 6 | Mai Valentine | 1287 | 66% | 15 | **Arkana** | 1850 | 38% |
-| 7 | **Mako Tsunami** | 1360 | 66% | 16 | Isis | 1900 | 39% |
+| 5 | **Bonz** | 1209 | 57% | 14 | Pegasus | 1793 | 36% |
+| 6 | Mai Valentine | 1287 | 66% | 15 | **Arkana** | 1851 | 37% |
+| 7 | **Mako Tsunami** | 1372 | 64% | 16 | Isis | 1900 | 39% |
 | 8 | Bandit Keith | 1434 | 46% | 17 | **Joey Wheeler** | 1956 | 56% |
-| 9 | **Espa Roba** | 1500 | 47% | 18 | Kaiba | 2013 | 54% |
+| 9 | **Espa Roba** | 1500 | 45% | 18 | Kaiba | 2013 | 54% |
 <!-- fim da tabela -->
 
 Em negrito, os novos. A força sobe em degraus de uns 50 a 100 pontos. No disco ela dá
@@ -65,10 +65,10 @@ Kaiba.
 | **Mokuba Kaiba** `mokuba` | Saggi the Dark Clown, Ryu-kishin, Battle Ox | Kaiba, desbotado |
 | **Téa Gardner** `tea` | Shining Friendship, Magician of Faith, Petit Angel | Teana |
 | **Bonz** `bonz` | Armored Zombie, Dragon Zombie, Pumpking the King of Ghosts | Pumpking the King of Ghosts |
-| **Mako Tsunami** `mako` | The Legendary Fisherman, Kairyu-shin, Fortress Whale | High Tide Gyojin |
+| **Mako Tsunami** `mako` | The Legendary Fisherman, Kairyu-shin, Jellyfish | High Tide Gyojin |
 | **Espa Roba** `espa-roba` | Jinzo, Cyber Commander, Machine King | Jinzo #7 |
 | **Panik** `panik` | Castle of Dark Illusions, Reaper of the Cards, King of Yamimakai | King of Yamimakai |
-| **Para & Dox** `para-e-dox` | Gate Guardian, Labyrinth Wall, Wall Shadow | Gate Guardian |
+| **Para & Dox** `para-e-dox` | Labyrinth Wall, Wall Shadow, Dungeon Worm; o Gate Guardian, raríssimo | Gate Guardian |
 | **Arkana** `arkana` | Dark Magician, Magician of Black Chaos, Illusionist Faceless Mage | Dark Magician, de outra cor |
 | **Joey Wheeler** `joey` | Red-eyes B. Dragon, Time Wizard, Flame Swordsman | o das falas do disco |
 
@@ -90,8 +90,8 @@ Onde e quando cada um aparece está em [A história](historia.md#os-encontros).
 | **Karim** `karim` | The Judgement Hand, Judge Man, Millennium Golem | Judge Man |
 | **Dartz** `dartz` | Levia-Dragon - Daedalus, Kairyu-shin, Soul Hunter | Aqua Madoor, mais claro |
 | **Odion** `odion` | Mystical Beast of Serket, Trap Master, e uma armadilha em quase todo duelo | Guardian of the Labyrinth |
-| **Noah Kaiba** `noah` | Shinato, King of a Higher Plane, Shining Angel, Bracchio-raidus | Kaiba, de outra cor |
-| **Marik** `marik` | The Masked Beast, Mask of Darkness, Dark Necrofear | Sectarian of Secrets |
+| **Noah Kaiba** `noah` | Shinato, King of a Higher Plane (por ritual), Shining Angel, Bracchio-raidus | Kaiba, de outra cor |
+| **Marik** `marik` | The Masked Beast (por ritual), Mask of Darkness, Dark Necrofear | Sectarian of Secrets |
 | **Rafael** `rafael` | Guardian Eatos, Celtic Guardian, e um equipamento para cada um | Celtic Guardian |
 | **Kisara** `kisara` | Blue-eyes White Dragon, Luster Dragon, Maiden of the Moonlight | Maiden of the Moonlight, quase branca |
 | **Rei dos Ladrões** `rei-dos-ladroes` | Dark Necrofear, Summoned Skull, Soul Hunter | Yami Bakura, de outra cor |
@@ -171,9 +171,9 @@ POW, com **uma carta por vitória** (entre parênteses, com cinco):
 | começo | até Rex Raptor | 256 (52) | 1024 (205) | 2048 (410) | 2048 (410) |
 | torneio | de Téa a Espa Roba | 205 (41) | 683 (137) | 2048 (410) | 2048 (410) |
 | fim do torneio | de Shadi a Kaiba | 146 (30) | 512 (103) | 1024 (205) | 2048 (410) |
-| magos | da volta ao Egito aos cinco magos, Odion e Noah | 79 (16) | 205 (41) | 410 (82) | 512 (103) |
-| grão-magos | os cinco, Kisara, Mahad, Rafael, Marik e Dartz | 68 (14) | 146 (30) | 256 (52) | 341 (69) |
-| labirinto | do Labyrinth Mage aos Guardiões | 64 (13) | 102 (21) | 158 (32) | 205 (41) |
+| magos | da volta ao Egito aos cinco magos, Odion, Noah e Mai (Batalha) | 79 (16) | 205 (41) | 410 (82) | 512 (103) |
+| grão-magos | os cinco Sumos Magos, Rafael, Marik, Dartz, Kisara, Rei dos Ladrões, Mahad e Joey (Batalha) | 68 (14) | 146 (30) | 256 (52) | 341 (69) |
+| labirinto | do Labyrinth Mage aos Guardiões, Yami Yugi, Aknadin e Kaiba (Batalha) | 64 (13) | 102 (21) | 158 (32) | 205 (41) |
 | últimos | de Heishin 2nd a Nitemare, e o primeiro Heishin | 64 (13) | 85 (17) | 114 (23) | 146 (30) |
 <!-- fim da tabela -->
 
@@ -248,8 +248,9 @@ barato, nem o melhor:
 | DarkNite e Nitemare | trazem o Dark Paladin, que ao chegar destrói o seu Dragão mais forte |
 | Yami Yugi, no Duelo Livre | Buster Blader e Dark Paladin |
 
-- **A resposta é só para ele.** O Twin-headed Thunder Dragon é do tipo Trovão, e nada disso
-  o alcança; quem joga com um pouco de cada coisa enfrenta os mesmos adversários de antes.
+- **A resposta é quase só para ele.** O Twin-headed Thunder Dragon é do tipo Trovão: Buster
+  Blader, Dark Paladin e Dragon Capture Jar não o alcançam (as outras respostas, sim). E quem
+  joga com um pouco de cada coisa enfrenta os mesmos adversários de antes.
 
 Em duelos [simulados](dificuldade.md#medir), com a IA do jogo dos dois lados e no nível
 padrão, o deck dos três Meteor caiu de 61% para 57% de vitórias contra DarkNite e de 69%

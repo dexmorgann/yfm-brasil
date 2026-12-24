@@ -28,6 +28,7 @@ E de uma magia, armadilha, ritual ou equipamento (`feitico`):
 """
 from pathlib import Path
 
+VERSAO = "1.2"                              # a dos quatro mods desta edição, na tela Mods
 EM_PORTUGUES = Path(__file__).resolve().parents[3] / "languages/pt.txt"
 TEXTO_DA_CARTA = 0xD100                     # o número do texto de uma carta do disco, somado ao dela
 RITUAL_PEQUENO = "ritual até o nível 6"     # em `equipa`: o que sai de um ritual, até esse nível
@@ -141,24 +142,24 @@ CARTAS = [
           "He fights only for the worthy. No one sees his blow coming."),
     carta("gearfried", "Gearfried the Iron Knight", "Warrior", "Earth", 4, 1800, 1600,
           "Monster Tamer", ("Hard Armor", 0, 30, 95),
-          "O corpo é de ferro: nenhuma arma serve nele, nem faz falta.",
-          "His body is iron: no weapon fits him, and none is missed."),
+          "O corpo é de ferro. Dizem que espada nenhuma o arranhou até hoje.",
+          "His body is iron. They say no sword has ever left a scratch on it."),
     carta("rocket-warrior", "Rocket Warrior", "Warrior", "Light", 4, 1500, 1300,
           "Kojikocy", ("Cyber Commander", 180, 120, 110),
           "Vira foguete, acerta o alvo e volta a pé, como se nada fosse.",
           "Turns into a rocket, hits the mark and walks back whistling."),
     carta("jinzo", "Jinzo", "Machine", "Dark", 6, 2400, 1500,
           "Labyrinth Tank", ("Jinzo #7", 0, 110, 85),
-          "Meio homem, meio máquina. Os olhos dele desarmam armadilhas.",
-          "Half man, half machine. His eyes take traps apart."),
+          "Meio homem, meio máquina. Ninguém sabe qual das metades sorri.",
+          "Half man, half machine. No one knows which half is smiling."),
     carta("insect-queen", "Insect Queen", "Insect", "Earth", 7, 2200, 2400,
           "Javelin Beetle", ("Kwagar Hercules", 90, 110, 100),
           "Cada inseto do campo é seu súdito, e também o seu jantar.",
           "Every insect on the field is her subject, and her supper too."),
     carta("legendary-fisherman", "The Legendary Fisherman", "Warrior", "Water", 5, 1850, 1600,
           "Giltia the D. Knight", ("High Tide Gyojin", 340, 100, 105),
-          "Cavalga um tubarão e some no mar antes que alguém revide.",
-          "He rides a shark, and is gone before anyone strikes back."),
+          "Cavalga um tubarão e conhece cada onda pelo nome.",
+          "He rides a shark and knows every wave by name."),
     carta("dark-necrofear", "Dark Necrofear", "Fiend", "Dark", 8, 2200, 2800,
           "Soul Hunter", ("The Shadow Who Controls the Dark", 180, 90, 100),
           "A boneca nos braços dela pisca quando ninguém está olhando.",
@@ -177,8 +178,8 @@ CARTAS = [
           "Three barrels spin before they fire. Pray that they miss."),
     carta("amazoness-swords-woman", "Amazoness Swords Woman", "Warrior", "Earth", 4, 1500, 1600,
           "Kojikocy", ("Kanan the Swordmistress", 15, 130, 100),
-          "A floresta a criou. Quem a ataca é quem sente primeiro.",
-          "The forest raised her. Whoever strikes her feels it first."),
+          "A floresta a criou. A espada foi ela mesma quem fez.",
+          "The forest raised her. The sword she made herself."),
     # --- fracas, para os decks de quem começa e dos primeiros adversários ---
     carta("black-dragons-chick", "Black Dragon's Chick", "Dragon", "Dark", 1, 800, 500,
           "Petit Dragon", ("Baby Dragon", 220, 45, 65),
@@ -226,8 +227,8 @@ CARTAS = [
           "It hovers over the field and waits. It knows that it has time."),
     carta("newdoria", "Newdoria", "Fiend", "Dark", 4, 1200, 800,
           "Terra the Terrible", ("Ogre of the Black Shadow", 300, 70, 85),
-          "Quem derruba este demônio cai junto. Poucos querem tentar.",
-          "Whoever brings this fiend down falls with it. Few care to try."),
+          "Um demônio que não sabe perder. Ninguém se oferece para ensinar.",
+          "A fiend who does not know how to lose. No one offers to teach him."),
     carta("harpie-girl", "Harpie Girl", "Winged Beast", "Wind", 2, 500, 500,
           "Droll Bird", ("Harpie Lady", 40, 100, 118),
           "A caçula do ninho. Já voa bem, mas ainda erra o pouso.",
@@ -300,14 +301,14 @@ CARTAS = [
             equipa=(["Light"], 700, 0)),
     feitico("ritual-weapon", "Ritual Weapon", "Equip", "Invigoration",
             ("Silver Bow and Arrow", 40, 140, 100), "ultra",
-            "Só em quem veio de um ritual, até o nível 6: +1500 de ATK e DEF.",
-            "Only for those a ritual calls, up to level 6: +1500 ATK and DEF.",
+            "Só em monstros de ritual, até o nível 6: +1500 de ATK e DEF.",
+            "Only for ritual monsters, up to level 6: +1500 ATK and DEF.",
             equipa=([RITUAL_PEQUENO], 1500, 1500)),
     # --- magias e armadilhas ---
     feitico("enemy-controller", "Enemy Controller", "Magic", "Stop Defense",
             ("Stop Defense", 200, 100, 110), "super",
-            "Esquerda, direita, A, B! O monstro mais forte do adversário vai para a defesa.",
-            "Left, right, A, B! The opponent's strongest monster goes to defense.",
+            "Esquerda, direita, A, B! O monstro em ataque mais forte do adversário vai para a defesa.",
+            "Left, right, A, B! The opponent's strongest attacking monster goes to defense.",
             efeitos=[{"do": "defense", "which": "strongest"}], no_lugar=True, ia="Spellbinding Circle"),
     feitico("hammer-shot", "Hammer Shot", "Magic", "Warrior Elimination",
             ("Axe of Despair", 0, 40, 115), "ultra",
@@ -321,7 +322,7 @@ CARTAS = [
             efeitos=[{"do": "damage", "amount": "attacker"}]),
     feitico("draining-shield", "Draining Shield", "Trap", "Fake Trap",
             ("Swords of Revealing Light", 100, 90, 110), "super",
-            "Para o ataque, e você ganha em LP o ATK do monstro que atacou.",
+            "Detém o ataque, e você ganha em LP o ATK do monstro que atacou.",
             "Stops the attack, and you gain LP equal to the attacking monster's ATK.",
             efeitos=[{"do": "heal", "amount": "attacker"}]),
 ]
@@ -478,7 +479,7 @@ def receita(ritual, oferta, feito):
 def mod(do_disco):
     """O mod.json de mods/cartas-novas; `do_disco` são as 722, por nome."""
     return {
-        "id": "cartas-novas", "name": "Cartas novas", "version": "1.1", "author": "recomp-br",
+        "id": "cartas-novas", "name": "Cartas novas", "version": VERSAO, "author": "recomp-br",
         "description": f"{len(CARTAS)} cartas das gerações seguintes, com a figura de uma carta parecida do seu disco "
                        "em outras cores, e rituais que também aceitam os monstros da mão.",
         # Depois dele: os decks do equilíbrio substituem os do disco, e estas

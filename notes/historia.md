@@ -44,20 +44,21 @@ E havia um jeito de juntar os dois. Quem vencia os cinco Sumos Magos *antes* de 
 Teana ia do labirinto direto para o Santuário das Trevas, sem duelar com Seto: eram
 sete duelos sem salvar, do primeiro irmão aos créditos.
 
-Aqui, **antes de cada um desses duelos o adversário pergunta**: «Duelar agora» ou
-«Voltar à cidade». Quem volta sai no mapa, diante da loja escondida. Dá para salvar,
-mexer no deck, enfrentar no Duelo Livre quem acabou de perder e, quando quiser,
-continuar de onde parou:
+Aqui, **depois de cada vitória lá dentro, Jono ou o próximo adversário pergunta** se
+você segue ou prefere «Voltar à cidade». Quem volta sai no mapa, diante da loja
+escondida. Dá para salvar, mexer no deck, enfrentar no Duelo Livre quem acabou de perder
+e, quando quiser, continuar de onde parou:
 
 | Parou em | Para continuar |
 | --- | --- |
 | O labirinto | Falar com Jono na arena da loja escondida. Quem já chegou até Seto vai direto a ele. |
 | O Santuário das Trevas | Entrar no Grande Santuário: a passagem leva a quem ficou esperando. |
 
-Ninguém precisa ser vencido de novo, e as cenas compridas não se repetem. O labirinto
-agora acaba igual para todos: no duelo com Seto e, com os cinco Sumos Magos vencidos, na
-passagem do Grande Santuário. O Heishin do golpe, que quase ninguém vence naquela
-noite, entra no Duelo Livre quando o Heishin do fim perde.
+Ninguém precisa ser vencido de novo, menos os irmãos do labirinto por quem saiu de lá
+antes de chegar a Seto, e as cenas compridas não se repetem. O labirinto agora acaba
+igual para todos: no duelo com Seto e, com os cinco Sumos Magos vencidos, na passagem do
+Grande Santuário. O Heishin do golpe, que quase ninguém vence naquela noite, entra no
+Duelo Livre quando o Heishin do fim perde.
 
 ## Os encontros
 
@@ -84,7 +85,7 @@ créditos, entram todos, também os que ficaram pelo caminho.
 
 | Quem | Quando | Força |
 | --- | --- | --: |
-| **Solomon Muto** | Na primeira loja, até o duelo com Mokuba. | 860 |
+| **Solomon Muto** | Na primeira loja, até o duelo com Mokuba. | 845 |
 | *Mokuba* | Depois de Weevil: o que Kaiba anda sonhando. | |
 | **Joey (Reino)** | Depois de Mai, com o deck do Reino dos Duelistas. | 1395 |
 | **Yugi Muto** | Depois de Shadi, do outro lado da porta. | 1655 |
@@ -104,14 +105,14 @@ Mokuba. A força é a do deck: o ATK do monstro mais forte que ele costuma ter n
 | **Shada** | No Vale dos Reis, com o mapa dos santuários. | 1830 |
 | **Mana, a Maga** | Na loja escondida. | 1885 |
 | **Mahad, Mago Negro** | No Vale dos Reis, depois de falar com Mana. | 2290 |
-| *o dono da loja* | Na segunda visita à loja escondida: cinco forasteiros, um na porta de cada santuário. | |
+| *o dono da loja* | Na segunda visita à loja escondida: quatro forasteiros na porta dos santuários, e uma maré esquisita no quinto. | |
 | **Dartz** | No santuário do mar. | 2290 |
 | **Odion** | No santuário da floresta. | 2090 |
 | **Noah Kaiba** | No santuário da montanha. | 2090 |
 | **Marik** | No santuário do deserto. | 2180 |
 | **Rafael** | No santuário da campina. | 2150 |
 | **Kisara** | Na loja escondida, depois do labirinto. | 2130 |
-| **Rei dos Ladrões** | Na loja escondida, depois de vencer a montanha. | 2230 |
+| **Rei dos Ladrões** | Na loja escondida, depois de vencer a montanha, enquanto os Itens não se perdem. | 2230 |
 | **Yami Yugi** | No Vale dos Reis, com os cinco Sumos Magos vencidos. | 2420 |
 | **Aknadin** ⚔ | No Grande Santuário, diante da passagem secreta. | 2440 |
 
@@ -121,7 +122,7 @@ ao mapa. Quem vence um deles também volta ao mapa, para poder salvar e arrumar 
 antes do guarda, com quem perder é fim de jogo. Vencido o Sumo Mago, o santuário fica
 vazio, e o forasteiro continua lá.
 
-Depois dos créditos do último duelo vem um epílogo.
+Depois do último duelo, antes dos créditos, vem um epílogo.
 
 <details>
 <summary><b>O fio que liga tudo (conta a história inteira)</b></summary>
@@ -144,7 +145,7 @@ delas falou, e foi assim que Heishin entrou.
   que não sabe de nada e vai ser usado como chave. É por isso que, no fim, poupar
   Seto pesa mais do que o tesouro.
 - O príncipe volta do futuro, e a porta por onde ele veio não se fecha direito. Por ela
-  passam quatro pessoas de cinco mil anos depois, uma para cada santuário. **Marik** quer
+  passam quatro pessoas de cinco mil anos depois, cada uma para um santuário. **Marik** quer
   o rei por causa de quem a família dele vive embaixo da terra, vigiando um túmulo.
   **Odion** vem atrás do irmão. **Noah** quer ver um mundo que não acaba. **Rafael**
   pediu o lugar mais longe do mar. **Dartz** não usou porta nenhuma: já era velho quando

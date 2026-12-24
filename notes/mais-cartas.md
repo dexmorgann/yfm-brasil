@@ -17,8 +17,8 @@ iniciais usam só as 722 do disco, na mesma proporção.
 
 O número ao lado de cada adversário é **de quantas em quantas vitórias** ele dá a carta, em
 média, com nota S ou A por força e uma carta por vitória. *Cartas por vitória* divide a
-conta por 3 ou por 5. Por técnica, magias, armadilhas, rituais e equipamentos saem duas
-vezes mais, e os monstros, um pouco menos ([as regras](torneio.md#os-prêmios)).
+conta por 3 ou por 5. Por técnica, magias, armadilhas, rituais e equipamentos saem o
+dobro das vezes, e os monstros, pouco mais da metade ([as regras](torneio.md#os-prêmios)).
 
 ## As dos decks iniciais
 
@@ -31,7 +31,7 @@ Fracas de propósito: dão cara nova ao começo do jogo sem o tornar mais fácil
 | Mystic Tomato | Planta | 1400/1100 | Floresta | incomum | Forest Mage 43 · Villager 1 43 · Yami Bakura 43 |
 | Shining Angel | Fada | 1400/800 | Anjos | incomum | Kisara 29 · Noah Kaiba 30 · Shada 38 · Shadi 43 · e mais 3 |
 | Marauding Captain | Guerreiro | 1200/400 | Guerreiros | incomum | Karim 33 · Joey (Batalha) 34 · Jono 43 · Mage Soldier 43 |
-| Apprentice Magician | Mago | 400/800 | Anjos, Magos | comum | Arkana 33 · Mana, a Maga 38 · Teana 43 · Mana 44 |
+| Apprentice Magician | Mago | 400/800 | Anjos, Magos | comum | Arkana 33 · Mana, a Maga 39 · Teana 43 · Mana 47 |
 | Cure Mermaid | Peixe | 1500/800 | Mar | incomum | Mako Tsunami 37 · Isis 43 · Villager 2 43 |
 | UFO Turtle | Máquina | 1400/1200 | Máquinas | incomum | Espa Roba 34 · Bandit Keith 43 |
 | Pyramid Turtle | Zumbi | 1200/1400 | Mortos-vivos | incomum | Rei dos Ladrões 32 · Bonz 43 · Villager 3 43 · Bakura, o Ladrão 50 |
@@ -40,13 +40,13 @@ Fracas de propósito: dão cara nova ao começo do jogo sem o tornar mais fácil
 | Sonic Bird | Besta Alada | 1400/1000 | Tempestade | incomum | Mai (Batalha) 35 · Mai Valentine 43 · Mountain Mage 43 |
 | Gilasaurus | Dinossauro | 1400/400 | Deserto | incomum | Noah Kaiba 30 · Desert Mage 43 · Rex Raptor 43 |
 | Black Dragon's Chick | Dragão | 800/500 | Dragões, Trevas | comum | Joey Wheeler 27 · Joey (Reino) 42 · Jono 43 · Jono 2nd 43 · e mais 2 |
-| Gigobyte | Réptil | 350/300 | Dragões, Floresta, Mar, Máquinas, Deserto | comum | Mako Tsunami 35 · Simon Muran 43 · Villager 2 43 · Sacerdotisa Isis 45 |
+| Gigobyte | Réptil | 350/300 | Dragões, Floresta, Mar, Máquinas, Deserto | comum | Mako Tsunami 35 · Simon Muran 43 · Villager 2 43 · Sacerdotisa Isis 49 |
 | Babycerasaurus | Dinossauro | 500/500 | Dragões, Guerreiros, Feras, Deserto | comum | Desert Mage 43 · Rex Raptor 43 |
-| Dandylion | Planta | 300/300 | Floresta, Feras | comum | Mahad 41 · Forest Mage 43 · Simon Muran 43 · Villager 1 43 · e mais 2 |
+| Dandylion | Planta | 300/300 | Floresta, Feras | comum | Forest Mage 43 · Simon Muran 43 · Villager 1 43 · Weevil Underwood 43 · e mais 2 |
 | Nimble Momonga | Besta | 1000/100 | Floresta, Guerreiros, Feras, Tempestade | incomum | Forest Mage 43 · Villager 1 43 · Joey (Reino) 44 · Mokuba Kaiba 48 |
 | Winged Kuriboh | Fada | 300/200 | Floresta, Anjos, Magos, Mar | comum | Yugi Muto 37 · Simon Muran 43 · Teana 43 · Teana 2nd 43 · e mais 3 |
-| Silent Swordsman LV3 | Guerreiro | 1000/1000 | Anjos, Guerreiros, Máquinas | incomum | Yami Yugi 22 · Yugi Muto 38 · Mage Soldier 43 · Meadow Mage 43 · e mais 1 |
-| Silent Magician LV4 | Mago | 1000/1000 | Anjos, Magos | incomum | Yugi Muto 38 · Mana, a Maga 39 · Pegasus 43 · Mahad 44 · e mais 2 |
+| Silent Swordsman LV3 | Guerreiro | 1000/1000 | Anjos, Guerreiros, Máquinas | incomum | Yami Yugi 22 · Yugi Muto 39 · Mage Soldier 43 · Meadow Mage 43 · e mais 1 |
+| Silent Magician LV4 | Mago | 1000/1000 | Anjos, Magos | incomum | Yugi Muto 39 · Mana, a Maga 41 · Pegasus 43 · Téa Gardner 48 · e mais 2 |
 | Nimble Angler | Peixe | 600/100 | Mar, Tempestade | comum | Mako Tsunami 35 · Ocean Mage 43 · Villager 2 43 |
 | Ancient Gear | Máquina | 100/800 | Máquinas, Tempestade, Deserto | comum | Espa Roba 32 · Bandit Keith 43 · Villager 3 43 · Solomon Muto 44 |
 | Spirit Reaper | Zumbi | 300/200 | Magos, Mortos-vivos, Trevas, Deserto | comum | Marik 34 · Bonz 40 · Villager 3 43 · Yami Bakura 43 · e mais 1 |
@@ -101,8 +101,8 @@ resto. Os três monstros também caem de quem os tem no deck, sem ritual nenhum.
 
 ## Os equipamentos
 
-Os do disco somam 500 de ATK e de DEF. Estes somam mais, só de ATK, e servem em menos
-monstros.
+Quase todos os do disco somam 500 de ATK e de DEF (o Megamorph, 1000). Estes somam mais do
+que 500, só o Ritual Weapon também na DEF, e servem em menos monstros.
 
 <!-- tabela: equipamentos-novos -->
 | Carta | O que faz | Raridade | Quem dá |
@@ -110,7 +110,7 @@ monstros.
 | Fusion Sword Murasame Blade | Uma espada que não aceita outra mão: só em Guerreiros, +800 de ATK. | super | High Mage Kepura 341 · Joey (Batalha) 341 · Rafael 341 · Jono 2nd 512 · e mais 3 |
 | 7 Completed | Três setes, e a sorte vira aço: só em Máquinas, +700 de ATK. | super | Guardian Sebek 256 · Bandit Keith 2048 · Espa Roba 2048 |
 | Shine Palace | Um palácio feito de manhã: só em monstros de LUZ, +700 de ATK. | super | Kaiba (Batalha) 256 · Seto 2nd 256 · Kisara 341 · Rafael 341 · e mais 2 |
-| Ritual Weapon | Só em quem veio de um ritual, até o nível 6: +1500 de ATK e DEF. | ultra | Aknadin 410 · Labyrinth Mage 410 · High Mage Martis 683 · Mahad, Mago Negro 683 · e mais 2 |
+| Ritual Weapon | Só em monstros de ritual, até o nível 6: +1500 de ATK e DEF. | ultra | Aknadin 410 · Labyrinth Mage 410 · High Mage Martis 683 · Mahad, Mago Negro 683 · e mais 2 |
 <!-- fim da tabela -->
 
 O **Ritual Weapon** serve em sete monstros: Yamadron, Millennium Shield, Fiend's Mirror,
@@ -121,15 +121,15 @@ Performance of Sword, Hungry Burger, Dokurorider e Mask of Shine & Dark.
 <!-- tabela: magias-novas -->
 | Carta | Tipo | O que faz | Raridade | Quem dá |
 | --- | --- | --- | --- | --- |
-| Enemy Controller | Magia | Esquerda, direita, A, B! O monstro mais forte do adversário vai para a defesa. | super | Seto 3rd 146 · Kaiba (Batalha) 171 · Seto 2nd 171 · Noah Kaiba 341 · e mais 1 |
+| Enemy Controller | Magia | Esquerda, direita, A, B! O monstro em ataque mais forte do adversário vai para a defesa. | super | Seto 3rd 146 · Kaiba (Batalha) 171 · Seto 2nd 171 · Noah Kaiba 341 · e mais 1 |
 | Hammer Shot | Magia | O martelo cai sobre o monstro mais forte do adversário e o destrói. | ultra | DarkNite 186 · Heishin 2nd 186 · Aknadin 256 · Marik 410 |
 | Magic Cylinder | Armadilha | Engole o ataque e o cospe de volta: quem atacou perde em LP o ATK do próprio monstro. | lendária | Nitemare 256 · Seto 3rd 256 · Guardian Sebek 341 · Yami Yugi 341 · e mais 2 |
-| Draining Shield | Armadilha | Para o ataque, e você ganha em LP o ATK do monstro que atacou. | super | Dartz 256 · High Mage Secmeton 256 · Rafael 256 · Mana, a Maga 341 · e mais 3 |
+| Draining Shield | Armadilha | Detém o ataque, e você ganha em LP o ATK do monstro que atacou. | super | Dartz 256 · High Mage Secmeton 256 · Rafael 256 · Mana, a Maga 341 · e mais 3 |
 <!-- fim da tabela -->
 
 O **Hammer Shot** destrói um monstro só, o mais forte; o Raigeki do disco destrói todos. As
-duas armadilhas param **qualquer** ataque: no disco, só o Widespread Ruin para um de mais de
-3000, e nenhuma devolve o golpe.
+duas armadilhas detêm **qualquer** ataque: no disco, só o Widespread Ruin e o Fake Trap detêm
+um de mais de 3000, e nenhum devolve o golpe.
 
 ## De onde vem a figura
 

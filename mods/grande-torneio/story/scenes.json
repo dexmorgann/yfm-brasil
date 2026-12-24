@@ -430,7 +430,6 @@
    "won": "0x9D",
    "any": [
     "0x3F",
-    "0x6D",
     "0xAD"
    ],
    "unless": "0x9D",
@@ -446,7 +445,10 @@
     "0x39",
     "0x7B"
    ],
-   "unless": "0xA0",
+   "unless": [
+    "0xAB",
+    "0xA0"
+   ],
    "loss": "again"
   },
   {
@@ -783,7 +785,10 @@
    "setting": "cenas",
    "won": "0xA0",
    "if": "0x9F",
-   "unless": "0xA0",
+   "unless": [
+    "0xAB",
+    "0xA0"
+   ],
    "loss": "again"
   },
   {

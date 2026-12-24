@@ -109,9 +109,10 @@ magia para quando já têm um monstro em campo. Aqui:
   nem no deck, nem nas suas cartas viradas, nem para os chefes que no disco espiam.
 - **Fundem em qualquer turno**, também depois de perder a primeira fusão, e sem limite
   de ATK. Se a mão não tem fusão, não há fusão. Com os decks desta edição isso dá uma
-  fusão no primeiro turno em 18% dos duelos, na média: de 2% (High Mage Anubisius) a 43%
-  (Jono). A sua primeira mão, com um deck inicial, tem uma que vale a pena em 61% das
-  vezes; a deles, em 31%, porque trocam peças fracas por monstros que já vêm fortes.
+  fusão no primeiro turno em quase um de cada cinco duelos, na média: de 2% (High Mage
+  Anubisius) a 43% (Jono). A sua primeira mão, com um deck inicial, tem uma que vale a
+  pena em 61% das vezes; a deles, em 31%, porque trocam peças fracas por monstros que já
+  vêm fortes.
 - **Com menos de 10 cartas no deck**, em vez de parar, fundem duas cartas quando nada
   do que têm segura o seu monstro.
 - **Magia na hora certa, com ou sem monstro em campo**: se o seu melhor monstro está
@@ -132,8 +133,10 @@ magia para quando já têm um monstro em campo. Aqui:
   uma a cada dez contra o Kaiba do torneio e quase nenhuma no começo.
 
 Contra os primeiros adversários é bem mais dura que o nível padrão (um deck inicial
-vence Simon em 66% dos duelos, e não em quase todos); do Kaiba em diante as duas se
-igualam.
+vence Simon em 67% dos duelos, e não em quase todos). Do Kaiba em diante as duas se
+igualam, menos contra os últimos: Heishin, Seto, DarkNite e Nitemare veem as suas cartas
+viradas no nível padrão, e aqui não. Contra eles ela é um pouco mais fácil (um deck variado
+vence DarkNite em 45% dos duelos, e não em 35%).
 Todos os números estão na linha dela em `ai_levels.c` e no alto de `ai_planner.c`
 (`WORTH_CLEARING`, `AMBUSH_MARGIN`).
 
@@ -145,7 +148,7 @@ a chance de fundir dele, em %.
 
 - Abaixo do 20, ele começa com 7000 pontos de vida.
 - A partir do 41, a sorte dos prêmios sobe com o degrau (até +60%).
-- A partir do 80, funde sem limite e passa a escolher entre 6 a 10 cartas.
+- A partir do 80, funde sem limite e passa a escolher entre 6 e 10 cartas.
 
 O degrau aparece no começo do duelo.
 
@@ -224,8 +227,8 @@ adversário), `ai_brain_test.c` (a ligação com o duelo) e `level_note_test.c`.
 
 Os testes conferem as regras em duelos montados por eles. A IA também foi vista
 jogando no programa de verdade, com o [disco de mentira](torneio.md#o-que-já-foi-visto-e-o-que-falta):
-os 18 do torneio por 12 turnos cada no nível Torneio KaibaCorp (180 jogadas), os
-outros 18 personagens novos por até 9 (131 jogadas) e cada nível por 8 turnos.
+os 18 do torneio por 12 turnos cada no nível Torneio KaibaCorp (180 jogadas), 18 dos
+outros 23 personagens novos por até 9 (131 jogadas) e cada nível por 8 turnos.
 Todas as jogadas foram a carta mais forte ou uma das exceções daqui.
 O mesmo duelo dá as mesmas jogadas, carta por carta, no Windows, no Linux e no
 Android.

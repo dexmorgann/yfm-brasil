@@ -9,15 +9,15 @@ dele: dois jogos novos quase nunca começam iguais.
 | **Dragões** | dragões, répteis, dinossauros, fogo | Masked Dragon | Black Dragon's Chick, Gigobyte, Babycerasaurus | 958 | 1430 |
 | **Floresta** | plantas, insetos, bichos do mato | Mystic Tomato | Dandylion, Nimble Momonga, Winged Kuriboh, Gigobyte | 952 | 1407 |
 | **Anjos** | fadas, com alguns guerreiros e magos | Shining Angel | Winged Kuriboh, Silent Magician LV4, Silent Swordsman LV3, Apprentice Magician | 958 | 1450 |
-| **Guerreiros** | guerreiros e homens-fera | Marauding Captain | Kaibaman, Silent Swordsman LV3, Babycerasaurus, Nimble Momonga | 943 | 1364 |
-| **Magos** | magos, trovões, fadas | Apprentice Magician | Silent Magician LV4, Winged Kuriboh, Spirit Reaper, Newdoria | 915 | 1435 |
+| **Guerreiros** | guerreiros | Marauding Captain | Kaibaman, Silent Swordsman LV3, Babycerasaurus, Nimble Momonga | 943 | 1364 |
+| **Magos** | magos, com fadas e demônios | Apprentice Magician | Silent Magician LV4, Winged Kuriboh, Spirit Reaper, Newdoria | 915 | 1435 |
 | **Mar** | peixes, criaturas da água, sereias | Cure Mermaid | Nimble Angler, Gigobyte, Winged Kuriboh | 958 | 1304 |
-| **Máquinas** | máquinas, rochas, dragões | UFO Turtle | Ancient Gear, Kaibaman, Silent Swordsman LV3, Gigobyte | 942 | 1406 |
+| **Máquinas** | máquinas, com guerreiros e rochas | UFO Turtle | Ancient Gear, Kaibaman, Silent Swordsman LV3, Gigobyte | 942 | 1406 |
 | **Mortos-vivos** | zumbis, demônios | Pyramid Turtle | Spirit Reaper, Giant Germ, Newdoria, Kaibaman | 949 | 1298 |
-| **Feras** | feras, homens-fera, aves | Giant Rat | Nimble Momonga, Harpie Girl, Dandylion, Babycerasaurus | 955 | 1336 |
+| **Feras** | feras e algumas aves | Giant Rat | Nimble Momonga, Harpie Girl, Dandylion, Babycerasaurus | 955 | 1336 |
 | **Trevas** | demônios, dragões, sombras | Giant Germ | Newdoria, Black Dragon's Chick, Spirit Reaper, Kaibaman | 947 | 1386 |
-| **Tempestade** | trovões e aves | Sonic Bird | Harpie Girl, Ancient Gear, Nimble Angler, Nimble Momonga | 956 | 1330 |
-| **Deserto** | dinossauros e rochas | Gilasaurus | Babycerasaurus, Ancient Gear, Spirit Reaper, Gigobyte | 945 | 1368 |
+| **Tempestade** | trovões, aves, água e máquinas | Sonic Bird | Harpie Girl, Ancient Gear, Nimble Angler, Nimble Momonga | 956 | 1330 |
+| **Deserto** | rochas, dinossauros, ossos antigos | Gilasaurus | Babycerasaurus, Ancient Gear, Spirit Reaper, Gigobyte | 945 | 1368 |
 | *no disco* | *um só conjunto* |  |  | *884* | *1433* |
 <!-- fim da tabela -->
 
@@ -58,7 +58,7 @@ Cada tema é uma ficha em
 
 ```python
 dict(nome="Deserto", marca=0x10B, tipos={"Dinosaur": 4.5, "Rock": 3, "Zombie": .4},
-     terreno={"Wasteland": 1}, equipamentos=["Raise Body Heat", "Invigoration", "Steel Shell"],
+     terreno={"Wasteland": 1}, equipamentos=["Raise Body Heat", "Invigoration", "Beast Fangs"],
      nova="Gilasaurus",
      mais_novas={"Babycerasaurus": 2, "Ancient Gear": 1, "Spirit Reaper": 1, "Gigobyte": 1},
      tiragem=(15, 11, 4, 1)),

@@ -40,6 +40,9 @@ E dos que não são do disco (RIVAIS e HISTORIA):
 # está no Duelo Livre: quem é forte demais para antes disso espera por ela.
 VOLTA_AO_EGITO = 0x6E0 + 18
 TERRENOS = {"Forest": 330, "Wasteland": 331, "Mountain": 332, "Sogen": 333, "Umi": 334, "Yami": 335}
+# As cinco vencem juntas qualquer duelo: só entram no deck de quem as tem entre os ases.
+EXODIA = ("Exodia the Forbidden", "Right Leg of the Forbidden One", "Left Leg of the Forbidden One",
+          "Right Arm of the Forbidden One", "Left Arm of the Forbidden One")
 
 # --- os 39 do jogo ---------------------------------------------------------
 JOGO = {
@@ -382,16 +385,18 @@ RIVAIS = {
         ases={"Sea King Dragon": 5, "Aqua Dragon": 3, "Great White": 30, "7 Colored Fish": 18, "Kairyu-shin": 18, "Jellyfish": 36, "Fortress Whale": 4,
               "Deepsea Shark": 12, "Man-eating Black Shark": 8, "Amphibious Bugroth": 18, "Spike Seadra": 26, "The Legendary Fisherman": 10, "Cure Mermaid": 22,
               "Nimble Angler": 26, "Gigobyte": 22},
+        fixas=("The Legendary Fisherman", "Kairyu-shin", "Jellyfish", "Nimble Angler", "Gigobyte"),
         magias={"Umi": 4, "Power of Kaishin": 1.5, "Steel Shell": 1.5, "Fortress Whale's Oath": .7,
                 "Goblin's Secret Remedy": 1, "Bear Trap": .8}),
     "espa-roba": dict(
         nome="Espa Roba", antes="Shadi", copia="Bandit Keith", forca=1500, teto=1850, fracao=0.17,
         rosto={"card": "Jinzo #7"},
         tipos={"Machine": 2, "Thunder": 1.2, "Warrior": .5},
-        ases={"Launcher Spider": 5, "Cyber Soldier": 30, "Giant Mech-soldier": 22, "Mechanicalchacer": 18, "Machine King": 8,
-              "Royal Guard": 14, "Oscillo Hero": 30, "Labyrinth Tank": 4, "Cyber Commander": 24,
-              "Holograh": 24, "Jinzo": 5, "UFO Turtle": 24,
+        ases={"Launcher Spider": 5, "Cyber Soldier": 30, "Giant Mech-soldier": 22, "Mechanicalchacer": 18, "Machine King": 10,
+              "Royal Guard": 14, "Oscillo Hero": 30, "Labyrinth Tank": 4, "Cyber Commander": 30,
+              "Holograh": 24, "Jinzo": 10, "UFO Turtle": 24,
               "Ancient Gear": 26},
+        fixas=("Jinzo", "Cyber Commander", "Machine King", "Ancient Gear"),
         magias={"Megamorph": .5, "Machine Conversion Factory": 1.5, "Electro-whip": 1.5, "Reverse Trap": 1.2,
                 "Fake Trap": 1.2, "Invisible Wire": 1, "Cyber Shield": 1, "Dark-piercing Light": 1.2,
                 "7 Completed": .8}),
@@ -450,6 +455,7 @@ HISTORIA = {
               "Mystic Lamp": 30, "Lady of Faith": 14, "White Magical Hat": 14, "Kuriboh": 20,
               "Dark Magician Girl": 1.5,
               "Silent Magician LV4": 6, "Winged Kuriboh": 34},
+        fixas=("Apprentice Magician", "Witch's Apprentice", "Mystic Lamp", "Winged Kuriboh"),
         magias={"Book of Secret Arts": 2, "Yami": 1.5, "Red Medicine": 2, "Sparks": 2, "Goblin's Secret Remedy": .6}),
     "isis-sacerdotisa": dict(
         nome={"en": "Priestess Isis", "pt": "Sacerdotisa Isis"}, rosto={"duelist": "Isis"}, copia="Teana",
@@ -458,6 +464,7 @@ HISTORIA = {
         ases={"Hourglass of Life": 40, "Hourglass of Courage": 24, "Weather Control": 40, "Tenderness": 40,
               "Mystical Elf": 26, "Goddess with the Third Eye": 12, "Shining Angel": 6, "Wing Egg Elf": 30,
               "Winged Kuriboh": 34, "Gigobyte": 34},
+        fixas=("Mystical Elf", "Hourglass of Life", "Weather Control", "Winged Kuriboh", "Gigobyte"),
         magias={"Elf's Light": 2, "Soul of the Pure": .6, "Red Medicine": 3, "Sogen": 2, "Mooyan Curry": 2}),
     "mahad": dict(
         nome="Mahad", rosto={"card": "Dark Magician"}, copia="Villager 3", forca=870, teto=1250, 
@@ -466,6 +473,7 @@ HISTORIA = {
         ases={"Masked Sorcerer": 40, "Ancient Sorcerer": 30, "Djinn the Watcher of the Wind": 30, "Akakieisu": 30,
               "Illusionist Faceless Mage": 14, "Aqua Madoor": 14, "Eldeen": 30, "Dryad": 12, "Rogue Doll": 5,
               "Silent Magician LV4": 16, "Dandylion": 20},
+        fixas=("Masked Sorcerer", "Illusionist Faceless Mage", "Eldeen", "Silent Magician LV4", "Dandylion"),
         magias={"Book of Secret Arts": 2, "Spellbinding Circle": .8, "Yami": 2, "Shadow Spell": .5,
                 "Eternal Rest": .6, "Cursebreaker": 1}),
     "bakura-ladrao": dict(
@@ -483,11 +491,12 @@ HISTORIA = {
         nome="Solomon Muto", rosto={"duelist": "Simon Muran"}, copia="Simon Muran", forca=845, teto=1150, 
         fracao=0.10,
         tipos={"Spellcaster": 1, "Rock": 1, "Fairy": .6, "Machine": .5, "Zombie": .3},
-        ases={"Exodia the Forbidden": 2, "Right Leg of the Forbidden One": 8, "Left Leg of the Forbidden One": 8,
-              "Right Arm of the Forbidden One": 8, "Left Arm of the Forbidden One": 8, "Mystical Elf": 20,
+        ases={"Exodia the Forbidden": 30, "Right Leg of the Forbidden One": 30, "Left Leg of the Forbidden One": 30,
+              "Right Arm of the Forbidden One": 30, "Left Arm of the Forbidden One": 30, "Mystical Elf": 20,
               "Ancient Elf": 8, "Giant Soldier of Stone": 8, "Ancient Jar": 30, "Ancient Brain": 20,
               "Ancient Sorcerer": 16, "Mystic Lamp": 24, "Ancient Tree of Enlightenment": 30, "Time Wizard": 10,
               "Dandylion": 26, "Ancient Gear": 34},
+        fixas=(*EXODIA, "Dandylion", "Ancient Gear"),
         magias={"Red Medicine": 2, "Dian Keto the Cure Master": .3, "Cursebreaker": 1, "Hinotama": 1.5, "Sogen": 1.5}),
     "joey-reino": dict(
         nome={"en": "Joey (Kingdom)", "pt": "Joey (Reino)"}, rosto={"dialog": "0x4B"}, copia="Bandit Keith",
@@ -503,11 +512,12 @@ HISTORIA = {
     "yugi": dict(
         nome="Yugi Muto", rosto={"dialog": "0x49"}, copia="Shadi", forca=1655, teto=1850, fracao=0.17,
         tipos={"Spellcaster": 1.2, "Fiend": 1, "Dragon": 1, "Beast": .6, "Beast-Warrior": .6, "Warrior": .8},
-        ases={"Dark Magician": 7, "Summoned Skull": 6, "Celtic Guardian": 30, "Gaia the Fierce Knight": 8,
+        ases={"Dark Magician": 16, "Summoned Skull": 14, "Celtic Guardian": 30, "Gaia the Fierce Knight": 14,
               "Curse of Dragon": 10, "Feral Imp": 30, "Beaver Warrior": 24, "Winged Dragon #1": 26, "Silver Fang": 20,
               "Mystical Elf": 20, "Mammoth Graveyard": 20, "Giant Soldier of Stone": 24, "Kuriboh": 20,
               "Gaia the Dragon Champion": 1.5, "Magician of Black Chaos": .7,
               "Winged Kuriboh": 20, "Silent Swordsman LV3": 24, "Silent Magician LV4": 22},
+        fixas=("Dark Magician", "Summoned Skull", "Gaia the Fierce Knight", "Kuriboh"),
         magias={"Horn of the Unicorn": 1.5, "Book of Secret Arts": 1.5, "Swords of Revealing Light": .7,
                 "Spellbinding Circle": 1, "Dark Hole": .5, "Black Luster Ritual": .4, "Dark Magic Ritual": .4,
                 "Mystical Moon": 1, "Yami": 1.5}),

@@ -1,7 +1,7 @@
 {
  "id": "cartas-novas",
  "name": "Cartas novas",
- "version": "1.1",
+ "version": "1.2",
  "author": "recomp-br",
  "description": "60 cartas das gerações seguintes, com a figura de uma carta parecida do seu disco em outras cores, e rituais que também aceitam os monstros da mão.",
  "enabled": true,
@@ -433,8 +433,8 @@
    "copy": "Monster Tamer",
    "name": "Gearfried the Iron Knight",
    "description": {
-    "en": "His body is iron: no weapon fits him, and none is missed.",
-    "pt": "O corpo é de ferro: nenhuma arma serve nele, nem faz falta."
+    "en": "His body is iron. They say no sword has ever left a scratch on it.",
+    "pt": "O corpo é de ferro. Dizem que espada nenhuma o arranhou até hoje."
    },
    "picture": {
     "card": "Hard Armor",
@@ -477,8 +477,8 @@
    "copy": "Labyrinth Tank",
    "name": "Jinzo",
    "description": {
-    "en": "Half man, half machine. His eyes take traps apart.",
-    "pt": "Meio homem, meio máquina. Os olhos dele desarmam armadilhas."
+    "en": "Half man, half machine. No one knows which half is smiling.",
+    "pt": "Meio homem, meio máquina. Ninguém sabe qual das metades sorri."
    },
    "picture": {
     "card": "Jinzo #7",
@@ -521,8 +521,8 @@
    "copy": "Giltia the D. Knight",
    "name": "The Legendary Fisherman",
    "description": {
-    "en": "He rides a shark, and is gone before anyone strikes back.",
-    "pt": "Cavalga um tubarão e some no mar antes que alguém revide."
+    "en": "He rides a shark and knows every wave by name.",
+    "pt": "Cavalga um tubarão e conhece cada onda pelo nome."
    },
    "picture": {
     "card": "High Tide Gyojin",
@@ -631,8 +631,8 @@
    "copy": "Kojikocy",
    "name": "Amazoness Swords Woman",
    "description": {
-    "en": "The forest raised her. Whoever strikes her feels it first.",
-    "pt": "A floresta a criou. Quem a ataca é quem sente primeiro."
+    "en": "The forest raised her. The sword she made herself.",
+    "pt": "A floresta a criou. A espada foi ela mesma quem fez."
    },
    "picture": {
     "card": "Kanan the Swordmistress",
@@ -895,8 +895,8 @@
    "copy": "Terra the Terrible",
    "name": "Newdoria",
    "description": {
-    "en": "Whoever brings this fiend down falls with it. Few care to try.",
-    "pt": "Quem derruba este demônio cai junto. Poucos querem tentar."
+    "en": "A fiend who does not know how to lose. No one offers to teach him.",
+    "pt": "Um demônio que não sabe perder. Ninguém se oferece para ensinar."
    },
    "picture": {
     "card": "Ogre of the Black Shadow",
@@ -1231,8 +1231,8 @@
    "copy": "Invigoration",
    "name": "Ritual Weapon",
    "description": {
-    "en": "Only for those a ritual calls, up to level 6: +1500 ATK and DEF.",
-    "pt": "Só em quem veio de um ritual, até o nível 6: +1500 de ATK e DEF."
+    "en": "Only for ritual monsters, up to level 6: +1500 ATK and DEF.",
+    "pt": "Só em monstros de ritual, até o nível 6: +1500 de ATK e DEF."
    },
    "picture": {
     "card": "Silver Bow and Arrow",
@@ -1247,8 +1247,8 @@
    "copy": "Stop Defense",
    "name": "Enemy Controller",
    "description": {
-    "en": "Left, right, A, B! The opponent's strongest monster goes to defense.",
-    "pt": "Esquerda, direita, A, B! O monstro mais forte do adversário vai para a defesa."
+    "en": "Left, right, A, B! The opponent's strongest attacking monster goes to defense.",
+    "pt": "Esquerda, direita, A, B! O monstro em ataque mais forte do adversário vai para a defesa."
    },
    "picture": {
     "card": "Stop Defense",
@@ -1318,7 +1318,7 @@
    "name": "Draining Shield",
    "description": {
     "en": "Stops the attack, and you gain LP equal to the attacking monster's ATK.",
-    "pt": "Para o ataque, e você ganha em LP o ATK do monstro que atacou."
+    "pt": "Detém o ataque, e você ganha em LP o ATK do monstro que atacou."
    },
    "picture": {
     "card": "Swords of Revealing Light",

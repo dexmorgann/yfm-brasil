@@ -1,19 +1,21 @@
 # Como esta edição foi feita
 
-Este é o relato do trabalho, do primeiro pedido à versão 1.1.0 e ao começo da versão
-para iPhone, feito em 22 e 23 de dezembro de 2026. Os pedidos e as decisões são da
+Este é o relato do trabalho, do primeiro pedido à versão 1.2.0 e ao começo da versão
+para iPhone, feito de 22 a 24 de dezembro de 2026. Os pedidos e as decisões são da
 pessoa dona deste repositório, que joga e não programa. O código, os textos e os testes
 foram escritos por uma inteligência artificial (o Claude Code), em conversa com ela. O
 histórico do Git guarda cada passo; aqui está o porquê de cada um.
 
-| | 1.0.0 | 1.1.0 |
-| --- | --- | --- |
-| Duelos no torneio | 18, com 9 rivais novos | 18 |
-| História | a do disco | a do disco, com cenas novas e 15 encontros |
-| Personagens novos | 9 | 27 |
-| Cartas | as 722 do disco | 750 |
-| Deck inicial | o do disco | um de 12 temas, sorteado |
-| Idioma | português do Brasil, nos textos e nos menus | o mesmo, também nas cenas novas |
+| | 1.0.0 | 1.1.0 | 1.2.0 |
+| --- | --- | --- | --- |
+| Duelos no torneio | 18, com 9 rivais novos | 18 | 18 |
+| História | a do disco | com cenas novas e 15 encontros | com 20 encontros, e um fim que deixa voltar |
+| Personagens novos | 9 | 27 | 32 |
+| Cartas | as 722 do disco | 750 | 782, com rituais, equipamentos, magias e armadilhas |
+| Deck inicial | o do disco | um de 12 temas, com 1 carta nova | os mesmos temas, com 6 |
+| Níveis de dificuldade | 13 | 13 | 14: um tem as mesmas chances de quem joga |
+| Prêmios | por raridade | por raridade | também pela força de quem os dá |
+| Idioma | português do Brasil, nos textos e nos menus | também nas cenas novas | também nas cartas novas |
 
 ## O ponto de partida
 
@@ -108,6 +110,10 @@ apareceria com o rosto do ladrão.
 | Uma cena passava com a tela apagada | na primeira revisão |
 | O aplicativo fechava no celular virtual ao desenhar o nome de uma carta nova | no teste de atualização |
 | O guarda do palácio com o rosto do ladrão | na segunda revisão |
+| Marik tinha um ritual que o terreno dele proibia | no simulador, contando os rituais de cada um |
+| O adversário guardava a magia que venceria o duelo | na primeira revisão da 1.2.0 |
+| As partes do Exodia enchiam o deck de Teana, Mana e Isis, e faltavam no do avô do Yugi | corrigindo os decks, depois da segunda |
+| Decks iniciais com um equipamento que não servia em nenhum monstro deles | na mesma revisão, e depois em 3 mil decks sorteados de cada tema |
 
 ## O que foi conferido na 1.1.0
 
@@ -126,6 +132,67 @@ Com os programas de dentro dos pacotes, e não só com os da pasta de trabalho:
 O disco de mentira não tem figuras, músicas nem as cenas do disco. Por isso ainda
 faltam olhos de gente, com o disco de verdade, num Windows e num celular de verdade,
 para as imagens, a música e o tamanho das falas novas na tela.
+
+## A versão 1.2.0
+
+Quem pediu esta edição joga Forbidden Memories há anos. Depois de umas partidas na
+1.1.0, contou o que mais irrita no jogo, e a versão nova saiu dessa lista:
+
+| O que incomodava | Como ficou |
+| --- | --- |
+| Os adversários fundem em toda primeira rodada, e depois de perder a fusão não fundem mais | [Minha Dificuldade](dificuldade.md#minha-dificuldade): cinco cartas sorteadas, como as suas, e fusão em qualquer turno em que a mão deixe |
+| Sem monstro em campo, não usam magia nem armadilha | Usam, quando faz sentido: o Raigeki sai antes do monstro que não venceria o seu |
+| Deixam um monstro de 3000 em ataque diante de um de 4500 | Vai para a defesa, em todos os níveis menos no Original |
+| Nunca tentam enganar | Às vezes escondem um monstro mais forte, ou deixam uma isca na frente de uma armadilha |
+| O Kaiba do torneio dava o Dragão Branco em umas cem vitórias | [Quanto mais fraco o adversário](torneio.md#os-prêmios), mais raras são as melhores cartas dele: agora é uma em 2048 |
+| Magias e armadilhas só caíam por técnica, que ninguém aguenta fazer | Caem também por força |
+| No labirinto e no fim não se salva nem se volta | [Depois de cada vitória dá para voltar à cidade](historia.md#por-que-não-dava-mais-para-voltar) |
+| O jogo se resume a três Meteor B. Dragon do Meadow Mage | [A resposta aos três dragões](torneio.md#a-resposta-aos-três-dragões) |
+| O deck inicial era quase o mesmo do original | Seis cartas novas em cada um, cinco delas fracas de propósito |
+| Os rituais não serviam para nada | [Os monstros podem sair da mão](rituais.md), há três rituais novos, e os adversários também os fazem |
+| Pouca gente para enfrentar na volta ao Egito | Cinco personagens, um na porta de cada santuário |
+
+O pedido também dizia o que **não** fazer: não encher o jogo de cartas novas e não o deixar
+mais fácil. São 32 cartas a mais, e cada uma tem um motivo.
+
+### Estudar antes de mexer
+
+O que os outros fizeram contra os três dragões foi lido nas tabelas de cinco mods. Todos
+tiram o Meteor B. Dragon do Meadow Mage. Alguns também enfraquecem os equipamentos dele ou
+põem mais cartas que destroem nos últimos baralhos, e um pôs a resposta dentro de monstros:
+o Buster Blader e o Dark Paladin, que esta edição também usa. Em nenhum se achou um guia de
+rituais. O [desta](rituais.md) foi escrito a partir de contas: quantas mãos têm as peças de
+cada um, e se quem vem é mais forte que uma fusão de três cartas comuns.
+
+### Um simulador de duelos
+
+Ajustar 70 adversários no olho não dava certo. A inteligência deles foi posta para jogar
+sozinha, dos dois lados, sem o jogo em volta: [100 mil duelos em quatro
+segundos](dificuldade.md#medir). Foi com ele que se viu que:
+
+- o deck dos três dragões ganhava de todos os outros por muito, e que uma carta de
+  resposta sozinha quase não mudava nada: foi preciso pôr mais de uma em cada um dos
+  últimos;
+- um deck de magos e demônios, sem dragão nenhum, passou a ganhar um pouco mais que ele;
+- Marik tinha um ritual e quase nunca o fazia, porque o limite de força dos adversários
+  contava também o bônus do terreno.
+
+O simulador ficou no projeto, para afinar a dificuldade depois de jogar.
+
+### Duas revisões, outra vez
+
+Como na 1.1.0, quem não tinha escrito nada leu tudo antes dos pacotes: um revisor ficou com
+a inteligência dos adversários e as cartas, o outro com a história, os textos e os guias.
+Saíram seis achados de um e uns trinta do outro, nenhum que travasse o jogo. Os que mais
+mudaram:
+
+- O adversário às vezes tinha na mão a magia que acabava o duelo e jogava outra coisa. Agora
+  ele procura primeiro a jogada que vence; em 60 mil mesas sorteadas, não deixa passar
+  nenhuma.
+- Várias falas só faziam sentido numa ordem. Quem vence Aknadin antes de falar com Karim, ou
+  chega a Kisara depois de escolher Seto, ouve outra coisa.
+- Personagens que quase nunca tiravam as cartas que os fazem ser quem são: o avô do Yugi sem
+  o Exodia, Espa Roba sem o Jinzo. Agora elas têm lugar certo no deck deles.
 
 ## A versão para iPhone
 
@@ -167,6 +234,18 @@ O que já foi visto e o que falta está em [No iPhone](iphone.md#testes).
 | `2c3f0b7a` | As correções da primeira revisão |
 | `84344a4d` | As correções da segunda revisão. **Os pacotes da 1.1.0 são deste** |
 | `6d4c0a3f` | Uma prova com as cenas de um mod de fora |
+| `7980ca54` | Este relato, e o repositório preparado para ser público |
+| `426a215a` | Um estado salvo abre cem vezes mais depressa no Android, no Mac e no iPhone |
+| `d64ab94a` | A versão para iPhone |
+| `e2208155` | Minha Dificuldade |
+| `3d74254b` | Os prêmios conforme a força do adversário |
+| `66753297` | O fim da história com volta |
+| `727d2edc` | Cartas que destroem só o mais forte ou o viram para a defesa |
+| `4b155ba9` | As 32 cartas novas, os rituais e o guia deles |
+| `ae4b1be1` | Os adversários aprendem os rituais e as cartas novas |
+| `7f9a6e9a` | A resposta aos três dragões |
+| `80dd7156` | Os cinco dos santuários |
+| `240e1956` | O simulador de duelos |
 
 O que vem antes deles é o histórico do projeto original, com os autores de cada parte.
 

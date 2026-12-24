@@ -107,7 +107,7 @@ pulada). Nada precisa do disco do jogo: `jogo_falso.py` faz um disco de mentira.
 - o mod passa na conferência do FM Editor avançado (`fm_editor check`).
 - `telas.js`: três pessoas usando a página, do começo ao download; a página aberta
   por um link do claude.ai; as cores das figuras e dos rostos, lidas de um disco de
-  mentira; e 29 telas em celular e computador, claro e escuro: erro no programa,
+  mentira; e 33 telas e 8 janelas em celular e computador, claro e escuro: erro no programa,
   rolagem para o lado, letra miúda, pouco contraste, alvo pequeno para o dedo,
   texto cortado.
 - com `--jogo`, o programa de verdade abre com os quatro mods da edição e este,

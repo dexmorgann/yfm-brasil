@@ -1,7 +1,7 @@
 {
  "id": "decks-iniciais",
  "name": "Decks iniciais variados",
- "version": "1.0",
+ "version": "1.2",
  "author": "recomp-br",
  "description": "12 temas de deck inicial, um sorteado a cada novo jogo: dragões, floresta, anjos e outros.",
  "enabled": true,
@@ -1206,7 +1206,7 @@
      "cards": {
       "Elf's Light": 512,
       "Silver Bow and Arrow": 512,
-      "Horn of Light": 512,
+      "Follow Wind": 512,
       "Winged Trumpeter": 512
      }
     }
@@ -2439,8 +2439,8 @@
      "name": "equipamento",
      "draws": 1,
      "cards": {
-      "Steel Shell": 683,
-      "Mystical Moon": 683,
+      "Electro-whip": 683,
+      "Invigoration": 683,
       "Power of Kaishin": 683
      }
     }
@@ -2853,7 +2853,7 @@
      "cards": {
       "Laser Cannon Armor": 683,
       "Black Pendant": 683,
-      "Cyber Shield": 683
+      "Machine Conversion Factory": 683
      }
     }
    ]
@@ -4089,9 +4089,9 @@
      "name": "equipamento",
      "draws": 1,
      "cards": {
-      "Sword of Dark Destruction": 683,
       "Dark Energy": 683,
-      "Malevolent Nuzzler": 683
+      "Malevolent Nuzzler": 683,
+      "Violet Crystal": 683
      }
     }
    ]
@@ -4493,9 +4493,9 @@
      "name": "equipamento",
      "draws": 1,
      "cards": {
-      "Silver Bow and Arrow": 683,
       "Electro-whip": 683,
-      "Follow Wind": 683
+      "Follow Wind": 683,
+      "Power of Kaishin": 683
      }
     }
    ]
@@ -4905,7 +4905,7 @@
      "name": "equipamento",
      "draws": 1,
      "cards": {
-      "Steel Shell": 683,
+      "Beast Fangs": 683,
       "Invigoration": 683,
       "Raise Body Heat": 683
      }
