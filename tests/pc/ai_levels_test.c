@@ -158,7 +158,11 @@ static int equip(int sword, int monster)
 {
     return (sword == SWORD && monster > 0 && monster < SWORD) || (sword == BLADE && cards[monster].type == 1);
 }
-static int terrain(int type, int field) { return field == 1 && type == 2 ? 500 : field == 1 && type == 1 ? -500 : 0; }
+static int terrain(int type, int field)
+{
+    if (field == 6) return type == 4 || type == 7 ? 500 : 0;
+    return field == 1 && type == 2 ? 500 : field == 1 && type == 1 ? -500 : 0;
+}
 static HmRite can_do;   /* what the ritual card does now: result 0 for nothing */
 static int rite(int id, HmRite *out) { assert(id == RITE); *out = can_do; return can_do.result != 0; }
 static int ritual(int id) { HmRite any; return rite(id, &any); }
@@ -266,6 +270,13 @@ static void check_fusions(void)
     assert(d.result == 1 && d.selection[0] == 12 && d.selection[1] == 15 && !d.selection[2]); /* A + B, 2400 */
     turn.cap = 2000;                                    /* more than this opponent may make */
     assert(played(&b, &o, &turn, &d) == STRONG && !d.selection[1]);
+    b.terrain = 6;                                      /* where it would have 2900: 500 of them are the place's */
+    turn.cap = 2399;
+    assert(played(&b, &o, &turn, &d) == STRONG && !d.selection[1]);
+    turn.cap = 2400;
+    d = AiPlanner_Hand(&b, &o, &rules, &turn);
+    assert(d.selection[0] == 12 && d.selection[1] == 15 && !d.selection[2]);
+    b.terrain = 0;
     turn.cap = 0;
     turn.cards = 3;
     d = AiPlanner_Hand(&b, &o, &rules, &turn);
@@ -623,6 +634,11 @@ static void check_rituals(void)
     can_do = brings(TITAN, 0, 2);
     turn.cap = 2500;                                    /* nor more than this one may make */
     assert(played(&b, &o, &turn, &d) == EVEN);
+    b.terrain = 6;                                      /* by its own 2700, not the 3200 it has there */
+    assert(played(&b, &o, &turn, &d) == EVEN);
+    turn.cap = 2700;
+    assert(played(&b, &o, &turn, &d) == RITE);
+    b.terrain = 0;
     turn.cap = 0;
     assert(played(&b, &o, &turn, &d) == RITE);
     o.spells = 0;                                       /* it does not know how */

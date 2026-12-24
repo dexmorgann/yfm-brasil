@@ -21,7 +21,7 @@
  * says it knows. */
 typedef struct {
     int cards;   /* the most cards of the hand a fusion may use: 0 or 1 for no fusion this turn */
-    int cap;     /* the most ATK a fusion or a ritual may bring, 0 for any */
+    int cap;     /* the most ATK a fusion or a ritual may bring, the terrain's bonus aside; 0 for any */
     int slip;    /* 0, or how far from the strongest its monster is: 1 the next one, and round again */
     int walls;   /* holds with a wall what it can neither beat nor survive... */
     int traps;   /* ...or sets a trap that stops it */

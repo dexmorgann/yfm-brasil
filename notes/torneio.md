@@ -251,10 +251,20 @@ barato, nem o melhor:
 - **A resposta é só para ele.** O Twin-headed Thunder Dragon é do tipo Trovão, e nada disso
   o alcança; quem joga com um pouco de cada coisa enfrenta os mesmos adversários de antes.
 
-Em duelos simulados, com a IA do jogo dos dois lados e no nível padrão, o deck dos três
-Meteor caiu de 61% para 57% de vitórias contra DarkNite e de 69% para 59% contra Nitemare.
-Um deck de magos e demônios, sem nenhum dragão, passou à frente dele: 61% contra cada um.
-Um deck variado continua onde estava, em 35%.
+Em duelos [simulados](dificuldade.md#medir), com a IA do jogo dos dois lados e no nível
+padrão, o deck dos três Meteor caiu de 61% para 57% de vitórias contra DarkNite e de 69%
+para 59% contra Nitemare, e um deck de magos e demônios passou à frente dele:
+
+| Deck de fim de jogo | Vitórias para juntar, com 1 ou 5 cartas cada | Vence DarkNite | Vence Nitemare |
+| --- | --: | --: | --: |
+| Três Meteor, os equipamentos deles e o Twin-headed | 2070 ou 415 | 57% | 59% |
+| Magos e demônios, nenhum dragão | 1800 ou 365 | 61% | 61% |
+| Twin-headed, dois Blue-eyes e cartas que destroem | 1420 ou 290 | 44% | 43% |
+| Uma ou duas de cada carta forte que caiu | 980 ou 195 | 35% | 35% |
+
+As vitórias são as que juntam as 40 cartas, sempre com nota S ou A por força, indo a cada
+vez a quem mais adianta o que falta. Os decks estão em
+[`simulador/decks`](../tools/pc/torneio/simulador/decks).
 
 ## Mudar um adversário
 
@@ -279,6 +289,7 @@ Depois:
 python3 tools/pc/torneio/gerar.py              # refaz os quatro mods e as tabelas dos guias, e confere
 python3 tools/pc/torneio/gerar.py --relatorio  # todos os adversários e todas as chances
 python3 tools/pc/torneio/gerar.py --conferir   # só confere
+python3 tools/pc/torneio/simulador/simular.py --contra "Rex Raptor" --deck inicial    # em quantos duelos você o vence
 ```
 
 Se uma regra deixar de valer, `gerar.py` diz qual, e com que números. Os limites

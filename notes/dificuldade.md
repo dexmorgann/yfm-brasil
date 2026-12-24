@@ -86,12 +86,12 @@ O nº é o que se escreve em `settings.txt`; a ordem na tela é a da tabela.
   decide a mesa é o roteiro do disco); de 50, arma armadilhas contra o seu mais
   forte.
 - **Chance de fundir** é por turno em que há na mão uma fusão que vale a pena.
-  Com os decks desta edição, no nível padrão isso dá mais ou menos uma fusão a
-  cada dois duelos nas primeiras rodadas do torneio e duas por duelo contra o
-  Kaiba.
+  No torneio, contra quem ainda joga com um deck inicial, isso dá uma fusão a cada
+  dois duelos no nível padrão e uma por duelo em Minha Dificuldade.
 - **Limite da fusão**: `1600 + 25 × posição do adversário` de ATK, para que uma mão
   de sorte na primeira rodada não traga um monstro da última. A posição vai de 0
-  (Simon) a 100 (Nitemare); de 3500 em diante não há limite.
+  (Simon) a 100 (Nitemare); de 3500 em diante não há limite. Vale também para um
+  ritual, e conta o ATK do monstro, sem o bônus do terreno.
 - **Os personagens novos** entram na mesma escada: os rivais do torneio, logo abaixo do
   adversário que vem depois deles; os outros, na posição do adversário do disco que têm
   por base. Mana joga como Jono, Kisara como um Sumo Mago, Aknadin como Sebek.
@@ -109,9 +109,9 @@ magia para quando já têm um monstro em campo. Aqui:
   nem no deck, nem nas suas cartas viradas, nem para os chefes que no disco espiam.
 - **Fundem em qualquer turno**, também depois de perder a primeira fusão, e sem limite
   de ATK. Se a mão não tem fusão, não há fusão. Com os decks desta edição isso dá uma
-  fusão no primeiro turno em 21% dos duelos, na média: de 7% (DarkNite) a 44% (Jono).
-  A sua primeira mão, com um deck inicial, tem uma que vale a pena em 62% das vezes; a
-  deles, em 33%, porque trocam peças fracas por monstros que já vêm fortes.
+  fusão no primeiro turno em 18% dos duelos, na média: de 2% (High Mage Anubisius) a 43%
+  (Jono). A sua primeira mão, com um deck inicial, tem uma que vale a pena em 61% das
+  vezes; a deles, em 31%, porque trocam peças fracas por monstros que já vêm fortes.
 - **Com menos de 10 cartas no deck**, em vez de parar, fundem duas cartas quando nada
   do que têm segura o seu monstro.
 - **Magia na hora certa, com ou sem monstro em campo**: se o seu melhor monstro está
@@ -132,7 +132,8 @@ magia para quando já têm um monstro em campo. Aqui:
   uma a cada dez contra o Kaiba do torneio e quase nenhuma no começo.
 
 Contra os primeiros adversários é bem mais dura que o nível padrão (um deck inicial
-vence Simon em 69% dos duelos, e não em 99%); do Kaiba em diante as duas se igualam.
+vence Simon em 66% dos duelos, e não em quase todos); do Kaiba em diante as duas se
+igualam.
 Todos os números estão na linha dela em `ai_levels.c` e no alto de `ai_planner.c`
 (`WORTH_CLEARING`, `AMBUSH_MARGIN`).
 
@@ -168,6 +169,42 @@ Não cria carta nenhuma que o adversário não dê ([os prêmios](torneio.md#os-
 - Um andar da torre, um cheat ou um mod que dite os pontos de vida vence o nível.
 - Um **replay** guarda o nível em que foi gravado e o repete.
 
+## Medir
+
+Para afinar um nível, um deck ou uma carta sem abrir o jogo, `simular.py` joga duelos
+inteiros, com a IA do jogo dos dois lados, e diz em quantos quem joga vence. São uns
+100 mil duelos em 4 segundos; só precisa de Python e de um compilador de C.
+
+```sh
+cd tools/pc/torneio/simulador
+python3 simular.py --nivel 13                     # Minha Dificuldade: seis decks prontos contra os últimos
+python3 simular.py --nivel 13 --contra torneio --deck inicial --detalhes
+python3 simular.py --nivel 13 --com funde=30,truques=0    # e se eles fundissem menos?
+python3 simular.py --narrar --contra Nitemare     # um duelo, turno a turno
+python3 simular.py --maos                         # em quantas primeiras mãos há uma fusão
+python3 simular.py --custo                        # quantas vitórias custa juntar cada deck
+```
+
+`--deck` aceita um dos [prontos](../tools/pc/torneio/simulador/decks), os iniciais
+(`inicial`, `inicial:Dragões`) ou um arquivo seu, com uma carta por linha: `3 Meteor B.
+Dragon`. `--contra` aceita nomes, etapas do jogo ou `todos`. Mudou uma ficha, uma carta ou
+um nível, é só rodar de novo.
+
+O que os números dizem e o que não dizem:
+
+- quem joga é a mesma IA, sempre atenta. Um número daqui serve para **comparar** dois
+  decks ou dois níveis, não para prever quanto você vai ganhar;
+- com 4000 duelos por adversário, a margem é de 1,5 ponto para cada lado;
+- cada duelo é no campo em que acontece na história; `--campo 0` é o Duelo Livre;
+- o nível Original não entra: os roteiros do disco não vêm com o projeto;
+- uma carta nova que faça algo que nenhuma outra faz precisa ser ensinada ao
+  simulador, e ele avisa.
+
+O teste `pc_torneio_simulado` (`simular.py --conferir`) guarda o equilíbrio a cada mudança:
+o começo não pode ficar impossível nem fácil demais, os três dragões não podem voltar a ser
+a melhor escolha contra os dois últimos, os primeiros turnos de Minha Dificuldade não podem
+virar uma fusão atrás da outra, e cada nível tem de ser mais difícil que o anterior.
+
 ## No código
 
 | Arquivo | O que tem |
@@ -176,6 +213,7 @@ Não cria carta nenhuma que o adversário não dê ([os prêmios](torneio.md#os-
 | `src/pc/cards/ai_planner.c` | O que jogar da mão. A mesa é o planejador do mod `ai-hard-mode`, compilado daqui. |
 | `src/pc/cards/ai_brain.c` | A ligação com o duelo: lê a mesa, entrega a jogada, guarda o nível no save state. |
 | `src/pc/cards/level_note.c` | O aviso da Escada e da Roleta no começo do duelo. |
+| `tools/pc/torneio/simulador/` | O [simulador](#medir): `duelo.c` compila a IA daqui e joga; `simular.py` mostra. |
 
 Um nível novo entra **no fim** da lista em `ai_levels.h` (o número é o que fica
 guardado) e em `listed`, na ordem em que deve aparecer; o nome em português vai em
@@ -199,7 +237,7 @@ ou Hammer Shot; faz um ritual com as peças da mão e ataca com quem veio no mes
 arma a Magic Cylinder, que devolve o seu ataque; e põe um monstro de 3000 em defesa
 diante de um de 4500. No padrão, também vira o seu mais forte para a defesa com o Enemy
 Controller e o vence. A conta das fusões foi conferida do mesmo jeito: em 135 duelos na
-Minha Dificuldade, Rex fundiu no primeiro turno em 27 (20%; a conta dava 25%).
+Minha Dificuldade, Rex fundiu no primeiro turno em 27 (20%; o simulador dá 25%).
 
 No nível **Original (PS1)** quem joga é o roteiro do disco, que não vem com o projeto.
 Os testes usam um roteiro mínimo no lugar dele: provam que o nível funciona, não como o

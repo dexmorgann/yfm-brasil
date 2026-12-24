@@ -43,7 +43,7 @@ typedef struct {
     int level;       /* the level played: the one the roulette drew, else the setting's */
     int skill;       /* 0 to 100 (AI_SKILL_*) */
     int fuse;        /* chance in 100 that a turn with a fusion worth making makes it */
-    int cap;         /* the most ATK such a fusion may have; 0 for any */
+    int cap;         /* the most ATK such a fusion may have, the terrain's bonus aside; 0 for any */
     int distracted;  /* chance in 100 that a turn's monster is not the strongest */
     int window;      /* the cards it chooses among: its hand, then its deck's next ones */
     int sees;        /* whether it knows the player's face-down cards */

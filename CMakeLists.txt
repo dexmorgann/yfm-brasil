@@ -2114,6 +2114,13 @@ if(Python3_Interpreter_FOUND)
         add_test(NAME pc_torneio
             COMMAND "${Python3_EXECUTABLE}" tools/pc/torneio/gerar.py --conferir
             WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+        # Whole duels between the opponents' AI and example decks, without the
+        # game (notes/dificuldade.md, "Medir"): the balance of the levels, of
+        # the first duels and of the last ones. 77: no C compiler of its own.
+        add_test(NAME pc_torneio_simulado
+            COMMAND "${Python3_EXECUTABLE}" tools/pc/torneio/simulador/simular.py --conferir
+            WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
+        set_tests_properties(pc_torneio_simulado PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)
         # The whole campaign, played by the program built with
         # tools/pc/build_game32.py on a stand-in disc: the story by both its
         # ways, the tournament's order, a loss, saves, the starter decks, Free

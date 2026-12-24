@@ -26,6 +26,7 @@ import math
 import shutil
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 RAIZ = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -478,6 +479,32 @@ def vitrine(cartas):
     return {"pow": tudo, "tec": dict(tudo), "bcd": arredondar(comum)}
 
 
+def montar():
+    """Tudo o que sai das fichas: as cartas, as fusões e, de cada adversário, o
+    deck e os prêmios, só com as cartas do disco (`decks`, `premios`) e como
+    ficam no jogo, com as novas (`finais`, `premios_finais`)."""
+    j = SimpleNamespace(do_disco=ler_cartas(), originais=ler_decks_originais())
+    j.cartas = com_novas(j.do_disco)
+    for nome, ficha in FICHAS.items():
+        for carta in list(ficha["ases"]) + list(ficha["magias"]):
+            if carta not in (j.do_disco if nome in JOGO else j.cartas):
+                sys.exit(f"adversarios.py: {nome} tem uma carta que não existe: {carta!r}")
+            if j.cartas[carta]["magia"] != (carta in ficha["magias"]):
+                sys.exit(f"adversarios.py: {nome}: {carta!r} está na lista errada")
+    fusoes_do_disco = ler_fusoes(j.do_disco)
+    j.fusoes = herdar_fusoes(fusoes_do_disco)
+    j.decks = montar_decks(j.do_disco, fusoes_do_disco, j.originais, JOGO, completar=True, novas=NOVAS_NO_JOGO)
+    for fichas in (RIVAIS, HISTORIA):
+        j.decks.update(montar_decks(j.cartas, j.fusoes, j.originais, fichas, completar=False))
+    j.premios = {nome: montar_premios(j.cartas, etapa(nome), deck) for nome, deck in j.decks.items()}
+    j.premios[VITRINE] = vitrine(j.do_disco)
+    j.das_novas = premios_das_novas(j.cartas)
+    j.finais = {nome: acrescentar(deck, NOVAS_NO_JOGO.get(nome, {})) for nome, deck in j.decks.items()}
+    j.premios_finais = {nome: {qual: acrescentar(premio, j.das_novas.get(nome, {}).get(qual, {}))
+                               for qual, premio in tres.items()} for nome, tres in j.premios.items()}
+    return j
+
+
 # --- conferência -------------------------------------------------------------
 
 def forca_do_deck(cartas, deck):
@@ -743,47 +770,29 @@ def main():
     opcoes.add_argument("--conferir", action="store_true")
     opcoes.add_argument("--relatorio", action="store_true")
     opcoes = opcoes.parse_args()
-    do_disco = ler_cartas()
-    cartas = com_novas(do_disco)
-    erros = cartas_novas.conferir(do_disco) + falas.conferir() + cenas.conferir()
-    for nome, ficha in FICHAS.items():
-        for carta in list(ficha["ases"]) + list(ficha["magias"]):
-            if carta not in (do_disco if nome in JOGO else cartas):
-                sys.exit(f"adversarios.py: {nome} tem uma carta que não existe: {carta!r}")
-            if cartas[carta]["magia"] != (carta in ficha["magias"]):
-                sys.exit(f"adversarios.py: {nome}: {carta!r} está na lista errada")
-    originais = ler_decks_originais()
-    fusoes_do_disco = ler_fusoes(do_disco)
-    fusoes = herdar_fusoes(fusoes_do_disco)
-    decks = montar_decks(do_disco, fusoes_do_disco, originais, JOGO, completar=True, novas=NOVAS_NO_JOGO)
-    for fichas in (RIVAIS, HISTORIA):
-        decks.update(montar_decks(cartas, fusoes, originais, fichas, completar=False))
-    premios = {nome: montar_premios(cartas, etapa(nome), deck) for nome, deck in decks.items()}
-    premios[VITRINE] = vitrine(do_disco)
+    j = montar()
+    cartas, finais, premios_finais = j.cartas, j.finais, j.premios_finais
+    erros = cartas_novas.conferir(j.do_disco) + falas.conferir() + cenas.conferir()
     # Só com as 722 (o mod das cartas novas desligado) as regras já valem, e
     # com elas também: é este o jogo que sai da caixa.
-    do_jogo = {nome: deck for nome, deck in decks.items() if nome not in HISTORIA}
-    erros += conferir(cartas, do_jogo, {nome: premios[nome] for nome in list(do_jogo) + [VITRINE]}, False)
-    das_novas = premios_das_novas(cartas)
-    finais = {nome: acrescentar(deck, NOVAS_NO_JOGO.get(nome, {})) for nome, deck in decks.items()}
-    premios_finais = {nome: {qual: acrescentar(premio, das_novas.get(nome, {}).get(qual, {}))
-                             for qual, premio in tres.items()} for nome, tres in premios.items()}
+    do_jogo = {nome: deck for nome, deck in j.decks.items() if nome not in HISTORIA}
+    erros += conferir(cartas, do_jogo, {nome: j.premios[nome] for nome in list(do_jogo) + [VITRINE]}, False)
     erros += [f"com as cartas novas: {erro}" for erro in conferir(cartas, finais, premios_finais, True)]
     ninguem = [n for n, carta in cartas.items() if carta.get("nova") and
                sum(any(n in premio for premio in tres.values()) for nome, tres in premios_finais.items()
                    if nome != VITRINE) < 2]
     if ninguem:
         erros.append(f"cartas novas com menos de dois donos: {', '.join(ninguem)}")
-    dos_temas, base, medidas = iniciais.conferir(RAIZ, cartas, fusoes)
+    dos_temas, base, medidas = iniciais.conferir(RAIZ, cartas, j.fusoes)
     erros += dos_temas
     if opcoes.relatorio:
-        relatorio(cartas, fusoes, finais, premios_finais)
+        relatorio(cartas, j.fusoes, finais, premios_finais)
         iniciais.relatorio(base, medidas)
     saida = {caminho: dado if isinstance(dado, str) else json.dumps(dado, ensure_ascii=False, indent=1) + "\n"
-             for caminho, dado in arquivos(cartas, decks, premios, das_novas).items()}
+             for caminho, dado in arquivos(cartas, j.decks, j.premios, j.das_novas).items()}
     saida.update(guia.escrever(RAIZ, guia.tabelas(
         cartas, premios_finais, (base, medidas),
-        [(nome, melhor_da_mao(cartas, finais[nome]), maos_com_fusao(cartas, fusoes, finais[nome], FICHAS[nome]))
+        [(nome, melhor_da_mao(cartas, finais[nome]), maos_com_fusao(cartas, j.fusoes, finais[nome], FICHAS[nome]))
          for nome in ordem_do_torneio()], etapa,
         {qual: dict(zip(ETAPAS, (TOTAL / peso for peso in pesos))) for qual, pesos in PESO.items()})))
     if opcoes.conferir:

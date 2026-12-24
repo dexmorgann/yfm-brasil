@@ -114,8 +114,9 @@ do jogo. O Millennium Shield não ataca, mas nada passa por ele.
 ## Os adversários também fazem
 
 Yami Bakura e o Rei dos Ladrões têm o *Contract with the Dark Master* e os Zumbis e
-Demônios que ele pede; Aknadin, a *Curse of the Masked Beast*. Fazem o ritual em 5 a 9 de
-cada 100 duelos, pelas mesmas regras que você: a carta desce virada, é usada no mesmo
+Demônios que ele pede; Marik e Aknadin, a *Curse of the Masked Beast*; Noah, a *Shinato's
+Ark*. Os dois primeiros fazem o ritual em 10 a 20 de cada 100 duelos, Marik em 10, Aknadin
+em 5 e Noah em 3, pelas mesmas regras que você: a carta desce virada, é usada no mesmo
 turno, os monstros saem da mão ou do campo, e quem vem já pode atacar.
 
 Não gastam a carta à toa: esperam ter tudo o que ela pede, e só fazem se o novo monstro

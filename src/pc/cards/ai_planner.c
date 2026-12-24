@@ -93,11 +93,19 @@ static int beats_one(const HmBoard *b, const HmOptions *o, HmCard c)
     return 0;
 }
 
+/* Whether this opponent may make such a monster (AiTurn.cap). By the ATK of
+ * the monster itself: what the terrain adds is the place's, and most of them
+ * duel in the story on the field that suits their deck. */
+static int allowed(const HmBoard *b, const HmRules *r, const AiTurn *turn, HmCard c)
+{
+    return !turn->cap || c.attack - r->terrain(c.type, b->terrain) <= turn->cap;
+}
+
 static void keep_fusion(FusionSearch *s, HmCard card, int count, int zone)
 {
     Play play = {card, {0}, count, zone, zone >= 0, 0};
     int i, extra = zone >= 0 ? count : count - 1;
-    if (s->turn->cap && card.attack > s->turn->cap) return;
+    if (!allowed(s->at.b, s->at.r, s->turn, card)) return;
     if (card.attack < s->least + GAIN_PER_CARD * extra) return;
     for (i = 0; i < count; i++) {
         play.path[i] = s->at.path[i];
@@ -174,7 +182,7 @@ static Play best_replacement(const HmBoard *b, const HmOptions *o, const HmRules
     int i, z, gain, most = forced ? -0x7FFF : GAIN_PER_CARD - 1;
     for (i = 0; i < b->hand_count; i++) for (z = 0; monster(hand[i]) && z < 5; z++) {
         HmCard joined = combine(&s, b->own[z], b->hand[i]), out = monster(joined) ? joined : hand[i];
-        if (monster(joined) && !forced && (turn->cards < 2 || (turn->cap && joined.attack > turn->cap))) continue;
+        if (monster(joined) && !forced && (turn->cards < 2 || !allowed(b, r, turn, joined))) continue;
         gain = strength(out) - strength(b->own[z]);
         if (gain <= most) continue;
         most = gain;
@@ -279,7 +287,7 @@ static int ritual_card(const HmBoard *b, const HmBoard *known, const HmOptions *
         if (!r->rite(b->hand[i].id, &rite) || rite.hand >= o->materials) continue;
         out = fielded(b, o, r, r->card(rite.result));
         gain = strength(out) - GAIN_PER_CARD * rite.hand - alone;
-        if (gain <= most || (turn->cap && out.attack > turn->cap)) continue;
+        if (gain <= most || !allowed(b, r, turn, out)) continue;
         if (!survives(known, o, out) && !beats_one(b, o, out)) continue;
         if (rite_worth(b, o, r, b->hand[i], &first) <= 0) continue;
         most = gain;
