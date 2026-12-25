@@ -92,10 +92,27 @@ static void report(void *context, int line, const char *message)
     fprintf(stderr, "line %d: %s\n", line, message);
     notes++;
 }
+/* Kept while the test runs, as the game keeps its own: the rivals' texts point into them. */
+static TextUnit **texts;
+static int text_count;
+static TextUnit *keep_text(TextUnit *unit)
+{
+    TextUnit **more = unit ? realloc(texts, (size_t)(text_count + 1) * sizeof(*texts)) : NULL;
+    if (!unit) return NULL;
+    assert(more);
+    texts = more;
+    texts[text_count++] = unit;
+    return unit;
+}
+static void free_texts(void)
+{
+    while (text_count) TextListing_Free(texts[--text_count]);
+    free(texts);
+}
 const unsigned char *Text_CompileOwn(const char *listing, int id, size_t *size)
 {
     static const uint32_t bases[TEXT_BANK_COUNT] = {0x801B0000u, 0x801C0000u, 0x801D0000u};
-    TextUnit *unit = TextListing_Compile(listing, strlen(listing), bases, NULL, 0, encode, report, NULL);
+    TextUnit *unit = keep_text(TextListing_Compile(listing, strlen(listing), bases, NULL, 0, encode, report, NULL));
     int i;
     assert(unit);
     for (i = 0; i < unit->string_count; i++) {
@@ -236,6 +253,7 @@ int main(int argc, char **argv)
         assert(one && Rivals_Read("test", Json_Root(one), "duelists[0]") == -1 && notes == 1);
         Json_Free(one);
     }
+    free_texts();
     puts("rivals: ok");
     return 0;
 }

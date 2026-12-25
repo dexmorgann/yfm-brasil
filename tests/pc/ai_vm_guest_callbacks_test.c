@@ -16,6 +16,9 @@ void AiGuard_Init(const void *base, int script, int from_disc) { (void)base; (vo
 void AiGuard_Command(void) {}
 int AiGuard_OverLimit(void) { return 0; }
 int AiGuard_Tripped(void) { return 0; }
+/* Nor are the difficulty levels' opponents (pc/cards/ai_brain.c): they leave this
+ * decision to the disc's script, as "Original" does. */
+int AiBrain_Run(int *result) { (void)result; return 0; }
 int main(void) {
     MemoriesMemory *memory = calloc(1, sizeof(*memory)); assert(memory && !GuestRuntime_Bind(memory));
     u8 *table = Memories_Resolve(memory, 0x800916e0, 68*4, 4);

@@ -50,10 +50,13 @@ int main(void)
         Text_OpenCampaignMap(channel);
         assert((uintptr_t)channel->streams[3] == original_address + 1u);
         assert((uintptr_t)channel->streams[2] == 0x80019900u);
+        /* The box it was in ends: the first text goes on from here (Text_LeaveForAnotherMode). */
+        assert(channel->stream_index == 0 && (uintptr_t)channel->streams[0] == original_address + 1u);
         assert(TranslatedUnit_Resolve(0x0009B26Cu, 1)[0] == 5);
         assert(TranslatedUnit_Resolve(0xa009B363u, 1)[0] == 0x20 + i);
         Text_OpenCampaignMap(channel);
-        assert((uintptr_t)channel->streams[3] == original_address + 2u);
+        assert((uintptr_t)channel->streams[0] == original_address + 2u);
+        assert((uintptr_t)channel->streams[3] == original_address + 1u);
         assert(TranslatedUnit_Resolve(0x8009B363u, 1)[0] == 0x70 + i);
     }
 #ifdef TRANSLATED_GAME_IR
