@@ -229,6 +229,21 @@ launcher em português, a dificuldade, JOGAR e, no primeiro toque, os botões na
 de mentira não tem o filme de abertura nem os desenhos do jogo, de onde saem os botões no
 estilo padrão. Por isso a abertura foi pulada, e os botões, vistos no estilo Simples.
 
+### O que as máquinas do GitHub acharam
+
+Com o repositório público, os testes que não precisam do disco passaram a rodar também em
+máquinas que faltavam aqui: um Windows de verdade, um Mac com chip da Apple e um Linux que
+acusa cada pedaço de memória esquecido. Todas terminam certas. No caminho apareceram oito
+deslizes, sete deles nos testes e um numa ferramenta; no jogo, nenhum:
+
+- o compilador do Windows recusou dois testes, por detalhes que o do Linux aceita;
+- os testes da história e dos rivais largavam os textos que compilavam. O jogo os guarda e
+  solta direito;
+- três provas que rodam um pedaço do jogo sozinho não conheciam o que esta edição pôs nele: a
+  caixa de texto que se fecha ao abrir o mapa, os adversários de cada nível e a espera do
+  launcher;
+- o simulador de duelos não funcionava quando a pasta temporária tinha um `%` no nome.
+
 ## A versão para iPhone
 
 O pedido: levar o jogo ao iPhone, como o [Gen1Recomp](https://gen1re.com/) fez com os
@@ -291,6 +306,8 @@ O que já foi visto e o que falta está em [No iPhone](iphone.md#testes).
 | `68a69411` | O que foi conferido na 1.2.0, e o duelo com cada efeito novo |
 | `b93757cd` | A janela que pede o disco no Android não perde mais os botões. **O pacote do Android é deste** |
 | `494dc241` | O que a primeira abertura do aplicativo do Android mostrou |
+| `a070052f`, `887aa649`, `d0104d90`, `64e6c117` | O que o Windows, o Mac e a verificação de memória do GitHub acharam |
+| `f5885014`, `7c5d4500` | A compilação para iPhone escolhe o Mac e o que fazer nele |
 
 O que vem antes deles é o histórico do projeto original, com os autores de cada parte.
 
