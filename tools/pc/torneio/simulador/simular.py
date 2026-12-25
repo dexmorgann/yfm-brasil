@@ -41,7 +41,7 @@ import iniciais  # noqa: E402
 import tabelas  # noqa: E402
 
 RAIZ = gerar.RAIZ
-PROGRAMA = RAIZ / "tmp/pc/simulador/duelo"
+PROGRAMA = RAIZ / "tmp/pc/simulador" / ("duelo.exe" if sys.platform == "win32" else "duelo")
 FONTES = [AQUI / "duelo.c", *(RAIZ / "src/pc/cards" / nome for nome in ("ai_levels.c", "ai_levels.h", "ai_planner.c", "ai_planner.h")),
           *(RAIZ / "mods/ai-hard-mode" / nome for nome in ("planner.c", "planner.h"))]
 SEM_COMPILADOR = 77             # como o ctest reconhece um teste que não tem como rodar
@@ -80,9 +80,11 @@ def compilar():
         print("sem um compilador de C (gcc ou clang) não há como simular", file=sys.stderr)
         sys.exit(SEM_COMPILADOR)
     PROGRAMA.parent.mkdir(parents=True, exist_ok=True)
-    novo = PROGRAMA.with_name(f"duelo-{os.getpid()}")
+    novo = PROGRAMA.with_name(f"duelo-{os.getpid()}{PROGRAMA.suffix}")
+    # O clang não acha a pasta temporária do sistema quando há um "%" no nome dela: os arquivos dele ficam ao lado do programa.
     subprocess.run([compilador, "-std=gnu11", "-O2", "-w", f"-I{RAIZ / 'src'}", str(AQUI / "duelo.c"),
-                    str(RAIZ / "src/pc/cards/ai_levels.c"), "-o", str(novo)], check=True)
+                    str(RAIZ / "src/pc/cards/ai_levels.c"), "-o", novo.name], check=True, cwd=novo.parent,
+                   env={**os.environ, "TMPDIR": ".", "TEMP": ".", "TMP": "."})
     novo.replace(PROGRAMA)
 
 
@@ -94,21 +96,22 @@ class Simulador:
         self.jogo = gerar.montar()
         self.numero = {nome: carta["id"] for nome, carta in self.jogo.cartas.items()}
         self.pasta = tempfile.TemporaryDirectory(prefix="simular-")
-        self.tabelas = Path(self.pasta.name) / "tabelas.txt"
-        tabelas.escrever(self.jogo, self.tabelas)
+        tabelas.escrever(self.jogo, Path(self.pasta.name) / "tabelas.txt")
 
     def arquivo(self, decks):
-        """O arquivo que duelo.c lê, de uma lista de decks de 40 nomes."""
+        """O arquivo que duelo.c lê, de uma lista de decks de 40 nomes; o nome dele, na pasta."""
         com, nome = tempfile.mkstemp(dir=self.pasta.name)
         with open(com, "w", encoding="utf-8") as saida:
             for deck in decks:
                 for carta, quantas in collections.Counter(deck).items():
                     print(self.numero[carta], quantas, file=saida)
-        return nome
+        return os.path.basename(nome)
 
-    def comando(self, arquivo, quem, nivel, duelos, campo, com):
-        return [str(PROGRAMA), str(self.tabelas), arquivo, str(nivel), str(duelos), *(f"{k}={v}" for k, v in com.items()),
-                *(f"{tabelas.chave(nome)}:{CAMPOS.get(nome, 0) if campo is None else campo}" for nome in quem)]
+    def rodar(self, arquivo, quem, nivel, duelos, campo, com):
+        """O que duelo.c diz. Roda dentro da pasta: um programa do Windows não lê qualquer nome de pasta."""
+        return subprocess.run([str(PROGRAMA), "tabelas.txt", arquivo, str(nivel), str(duelos), *(f"{k}={v}" for k, v in com.items()),
+                               *(f"{tabelas.chave(nome)}:{CAMPOS.get(nome, 0) if campo is None else campo}" for nome in quem)],
+                              check=True, capture_output=True, encoding="utf-8", cwd=self.pasta.name).stdout.splitlines()
 
     def medir(self, decks, quem, nivel=PADRAO, duelos=2000, campo=None, com=()):
         """{título: {adversário: Conta}} para cada (título, lista de decks), todos ao mesmo tempo."""
@@ -118,10 +121,8 @@ class Simulador:
 
         def parte(tarefa):
             titulo, arquivo, alguns = tarefa
-            saida = subprocess.run(self.comando(arquivo, alguns, nivel, duelos, campo, dict(com)), check=True,
-                                   capture_output=True, encoding="utf-8").stdout
             contas = {}
-            for linha in saida.splitlines():
+            for linha in self.rodar(arquivo, alguns, nivel, duelos, campo, dict(com)):
                 nome, _, *n = linha.split("\t")
                 n = [int(x) for x in n]
                 contas[de_volta[nome]] = Conta(*n[:4], Lado(*n[4:4 + len(FEZ)]), Lado(*n[4 + len(FEZ):]))
@@ -328,8 +329,7 @@ def narrar(simulador, deck, quem, nivel, duelos, campo, com):
     titulo, lista = deck
     print(f"{titulo} contra {guia.nome_de(quem)}, {NIVEIS[nivel]}. Depois de cada fase, os monstros com o ATK de agora (D: em defesa;\n"
           "?: virado) e, entre colchetes, o que está posto atrás.\n")
-    contado = subprocess.run(simulador.comando(simulador.arquivo(lista), [quem], nivel, duelos, campo, {**com, "narra": 1}),
-                             check=True, capture_output=True, encoding="utf-8").stdout.splitlines()
+    contado = simulador.rodar(simulador.arquivo(lista), [quem], nivel, duelos, campo, {**com, "narra": 1})
     print("\n".join(contado[:-1]).replace("_", " "))
     vitorias = int(contado[-1].split("\t")[3])
     print(f"\nquem joga {'venceu' if vitorias else 'perdeu'}" if duelos == 1 else f"\nquem joga venceu {vitorias} de {duelos}")
