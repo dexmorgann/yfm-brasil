@@ -64,8 +64,8 @@ DISC_NAME, OTHER_NAME = "yfm-disco.bin", "yfm-outra-coisa.bin"  # as the Files a
 PORTUGUESE = {english: words for english, words, _ in check_ui.read_pairs()}
 # The system's own words, in the two languages it may be in.
 ON_THE_PHONE = ("No Meu iPhone", "No meu iPhone", "Neste iPhone", "On My iPhone")
-BROWSE, OPEN, CANCEL = ("Explorar", "Browse"), ("Abrir", "Open"), ("Cancelar", "Cancel")
-CLOSE = ("Fechar", "Close")
+BROWSE, OPEN, CLOSE = ("Explorar", "Browse"), ("Abrir", "Open"), ("Fechar", "Close")
+GIVE_UP = ("Cancelar", "Cancel", *CLOSE)   # (a cross, on iOS 26)
 
 
 class Problem(Exception):
@@ -402,6 +402,15 @@ class Driver:
             raise Problem(f"driver: a tree that is no XML: {error}") from None
         return [dict(node.attrib, type=node.tag.replace("XCUIElementType", "")) for node in root.iter()]
 
+    def front(self, most=600):
+        """What the screen in front has that shows and has a name, in a line: for a log read without the pictures."""
+        try:
+            tree = self.tree()
+        except Problem as problem:
+            return f"not told ({problem})"
+        named = [(e["type"], e.get("label") or e.get("name")) for e in tree if e.get("visible") == "true" and e["type"] != "Key"]
+        return ", ".join(dict.fromkeys(f"{kind} {name[:40]!r}" for kind, name in named if name))[:most] or "nothing with a name"
+
     def press(self, words, kinds=(), whole=False):
         """The first thing on the screen with one of these words pressed; 0 when there is none."""
         how = "==" if whole else "CONTAINS[c]"
@@ -674,6 +683,9 @@ class Play:
             raise Problem(f"{what}: the game ended ({self.process.returncode}); its last words:\n{self.last_words(25)}")
 
     def end(self):
+        driver = self.phone.driver.process
+        if isinstance(sys.exc_info()[1], Problem) and driver and driver.poll() is None:
+            self.phone.note(f"on the screen when it went wrong: {self.phone.driver.front()}")
         if self.process.poll() is None:
             self.phone.simulator.simctl("terminate", self.phone.simulator.udid, GAME, check=False)
             try:
@@ -870,7 +882,7 @@ def first_run(phone, folder):
         notice(play, welcome, pick, "welcome", 120)
         time.sleep(2)
         play.look("picker", tree=True)
-        if not phone.driver.press(CANCEL, ["Button"], whole=True):
+        if not phone.driver.press(GIVE_UP, ["Button"], whole=True):
             raise Problem("the file picker has no button to give up")
         notice(play, welcome, pick, "welcome-again")
         choose(play, OTHER_NAME)
@@ -926,6 +938,8 @@ def launcher(phone, folder):
         phone.driver.keys("tor")
         time.sleep(2)
         play.look("searched")
+        phone.driver.keys("\n")   # its return key puts it away: it is over the lower half of the screen, the buttons with it
+        keyboard(play, False)
         since = play.tap(play.places("panel", ["close"])["close"], "close")
         play.places("panel", ["play"], since=since)
 
@@ -1077,7 +1091,7 @@ def menus(phone, folder):
         play.tap(row(play, "Import saves..."), "Import saves...")
         time.sleep(3)
         play.look("import", tree=True)
-        if not phone.driver.press(CANCEL, ["Button"], whole=True):
+        if not phone.driver.press(GIVE_UP, ["Button"], whole=True):
             raise Problem("the file picker for saves did not come, or has no button to give up")
         closed("the file picker")
 
@@ -1297,7 +1311,11 @@ def turned(phone, folder):
         at = play.places("panel", ["play", "speed-200", "speed-100"], 180)
         play.aim(at.values())
         for orientation, name in (("UIA_DEVICE_ORIENTATION_LANDSCAPERIGHT", "right"), ("LANDSCAPE", "left"), ("PORTRAIT", "upright")):
-            phone.driver.turn(orientation)
+            try:
+                phone.driver.turn(orientation)
+            except Problem as problem:   # held upright: the phone turns and the game does not, which the driver takes ill
+                if orientation != "PORTRAIT" or "Unable To Rotate Device" not in str(problem):
+                    raise
             time.sleep(3)
             play.alive(f"turned {name}")
             play.look(name)
