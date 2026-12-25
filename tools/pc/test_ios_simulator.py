@@ -119,13 +119,15 @@ class Simulator:
         fitting = [r for r in runtimes if runtime in ("newest", "oldest") or (r["version"] + ".").startswith(runtime + ".")]
         if not fitting:
             sys.exit(f"no iOS {runtime} simulator here; there are: {', '.join(r['version'] for r in runtimes) or 'none'}")
-        chosen = fitting[0 if runtime == "oldest" else -1]
-        self.libraries(chosen)
         types = {t["name"]: t["identifier"] for t in known["devicetypes"]}
-        # The asked-for model, or else the runtime's own newest Pro: what matters of it is the island and three pixels a point.
-        others = sorted((t["name"] for t in chosen.get("supportedDeviceTypes", [])
-                         if re.fullmatch(r"iPhone \d+ Pro", t["name"])), key=lambda n: int(n.split()[1]), reverse=True)
-        for name in [device, *others]:
+        tries = []
+        for system in fitting if runtime == "oldest" else reversed(fitting):
+            models = [t["name"] for t in system.get("supportedDeviceTypes", [])]
+            pros = sorted((n for n in models if re.fullmatch(r"iPhone \d+ Pro", n)), key=lambda n: int(n.split()[1]), reverse=True)
+            tries += [(name != device, system, name) for name in dict.fromkeys([device] * (not models or device in models) + pros)]
+        # The model asked for, on the first system that takes it (some are for one new model alone), or else a system's own
+        # newest Pro: what matters of it is the island and three pixels a point.
+        for _, chosen, name in sorted(tries, key=lambda one: one[0]):
             if name not in types:
                 continue
             try:
@@ -134,7 +136,8 @@ class Simulator:
             except Problem as problem:
                 print(f"  {name} on iOS {chosen['version']}: {problem}", flush=True)
         else:
-            sys.exit(f"no simulator of {device}, or of another iPhone Pro, can be made with iOS {chosen['version']}")
+            sys.exit(f"no simulator of {device}, or of another iPhone Pro, can be made with iOS {runtime}")
+        self.libraries(chosen)
         self.name, self.version = name, chosen["version"]
         devices = json.loads(self.simctl("list", "-j", "devices", timeout=300))["devices"]
         self.data = Path(next(d["dataPath"] for group in devices.values() for d in group if d["udid"] == self.udid))
