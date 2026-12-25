@@ -1189,6 +1189,10 @@ def menus(phone, folder):
         phone.note(f"played back: {checked}")
         if "all as recorded" not in checked:
             raise Problem("the replay did not go as it was recorded")
+        # The log has the end's last sentence as the player reads it. This one never chose a language: it is Portuguese.
+        end = play.wait(r"Replay finished: (.*)", 30, what="the replay's end")[1]
+        if "O que for salvo agora" not in end:
+            raise Problem(f"the replay's end is not told in Portuguese to who never chose a language: {end}")
     finally:
         play.end()
 
