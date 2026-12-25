@@ -22,6 +22,11 @@ on:
       only:
         description: Stages of the test to run, with spaces between (empty for all of them)
         default: ''
+      target:
+        description: What to build (the test needs the simulator's)
+        type: choice
+        options: [both, ios, ios-simulator]
+        default: both
       # GitHub's Macs run out at times, and it gives a job up after 15 minutes
       # without one: another label can have some to spare.
       mac:
@@ -33,7 +38,7 @@ permissions:
   actions: read   # an earlier run's files
 
 concurrency:
-  group: ios-${{ github.ref }}-${{ inputs.earlier_run }}-${{ inputs.mac }}
+  group: ios-${{ github.ref }}-${{ inputs.earlier_run }}-${{ inputs.mac }}-${{ inputs.target }}
   cancel-in-progress: false
 
 defaults:
@@ -44,7 +49,7 @@ jobs:
   # The program reads its first values in the disc's executable on a phone, so
   # the stand-in has them, out of the 32-bit game's objects: Linux makes both.
   disc:
-    if: inputs.earlier_run == ''
+    if: inputs.earlier_run == '' && inputs.target != 'ios'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -88,7 +93,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [ios, ios-simulator]
+        target: ${{ fromJSON(inputs.target == 'both' && '["ios", "ios-simulator"]' || format('["{0}"]', inputs.target)) }}
     runs-on: ${{ inputs.mac || 'macos-15' }}
     timeout-minutes: 120
     env:
@@ -146,7 +151,7 @@ jobs:
   simulator:
     name: simulator (iOS ${{ matrix.ios }})
     needs: [disc, app]
-    if: ${{ !cancelled() && (inputs.earlier_run != '' || (needs.disc.result == 'success' && needs.app.result == 'success')) }}
+    if: ${{ !cancelled() && (inputs.earlier_run != '' || (inputs.target != 'ios' && needs.disc.result == 'success' && needs.app.result == 'success')) }}
     strategy:
       fail-fast: false
       matrix:
