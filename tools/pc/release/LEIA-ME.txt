@@ -186,6 +186,11 @@ YFM Brasil) e escolha o .bin na primeira tela. O jogo guarda uma cópia dele.
 Os botões aparecem na tela, e um controle Bluetooth também serve. Para
 atualizar, instale o .apk novo por cima do antigo: o save e o disco ficam.
 
+O jogo para iPhone é um .ipa à parte: iOS 15 ou mais novo, instalado por fora
+da App Store, com um computador. Com a conta Apple grátis, a assinatura vale 7
+dias e se renova sem perder o save. O passo a passo:
+https://github.com/dexmorgann/yfm-brasil/blob/main/notes/iphone.md
+
 
 Se algo der errado
 ------------------

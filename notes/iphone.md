@@ -19,7 +19,8 @@ programa que instala o `.ipa` assina com a sua:
 | Apple Developer, US$ 99 por ano | um ano |
 
 Renovar é instalar de novo por cima, ou deixar que o programa renove sozinho. **Não apague
-o app para renovar**: apagar leva junto o save e o disco.
+o app para renovar**: apagar leva junto o save e o disco. A conta grátis aceita até três apps
+assim no mesmo iPhone, contando os vencidos.
 
 ## Instalar, a partir do Windows
 
@@ -32,15 +33,17 @@ preferir, crie um Apple ID só para isto.
    lá embaixo, em *Assets*, o arquivo que termina em `windows-x64.msi`. O endereço oficial
    dele é só esse e o iloader.app.
 2. Ligue o iPhone no computador pelo cabo, desbloqueado, e toque em **Confiar**.
-3. Abra o iloader, entre com o Apple ID e use a opção de instalar um IPA qualquer
-   (*Import IPA*). Escolha o `yfm-brasil-…-ios.ipa`.
-4. No iPhone, faça as [duas permissões](#as-duas-permissões) abaixo.
+3. Abra o iloader. Ele fala português: em *Language*, escolha *Português (Brasileiro)*.
+4. Entre com o Apple ID e com o código que chega no iPhone. Escolha o aparelho; se ele não
+   aparecer, toque em **Atualizar dispositivos**.
+5. **Importar IPA**, e escolha o `yfm-brasil-…-ios.ipa`.
+6. No iPhone, faça as [duas permissões](#as-duas-permissões) abaixo.
 
-Para renovar, repita os passos 2 e 3 antes de fechar os 7 dias, ou depois.
+Para renovar, repita os passos 2 a 5 antes de fechar os 7 dias, ou depois.
 
 Se o iloader recusar o Apple ID com o erro **-29004**, não é a sua senha: aconteceu com
 muita gente em dezembro de 2026. O que [resolveu para vários](https://github.com/nab138/iloader/issues/1600)
-foi zerar o *Anisette state* nas configurações dele, fechar, abrir e entrar de novo.
+foi **Ajustes > Redefinir estado do Anisette**, fechar o iloader, abrir e entrar de novo.
 
 O iloader também instala o [SideStore](https://github.com/SideStore/SideStore), uma loja que
 fica no iPhone e renova os apps sem o computador. Ela precisa de outro app, o LocalDevVPN,

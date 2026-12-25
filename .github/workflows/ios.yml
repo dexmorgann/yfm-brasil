@@ -3,8 +3,8 @@ name: iPhone
 # The iPhone's game (notes/iphone.md). A Mac builds it twice: for the phone, as
 # an .ipa that nobody has signed yet, and for Apple's simulator, where
 # tools/pc/test_ios_simulator.py opens it and plays it by touch. No game data
-# and no secret: the disc is a stand-in made here. By hand only, as a whole
-# run takes about an hour.
+# and no secret: the disc is a stand-in made here. By hand only: a whole run
+# keeps up to six Macs for half an hour each, and GitHub has few of them.
 on:
   workflow_dispatch:
     inputs:

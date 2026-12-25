@@ -272,6 +272,25 @@ sempre. Quem mostrou foi o celular virtual com Android, onde o mesmo roteiro tam
 caíam na área das setas e dos botões de ação, e o jogo lia o toque como um deles. O teste dos
 botões agora passa por doze tamanhos de tela.
 
+**O que os Macs mostraram.** O jogo compilou com as ferramentas da Apple e abriu no simulador
+sem mudar uma linha dele. O que falhou, uma vez depois da outra, foi o roteiro do teste, e
+cada falha contou algo do iPhone:
+
+- num simulador recém-criado, a primeira janela leva até dez minutos para abrir, e com os
+  Ajustes da própria Apple é igual. O roteiro desistia antes; agora abre os Ajustes primeiro;
+- com o iPhone deitado, o teclado cobre metade da tela. O dedo do teste ia num botão e batia
+  numa letra;
+- quando uma tela do sistema entra na frente, o iPhone tira o dedo do jogo: o toque é
+  cancelado, e não termina. O roteiro esperava o fim dele;
+- no iOS 27.2, o comando que muda o idioma do simulador passava de dois minutos. O idioma
+  agora é escrito antes de o simulador ligar;
+- os Macs são disputados. Sem um em 15 minutos, o GitHub desiste do pedido, e é preciso pedir
+  de novo. O roteiro foi repartido em quatro, para caber em Macs diferentes.
+
+**O que o simulador não mostraria foi conferido no código:** a pilha do iPhone tem 1 MB, e a
+maior função do jogo usa 96 KB dela; as contas de desenho pedem precisão alta, que a placa de
+vídeo de verdade não dá sem pedir; e a memória do PS1 é reservada só no tamanho que ele usa.
+
 O que já foi visto e o que falta está em [No iPhone](iphone.md#testes).
 
 ## Os passos no Git
@@ -307,7 +326,9 @@ O que já foi visto e o que falta está em [No iPhone](iphone.md#testes).
 | `b93757cd` | A janela que pede o disco no Android não perde mais os botões. **O pacote do Android é deste** |
 | `494dc241` | O que a primeira abertura do aplicativo do Android mostrou |
 | `a070052f`, `887aa649`, `d0104d90`, `64e6c117` | O que o Windows, o Mac e a verificação de memória do GitHub acharam |
-| `f5885014`, `7c5d4500` | A compilação para iPhone escolhe o Mac e o que fazer nele |
+| `f5885014`, `7c5d4500` | A compilação para iPhone escolhe o Mac e o que fazer nele. **O `.ipa` da 1.2.0 é do segundo** |
+| `30f3169d`, `1ef37780`, `38481763`, `a8575473` | O roteiro do simulador repartido entre Macs, e paciente com um simulador novo |
+| `ddac24c3`, `fe37714c`, `3ff7d3aa`, `0df3e533` | O roteiro aprende o teclado, o iOS 27 e o dedo que o sistema leva |
 
 O que vem antes deles é o histórico do projeto original, com os autores de cada parte.
 
