@@ -119,6 +119,7 @@ O arquivo chega ao iPhone por qualquer um destes jeitos:
 | "Esta ROM não serve" | O arquivo não é o `.bin` do disco americano |
 | O jogo fechou sozinho | Em Arquivos > No Meu iPhone > YFM Brasil, o `log.txt` tem o que aconteceu; se você já abriu o jogo de novo, é o `log-before.txt` |
 | A tela fica preta | No mesmo lugar, crie um `environment.txt` com a linha `MEMORIES_GLES=0`: o jogo desenha de outro jeito |
+| O jogo fica em inglês depois de um replay | Feche e abra o jogo. Acontece na 1.2.0, no computador também, com quem nunca mexeu em nenhuma opção; mude uma, qualquer que seja, e não volta |
 
 ## Como é feito
 

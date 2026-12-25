@@ -289,6 +289,14 @@ cada falha contou algo do iPhone:
 - os Macs são disputados. Sem um em 15 minutos, o GitHub desiste do pedido, e é preciso pedir
   de novo. O roteiro foi repartido em quatro, para caber em Macs diferentes.
 
+**O que só o olho achou.** Com o roteiro inteiro certo, faltava olhar as fotos. Numa delas o
+aviso do fim do replay estava em inglês. Quem nunca mexeu em nenhuma opção não tem idioma
+guardado: o jogo escolhe o português toda vez que abre, e não escolhia quando abria para
+assistir a um replay ou para gravar um desde o início. É igual no computador, e foi lá que a
+correção se mostrou errada na primeira vez: passou no teste pequeno e, no jogo de verdade, o
+aviso continuou em inglês. O replay usa para si uma variável que era só dos testes. O teste
+agora faz como o jogo, e os pacotes da 1.2.0, feitos antes, ainda têm o deslize.
+
 **O que o simulador não mostraria foi conferido no código:** a pilha do iPhone tem 1 MB, e a
 maior função do jogo usa 96 KB dela; as contas de desenho pedem precisão alta, que a placa de
 vídeo de verdade não dá sem pedir; e a memória do PS1 é reservada só no tamanho que ele usa.
@@ -332,6 +340,7 @@ O que já foi visto e o que falta está em [No iPhone](iphone.md#testes).
 | `30f3169d`, `1ef37780`, `38481763`, `a8575473` | O roteiro do simulador repartido entre Macs, e paciente com um simulador novo |
 | `ddac24c3`, `fe37714c`, `3ff7d3aa`, `0df3e533` | O roteiro aprende o teclado, o iOS 27 e o dedo que o sistema leva |
 | `38128c1b`, `c3de0a0c`, `5a945faf` | O roteiro assiste ao replay que gravou, instala o jogo por cima dele mesmo e espera o app Arquivos |
+| `794f9fba` | O português de quem nunca escolheu idioma, no fim de um replay e na gravação desde o início. **Depois de todos os pacotes da 1.2.0** |
 
 O que vem antes deles é o histórico do projeto original, com os autores de cada parte.
 
