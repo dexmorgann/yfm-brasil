@@ -669,15 +669,23 @@ class Play:
         self.phone.note(f"window {width}x{height}, {scale:g} pixels a point, the driver's places {way}")
 
     def tap(self, place, what="", last=False):
-        """A finger down and up on a place, seen by the game where it was meant; of the `last` one it only sees the press."""
+        """A finger down and up on a place, seen by the game where it was meant.
+
+        A press that brings a screen of the system's over the game takes the finger from it: cancelled, not lifted. Of the
+        `last` press the game may say nothing at all: it is already waiting for the answer to the system's notice."""
         self.aim()
         for again in range(2):
             since = self.read()
             self.phone.driver.tap(*self.unaim(*place))
+            deadline = time.monotonic() + 15
+            while last and time.monotonic() < deadline:
+                if self.process.poll() is not None or self.phone.driver.alert():
+                    return since
+                time.sleep(0.5)
             try:
                 came = self.wait(r"finger -?\d+ down at (-?\d+),(-?\d+)", 15, since, f"a finger on {what or place}")
                 if not last:
-                    self.wait(r"finger -?\d+ up at", 10, since, f"the finger off {what or place}")
+                    self.wait(r"finger -?\d+ (?:up|cancelled) at", 10, since, f"the finger off {what or place}")
                 break
             except Problem:
                 if again or self.process.poll() is not None:
