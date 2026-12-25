@@ -222,6 +222,7 @@ class Simulator:
                 break
 
     def install(self, app):
+        self.app = app
         self.simctl("install", self.udid, app, timeout=600)
 
     def container(self):
@@ -1100,7 +1101,8 @@ def away(phone, folder):
 
 
 def menus(phone, folder):
-    """The game's menus by touch, a replay recorded, and the system's screens they open: the picker and the share sheet."""
+    """The game's menus by touch, the system's screens they open (the picker and the share sheet), and a replay recorded and
+    then played by the game's next start."""
     phone.fresh()
     play = Play(phone, folder, {"MEMORIES_LAUNCHER": "0"})
 
@@ -1132,21 +1134,44 @@ def menus(phone, folder):
         play.wait(r"to the share sheet", 30, since)
         time.sleep(4)
         tree = play.look("share", tree=True)
+        replays = list((phone.documents() / "replays").glob("*.yfmreplay"))
+        if not replays:
+            raise Problem("no replay was kept in replays/")
+        phone.note(f"a replay of {replays[0].stat().st_size // 1024} KB")
         words = {w for e in tree for w in (e.get("name"), e.get("label")) if w}
-        if not any("yfmreplay" in w.lower() for w in words):
+        if not any(replays[0].stem in w for w in words):   # (without its .yfmreplay, on iOS 26)
             phone.note(f"the share sheet does not name the replay; it has: {', '.join(sorted(words))[:300]}")
         if not phone.driver.press(CLOSE, ["Button"]):
             raise Problem("the share sheet did not come, or has no button to close it")
         closed("the share sheet")
         play.look("after-share", blank=True)
+
+        opened(play)
+        time.sleep(0.7)
+        since = play.tap(play.places("menu")["File"], "File")   # its own title puts an open menu away...
+        play.places("touch", ["menu"], since=since)             # ...and the touch controls are back
+
         opened(play, "My replays")
+        time.sleep(0.7)
         play.look("my-replays")
-        play.tap(play.places("touch", ["menu"])["menu"], "menu")
-        play.alive("after the menus")
-        replays = list((phone.documents() / "replays").glob("*.yfmreplay"))
-        if not replays:
-            raise Problem("no replay was kept in replays/")
-        phone.note(f"a replay of {replays[0].stat().st_size // 1024} KB")
+        listed = next((r for r in play.rows() if re.match(r"\d{4}-\d\d-\d\d ", r[0])), None)   # each by its date
+        if not listed:
+            raise Problem(f"the replay is not listed; there are: {', '.join(r[0] for r in play.rows()) or 'none'}")
+        since = play.tap(listed[1:], listed[0])
+        since = answer(play, "Play", since, "my-replay")
+        answer(play, "Restart and play", since, "restart-and-play", last=True)
+        closed_by_player(play)
+    finally:
+        play.end()
+    play = Play(phone, folder, label="replayed")
+    try:
+        play.wait(r"replay: playing .*\.yfmreplay", 180, what="the replay, by the game's next start")
+        play.wait(r"replay: the recording ends at VBlank \d+", 300)
+        checked = play.wait(r"replay: (\d+ frames checked: .*)", 30)[1]
+        play.look("replayed", blank=True)
+        phone.note(f"played back: {checked}")
+        if "all as recorded" not in checked:
+            raise Problem("the replay did not go as it was recorded")
     finally:
         play.end()
 
@@ -1223,6 +1248,42 @@ def again(phone, folder):
     try:
         play.look("without-the-mod", blank=True)
         phone.expect({"language": "5", "mod.cartas-novas": "0"})
+    finally:
+        play.end()
+
+
+def renewed(phone, folder):
+    """The app put over itself, as renewing its signature does every seven days: the player's files stay, wherever the system
+    takes them to, and the game finds its disc there."""
+    documents = phone.fresh()
+    # As the file picker's choice leaves it: a whole path, which is no more once the app's folder is another one.
+    (documents / "disc-path.txt").write_text(str(documents / "game/rpg-yfm.bin"), encoding="utf-8")
+    play = Play(phone, folder, label="before")
+    try:
+        at = play.places("panel", ["play", "speed-200"], 180)
+        play.aim(at.values())
+        play.tap(at["speed-200"], "speed-200")
+        phone.expect({"speed": "200"})
+    finally:
+        play.end()
+
+    def files(folder):
+        return {str(p.relative_to(folder)): p.stat().st_size if p.stat().st_size > 1 << 24 else p.read_bytes()
+                for p in folder.rglob("*") if p.is_file()}
+    had = files(documents)
+    phone.simulator.install(phone.simulator.app)
+    now = phone.documents()
+    phone.note(f"installed again: the app's folder is {'the same' if now == documents else 'another one'}, with {len(had)} files")
+    if files(now) != had:
+        raise Problem(f"the player's files are not what they were: {sorted(had)}, and now {sorted(files(now))}")
+    play = Play(phone, folder, label="after")
+    try:
+        at = play.places("panel", ["play"], 180)   # the launcher, and no welcome: that one asks for the disc
+        play.aim(at.values())
+        since = play.tap(at["play"], "play")
+        play.controls(["menu"], 180, since)
+        play.look("after", blank=True)
+        phone.expect({"speed": "200"})
     finally:
         play.end()
 
@@ -1407,11 +1468,11 @@ def saves(phone, folder):
 
 
 STAGES = {"first-run": first_run, "launcher": launcher, "touch": touch, "menus": menus, "away": away, "again": again,
-          "turned": turned, "opengl-es": opengl_es, "metal": metal, "states": states, "built-in": built_in, "saves": saves,
+          "renewed": renewed, "turned": turned, "opengl-es": opengl_es, "metal": metal, "states": states, "built-in": built_in, "saves": saves,
           "tournament": tournament}
 NO_FINGERS = {"opengl-es", "metal", "states", "built-in", "saves", "tournament"}   # what goes on without the driver
 # The stages shared out, for as many Macs at once (.github/workflows/ios.yml).
-PARTS = {"start": ("first-run", "launcher", "touch", "turned"), "menus": ("menus", "away", "again"),
+PARTS = {"start": ("first-run", "launcher", "touch", "turned"), "menus": ("menus", "away", "again", "renewed"),
          "pictures": ("opengl-es", "metal", "states", "built-in"), "duels": ("saves", "tournament")}
 assert sorted(name for part in PARTS.values() for name in part) == sorted(STAGES)
 
