@@ -304,7 +304,10 @@ a notice: "This replay was recorded in <language>, which is not installed
 here: it may not play as it was recorded." (A replay from a start state is
 refused instead, by the state's own language check.) Choosing a language while
 recording does not end the recording: it takes effect at the next launch, and
-nothing in this run changes. The menu rows
+nothing in this run changes. A player who never chose a language (none in
+`settings.txt`) has the one a first start speaks (`launch.c`,
+`Launch_ChooseLanguage`): under a replay it waits for the menus at the end, and a
+recording from boot is made in it. The menu rows
 of an overridden setting are dimmed with "set by the replay" while it holds,
 and change nothing. The settings are the viewer's again, with no restart,
 when the replay stops driving the game and the game goes on in the same

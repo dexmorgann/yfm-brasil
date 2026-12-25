@@ -158,11 +158,59 @@ static void scripted(void)
 static void replay(void)
 {
     assert(!Launch_Unattended());
-    Launch_ForReplay();
+    Launch_ForReplay(0);
     assert(Launch_Unattended());
     Settings_Load();
     Launch_ChooseLanguage();
     assert(Settings_Get(SET_LANGUAGE) == LANGUAGE_US && !Launch_ShowsLauncher());
+}
+
+/* What the recorder does before the settings are read (open_player_replay): the replay's language over the player's, and
+ * its start state where a script would name its own. */
+static void play_of(int language)
+{
+    Launch_ForReplay(0);
+    Settings_Override(SET_LANGUAGE, language);
+    assert(!setenv("MEMORIES_LOAD_STATE", "start.state", 1));
+    Settings_Load();
+    Launch_ChooseLanguage();
+}
+
+/* A replay that says its language, in a game whose player never chose one: the replay's while it plays, and what a
+ * first start speaks when it is over (the menus stayed in English). */
+static void replay_over(void)
+{
+    play_of(LANGUAGE_US);
+    assert(Settings_Get(SET_LANGUAGE) == LANGUAGE_US && !Launch_ShowsLauncher());
+    assert(Settings_DropOverrides() == 1 && Settings_Get(SET_LANGUAGE) == LANGUAGE_PT);
+}
+
+/* The same replay, where the player has chosen: theirs comes back. */
+static void replay_chosen(void)
+{
+    write_file("settings.txt", "language=2\n");
+    play_of(LANGUAGE_PT);
+    assert(Settings_Get(SET_LANGUAGE) == LANGUAGE_PT);
+    assert(Settings_DropOverrides() == 1 && Settings_Get(SET_LANGUAGE) == 2);
+}
+
+/* A test's play of one: the console's English after it too. */
+static void replay_scripted(void)
+{
+    assert(!setenv("MEMORIES_HEADLESS", "1", 1));
+    play_of(2);
+    assert(Settings_Get(SET_LANGUAGE) == 2);
+    assert(Settings_DropOverrides() == 1 && Settings_Get(SET_LANGUAGE) == LANGUAGE_US);
+}
+
+/* Game > Record replay from boot...: no launcher, and the game the player had, in the language they had it in. */
+static void recorded(void)
+{
+    Launch_ForReplay(1);
+    assert(Launch_Unattended());
+    Settings_Load();
+    Launch_ChooseLanguage();
+    assert(Settings_Get(SET_LANGUAGE) == LANGUAGE_PT && !Launch_ShowsLauncher());
 }
 
 /* MEMORIES_LAUNCHER says it either way: 1 for a picture of it in a scripted run, 0 for a shortcut to the game. */
@@ -183,7 +231,8 @@ static void refused(void)
 static const struct { const char *name; void (*run)(void); } cases[] = {
     {"first", first}, {"nopack", nopack}, {"english", english}, {"variable", variable}, {"off", off},
     {"restarted", restarted}, {"stale", stale}, {"future", future}, {"nonsense", nonsense}, {"scripted", scripted},
-    {"replay", replay}, {"forced", forced}, {"refused", refused},
+    {"replay", replay}, {"replay-over", replay_over}, {"replay-chosen", replay_chosen},
+    {"replay-scripted", replay_scripted}, {"recorded", recorded}, {"forced", forced}, {"refused", refused},
 };
 
 int main(int argc, char **argv)

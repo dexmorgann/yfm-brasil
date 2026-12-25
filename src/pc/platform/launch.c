@@ -22,7 +22,7 @@
 #endif
 #define SKEW_SECONDS 10
 
-static int for_replay, played, left_word;
+static int for_replay, for_recording, by_script, played, left_word;
 
 static int is_set(const char *name)
 {
@@ -30,7 +30,7 @@ static int is_set(const char *name)
     return value && *value;
 }
 
-int Launch_Unattended(void)
+static int driven(void)
 {
     /* Every knob that drives the game, or looks at what it does, by itself.
      * The ones that only say where things are (MEMORIES_DISC, _USER_DIR, _MODS_DIR, a setting's own) are not:
@@ -44,13 +44,19 @@ int Launch_Unattended(void)
         "MEMORIES_CREDITS", "MEMORIES_DUEL_EFFECTS", "MEMORIES_DEBUG_DECK",
     };
     unsigned i;
-    if (for_replay) return 1;
     for (i = 0; i < sizeof(knobs) / sizeof(knobs[0]); i++)
         if (is_set(knobs[i])) return 1;
     return 0;
 }
 
-void Launch_ForReplay(void) { for_replay = 1; }
+int Launch_Unattended(void) { return for_replay || driven(); }
+
+void Launch_ForReplay(int recorded)
+{
+    by_script = driven(); /* before the replay's own start state is a variable as a script's is (recorder.c) */
+    for_replay = 1;
+    for_recording = recorded;
+}
 
 void Launch_FirstWords(void)
 {
@@ -61,9 +67,11 @@ void Launch_FirstWords(void)
 
 void Launch_ChooseLanguage(void)
 {
-    if (Settings_InFile(SET_LANGUAGE) || is_set("MEMORIES_LANGUAGE") || Settings_Overridden(SET_LANGUAGE) ||
-        Launch_Unattended() || !Language_Available(LANGUAGE_PT))
+    if (Settings_InFile(SET_LANGUAGE) || is_set("MEMORIES_LANGUAGE") || (for_replay ? by_script : driven()) ||
+        !Language_Available(LANGUAGE_PT))
         return;
+    /* A replay plays in the language it says, and this one waits under it, for the menus to go back to at its end. */
+    if (for_replay && !for_recording && !Settings_Overridden(SET_LANGUAGE)) return;
     Settings_Set(SET_LANGUAGE, LANGUAGE_PT);
 }
 

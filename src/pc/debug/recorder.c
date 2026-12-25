@@ -1320,7 +1320,8 @@ void Recorder_Prepare(void)
      * monitor's process has returned: the monitor never takes one). */
     boot_taken = ReplayFile_TakeNextRecord(boot_file, sizeof(boot_file));
     next_taken = ReplayFile_TakeNext(next_file, sizeof(next_file), &next_seek);
-    if (next_taken == 0 || boot_taken == 0 || (play && *play)) Launch_ForReplay(); /* no launcher before it */
+    if (next_taken == 0 || (play && *play)) Launch_ForReplay(0); /* no launcher before it */
+    else if (boot_taken == 0) Launch_ForReplay(1);
     if (next_taken == 0) {
         /* MEMORIES_PLAY wins. A restart for a jump (or to the start) of the play it names writes that very name, which
          * the restarted game still has in its environment: the jump is this play's. */

@@ -7,11 +7,13 @@
 
 /* Nonzero when this run is a script's, a test's, a tool's or a replay's:
  * nobody is there to press Play, and it must do what it did the day before,
- * so it gets no launcher and no language of its own choosing. */
+ * so it gets no launcher and, but for the player's own replays, no language of
+ * its own choosing. */
 int Launch_Unattended(void);
-/* A replay of the player's own is played or recorded by this start
- * (Recorder_Prepare, which reads the request a restart left): unattended too. */
-void Launch_ForReplay(void);
+/* A replay of the player's own is played (0) or recorded (1) from this start's
+ * first frame (Recorder_Prepare, which reads the request a restart left):
+ * unattended too. Said before the replay sets anything of its own. */
+void Launch_ForReplay(int recorded);
 
 /* Before anything is loaded, at the very start: the language of the port's own
  * words (ui_text.h) for what may stop a start or ask for the disc image, from
@@ -21,7 +23,9 @@ void Launch_FirstWords(void);
 /* After Settings_Load: where neither the player's settings.txt nor the
  * environment says a language, this start speaks Portuguese, when its text is
  * there (language.h). The settings' own default stays the console's English,
- * which is what a replay or a test without the key means. */
+ * which is what a replay or a test without the key means. A replay that says
+ * its language is played in it, and the choice is what the menus go back to at
+ * its end; a recording from the first frame is made in the player's. */
 void Launch_ChooseLanguage(void);
 
 /* Whether the launcher comes up now, before the game: once a start, with
