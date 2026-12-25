@@ -1268,6 +1268,10 @@ STAGES = {"first-run": first_run, "launcher": launcher, "touch": touch, "menus":
           "turned": turned, "opengl-es": opengl_es, "metal": metal, "states": states, "built-in": built_in, "saves": saves,
           "tournament": tournament}
 NO_FINGERS = {"opengl-es", "metal", "states", "built-in", "saves", "tournament"}   # what goes on without the driver
+# The stages shared out, for as many Macs at once (.github/workflows/ios.yml).
+PARTS = {"start": ("first-run", "launcher", "touch", "turned"), "menus": ("menus", "away", "again"),
+         "pictures": ("opengl-es", "metal", "states", "built-in"), "duels": ("saves", "tournament")}
+assert sorted(name for part in PARTS.values() for name in part) == sorted(STAGES)
 
 
 def crashes(since):
@@ -1285,6 +1289,7 @@ def main():
     parser.add_argument("--device", default="iPhone 16 Pro", help="the model")
     parser.add_argument("--only", action="append", choices=STAGES, help="this stage alone (may be repeated)")
     parser.add_argument("--skip", action="append", choices=STAGES, default=[], help="all but this one (may be repeated)")
+    parser.add_argument("--part", choices=PARTS, help="one part of the stages: " + "; ".join(f"{p}: {', '.join(s)}" for p, s in PARTS.items()))
     parser.add_argument("--port", type=int, default=8100, help="WebDriverAgent's port")
     parser.add_argument("--keep", action="store_true", help="leave the simulator there afterwards")
     options = parser.parse_args()
@@ -1292,6 +1297,7 @@ def main():
         parser.error(f"no file {options.disc}")
     if not (options.app / "Info.plist").is_file():
         parser.error(f"no game at {options.app}: build and package it (above)")
+    stages = options.only or [name for name in (PARTS[options.part] if options.part else STAGES) if name not in options.skip]
     out = options.out.resolve()
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
@@ -1304,12 +1310,14 @@ def main():
         simulator.install(options.app.resolve())
         print("simulator: up, with the game in it", flush=True)
         try:
+            if set(stages) <= NO_FINGERS:
+                raise Problem("no stage here needs them")
             driver.start()
             print(f"fingers: WebDriverAgent ({DRIVER_LICENCE})", flush=True)
         except Problem as problem:
             fingers = str(problem)
             print(f"fingers: none: {problem}", flush=True)
-        for name in options.only or [n for n in STAGES if n not in options.skip]:
+        for name in stages:
             folder, began, since, wrong = out / name, time.monotonic(), time.time(), None
             folder.mkdir()
             phone.notes, phone.playing = [], None
