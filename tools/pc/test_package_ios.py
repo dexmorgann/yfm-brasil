@@ -23,7 +23,7 @@ from build_game32 import VERSION_PATTERN
 from package_macos import inspect_binary, shipped_mod_files
 
 EXECUTABLE = "memories-ios"
-LOAD_DYLIB, LOAD_WEAK_DYLIB = 0xC, 0x80000018
+LOAD_DYLIB, LOAD_WEAK_DYLIB, LOAD_SEGMENT, LOAD_SIGNATURE = 0xC, 0x80000018, 0x19, 0x1D
 
 
 def libraries(data):
@@ -36,6 +36,22 @@ def libraries(data):
             found[data[start:offset + size].split(b"\0", 1)[0].decode()] = command == LOAD_WEAK_DYLIB
         offset += size
     return found
+
+
+def signing_room(data):
+    """The bytes free between a program's load commands and its first section, None once it is signed.
+    Whoever installs the app signs it, with one more command of 16 bytes."""
+    offset, places = 32, []
+    count, size = struct.unpack_from("<II", data, 16)
+    for _ in range(count):
+        command, length = struct.unpack_from("<II", data, offset)
+        if command == LOAD_SIGNATURE:
+            return None
+        if command == LOAD_SEGMENT:
+            sections = struct.unpack_from("<I", data, offset + 64)[0]
+            places += [struct.unpack_from("<I", data, offset + 72 + 80 * index + 48)[0] for index in range(sections)]
+        offset += length
+    return min(filter(None, places)) - (32 + size)   # one with no bytes in the file is at 0
 
 
 def picture(data):
@@ -118,6 +134,8 @@ def check_archive(path):
         # A system without OpenGL ES, which Apple has long deprecated, starts the game all the same.
         needed = libraries(program)
         assert needed.get("/System/Library/Frameworks/OpenGLES.framework/OpenGLES") is True, "OpenGL ES is not weak"
+        room = signing_room(program)
+        assert room is None or room >= 16, f"no room for a signature in the program: {room} bytes"
 
         for language in package_ios.LANGUAGES:
             assert read(f"languages/{language}.txt") == (ROOT / f"languages/{language}.txt").read_bytes(), language
@@ -158,8 +176,12 @@ def made_up_program(platform=2, minimum=(15, 0), library="/usr/lib/libSystem.B.d
         named(LOAD_DYLIB, library),
         named(LOAD_WEAK_DYLIB, "/System/Library/Frameworks/OpenGLES.framework/OpenGLES"),
     ]
+    first = 32 + sum(map(len, commands)) + 72 + 2 * 80 + 64   # __text, 64 bytes after this segment's command
+    commands.append(struct.pack("<2I16s4Q4I", LOAD_SEGMENT, 72 + 2 * 80, b"__TEXT", 0, first + 16, 0, first + 16, 5, 5, 2, 0)
+                    + b"".join(struct.pack("<16s16s2Q8I", name, b"__TEXT", at, 16, at, 2, 0, 0, 0, 0, 0, 0)
+                               for name, at in ((b"__text", first), (b"__bss", 0))))
     head = struct.pack("<8I", 0xFEEDFACF, 0x0100000C, 0, 2, len(commands), sum(map(len, commands)), 0x200085, 0)
-    return head + b"".join(commands) + b"\0" * 64
+    return head + b"".join(commands) + b"\0" * (64 + 16)
 
 
 def test_packager():
@@ -184,6 +206,7 @@ def test_packager():
         else:
             raise AssertionError(f"packed what it should refuse: {words}")
 
+    assert signing_room(made_up_program()) == 64
     out, repository = folder / "out", "someone/yfm"
     built(made_up_program(), "v1.2.3")
     archive = package_ios.package(binary, out, "v1.2.3", "ios", licenses, repository)
