@@ -744,15 +744,16 @@ class Phone:
     def documents(self):
         return self.simulator.container() / "Documents"
 
-    def fresh(self, disc=True):
+    def fresh(self, disc=True, **settings):
         """A player's folder with nothing in it but, if asked, the disc's image, and the opening left out: the stand-in
-        disc has no movie, and the game would wait for its first picture for good."""
+        disc has no movie, and the game would wait for its first picture for good. `settings` go in settings.txt too."""
         folder = self.documents()
         for entry in folder.iterdir() if folder.is_dir() else ():
             shutil.rmtree(entry) if entry.is_dir() and not entry.is_symlink() else entry.unlink()
         if disc:
             clone(self.disc, folder / "game/rpg-yfm.bin")
-            (folder / "settings.txt").write_text("skip_intro=1\n", encoding="utf-8")
+            (folder / "settings.txt").write_text("".join(f"{name}={value}\n" for name, value in
+                                                         {"skip_intro": 1, **settings}.items()), encoding="utf-8")
         return folder
 
     def settings(self):
@@ -1088,12 +1089,14 @@ def touched(phone, folder, style, name):
 
 def away(phone, folder):
     """The game left for the home screen and come back to, while it plays and with a panel open."""
-    phone.fresh()
+    # The stand-in disc has no pictures: with the buttons that the program draws, a game that came back black is seen.
+    phone.fresh(touch_style=1)
     play = Play(phone, folder)
     try:
         at = play.places("panel", ["play"], 180)
         play.aim(at.values())
         for label, seconds in (("panel", 4), ("game", 12)):
+            play.look(label)
             since = play.read()
             phone.driver.home()
             play.wait(r"app in the background", 30, since, f"the {label} sent to the background")
@@ -1103,7 +1106,7 @@ def away(phone, folder):
             phone.simulator.simctl("launch", phone.simulator.udid, GAME)
             play.wait(r"app in the foreground", 30, back, f"the {label} back in front")
             time.sleep(2)
-            play.look(f"{label}-back", blank=label == "game")
+            play.look(f"{label}-back")
             play.alive(f"back in front with the {label}")
             if label == "panel":
                 since = play.tap(play.places("panel", ["play"])["play"], "play")
