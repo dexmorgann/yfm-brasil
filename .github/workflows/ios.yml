@@ -4,7 +4,7 @@ name: iPhone
 # an .ipa that nobody has signed yet, and for Apple's simulator, where
 # tools/pc/test_ios_simulator.py opens it and plays it by touch. No game data
 # and no secret: the disc is a stand-in made here. By hand only: a whole run
-# keeps up to six Macs for half an hour each, and GitHub has few of them.
+# asks for two Macs to build on and four for each iOS, and GitHub has few.
 on:
   workflow_dispatch:
     inputs:

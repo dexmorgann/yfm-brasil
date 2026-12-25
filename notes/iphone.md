@@ -4,9 +4,17 @@ O mesmo jogo do Android, num arquivo `.ipa` que se instala por fora da App Store
 para iPhone com iOS 15 ou mais novo e uns 600 MB livres. Como nos outros, você traz o
 `.bin` do seu disco americano (SLUS-01411).
 
-**Estado em 23 de dezembro de 2026:** escrito e testado até onde dá sem um Mac. Falta
-compilar com as ferramentas da Apple e abrir no simulador de iPhone; por isso ainda não há
-`.ipa` para baixar. O que já foi visto e o que falta está em [Testes](#testes).
+**Estado em 25 de dezembro de 2026:** o `.ipa` existe, e o jogo foi jogado por toque no
+simulador de iPhone da Apple, da escolha do disco ao fim do torneio, no iOS 18.6, no 26.5 e
+no 27.2. Falta um iPhone de verdade, com o disco de verdade ([Testes](#testes)).
+
+## Baixar
+
+Entre no GitHub com a sua conta, abra
+[a compilação da 1.2.0](https://github.com/dexmorgann/yfm-brasil/actions/runs/51699294480) e,
+no fim da página, em *Artifacts*, clique em **ios**. Vem um `.zip`, com o
+`yfm-brasil-v1.2.0-ios.ipa` dentro. O GitHub guarda esse arquivo até 24 de janeiro de 2027;
+depois disso, [peça outra compilação](#como-é-feito).
 
 ## Antes de começar: os 7 dias
 
@@ -131,10 +139,14 @@ python3 tools/pc/build_arm64.py --target ios
 python3 tools/pc/package_ios.py                      # tmp/pc-release/ios/yfm-brasil-….ipa
 ```
 
+O `.ipa` da 1.2.0 foi feito com o Xcode 16.4, como o do simulador, que abre também no iOS 27.
+Com o Xcode 27, use um SDL mais novo que o 3.4.16: este não descobre
+[para que lado a tela está](https://github.com/libsdl-org/SDL/commit/114aca1727c755104ecfbd3bf4db986e0ff483e2)
+nos aplicativos feitos com ele.
+
 Sem Mac, o GitHub empresta um: em **Actions > iPhone > Run workflow**
 ([`ios.yml`](../.github/workflows/ios.yml)). O `.ipa` fica no fim da página, em *Artifacts*.
-Às vezes não sobra Mac, e o GitHub desiste depois de 15 minutos: rode de novo, ou peça outro no
-campo *mac* (`macos-26`).
+Às vezes não sobra Mac, e o GitHub desiste depois de 15 minutos: rode de novo.
 
 O desenho sai por OpenGL ES, que a Apple considera antigo. Onde ele não existir, o jogo usa
 o desenhista do SDL, que fala Metal; `MEMORIES_GLES=0` força esse caminho.
@@ -147,18 +159,24 @@ o desenhista do SDL, que fala Metal; `MEMORIES_GLES=0` força esse caminho.
 - `tools/pc/test_ios_simulator.py`: num Mac, abre o jogo no simulador e joga por toque. Escolhe
   o disco no app Arquivos, mexe no launcher e nos menus, aperta cada botão da tela, sai para a
   tela de início e volta, gira o aparelho, liga mods, grava e compartilha um replay, salva e
-  carrega, e compara o que aparece na tela com o que o jogo desenhou, por OpenGL ES e por
-  Metal. No fim, o torneio inteiro e um duelo com o que as cartas novas fazem.
+  carrega, instala o jogo por cima dele mesmo, e compara o que aparece na tela com o que o jogo
+  desenhou, por OpenGL ES e por Metal. No fim, o torneio inteiro e um duelo com o que as
+  cartas novas fazem.
 
-| O quê | Estado |
-| --- | --- |
-| A parte do sistema e o pacote, com os dois primeiros testes | passa |
-| O roteiro do simulador, com o jogo do Linux numa janela do tamanho da tela do iPhone 16 Pro: launcher, botões da tela, menus até onde abre uma tela do sistema, idioma, mods, girar, estados, desenho pelo OpenGL ES e pelo SDL | passa, menos dois dedos ao mesmo tempo, que um mouse não faz |
-| O mesmo roteiro no aplicativo do Android, num celular virtual: sair para a tela de início e voltar | passa |
-| O jogo inteiro compilado para o processador do iPhone, sem Mac: falta só a junção com as peças da Apple | passa |
-| Compilar num Mac, com o Xcode | falta |
-| O mesmo roteiro no simulador da Apple, com o disco escolhido no app Arquivos e o Metal | falta |
-| Um iPhone de verdade | falta |
+No simulador de um iPhone 16 Pro, em 25 de dezembro de 2026, com o disco de mentira:
 
-O simulador não mostra tudo. Só um aparelho de verdade diz se o jogo mantém a velocidade, se
-esquenta, como o som sai e como a tela responde ao dedo.
+| O quê | iOS 18.6 | iOS 26.5 | iOS 27.2 |
+| --- | --- | --- | --- |
+| Primeira abertura: um arquivo errado, e o disco escolhido no app Arquivos | passa | passa | passa |
+| Launcher, cada botão da tela, dois dedos juntos, girar | passa | passa | passa |
+| Menus; um replay gravado, compartilhado e assistido depois de reabrir, igual quadro a quadro | passa | passa | falta assistir |
+| Sair para a tela de início e voltar | passa | passa | passa |
+| Mudar o idioma, desligar um mod e abrir de novo | passa | passa | passa |
+| Instalar por cima, como na renovação dos 7 dias: arquivos, opções e disco ficam | passa | passa | falta |
+| A tela igual ao que o jogo desenhou, por OpenGL ES e por Metal | passa | passa | passa |
+| Estados salvos, e cada mod com código | passa | passa | passa |
+| Salvar e continuar, perder um duelo, o torneio inteiro, o que as cartas novas fazem | passa | passa | passa |
+
+**Falta um iPhone de verdade.** Só ele diz se o jogo mantém a velocidade, se esquenta, como o
+som sai e como a tela responde ao dedo. As figuras, a música e a abertura também: o disco de
+mentira não tem nenhuma.

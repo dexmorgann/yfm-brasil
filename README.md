@@ -59,8 +59,8 @@ feita](notes/processo.md).
 [`LEIA-ME.txt`](tools/pc/release/LEIA-ME.txt). Em resumo: extraia o pacote, abra
 `memories-pc.exe` (Windows) ou `./memories-pc` (Linux), aponte o `.bin` do seu
 disco americano (SLUS-01411) e aperte **JOGAR**. No Android, instale o `.apk` e
-escolha o `.bin` na primeira tela. A versão para **iPhone** está em testes: [como
-instalar e o que falta ver](notes/iphone.md).
+escolha o `.bin` na primeira tela. Para **iPhone** há um `.ipa`, já jogado no
+simulador da Apple e ainda não num aparelho: [como baixar e instalar](notes/iphone.md).
 
 O save de um emulador (`.mcr`, `.mcd`, `.srm`, `.gme`...) entra por **Arquivo >
 Importar saves...**.

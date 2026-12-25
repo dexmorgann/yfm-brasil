@@ -284,6 +284,8 @@ cada falha contou algo do iPhone:
   cancelado, e não termina. O roteiro esperava o fim dele;
 - no iOS 27.2, o comando que muda o idioma do simulador passava de dois minutos. O idioma
   agora é escrito antes de o simulador ligar;
+- também no 27.2, o app Arquivos levou 17 segundos para aparecer pela primeira vez. O roteiro
+  olhava depois de dois, e via uma tela vazia;
 - os Macs são disputados. Sem um em 15 minutos, o GitHub desiste do pedido, e é preciso pedir
   de novo. O roteiro foi repartido em quatro, para caber em Macs diferentes.
 
@@ -329,6 +331,7 @@ O que já foi visto e o que falta está em [No iPhone](iphone.md#testes).
 | `f5885014`, `7c5d4500` | A compilação para iPhone escolhe o Mac e o que fazer nele. **O `.ipa` da 1.2.0 é do segundo** |
 | `30f3169d`, `1ef37780`, `38481763`, `a8575473` | O roteiro do simulador repartido entre Macs, e paciente com um simulador novo |
 | `ddac24c3`, `fe37714c`, `3ff7d3aa`, `0df3e533` | O roteiro aprende o teclado, o iOS 27 e o dedo que o sistema leva |
+| `38128c1b`, `c3de0a0c`, `5a945faf` | O roteiro assiste ao replay que gravou, instala o jogo por cima dele mesmo e espera o app Arquivos |
 
 O que vem antes deles é o histórico do projeto original, com os autores de cada parte.
 
