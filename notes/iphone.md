@@ -28,14 +28,19 @@ preferir, crie um Apple ID só para isto.
 
 ### iloader, o mais curto
 
-1. Instale o [iTunes](https://apple.co/ms) e o [iloader](https://github.com/nab138/iloader/releases).
-   O endereço oficial dele é só esse e o iloader.app.
+1. Instale o [iTunes](https://apple.co/ms) e o [iloader](https://github.com/nab138/iloader/releases):
+   lá embaixo, em *Assets*, o arquivo que termina em `windows-x64.msi`. O endereço oficial
+   dele é só esse e o iloader.app.
 2. Ligue o iPhone no computador pelo cabo, desbloqueado, e toque em **Confiar**.
 3. Abra o iloader, entre com o Apple ID e use a opção de instalar um IPA qualquer
    (*Import IPA*). Escolha o `yfm-brasil-…-ios.ipa`.
 4. No iPhone, faça as [duas permissões](#as-duas-permissões) abaixo.
 
 Para renovar, repita os passos 2 e 3 antes de fechar os 7 dias, ou depois.
+
+Se o iloader recusar o Apple ID com o erro **-29004**, não é a sua senha: aconteceu com
+muita gente em dezembro de 2026. O que [resolveu para vários](https://github.com/nab138/iloader/issues/1600)
+foi zerar o *Anisette state* nas configurações dele, fechar, abrir e entrar de novo.
 
 O iloader também instala o [SideStore](https://github.com/SideStore/SideStore), uma loja que
 fica no iPhone e renova os apps sem o computador. Ela precisa de outro app, o LocalDevVPN,
@@ -56,12 +61,13 @@ mesmo Wi-Fi.
 
 ### As duas permissões
 
-Só na primeira vez:
+Só na primeira vez, com o jogo já instalado e
+[nesta ordem](https://github.com/SideStore/SideStore-Docs/blob/main/docs/installation/install.mdx):
 
-- **Modo de Desenvolvedor**: Ajustes > Privacidade e Segurança > Modo de Desenvolvedor.
-  Ligue; o iPhone reinicia e pergunta de novo.
-- **Confiar na assinatura**: Ajustes > Geral > VPN e Gerenciamento de Dispositivo > o seu
-  Apple ID > Confiar.
+1. **Confiar na assinatura**: Ajustes > Geral > VPN e Gerenciamento de Dispositivo > o seu
+   Apple ID > Confiar. O iPhone pode pedir para reiniciar.
+2. **Modo de Desenvolvedor**: Ajustes > Privacidade e Segurança > Modo de Desenvolvedor.
+   Ligue; o iPhone reinicia e pergunta de novo.
 
 ## O disco
 

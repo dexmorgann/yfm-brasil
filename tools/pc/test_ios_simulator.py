@@ -109,8 +109,9 @@ class Simulator:
     def __init__(self, out, language="pt-BR"):
         self.out, self.language, self.udid, self.data, self.version = out, language, None, None, ""
 
-    def simctl(self, *arguments, **how):
-        return run(["xcrun", "simctl", *arguments], **how)
+    def simctl(self, *arguments, timeout=600, **how):
+        """(A simulator just made is slow for its first minutes, on a Mac that is GitHub's: any command may take one or two.)"""
+        return run(["xcrun", "simctl", *arguments], timeout=timeout, **how)
 
     def make(self, device, runtime):
         known = json.loads(self.simctl("list", "-j", timeout=300))
@@ -225,7 +226,7 @@ class Simulator:
                         self.simctl("terminate", self.udid, "com.apple.DocumentsApp", check=False)
                     return folder
             if not opened:
-                self.simctl("launch", self.udid, "com.apple.DocumentsApp", timeout=180)
+                self.simctl("launch", self.udid, "com.apple.DocumentsApp")
                 opened = True
             time.sleep(1)
         raise Problem("the simulator made no folder for On My iPhone")
