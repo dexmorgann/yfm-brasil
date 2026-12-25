@@ -341,7 +341,7 @@ O que já foi visto e o que falta está em [No iPhone](iphone.md#testes).
 | `ddac24c3`, `fe37714c`, `3ff7d3aa`, `0df3e533` | O roteiro aprende o teclado, o iOS 27 e o dedo que o sistema leva |
 | `38128c1b`, `c3de0a0c`, `5a945faf` | O roteiro assiste ao replay que gravou, instala o jogo por cima dele mesmo e espera o app Arquivos |
 | `794f9fba` | O português de quem nunca escolheu idioma, no fim de um replay e na gravação desde o início. **Depois de todos os pacotes da 1.2.0** |
-| `8a2546ea`, `cb288a38` | O teste dos replays conta a dificuldade entre os ajustes, e o do iPhone exige ver o jogo na tela depois de sair e voltar |
+| `8a2546ea`, `cb288a38`, `f0fa94f9` | O teste dos replays conta a dificuldade entre os ajustes; o do iPhone exige ver o jogo na tela depois de sair e voltar, e o fim de um replay em português |
 
 O que vem antes deles é o histórico do projeto original, com os autores de cada parte.
 
