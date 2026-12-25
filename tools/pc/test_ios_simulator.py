@@ -196,12 +196,30 @@ class Simulator:
         return "\n".join("      | " + line.rstrip()[:230] for line in said)
 
     def boot(self):
-        self.simctl("bootstatus", self.udid, "-b", timeout=900)
-        # The player's phone is in Portuguese, and so are the system's own screens there.
-        for key, value in (("AppleLanguages", ["-array", self.language]), ("AppleLocale", ["-string", self.language.replace("-", "_")])):
-            self.simctl("spawn", self.udid, "defaults", "write", "Apple Global Domain", key, *value)
-        self.simctl("shutdown", self.udid, timeout=300)
-        self.simctl("bootstatus", self.udid, "-b", timeout=900)
+        """Start it, in the player's language: their phone is in Portuguese, and so are the system's own screens there.
+
+        The language is written where the simulator keeps its settings, while it is off. The system's own command for it,
+        `defaults` by `simctl spawn`, had no end in two minutes in an iOS 27.2 just started."""
+        settings = self.data / "Library/Preferences/.GlobalPreferences.plist"
+        wanted = {"AppleLanguages": [self.language], "AppleLocale": self.language.replace("-", "_")}
+
+        def known():
+            try:
+                return plistlib.loads(settings.read_bytes())
+            except (OSError, plistlib.InvalidFileException):
+                return {}
+
+        for again in (False, True):
+            if again:  # its first start wrote a new phone's settings over them
+                self.simctl("shutdown", self.udid)
+            settings.parent.mkdir(parents=True, exist_ok=True)
+            settings.write_bytes(plistlib.dumps({**known(), **wanted}, fmt=plistlib.FMT_BINARY))
+            began = time.monotonic()
+            self.simctl("bootstatus", self.udid, "-b", timeout=1500)
+            speaks = known().get("AppleLanguages", ["?"])[0]
+            print(f"simulator: started{' again' if again else ''} in {time.monotonic() - began:.0f} s, in {speaks}", flush=True)
+            if speaks == self.language:
+                break
 
     def install(self, app):
         self.simctl("install", self.udid, app, timeout=600)
