@@ -54,8 +54,9 @@ feita](notes/processo.md).
 
 ## Jogar
 
-**Os pacotes prontos estão em [Releases](../../releases).** O guia de quem joga vai junto
-do programa: [`LEIA-ME.txt`](tools/pc/release/LEIA-ME.txt). Em resumo: extraia o pacote, abra
+**Os pacotes prontos ficam em [Releases](../../releases).** Se ainda não houver nenhum lá,
+[compile do código](#compilar). O guia de quem joga vai junto do programa:
+[`LEIA-ME.txt`](tools/pc/release/LEIA-ME.txt). Em resumo: extraia o pacote, abra
 `memories-pc.exe` (Windows) ou `./memories-pc` (Linux), aponte o `.bin` do seu
 disco americano (SLUS-01411) e aperte **JOGAR**. No Android, instale o `.apk` e
 escolha o `.bin` na primeira tela. A versão para **iPhone** está em testes: [como
