@@ -876,6 +876,26 @@ def answer(play, english, since, name=None, seconds=60, last=False):
         time.sleep(0.2)
 
 
+def given_up(play, name, seconds=90):
+    """The system's file picker waited for, looked at and left with nothing chosen. The first one of a simulator just made
+    is a blank screen for a while."""
+    driver, began = play.phone.driver, time.monotonic()
+    while not any(e["type"] == "Button" and e.get("visible") == "true" and {e.get("name"), e.get("label")} & set(GIVE_UP)
+                  for e in driver.tree()):
+        play.alive("waiting for the file picker")
+        if time.monotonic() - began > seconds:
+            play.look(name + "-missing", tree=True, blank=True)
+            raise Problem(f"the file picker did not come in {seconds} s, or has no button to give up")
+        time.sleep(0.5)
+    took = time.monotonic() - began
+    if took > 5:
+        play.phone.note(f"the file picker came in {took:.0f} s")
+    time.sleep(2)
+    play.look(name, tree=True)
+    if not driver.press(GIVE_UP, ["Button"], whole=True):
+        raise Problem("the file picker's button to give up could not be pressed")
+
+
 def choose(play, file, seconds=150):
     """The system's file picker, by touch, to a file in On My iPhone."""
     driver, deadline, since, turn = play.phone.driver, time.monotonic() + seconds, play.read(), 0
@@ -911,10 +931,7 @@ def first_run(phone, folder):
     try:
         welcome, pick = "Welcome to Forbidden Memories Recompiled", "Choose disc image..."
         notice(play, welcome, pick, "welcome", 120)
-        time.sleep(2)
-        play.look("picker", tree=True)
-        if not phone.driver.press(GIVE_UP, ["Button"], whole=True):
-            raise Problem("the file picker has no button to give up")
+        given_up(play, "picker")
         notice(play, welcome, pick, "welcome-again")
         choose(play, OTHER_NAME)
         notice(play, "Unable to use this ROM", "OK", "not-the-disc")
@@ -1121,10 +1138,7 @@ def menus(phone, folder):
         time.sleep(0.7)
         play.look("menu")
         play.tap(row(play, "Import saves..."), "Import saves...")
-        time.sleep(3)
-        play.look("import", tree=True)
-        if not phone.driver.press(GIVE_UP, ["Button"], whole=True):
-            raise Problem("the file picker for saves did not come, or has no button to give up")
+        given_up(play, "import")
         closed("the file picker")
 
         opened(play, "Game", "Record replay")
