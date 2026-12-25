@@ -290,8 +290,12 @@ O que já foi visto e o que falta está em [No iPhone](iphone.md#testes).
 | `af5da0f8` | O roteiro do iPhone toca na tela antes de procurar os botões. **Os pacotes de computador da 1.2.0 são deste** |
 | `68a69411` | O que foi conferido na 1.2.0, e o duelo com cada efeito novo |
 | `b93757cd` | A janela que pede o disco no Android não perde mais os botões. **O pacote do Android é deste** |
+| `494dc241` | O que a primeira abertura do aplicativo do Android mostrou |
 
 O que vem antes deles é o histórico do projeto original, com os autores de cada parte.
+
+Este repositório nasceu em 24 de dezembro de 2026, com a 1.2.0 pronta, e recebeu os dois
+históricos de uma vez. Até ali, os passos só existiam na máquina em que foram feitos.
 
 ## Refazer
 
