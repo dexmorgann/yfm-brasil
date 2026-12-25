@@ -30,7 +30,7 @@ on:
       # GitHub's Macs run out at times, and it gives a job up after 15 minutes
       # without one: another label can have some to spare.
       mac:
-        description: The Mac to use (empty for macos-15; for macos-14 and macos-26 choose the newest iOS)
+        description: The Mac to use (empty for macos-15; macos-26 has no iOS 18.6, but it has a newest one)
         default: ''
 
 permissions:
