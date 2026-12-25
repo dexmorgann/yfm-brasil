@@ -254,22 +254,57 @@ class Driver:
     """WebDriverAgent, by its HTTP commands."""
 
     def __init__(self, simulator, port):
-        self.simulator, self.port, self.session, self.process = simulator, port, None, None
+        self.simulator, self.port, self.session, self.process, self.app, self.command = simulator, port, None, None, None, None
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # this computer's own
 
     def start(self):
         folder = ROOT / "tmp/pc/tools/webdriveragent" / DRIVER_ARCHIVE[1][:16]
-        app = folder / "WebDriverAgentRunner-Runner.app"
-        if not app.is_dir():
+        self.app = folder / f"{DRIVER_PROGRAM}.app"
+        if not self.app.is_dir():
             fetch_tools.unpack(fetch_tools.download(*DRIVER_ARCHIVE), str(folder))
-        self.simulator.install(app)
-        self.launch()
+        self.simulator.install(self.app)
+        for name, command in (("simctl", self.as_a_program()), ("xcodebuild", self.as_a_test())):
+            began, self.command = time.monotonic(), command
+            try:
+                self.launch()
+                print(f"fingers: WebDriverAgent ({DRIVER_LICENCE}), by {name}, in {time.monotonic() - began:.0f} s", flush=True)
+                return
+            except Problem as problem:
+                print(f"fingers: not by {name}: {problem}", flush=True)
+                self.end()
+        raise Problem("WebDriverAgent did not start")
+
+    def as_a_program(self):
+        """Opened like any other app, as Appium does."""
+        return ["xcrun", "simctl", "launch", "--console", "--terminate-running-process", self.simulator.udid, DRIVER]
+
+    def as_a_test(self):
+        """Run as Xcode runs a test, with that Xcode's own libraries for it."""
+        path, platform = self.simulator.out / "driver.xctestrun", "__PLATFORMS__/iPhoneSimulator.platform/Developer"
+        libraries = {"DYLD_FRAMEWORK_PATH": f"{platform}/Library/Frameworks", "DYLD_LIBRARY_PATH": f"{platform}/usr/lib"}
+        path.write_bytes(plistlib.dumps({
+            "WebDriverAgentRunner": {
+                "TestHostPath": str(self.app), "TestBundlePath": "__TESTHOST__/PlugIns/WebDriverAgentRunner.xctest",
+                "TestHostBundleIdentifier": DRIVER, "ProductModuleName": "WebDriverAgentRunner", "IsUITestBundle": True,
+                "IsXCTRunnerHostedTestBundle": True, "EnvironmentVariables": {"USE_PORT": str(self.port)},
+                "TestingEnvironmentVariables": libraries, "UITargetAppEnvironmentVariables": libraries},
+            "__xctestrun_metadata__": {"FormatVersion": 1}}))
+        return ["xcodebuild", "test-without-building", "-xctestrun", str(path), "-destination", f"id={self.simulator.udid}",
+                "-derivedDataPath", str(self.app.parent / "run")]
+
+    def end(self):
+        if self.process and self.process.poll() is None:
+            self.process.terminate()
+            try:
+                self.process.wait(30)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                self.process.wait()
 
     def launch(self):
         log = open(self.simulator.out / "driver.txt", "ab")
-        self.process = subprocess.Popen(
-            ["xcrun", "simctl", "launch", "--console", "--terminate-running-process", self.simulator.udid, DRIVER],
-            stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, SIMCTL_CHILD_USE_PORT=str(self.port)))
+        self.process = subprocess.Popen(self.command, stdout=log, stderr=subprocess.STDOUT,
+                                        env=dict(os.environ, SIMCTL_CHILD_USE_PORT=str(self.port)))
         log.close()
         self.session = None
         deadline, why = time.monotonic() + 240, ""
@@ -721,7 +756,7 @@ class Controlled(jogar.Partida):
             "MEMORIES_SETTINGS": file.resolve(), "MEMORIES_USER_DIR": (folder / f"{label}-user").resolve(), **environment},
             label, trace)
         self.process, self.log_path = self.play.process, self.play.console
-        self.connection = self._connect(120)
+        self.connection = self._connect(300)
         if not self.connection:
             raise Problem(f"the game never opened its control channel; its last words:\n{self.play.last_words()}")
         self._game_itself = False
@@ -1279,11 +1314,12 @@ def turned(phone, folder):
 
 
 def program(phone, folder, window):
-    """A program of this Mac that is the game in the simulator, for the scripts that start one (yfm_control.py)."""
+    """A program of this Mac that is the game in the simulator, for the scripts that start one (yfm_control.py). Its window
+    is drawn by Metal: the simulator's OpenGL ES is the processor's work, some ten pictures a second."""
     path = folder / "game-in-the-simulator"
     path.write_text(f"""#!/bin/sh
 # {GAME} in the simulator {phone.simulator.udid}, with this program's MEMORIES_* variables
-{'unset MEMORIES_HEADLESS' if window else ''}
+{'unset MEMORIES_HEADLESS; export MEMORIES_GLES=0' if window else ''}
 export MEMORIES_NO_LOG_FILE=1
 for name in $(env | sed -n 's/^\\(MEMORIES_[A-Z0-9_]*\\)=.*/\\1/p'); do
     eval "export SIMCTL_CHILD_$name=\\"\\$$name\\""
@@ -1333,9 +1369,10 @@ assert sorted(name for part in PARTS.values() for name in part) == sorted(STAGES
 
 
 def crashes(since):
-    """The system's reports of programs that crashed after a moment."""
+    """The system's reports of the game or the driver crashing after a moment. (A simulator's own programs crash at times.)"""
     folder = Path.home() / "Library/Logs/DiagnosticReports"
-    return [p for p in folder.glob("*.ips") if p.stat().st_mtime >= since] if folder.is_dir() else []
+    return [p for p in folder.glob("*.ips") if p.name.startswith((GAME_PROGRAM + "-", DRIVER_PROGRAM + "-")) and
+            p.stat().st_mtime >= since] if folder.is_dir() else []
 
 
 def main():
@@ -1373,7 +1410,6 @@ def main():
             if set(stages) <= NO_FINGERS:
                 raise Problem("no stage here needs them")
             driver.start()
-            print(f"fingers: WebDriverAgent ({DRIVER_LICENCE})", flush=True)
         except Problem as problem:
             fingers = str(problem)
             print(f"fingers: none: {problem}", flush=True)
@@ -1404,8 +1440,7 @@ def main():
             print(f"{'WRONG' if wrong else 'right'}  {name} ({seconds:.0f} s)" + "".join(f"\n       {n}" for n in phone.notes) +
                   (f"\n    -> {wrong}" if wrong else ""), flush=True)
     finally:
-        if driver.process and driver.process.poll() is None:
-            driver.process.kill()
+        driver.end()
         if not options.keep:
             simulator.remove()
     (out / "results.json").write_text(json.dumps({"device": getattr(simulator, "name", ""), "ios": simulator.version, "stages": results},
