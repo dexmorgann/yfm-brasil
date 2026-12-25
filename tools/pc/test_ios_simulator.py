@@ -1253,11 +1253,12 @@ def again(phone, folder):
 
 
 def renewed(phone, folder):
-    """The app put over itself, as renewing its signature does every seven days: the player's files stay, wherever the system
-    takes them to, and the game finds its disc there."""
+    """The app put over itself, as renewing its signature does every seven days: the player's files stay, and the game finds
+    its disc among them even if the system has given the app's folder another name."""
     documents = phone.fresh()
-    # As the file picker's choice leaves it: a whole path, which is no more once the app's folder is another one.
-    (documents / "disc-path.txt").write_text(str(documents / "game/rpg-yfm.bin"), encoding="utf-8")
+    # As the file picker's choice leaves it: a whole path, here one of a folder that is no more.
+    before = documents.parent.with_name("00000000-0000-0000-0000-000000000000") / "Documents/game/rpg-yfm.bin"
+    (documents / "disc-path.txt").write_text(str(before), encoding="utf-8")
     play = Play(phone, folder, label="before")
     try:
         at = play.places("panel", ["play", "speed-200"], 180)
@@ -1272,6 +1273,8 @@ def renewed(phone, folder):
                 for p in folder.rglob("*") if p.is_file()}
     had = files(documents)
     phone.simulator.install(phone.simulator.app)
+    phone.driver.end()      # it does not outlive the program it was looking at
+    phone.driver.launch()
     now = phone.documents()
     phone.note(f"installed again: the app's folder is {'the same' if now == documents else 'another one'}, with {len(had)} files")
     if files(now) != had:
