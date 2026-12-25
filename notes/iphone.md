@@ -169,10 +169,10 @@ No simulador de um iPhone 16 Pro, em 25 de dezembro de 2026, com o disco de ment
 | --- | --- | --- | --- |
 | Primeira abertura: um arquivo errado, e o disco escolhido no app Arquivos | passa | passa | passa |
 | Launcher, cada botão da tela, dois dedos juntos, girar | passa | passa | passa |
-| Menus; um replay gravado, compartilhado e assistido depois de reabrir, igual quadro a quadro | passa | passa | falta assistir |
+| Menus; um replay gravado, compartilhado e assistido depois de reabrir, igual quadro a quadro | passa | passa | passa |
 | Sair para a tela de início e voltar | passa | passa | passa |
 | Mudar o idioma, desligar um mod e abrir de novo | passa | passa | passa |
-| Instalar por cima, como na renovação dos 7 dias: arquivos, opções e disco ficam | passa | passa | falta |
+| Instalar por cima, como na renovação dos 7 dias: arquivos, opções e disco ficam | passa | passa | passa |
 | A tela igual ao que o jogo desenhou, por OpenGL ES e por Metal | passa | passa | passa |
 | Estados salvos, e cada mod com código | passa | passa | passa |
 | Salvar e continuar, perder um duelo, o torneio inteiro, o que as cartas novas fazem | passa | passa | passa |

@@ -284,7 +284,7 @@ cada falha contou algo do iPhone:
   cancelado, e não termina. O roteiro esperava o fim dele;
 - no iOS 27.2, o comando que muda o idioma do simulador passava de dois minutos. O idioma
   agora é escrito antes de o simulador ligar;
-- também no 27.2, o app Arquivos levou 17 segundos para aparecer pela primeira vez. O roteiro
+- também no 27.2, o app Arquivos leva uns 20 segundos para aparecer no simulador. O roteiro
   olhava depois de dois, e via uma tela vazia;
 - os Macs são disputados. Sem um em 15 minutos, o GitHub desiste do pedido, e é preciso pedir
   de novo. O roteiro foi repartido em quatro, para caber em Macs diferentes.
