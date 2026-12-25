@@ -6,8 +6,15 @@ on:
     paths-ignore: ['**.md', 'docs/**']
   pull_request:
   workflow_dispatch:
+    inputs:
+      only:
+        description: One job, or all of them
+        type: choice
+        options: [all, core-linux, core-windows, core-macos, sanitizers]
+        default: all
 jobs:
   core-linux:
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'core-linux' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -45,6 +52,7 @@ jobs:
   # and ctest are native Windows programs, as the tests need
   # (notes/pc-build.md, "Tests"); MSVC is not a supported compiler.
   core-windows:
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'core-windows' }}
     runs-on: windows-latest
     defaults:
       run:
@@ -99,6 +107,7 @@ jobs:
           python tools/pc/test_object_loader.py --target windows-x64
           python tools/pc/test_mods_lifecycle.py --target windows-x64
   core-macos:
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'core-macos' }}
     # The standard macos-15 image is ARM64; the Intel image has a distinct
     # macos-15-intel label (actions/runner-images).
     runs-on: macos-15
@@ -152,6 +161,7 @@ jobs:
       - name: Source contracts
         run: make basic-types check-g32
   sanitizers:
+    if: ${{ !inputs.only || inputs.only == 'all' || inputs.only == 'sanitizers' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

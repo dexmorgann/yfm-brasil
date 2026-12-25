@@ -124,6 +124,8 @@ python3 tools/pc/package_ios.py                      # tmp/pc-release/ios/yfm-br
 
 Sem Mac, o GitHub empresta um: em **Actions > iPhone > Run workflow**
 ([`ios.yml`](../.github/workflows/ios.yml)). O `.ipa` fica no fim da página, em *Artifacts*.
+Às vezes não sobra Mac, e o GitHub desiste depois de 15 minutos: rode de novo, ou peça outro no
+campo *mac* (`macos-26`, `macos-14`).
 
 O desenho sai por OpenGL ES, que a Apple considera antigo. Onde ele não existir, o jogo usa
 o desenhista do SDL, que fala Metal; `MEMORIES_GLES=0` força esse caminho.
