@@ -219,7 +219,7 @@ static void test_sizes(void)
 
 static void test_fingers(void)
 {
-    int x, y, to_x, to_y, was;
+    int x, y, to_x = 0, to_y = 0, was;
     open_at(1280, 720, 2, 96, 1);
     settings[SET_SPEED] = 100;
     settings[SET_CARD_DROPS] = 1;

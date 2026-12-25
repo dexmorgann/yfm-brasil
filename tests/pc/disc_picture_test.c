@@ -26,7 +26,7 @@ int DiscCard_Record(int id, unsigned char *record)
     return 1;
 }
 /* A bank's record starts with its sector's low byte and its own number. */
-static int read_sector, read_offset;
+static int read_sector;
 int DiscArt_Read(int sector, void *out, int bytes)
 {
     int i;
@@ -34,7 +34,6 @@ int DiscArt_Read(int sector, void *out, int bytes)
     read_sector = sector;
     assert(bytes == 3 * 2048);
     for (i = 0; i < bytes; i++) ((unsigned char *)out)[i] = (unsigned char)((sector * 2048 + i) / PORTRAIT_RECORD);
-    read_offset = sector * 2048;
     return 1;
 }
 int CardArt_PortraitFromRecord(const unsigned char *card, int x, int y, int side, unsigned char *record)
