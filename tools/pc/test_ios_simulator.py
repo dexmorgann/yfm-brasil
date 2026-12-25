@@ -58,6 +58,8 @@ DRIVER_ARCHIVE = ("https://github.com/appium/appium-ios/releases/download/appium
                   "WebDriverAgentRunner-Build-Sim-arm64.zip",
                   "f6d37716a568a0ae36a4487182de527ea3340c2641604dc7d9e7ca7c6f592861")
 DRIVER_LICENCE = "github.com/appium/WebDriverAgent, BSD"
+DRIVER_PROGRAM = "WebDriverAgentRunner-Runner"
+GAME_PROGRAM = package_ios.TARGETS["ios-simulator"]["executable"]
 DISC_NAME, OTHER_NAME = "yfm-disco.bin", "yfm-outra-coisa.bin"  # as the Files app shows them
 PORTUGUESE = {english: words for english, words, _ in check_ui.read_pairs()}
 # The system's own words, in the two languages it may be in.
@@ -118,6 +120,7 @@ class Simulator:
         if not fitting:
             sys.exit(f"no iOS {runtime} simulator here; there are: {', '.join(r['version'] for r in runtimes) or 'none'}")
         chosen = fitting[0 if runtime == "oldest" else -1]
+        self.libraries(chosen)
         types = {t["name"]: t["identifier"] for t in known["devicetypes"]}
         # The asked-for model, or else the runtime's own newest Pro: what matters of it is the island and three pixels a point.
         others = sorted((t["name"] for t in chosen.get("supportedDeviceTypes", [])
@@ -136,6 +139,57 @@ class Simulator:
         devices = json.loads(self.simctl("list", "-j", "devices", timeout=300))["devices"]
         self.data = Path(next(d["dataPath"] for group in devices.values() for d in group if d["udid"] == self.udid))
         return f"{name}, iOS {self.version}"
+
+    def libraries(self, runtime):
+        """The cache of that system's libraries, made before anything starts in it: without it each program loads them all by
+        itself, and the first ones with a window take many minutes to open."""
+        began, words = time.monotonic(), ""
+        for name in filter(None, (runtime.get("buildversion"), runtime["identifier"], "--all")):
+            command = ["xcrun", "simctl", "runtime", "dyld_shared_cache", "update", name]
+            try:
+                done = subprocess.run(command, capture_output=True, text=True, timeout=2400)
+            except (OSError, subprocess.TimeoutExpired) as error:
+                print(f"simulator: no cache of its libraries: {error}", flush=True)
+                return
+            if not done.returncode:
+                print(f"simulator: the cache of its libraries ({name}): {time.monotonic() - began:.0f} s", flush=True)
+                return
+            words = (done.stderr + done.stdout).strip()
+        print(f"simulator: no cache of its libraries: {words[-1500:]}", flush=True)
+
+    def warm(self, program="com.apple.Preferences"):
+        """A program of the system's opened first: how long this simulator takes to open one."""
+        began = time.monotonic()
+        try:
+            self.simctl("launch", self.udid, program, timeout=1500)
+            print(f"simulator: {program} opened in {time.monotonic() - began:.0f} s", flush=True)
+            self.simctl("terminate", self.udid, program, check=False)
+        except Problem as problem:
+            print(f"simulator: {problem}\n{self.silence(program, program.rsplit('.')[-1])}", flush=True)
+
+    def silence(self, bundle, program):
+        """What this Mac has to say of a program in the simulator that says nothing: what keeps the Mac busy, where the
+        program's main thread is, and the system's own words about it."""
+        said = ["(nothing) The busiest programs here:"]
+        said += run(["ps", "-Aro", "pcpu,etime,comm"], check=False).splitlines()[1:9]
+        lines = run(["ps", "-Aww", "-o", "pid,stat,etime,command"], check=False).splitlines()
+        its = [line.split(None, 3) for line in lines if f"/{program}.app/{program}" in line and "simctl" not in line]
+        said.append(f"{program} is not running" if not its else
+                    f"{program} is process {its[0][0]} ({its[0][1]}, for {its[0][2]}), and its main thread is here:")
+        if its:
+            try:
+                stack = run(["sample", its[0][0], "1", "-mayDie"], timeout=60, check=False).partition("Call graph:")[2]
+            except Problem as problem:
+                stack = str(problem)
+            said += stack.partition("\n\n")[0].split(" Thread_")[1 if " Thread_" in stack else 0].splitlines()[:70]
+        said.append("The system's words about it:")
+        try:
+            words = self.simctl("spawn", self.udid, "log", "show", "--last", "4m", "--style", "compact", "--predicate",
+                                f'eventMessage CONTAINS "{bundle}" OR process == "{program}"', timeout=180, check=False)
+        except Problem as problem:
+            words = str(problem)
+        said += words.splitlines()[:12] + ["..."] + words.splitlines()[12:][-25:]
+        return "\n".join("      | " + line.rstrip()[:230] for line in said)
 
     def boot(self):
         self.simctl("bootstatus", self.udid, "-b", timeout=900)
@@ -228,7 +282,9 @@ class Driver:
             if self.process.poll() is not None:
                 break
             time.sleep(1)
-        raise Problem(f"WebDriverAgent did not answer ({why}); its words are in driver.txt")
+        words = (self.simulator.out / "driver.txt").read_text(encoding="utf-8", errors="replace").strip().splitlines()
+        raise Problem(f"WebDriverAgent did not answer ({why}); its last words:\n" +
+                      "\n".join("      | " + line[:240] for line in words[-15:]) + "\n" + self.simulator.silence(DRIVER, DRIVER_PROGRAM))
 
     def call(self, method, path, body=None, timeout=90):
         request = urllib.request.Request(f"http://127.0.0.1:{self.port}{path}", method=method,
@@ -373,6 +429,8 @@ class Play:
 
     def last_words(self, count=12):
         self.read()
+        if not self.lines:
+            return self.phone.simulator.silence(GAME, GAME_PROGRAM)
         return "\n".join("      | " + line[:240] for line in self.lines[-count:])
 
     def wait(self, pattern, seconds=60, since=0, what=""):
@@ -1306,9 +1364,11 @@ def main():
     phone, results, fingers = Phone(simulator, driver, options.disc.resolve()), [], None
     try:
         print(f"simulator: {simulator.make(options.device, options.runtime)}", flush=True)
+        began = time.monotonic()
         simulator.boot()
         simulator.install(options.app.resolve())
-        print("simulator: up, with the game in it", flush=True)
+        print(f"simulator: up, with the game in it, in {time.monotonic() - began:.0f} s", flush=True)
+        simulator.warm()
         try:
             if set(stages) <= NO_FINGERS:
                 raise Problem("no stage here needs them")
@@ -1323,7 +1383,7 @@ def main():
             phone.notes, phone.playing = [], None
             try:
                 if fingers and name not in NO_FINGERS:
-                    raise Problem(f"not tried without the driver: {fingers}")
+                    raise Problem("not tried without the driver")
                 STAGES[name](phone, folder)
             except (Problem, yfm_control.ControlError, yfm_control.GameHung, TimeoutError) as error:
                 wrong = str(error)
